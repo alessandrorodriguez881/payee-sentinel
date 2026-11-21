@@ -248,6 +248,13 @@ with story_tab:
                         st.caption(f"{story.reader.label} reads the decision's trace in Meko. A sentence that "
                                    "cites a memory or a number the trace does not hold is dropped before it is "
                                    "shown.")
+                if outcomes["learning2"].pattern:
+                    with st.container(border=True):
+                        st.markdown(f"**{story.reader.label} writes the attack pattern for the other agents**")
+                        for line in outcomes["learning2"].pattern:
+                            st.markdown(f"- {line}")
+                        st.caption("Checked against the case's trace, then saved in Meko next to the case files, "
+                                   "so the next agent and the analyst read it. The rules still decide.")
         elif ch.kind == "network":
             net = story.network()
             left, right = st.columns(2, gap="large")

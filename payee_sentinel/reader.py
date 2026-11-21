@@ -78,6 +78,12 @@ most four short sentences. Use only the facts given: the decision, its rule, its
 each with its memory id. With each sentence, list the memory ids of the signals it relies on (none when it relies only \
 on the rule or the decision). Add no number, name or fact that is not in the facts given."""
 
+PATTERN_SYSTEM = """You write the attack pattern of one confirmed fraud case for the other agents and for the analyst, \
+in at most three short sentences: what the attacker did, in which channels and in what order, so that the next \
+attempt is recognised early. Use only the facts given: the decision, its rule, its risk score and the signals behind \
+it, each with its memory id. With each sentence, list the memory ids of the signals it relies on. Add no number, name \
+or fact that is not in the facts given."""
+
 # The same question without Meko (`payee_sentinel.tokens`): no signals and no trace, only each system's own records.
 RECORDS_SYSTEM = """You explain one decision of an accounts-payable agent to a reader who is not an engineer, in at \
 most four short sentences. You get the decision and its rule, then the raw records of the company's systems (supplier \
@@ -209,11 +215,11 @@ class Reader:
         return self.explain_facts(self.facts(decision, vendor), ids, f"{vendor}: {decision['what']}", conversation_id)
 
     def explain_facts(self, facts: str, ids: set[str], about: str, conversation_id: str | None = None,
-                      system: str = EXPLAIN_SYSTEM, exact_ids: bool = False) -> Result:
+                      system: str = EXPLAIN_SYSTEM, exact_ids: bool = False, job: str = "explain") -> Result:
         """Explain a decision from the facts given, and keep only the sentences that hold up: every id a sentence
         cites is among `ids` (a memory id may be cited by its first 8 characters; with `exact_ids`, a record id only
         whole), and every number it uses is in the facts."""
-        data, usage, note = self._ask(system, facts, EXPLAIN_SCHEMA, conversation_id, "auditor: explain")
+        data, usage, note = self._ask(system, facts, EXPLAIN_SCHEMA, conversation_id, f"auditor: {job}")
         result = Result([], usage=usage, note=note)
         numbers = set(NUMBER.findall(_without(facts, ids)))   # ids are labels: their digits prove nothing
         for s in (data or {}).get("sentences", []):
@@ -232,7 +238,7 @@ class Reader:
                 result.dropped.append((s, f"uses numbers the trace does not hold: {', '.join(invented)}"))
             else:
                 result.items.append(dict(text=text, memory_ids=cited))
-        self.calls.append(dict(job="explain", about=about, kept=len(result.items), dropped=len(result.dropped),
+        self.calls.append(dict(job=job, about=about, kept=len(result.items), dropped=len(result.dropped),
                                note=note, **usage))
         return result
 

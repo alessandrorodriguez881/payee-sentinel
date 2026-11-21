@@ -219,6 +219,7 @@ class Outcome:
     notes: list[str] = field(default_factory=list)
     learning: list[str] = field(default_factory=list)   # the auditor's run of Meko's self-learning loop
     claude: list[str] = field(default_factory=list)     # Claude's plain account of the decision, checked
+    pattern: list[str] = field(default_factory=list)    # the attack pattern in plain words, by the model, checked
 
 
 def _n(count: int, word: str) -> str:
@@ -665,7 +666,8 @@ class Story:
                     notes.append(self._save_report(lane, "V001", notes))
                     learning = self.self_learning(lane, "V001")
                 claude = self._claude_explains(lane, "V001") if notes and lane.reader is not None else []
-                out[mode] = Outcome(ch.key, [], "", notes=notes, learning=learning, claude=claude)
+                pattern = self._model_writes_pattern(lane, "V001") if notes and lane.reader is not None else []
+                out[mode] = Outcome(ch.key, [], "", notes=notes, learning=learning, claude=claude, pattern=pattern)
         self.done.append((ch, out))
 
     @staticmethod
@@ -678,6 +680,33 @@ class Story:
         conv = lane.mem.conversation("auditor") if lane.reader.store is not None else None
         res = lane.reader.explain(d, lane.vendors[vendor_id].name, conv)
         lines = [s["text"] for s in res.items]
+        if res.dropped:
+            lines.append(f"({_n(len(res.dropped), 'sentence')} dropped: it cited something the trace does not hold)")
+        if res.note:
+            lines.append(f"{lane.reader.label}: {res.note}")
+        return lines
+
+    @staticmethod
+    def _model_writes_pattern(lane: Lane, vendor_id: str) -> list[str]:
+        """The model writes the confirmed case's attack pattern in plain words from its trace, with the same checks
+        as an explanation, and the auditor saves what passes in Meko, next to the case files, for the other agents
+        and the analyst. It is knowledge, not a rule: the measured rules still decide. In a replay with a live model
+        nothing is written, since the recording holds no such call."""
+        d = next((x for x in lane.log if x["vendor_id"] == vendor_id and x["outcome"] != "allow"), None)
+        if d is None:
+            return []
+        from .reader import PATTERN_SYSTEM
+        writes = lane.reader.store is not None
+        conv = lane.mem.conversation("auditor") if writes else None
+        name, ids = lane.vendors[vendor_id].name, {s.memory_id for s in d["signals"] if s.memory_id}
+        res = lane.reader.explain_facts(lane.reader.facts(d, name), ids, f"{name}: attack pattern", conv,
+                                        system=PATTERN_SYSTEM, job="pattern")
+        lines = [s["text"] for s in res.items]
+        if lines and writes:
+            lane.store.memory_add(lane.mem.audit_dp, conv, "auditor",
+                                  f"Attack pattern in plain words, {name} case, written by {lane.reader.label} and "
+                                  f"checked against the decision's trace: {' '.join(lines)}",
+                                  lane.mem._tag(dict(kind="pattern_note", vendor=vendor_id, trace=d["trace_id"])))
         if res.dropped:
             lines.append(f"({_n(len(res.dropped), 'sentence')} dropped: it cited something the trace does not hold)")
         if res.note:

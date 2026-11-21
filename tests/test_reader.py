@@ -126,7 +126,8 @@ def test_in_the_demo_claude_reads_and_explains_and_the_decisions_do_not_change()
     assert not any("Claude" in ln for st in tuesday["siloed"].steps for ln in st.lines)   # the Meko lane only
     audit = next(out for ch, out in with_claude.done if ch.key == "audit")
     assert audit["learning2"].claude == ["The vendor-master agent blocked the bank change."]
-    assert {u["name"] for u in meko_a.store.token_usage} == {"inbox: read email", "auditor: explain"}
+    assert {u["name"] for u in meko_a.store.token_usage} == {"inbox: read email", "auditor: explain",
+                                                              "auditor: pattern"}
 
 
 def test_a_replay_with_claude_still_matches_the_recording():
@@ -298,7 +299,8 @@ def _shown(story):
     lines = []
     for ch, out in story.done:
         if "learning2" in out:
-            lines += [ln for st in out["learning2"].steps for ln in st.lines] + out["learning2"].claude
+            lines += ([ln for st in out["learning2"].steps for ln in st.lines] + out["learning2"].claude
+                      + out["learning2"].pattern)
     return [ln.replace(" (recorded answers)", "") for ln in lines]
 
 
@@ -327,4 +329,24 @@ def test_recorded_answers_answer_only_the_recorded_request(tmp_path):
     res = reader.read_email("Nordwind Logistik GmbH", "nordwind-logistik.example", _email())
     assert res.items == [] and res.note == "this request is not the recorded one"
     assert ReplayReader.from_recording(None) is None
+
+
+def test_the_model_writes_the_attack_pattern_it_is_checked_saved_and_never_decides():
+    def handler(request):
+        body = json.loads(request.content)
+        if "attack pattern" in body["messages"][0]["content"]:
+            return _reply({"sentences": [
+                dict(text="The thief changed the contact details, then asked for new bank details.", memory_ids=[]),
+                dict(text="It took 42 steps.", memory_ids=[])]})
+        return _groq_jobs(request)
+
+    with_model = _with_claude(Story(LocalMeko, reader=_groq(handler)))
+    without = _with_claude(Story(LocalMeko))
+    assert [(d["what"], d["outcome"], d["risk"]) for d in with_model.lanes["learning2"].log] ==         [(d["what"], d["outcome"], d["risk"]) for d in without.lanes["learning2"].log]      # it never decides
+    audit = next(out for ch, out in with_model.done if ch.key == "audit")["learning2"]
+    assert audit.pattern[0] == "The thief changed the contact details, then asked for new bank details."
+    assert "dropped" in audit.pattern[1]                       # the invented number does not reach the screen
+    store = with_model.lanes["learning2"].store
+    assert any("Attack pattern in plain words" in c.summary for c in store.calls if c.tool == "memory_add")
+    assert {c["job"] for c in with_model.reader.calls} >= {"explain", "pattern"}
 
