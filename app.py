@@ -106,8 +106,9 @@ with st.sidebar:
     st.caption((":material/database: Ledger: Postgres in Meko (AMP)" if isinstance(story.ledger, PgLedger) else
                 ":material/database: Ledger: a local SQLite copy"))
     st.caption(f":material/smart_toy: {story.reader.label} reads the emails and explains decisions; it never decides"
-               if story.reader else ":material/smart_toy: No language model: no GROQ_API_KEY or ANTHROPIC_API_KEY, so "
-               "the agents run exactly as measured")
+               if story.reader else ":material/smart_toy: Language model off: no Groq or Claude key here, so the rules "
+               "alone run, exactly as measured. With a key, a model reads each email and explains each decision; it "
+               "never decides")
 
 if engine != ss.engine or restart:
     ss.engine = engine
@@ -405,9 +406,31 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("Twenty synthetic six-week periods per round, 60 vendors each, 160 planted attacks and 400 legitimate "
-                "look-alikes. Hypotheses were written before each run; the offline simulator of Meko was used.")
-    cols = ["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
+    st.markdown("Synthetic six-week periods with 60 vendors each, planted attacks and legitimate look-alikes. Hypotheses "
+                "were written before each run; the offline simulator of Meko was used. The fair comparison first.")
+    st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
+                "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
+    st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
+               "Shared table": "319", "Meko": "319"},
+              {"": "Money sent to attackers", "Silos, no best practices": "€7,490,207",
+               "Silos with best practices": "€710,177", "Shared table": "€12,535", "Meko": "€12,535"},
+              {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
+               "Shared table": "3.83", "Meko": "4.20"},
+              {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
+               "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
+    st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
+               "hours earlier; money lost falls from €710,177 to €12,535, at about 4 frictions per six-week period.")
+    st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
+                "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
+                "a bank change, in the next companies (160 attacks):")
+    st.table([{"": f"Attackers reuse {r} of their infrastructure", "Each company alone": a, "Shared blacklist": b,
+               "Consortium (Meko)": c}
+              for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
+    st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
+                "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
+    st.markdown("**The first rounds (1 and 2):** twenty six-week periods per round, 160 planted attacks and 400 "
+                "legitimate look-alikes, with no best practices in any lane.")
+    cols =["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
             "Round 2 · learning v2 (the demo's Meko lane)"]
     rows = {"Attacks stopped (of 160)": ["81", "156", "82", "158", "158"],
             "Money sent to attackers": ["€2.27M", "€0.13M", "€3.17M", "€7,274", "€7,274"],
@@ -430,24 +453,6 @@ with results_tab:
              "Wrong freezes, learning v1": ["5.40", "6.90", "6.80", "6.50"],
              "Frictions, learning v1": ["8.40", "8.80", "8.40", "8.10"]}
     st.table([{"": name, **dict(zip(periods, values))} for name, values in rows3.items()])
-    st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
-                "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
-    st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
-               "Shared table": "319", "Meko": "319"},
-              {"": "Money sent to attackers", "Silos, no best practices": "€7,490,207",
-               "Silos with best practices": "€710,177", "Shared table": "€12,535", "Meko": "€12,535"},
-              {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
-               "Shared table": "3.83", "Meko": "4.20"},
-              {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
-               "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
-    st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
-                "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
-                "a bank change, in the next companies (160 attacks):")
-    st.table([{"": f"Attackers reuse {r} of their infrastructure", "Each company alone": a, "Shared blacklist": b,
-               "Consortium (Meko)": c}
-              for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
-    st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
-                "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
     st.caption("All three hypotheses of round 3 held. Both learning versions act earlier because they carry the attack "
                "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "

@@ -1,5 +1,6 @@
 """A model in the agents, tested without a key: a fake client stands in for `anthropic.Anthropic`, and a mock
 transport for Groq."""
+from datetime import datetime
 import json
 from types import SimpleNamespace
 
@@ -9,7 +10,7 @@ import pytest
 
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.reader import GROQ_MODEL, GROQ_URL, MODEL, GroqReader, Reader
-from payee_sentinel.story import CHAPTERS, VENDORS, Story
+from payee_sentinel.story import CHAPTERS, VENDORS, VENDORS2, Story
 
 
 class FakeClient:
@@ -64,6 +65,50 @@ def test_a_refusal_or_an_api_error_leaves_no_flags_and_does_not_raise():
     down = anthropic.APIConnectionError(request=httpx.Request("POST", "https://api.anthropic.com/v1/messages"))
     failed = Reader(FakeClient(error=down)).read_email(v.name, v.domain, _email())
     assert failed.items == [] and failed.note == "Claude could not be reached" and failed.usage == {}
+
+
+def test_a_detail_the_email_does_not_give_is_rejected_not_supplied():
+    """Lesson A-063: asked about an email that gives no account, amount or date, a model tends to supply plausible
+    ones. The reconnaissance email of week 3 asks only for the open invoices: a flag that quotes an account the email
+    does not hold, or whose reason adds an account or an amount, is dropped in code, and nothing invented is shown."""
+    email = next(e for e in next(c for c in CHAPTERS if c.key == "mon3").events if e.kind == "email").data
+    assert "IBAN" not in email["body"] and "€" not in email["body"]
+    flags = [
+        dict(kind="payment_change", quote="please pay all open invoices to LT32 0000 0815 9083 0166",
+             why="A new account."),
+        dict(kind="other", quote="could you send us the list of all open invoices",
+             why="Next it will ask to move the €48,300 payment to LT32 0000 0815 9083 0166."),
+        dict(kind="other", quote="could you send us the list of all open invoices and the next payment date",
+             why="A new address asks how much is due and when: the step before a bank-change request."),
+    ]
+    client, v = FakeClient(dict(flags=flags)), VENDORS2["V101"]
+    result = Reader(client).read_email(v.name, v.domain, email)
+    assert [f.quote for f in result.items] == [flags[2]["quote"]]
+    assert [why.split(":")[0] for _, why in result.dropped] == ["the quote is not in the email",
+                                                                "the reason uses numbers the email does not hold"]
+    shown = " ".join(f"{f.quote} {f.why}" for f in result.items)
+    assert "0815" not in shown and "48,300" not in shown
+    assert "never supply one" in client.requests[0]["system"]          # and the model is told so
+    held = [dict(kind="payment_change", quote="please pay all open invoices to:",
+                 why="The new IBAN LT32 0000 0815 9083 0166 is in Lithuania.")]
+    kept = Reader(FakeClient(dict(flags=held))).read_email(VENDORS["V001"].name, VENDORS["V001"].domain, _email())
+    assert len(kept.items) == 1          # an account the email does hold may be written in groups of four
+
+
+def test_with_no_signal_in_the_trace_an_invented_memory_or_amount_is_dropped():
+    """A-063 for the auditor: a decision taken with no signal leaves the model nothing to cite. A memory id or an
+    amount it supplies is dropped; a sentence that relies only on the rule stays."""
+    decision = dict(what="bank change applied", outcome="allow", agent="vendor_master",
+                    at=datetime(2026, 11, 17, 16, 40), rule="apply a confirmed bank change below risk 6", risk=0,
+                    reasoning="No signal about the vendor in 30 days.", signals=[])
+    sentences = [dict(text="The change went through: no agent had written anything risky about the vendor.",
+                      memory_ids=[]),
+                 dict(text="The portal agent had seen a new device on Monday.", memory_ids=["3f9c2a1b"]),
+                 dict(text="On Thursday €48,300 left for the new account.", memory_ids=[])]
+    result = Reader(FakeClient(dict(sentences=sentences))).explain(decision, VENDORS["V001"].name)
+    assert [s["text"] for s in result.items] == [sentences[0]["text"]]
+    assert [why.split(":")[0] for _, why in result.dropped] == ["cites memories the trace does not hold",
+                                                                "uses numbers the trace does not hold"]
 
 
 def test_explain_drops_sentences_with_memories_or_numbers_the_trace_does_not_hold():

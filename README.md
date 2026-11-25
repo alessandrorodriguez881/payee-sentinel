@@ -76,8 +76,9 @@ Three engines answer the agents, and the sidebar switches between them:
 
 **A language model (optional).** With a free Groq key (`GROQ_API_KEY`, model `openai/gpt-oss-20b`) or an Anthropic
 key (`ANTHROPIC_API_KEY`, Claude Opus 5.5), the model reads each email for the Meko lane's inbox agent, quoting the
-words behind every red flag, and explains the auditor's decision in plain words. Quotes not found in the email, and
-sentences citing a memory or a number the trace does not hold, are dropped in code. The model's flags carry no
+words behind every red flag, and explains the auditor's decision in plain words. Quotes not found in the email, flags
+whose reason adds an account, amount or date the email does not give, and sentences citing a memory or a number the
+trace does not hold, are dropped in code: a missing detail is rejected, never supplied. The model's flags carry no
 weight, so the decisions stay those of the measured rules (`payee_sentinel/reader.py`). Without a key nothing changes.
 A run recorded with a key keeps the model's answers next to Meko's, so the public replay shows them with no key.
 `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko; it

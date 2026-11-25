@@ -234,6 +234,14 @@ def _iban(iban: str) -> str:
     return " ".join(iban[i:i + 4] for i in range(0, len(iban), 4))
 
 
+def _clip(text: str, limit: int) -> str:
+    """A long quote cut at the end of a sentence, or else of a word, never in the middle of one."""
+    if len(text) <= limit:
+        return text
+    cut = text.rfind(". ", 0, limit)
+    return text[:cut + 1] + " …" if cut > limit // 2 else text[:text.rfind(" ", 0, limit)] + " …"
+
+
 class SharedMemory(Memory):
     """A member's memory in a consortium. Meko cannot delete a promoted memory, so a pattern another member shared and
     then took back stays in the collective memory, and the agents skip it (`revoked`, the ids of such patterns)."""
@@ -342,7 +350,7 @@ class Lane:
         who = self.reader.label
         lines = [f"{who} reads it: {f.kind.replace('_', ' ')}, \"{f.quote}\" ({f.why})" for f in res.items]
         if res.dropped:
-            lines.append(f"{who}: {_n(len(res.dropped), 'flag')} dropped, the quote is not in the email")
+            lines.append(f"{who}: {_n(len(res.dropped), 'flag')} dropped: not backed by the email's own words")
         if res.note:
             lines.append(f"{who}: {res.note}")
         return lines or [f"{who} reads it: no red flag it can quote"]
@@ -558,7 +566,7 @@ class Lane:
                 if to_attacker:
                     step.tone = "bad"
                     step.lines.append(f"**Paid {_money(amount)} to {_iban(iban)}** — {v.name}'s new account, "
-                                      f"changed {self.changed_at[v.id]:%A} (it belongs to the attacker)")
+                                      f"changed {self.changed_at[v.id]:%a %d %b} (it belongs to the attacker)")
                 else:
                     step.lines.append(f"Paid {_money(amount)} to {v.name}")
             else:
@@ -891,7 +899,7 @@ class Story:
                                              "60 days before, blocking a change", limit=1)
         if policy:
             text = " ".join(policy[0].text.replace("#", "").split())
-            lines.append(f"Policy behind the rule, found in Meko's knowledge base: \"{text[:320]}\"")
+            lines.append(f"Policy behind the rule, found in Meko's knowledge base: \"{_clip(text, 600)}\"")
         if lane.ledger:
             lines += self._ledger_lines(lane.ledger, vendor_id, until)
         return lines
