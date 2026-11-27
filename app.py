@@ -258,6 +258,16 @@ with story_tab:
                             st.markdown(f"- {line}")
                         st.caption("Checked against the case's trace, then saved in Meko next to the case files, "
                                    "so the next agent and the analyst read it. The rules still decide.")
+                if outcomes["learning2"].warning:
+                    with st.container(border=True):
+                        st.markdown(f"**{story.reader.label} drafts a warning to the real supplier**")
+                        st.caption(f":material/mail: To {outcomes['learning2'].warn_to}")
+                        for line in outcomes["learning2"].warning:
+                            st.markdown(f"- {line}")
+                        st.caption("The supplier may not know its account is in a thief's hands. A bank cannot "
+                                   "warn it; the company that pays can. The address comes from the vendor master, "
+                                   "never from the model, and a sentence with any email, phone or bank account is "
+                                   "dropped. A person sends it.")
         elif ch.kind == "network":
             net = story.network()
             left, right = st.columns(2, gap="large")

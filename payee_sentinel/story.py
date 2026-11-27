@@ -224,6 +224,8 @@ class Outcome:
     learning: list[str] = field(default_factory=list)   # the auditor's run of Meko's self-learning loop
     claude: list[str] = field(default_factory=list)     # Claude's plain account of the decision, checked
     pattern: list[str] = field(default_factory=list)    # the attack pattern in plain words, by the model, checked
+    warning: list[str] = field(default_factory=list)    # the model's warning to the real supplier, checked
+    warn_to: str = ""                                   # where it goes: the contact on file before the change
 
 
 def _n(count: int, word: str) -> str:
@@ -689,7 +691,10 @@ class Story:
                     learning = self.self_learning(lane, "V001")
                 claude = self._claude_explains(lane, "V001") if notes and lane.reader is not None else []
                 pattern = self._model_writes_pattern(lane, "V001") if notes and lane.reader is not None else []
-                out[mode] = Outcome(ch.key, [], "", notes=notes, learning=learning, claude=claude, pattern=pattern)
+                warning, warn_to = (self._model_warns_supplier(lane, "V001") if notes and lane.reader is not None
+                                    else ([], ""))
+                out[mode] = Outcome(ch.key, [], "", notes=notes, learning=learning, claude=claude, pattern=pattern,
+                                    warning=warning, warn_to=warn_to)
         self.done.append((ch, out))
 
     @staticmethod
@@ -734,6 +739,43 @@ class Story:
         if res.note:
             lines.append(f"{lane.reader.label}: {res.note}")
         return lines
+
+    @staticmethod
+    def _model_warns_supplier(lane: Lane, vendor_id: str) -> tuple[list[str], str]:
+        """The model drafts a warning to the real supplier, whose account the thief is using and who may not know it.
+        A bank cannot do this for its own customer; the company that pays can, because it still has the supplier's
+        contact from before the change. Code sets that contact, never the model, and a sentence that holds any email
+        address, phone number or bank account is dropped, so the thief's details can never reach the text. The
+        draft is saved in Meko next to the case files; a person sends it."""
+        d = next((x for x in lane.log if x["vendor_id"] == vendor_id and x["outcome"] != "allow"), None)
+        if d is None:
+            return [], ""
+        from .reader import CONTACT, WARN_SYSTEM
+        v = lane.vendors[vendor_id]
+        writes = lane.reader.store is not None
+        conv = lane.mem.conversation("auditor") if writes else None
+        ids = {s.memory_id for s in d["signals"] if s.memory_id}
+        res = lane.reader.explain_facts(lane.reader.facts(d, v.name), ids, f"{v.name}: warning to the supplier", conv,
+                                        system=WARN_SYSTEM, job="supplier warning")
+        lines, leaked = [], 0
+        for s in res.items:
+            if CONTACT.search(s["text"]):
+                leaked += 1
+            else:
+                lines.append(s["text"])
+        to = f"{v.email} and {v.phone}, the contact on file before Monday's change"
+        if lines and writes:
+            lane.store.memory_add(lane.mem.audit_dp, conv, "auditor",
+                                  f"Warning to {v.name}, checked against the decision's trace, to send to {to}; "
+                                  f"drafted by {lane.reader.label}: {' '.join(lines)}",
+                                  lane.mem._tag(dict(kind="supplier_warning", vendor=vendor_id, trace=d["trace_id"])))
+        dropped = len(res.dropped) + leaked
+        if dropped:
+            lines.append(f"({_n(dropped, 'sentence')} dropped: it cited something the trace does not hold, or "
+                         "it held contact details)")
+        if res.note:
+            lines.append(f"{lane.reader.label}: {res.note}")
+        return lines, (to if lines else "")
 
     @property
     def week3_on_meko(self) -> bool:

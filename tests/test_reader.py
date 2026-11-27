@@ -172,7 +172,7 @@ def test_in_the_demo_claude_reads_and_explains_and_the_decisions_do_not_change()
     audit = next(out for ch, out in with_claude.done if ch.key == "audit")
     assert audit["learning2"].claude == ["The vendor-master agent blocked the bank change."]
     assert {u["name"] for u in meko_a.store.token_usage} == {"inbox: read email", "auditor: explain",
-                                                              "auditor: pattern"}
+                                                              "auditor: pattern", "auditor: supplier warning"}
 
 
 def test_a_replay_with_claude_still_matches_the_recording():
@@ -345,7 +345,7 @@ def _shown(story):
     for ch, out in story.done:
         if "learning2" in out:
             lines += ([ln for st in out["learning2"].steps for ln in st.lines] + out["learning2"].claude
-                      + out["learning2"].pattern)
+                      + out["learning2"].pattern + out["learning2"].warning)
     return [ln.replace(" (recorded answers)", "") for ln in lines]
 
 
@@ -395,3 +395,30 @@ def test_the_model_writes_the_attack_pattern_it_is_checked_saved_and_never_decid
     assert any("Attack pattern in plain words" in c.summary for c in store.calls if c.tool == "memory_add")
     assert {c["job"] for c in with_model.reader.calls} >= {"explain", "pattern"}
 
+
+def test_the_model_drafts_a_warning_to_the_real_supplier_never_with_contact_details():
+    """The warning goes to the contact on file before the takeover, set by code; a sentence with a phone number,
+    an email address or a bank account is dropped, even one the trace holds, so the thief's details never reach it."""
+    def handler(request):
+        body = json.loads(request.content)
+        if "warning from a company's accounts-payable team" in body["messages"][0]["content"]:
+            return _reply({"sentences": [
+                dict(text="Our agents saw logins to your portal account from a new device.", memory_ids=[]),
+                dict(text="Please call us back on +49 30 5550 1234.", memory_ids=[]),
+                dict(text="Write to billing@nordwind-pay.example to confirm.", memory_ids=[]),
+                dict(text="Please check who can get into your mailbox and your portal account.", memory_ids=[])]})
+        return _groq_jobs(request)
+
+    with_model = _with_claude(Story(LocalMeko, reader=_groq(handler)))
+    without = _with_claude(Story(LocalMeko))
+    assert [(d["what"], d["outcome"], d["risk"]) for d in with_model.lanes["learning2"].log] ==         [(d["what"], d["outcome"], d["risk"]) for d in without.lanes["learning2"].log]      # it never decides
+    audit = next(out for ch, out in with_model.done if ch.key == "audit")["learning2"]
+    assert audit.warning[:2] == ["Our agents saw logins to your portal account from a new device.",
+                                 "Please check who can get into your mailbox and your portal account."]
+    assert "2 sentences dropped" in audit.warning[2]
+    v = VENDORS["V001"]
+    assert audit.warn_to.startswith(f"{v.email} and {v.phone}")       # the contact from before the change
+    saved = [c.summary for c in with_model.lanes["learning2"].store.calls if c.tool == "memory_add"
+             and c.summary.startswith("Warning to")]
+    assert saved and "5550" not in saved[0] and "nordwind-pay" not in saved[0]
+    assert not next(out for ch, out in without.done if ch.key == "audit")["learning2"].warning   # no model, none

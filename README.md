@@ -9,7 +9,7 @@ Payee Sentinel: accounts-payable agents that share what they see through [Meko](
 supplier-account takeover is stopped before the money leaves. Built for ContextCon: Remember Everything (theme 03,
 "Remember the Attacker").
 
-**Where it sits:** on the side of the company that pays, not the bank. A bank sees a payment once it has left; Payee Sentinel watches the supplier's account, the inbox and the vendor master, and stops a bank-detail change before the payment run releases the money.
+**Where it sits:** on the side of the company that pays, not the bank. A bank sees a payment once it has left; Payee Sentinel watches the supplier's account, the inbox and the vendor master, and stops a bank-detail change before the payment run releases the money. It also warns the real supplier, who may not know a thief is in its account: the model drafts the warning, and it goes to the contact on file from before the takeover, never to the new one.
 
 **Live demo:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. **Or run it locally:**
 `pip install -r requirements.txt`, then `streamlit run app.py`. Both open on a replay of a run recorded on real Meko.

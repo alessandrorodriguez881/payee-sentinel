@@ -87,6 +87,16 @@ attempt is recognised early. Use only the facts given: the decision, its rule, i
 it, each with its memory id. With each sentence, list the memory ids of the signals it relies on. Add no number, name \
 or fact that is not in the facts given."""
 
+WARN_SYSTEM = """You write a short warning from a company's accounts-payable team to one of its suppliers, in at \
+most four short sentences, plain and calm. Say what the team's agents saw that suggests someone else is using the \
+supplier's account (only the facts given), what the team did about it, and ask the supplier to check who can get into \
+its mailbox and its portal account. Write no email address, phone number or bank account: the team sends this to the \
+supplier's contact on file from before the change, and that is set outside your text. With each sentence, list the \
+memory ids of the signals it relies on. Add no number, name or fact that is not in the facts given."""
+
+# Contact details in a warning: an email address, or a run of digits as long as a phone number or a bank account.
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s/().-]{6,}\d|\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}")
+
 # The same question without Meko (`payee_sentinel.tokens`): no signals and no trace, only each system's own records.
 RECORDS_SYSTEM = """You explain one decision of an accounts-payable agent to a reader who is not an engineer, in at \
 most four short sentences. You get the decision and its rule, then the raw records of the company's systems (supplier \
