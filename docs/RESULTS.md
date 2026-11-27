@@ -140,7 +140,9 @@ Pre-registered at 20:59 (`d90fc2b`), amended at 21:00 before any code so that ev
 (seeds 601-693, 240 attacks), all with round 4's best practices. With probability *r* an attack reuses the mule account,
 phone and device of an earlier attack in the chain. Lanes: each company `alone` (Meko inside the company), a shared
 `blacklist` of the accounts, phones and devices analysts confirmed, and a `consortium` (that list plus the attack
-patterns and legitimate look-alikes people approved in any company).
+patterns and legitimate look-alikes people approved in any company). This round compared the values themselves; since
+27 Nov the demo's consortium holds their fingerprints instead (`payee_sentinel/fingerprint.py`). A fingerprint matches
+exactly when the value does, so these figures hold for it.
 
 Attacks stopped early in companies 2 and 3 (160 attacks). *Before the attacker asks* means before the attacker's
 first message asking for new bank details (the email, or the change entered in the portal). *Before the change is

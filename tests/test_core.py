@@ -12,6 +12,7 @@ from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoClient, MekoError
 from payee_sentinel.context.replay import Recorder, Replayer, ReplayMismatch, latest_recording
 from payee_sentinel.evaluate import carry_learning, run, run_chain, run_consortium, summarize
+from payee_sentinel.fingerprint import fingerprint
 from payee_sentinel.scenario import generate, iban_is_valid, infrastructure, reuse_infrastructure
 from payee_sentinel.ledger import SqliteLedger
 from payee_sentinel.scenario import Event, make_iban
@@ -265,17 +266,19 @@ def test_week_three_the_consortium_freezes_before_the_crew_asks():
     assert any("pattern from the Nordwind Logistik GmbH case at Hallberg Components GmbH" in ln for ln in monday)
     known = [w for w in joined.mem.written if w.type == "consortium.known_infrastructure"]
     assert [(w.at, w.agent) for w in known] == [(datetime(2026, 12, 1, 10, 5), "inbox")]   # the mule account
-    assert "LT32 0000" in known[0].detail and "Hallberg Components GmbH" in known[0].detail
+    mule = fingerprint("bank account", CREW["V001"]["iban"])     # the consortium knows it by its fingerprint only
+    assert "LT32 0000" in known[0].detail and mule in known[0].detail and "Hallberg Components GmbH" in known[0].detail
     assert not [w for w in alone.mem.written if w.type.startswith("consortium.")]
     assert joined.asked["V101"]["related"] == "Nordwind Logistik GmbH"   # the case file shared by Hallberg
-    shared = {r["value"]: r["by"] for r in net["rows"]}
-    assert len(shared[CREW["V001"]["iban"]]) == 2 and "dev-2b9d57" in shared   # Weller's case went back in
+    assert joined.asked["V101"]["link"] == "the same bank account"       # matched by fingerprint in that file
+    shared = {r["fingerprint"]: r["by"] for r in net["rows"]}
+    assert len(shared[mule]) == 2 and fingerprint("device", CREW["V101"]["device"]) in shared   # Weller's case too
 
     gone = s.revoke("Hallberg Components GmbH", "Nordwind Logistik GmbH", "test")   # taken back, nothing deleted
-    assert gone == ["+49 152 28817386", "dev-7f3a91"]                 # the account stays: Weller confirmed it too
-    assert CREW["V001"]["iban"] in joined.consortium and not joined.mem.patterns("inbox")
-    rows = {r["value"]: r for r in s.network()["rows"]}
-    assert not rows["dev-7f3a91"]["active"] and rows[CREW["V001"]["iban"]]["active"]
+    assert gone == sorted([fingerprint("phone", CREW["V001"]["phone"]), fingerprint("device", CREW["V001"]["device"])])
+    assert mule in joined.consortium and not joined.mem.patterns("inbox")   # the account stays: Weller confirmed it
+    rows = {r["fingerprint"]: r for r in s.network()["rows"]}
+    assert not rows[fingerprint("device", CREW["V001"]["device"])]["active"] and rows[mule]["active"]
     assert s.network()["patterns"] == [] and len(s.network()["rows"]) == len(net["rows"])
 
 

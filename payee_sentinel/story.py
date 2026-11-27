@@ -8,8 +8,9 @@ The same events reach two teams of agents with the same rules (`agents.py`). In 
 - Week 2: the same crew tries Bergmann Verpackung.
 - Week 3: the crew moves on to Weller Maschinenbau, another company in the same consortium, with a new device, address
   and phone but the same mule account. Weller runs the same agents twice: on its own, and with what Hallberg's analyst
-  confirmed and a person approved (round 5's rule, the same weights). This act always runs on the offline simulator,
-  so a recorded run of weeks 1-2 stays valid.
+  confirmed and a person approved (round 5's rule, the same weights). The consortium holds the attacker's accounts,
+  phones and devices as fingerprints (`fingerprint.py`): Weller recognises the mule account without Hallberg ever
+  sharing it in clear. On the simulator, and on real Meko when a run is recorded with it (`Story.week3_on_meko`).
 
 Each chapter is one step on screen. The analyst is simulated with what a real one could do: call the vendor on the
 number that was on file 60 days earlier. Everything is invented.
@@ -28,6 +29,7 @@ from .agents import (BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAge
 from .context.base import now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
+from .fingerprint import fingerprint, found_in, masked
 from .ledger import Ledger, SqliteLedger
 from .scenario import Event, Vendor, fictional_iban
 
@@ -35,7 +37,8 @@ LANES = {"siloed": "Agents in silos (today)", "learning2": "Agents sharing memor
 KNOWLEDGE = Path(__file__).resolve().parent / "knowledge"
 CASE_TITLE = "Confirmed fraud case:"
 CASE_NAME = re.compile(re.escape(CASE_TITLE) + r"\s*(.+?) \((V\d{3})\)")      # vendor name and id of a case file
-CASE_ACCOUNT = re.compile(r"Bank account in the request: ([A-Z]{2}\d{2}[A-Z0-9]+)")
+CASE_ACCOUNT = re.compile(r"Bank account in the request: (?:([A-Z]{2})\d{2}[A-Z0-9]+|fp-[0-9a-f]+ \(an account in "
+                          r"[^,]+, ([A-Z]{2})\))")       # the account's country, in a company's own or a shared file
 COUNTRIES = {"DE": "Germany", "FR": "France", "IT": "Italy", "LT": "Lithuania", "NG": "Nigeria", "NL": "Netherlands",
              "RU": "Russia"}
 BUYER = "Hallberg Components GmbH"
@@ -198,7 +201,8 @@ CHAPTERS = [
             review_after=True, act=True, vendor="V101"),
     Chapter("network", MON3 + timedelta(days=1, hours=17), "What the consortium shares",
             "Each member gives the consortium only what its analyst confirmed and a person approved, with the decision "
-            "trace behind it, and Weller's confirmed case now goes in for the next member.", kind="network", act=True),
+            "trace behind it: the attacker's accounts, phones and devices go in as fingerprints, never in clear. "
+            "Weller's confirmed case now goes in for the next member.", kind="network", act=True),
 ]
 
 
@@ -277,7 +281,8 @@ class Lane:
         self.requests: dict[str, Event] = {}       # vendor -> its latest bank-change request
         self.asked: dict[str, dict] = {}           # vendor -> the vendor-master agent's question about earlier cases
         self.learning: dict = {}                   # what the auditor's run of Meko's self-learning loop found
-        self.consortium: dict[str, dict] = {}      # week 3: attacker infrastructure other members confirmed
+        self.consortium: dict[str, dict] = {}      # week 3: fingerprint -> attacker infrastructure others confirmed
+        self.in_consortium = False                 # week 3: Weller's consortium team
         self.flagged: set[tuple[str, str]] = set()
         self.shared_patterns: dict[str, str] = {}  # memory id of a pattern another member approved -> its case
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
@@ -337,9 +342,13 @@ class Lane:
 
     def case_question(self, e: Event) -> str:
         iban = e.data["new_iban"]
-        return (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) or the device {e.data['device']} "
-                f"appeared in an earlier confirmed fraud case? Bank-change request for "
-                f"{self.vendors[e.vendor_id].name}.")
+        question = (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) or the device "
+                    f"{e.data['device']} appeared in an earlier confirmed fraud case? Bank-change request for "
+                    f"{self.vendors[e.vendor_id].name}.")
+        if self.in_consortium:              # the case files other members shared hold fingerprints, not values
+            question += (f" Their fingerprints in the consortium: {fingerprint('bank account', iban)}, "
+                         f"{fingerprint('device', e.data['device'])}.")
+        return question
 
     def _claude_reads(self, e: Event) -> list[str]:
         """Claude reads the email: each red flag with its quote, checked against the email's text. Nothing it says
@@ -356,28 +365,33 @@ class Lane:
         return lines or [f"{who} reads it: no red flag it can quote"]
 
     def _check_known(self, e: Event, agent) -> None:
-        """Week 3, round 5's rule: a value in the event that the consortium lists as confirmed attacker infrastructure
-        adds `consortium.known_infrastructure`, once per vendor and value, saying where it came from."""
-        text = " ".join(str(v) for v in e.data.values())
-        for value in sorted(self.consortium):
-            if value in text and (e.vendor_id, value) not in self.flagged:
-                self.flagged.add((e.vendor_id, value))
-                c = self.consortium[value]
-                shown = _iban(value) if c["what"] == "bank account" else value
+        """Week 3, round 5's rule: an account, phone or device in the event whose fingerprint the consortium lists as
+        confirmed attacker infrastructure adds `consortium.known_infrastructure`, once per vendor and value, saying
+        where it came from. The list holds fingerprints only: the agent fingerprints what its own systems logged."""
+        if not self.consortium:
+            return
+        for what, value in found_in(" ".join(str(v) for v in e.data.values())):
+            fp = fingerprint(what, value)
+            if fp in self.consortium and (e.vendor_id, fp) not in self.flagged:
+                self.flagged.add((e.vendor_id, fp))
+                c = self.consortium[fp]
+                shown = _iban(value) if what == "bank account" else value
                 agent.emit(e, "consortium.known_infrastructure",
-                           f"The {c['what']} {shown} was used in the {c['case']} case that {c['company']} confirmed "
-                           f"on {c['confirmed']:%d %b} (shared by the consortium; decision trace {c['trace'][:8]}).")
+                           f"The {what} {shown} has the fingerprint {fp}, which {c['company']} confirmed in the "
+                           f"{c['case']} case on {c['confirmed']:%d %b} (the consortium holds fingerprints, not the "
+                           f"values; decision trace {c['trace'][:8]}).", fingerprint=fp)
 
     @staticmethod
     def _link(case_text: str, iban: str, device: str) -> tuple[int, str] | None:
         """What an earlier case file shares with a request, checked in the case's own text: the same account (3), the
-        same device (2), or a new account in the same country (1). None when it shares none of them."""
-        if iban in case_text:
+        same device (2), or a new account in the same country (1). None when it shares none of them. A file another
+        member shared holds fingerprints, so the request's values are fingerprinted too."""
+        if iban in case_text or fingerprint("bank account", iban) in case_text:
             return 3, "the same bank account"
-        if device in case_text:
+        if device in case_text or fingerprint("device", device) in case_text:
             return 2, "the same device"
         m = CASE_ACCOUNT.search(case_text)
-        if m and m[1][:2] == iban[:2]:
+        if m and (m[1] or m[2]) == iban[:2]:
             return 1, f"a new account in {COUNTRIES.get(iban[:2], iban[:2])} too"
         return None
 
@@ -740,6 +754,7 @@ class Story:
         on_meko = self.week3_on_meko
         joined = Lane("learning2", self.make_store() if on_meko else LocalMeko(), f"{self.run_id}-weller-consortium",
                       vendors=VENDORS2, patterns="weller-patterns" if on_meko else "sentinel-patterns")
+        joined.in_consortium = True
         self.share(self.lanes["learning2"], BUYER, joined)
         joined.consortium = self._consortium_list(joined)
         self.act = {"alone": Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2),
@@ -759,21 +774,25 @@ class Story:
 
     def _share_list(self, source: Lane, company: str, target: Lane) -> None:
         """The infrastructure of every attack `source`'s analyst confirmed goes into the `consortium` datapack of
-        `target`'s store (one datapack shared by the members; here, simulated in one place)."""
+        `target`'s store (one datapack shared by the members; here, simulated in one place), as fingerprints: the
+        account, phone and device themselves stay with the company that confirmed them."""
         store, conv = target.store, target.mem.conversation("auditor")
         dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
         for vid, at in source.confirmed.items():
             case, info = source.vendors[vid].name, self.infrastructure(source, vid)
             for what, value in info["values"]:
-                store.memory_add(dp, conv, "auditor", f"Confirmed attacker {what} shared by {company}: {value}, used "
-                                 f"in the {case} case confirmed on {at:%d %b %Y}; decision trace {info['trace']}.",
-                                 dict(kind="infrastructure", what=what, value=value, company=company, case=case,
+                fp = fingerprint(what, value)
+                store.memory_add(dp, conv, "auditor", f"Confirmed attacker {what} shared by {company} as a "
+                                 f"fingerprint: {fp}, used in the {case} case confirmed on {at:%d %b %Y}; decision "
+                                 f"trace {info['trace']}.",
+                                 dict(kind="infrastructure", what=what, fingerprint=fp, company=company, case=case,
                                       confirmed=at.isoformat(), trace=info["trace"]))
 
     def share(self, source: Lane, company: str, target: Lane) -> None:
         """What one member gives the consortium, and only that: the infrastructure of each attack its analyst
-        confirmed, the attack patterns a person approved (into the receiving company's collective memory) and the
-        confirmed case files (into its knowledge base). Raw signals and vendor data stay at home."""
+        confirmed, as fingerprints; the attack patterns a person approved (into the receiving company's collective
+        memory); and the confirmed case files (into its knowledge base), where every account, phone, device and email
+        address is a fingerprint too. Raw signals and vendor data stay at home."""
         self._share_list(source, company, target)
         store, mem = target.store, target.mem
         conv = mem.conversation("auditor")
@@ -790,7 +809,8 @@ class Story:
                 target.shared_patterns[ids[0]] = f"from the {case} case at {company}"
             if vid in source.requests:
                 key = store.knowledge_upload(mem.patterns_dp, f"consortium-case-{vid}.md",
-                                             self._case_file(source, vid).encode("utf-8"), conversation_id=conv)
+                                             self._case_file(source, vid, shared=True).encode("utf-8"),
+                                             conversation_id=conv)
                 store.knowledge_ready(mem.patterns_dp, key, conv)
 
     @staticmethod
@@ -804,21 +824,26 @@ class Story:
         return ([m for m in found if m.get("kind") == "infrastructure"],
                 {(m["company"], m["case"]) for m in found if m.get("kind") == "revocation"})
 
+    @staticmethod
+    def _print_of(entry: dict) -> str:
+        """An entry's fingerprint (a run recorded before fingerprints holds the value: it is fingerprinted here)."""
+        return entry.get("fingerprint") or fingerprint(entry["what"], entry["value"])
+
     def _consortium_list(self, lane: Lane) -> dict[str, dict]:
-        """The shared list as Weller's agents read it from Meko: value -> where it came from (first confirmation that
-        its member has not taken back)."""
+        """The shared list as Weller's agents read it from Meko: fingerprint -> where it came from (first
+        confirmation that its member has not taken back)."""
         entries, revoked = self._consortium_hits(lane) if self._net is None else self._net
         revoked = revoked | self._replay_revoked
         out: dict[str, dict] = {}
         for m in sorted(entries, key=lambda m: m["confirmed"]):
             if (m["company"], m["case"]) not in revoked:
-                out.setdefault(m["value"], dict(m, confirmed=datetime.fromisoformat(m["confirmed"])))
+                out.setdefault(self._print_of(m), dict(m, confirmed=datetime.fromisoformat(m["confirmed"])))
         return out
 
     def revoke(self, company: str, case: str, reason: str) -> list[str]:
         """A member takes back everything it shared about one case. Nothing is deleted: a revocation record goes into
         the consortium datapack (the audit trail stays), the shared list is read again without the case, and the
-        pattern from that case stops counting in the members' checks. Returns the values that left the list."""
+        pattern from that case stops counting in the members' checks. Returns the fingerprints that left the list."""
         lane = self.act["consortium"]
         at = next(ch.when for ch in CHAPTERS if ch.key == "network")
         if isinstance(lane.store, Replayer):      # a replay holds no more calls: apply it to what Meko returned
@@ -842,7 +867,8 @@ class Story:
         entries, revoked = self._consortium_hits(lane) if self._net is None else self._net
         revoked = revoked | self._replay_revoked
         for m in sorted(entries, key=lambda m: (m["confirmed"], m["what"])):
-            row = rows.setdefault(m["value"], dict(what=m["what"], value=m["value"], by=[], active=False))
+            fp = self._print_of(m)
+            row = rows.setdefault(fp, dict(what=m["what"], fingerprint=fp, by=[], active=False))
             gone = (m["company"], m["case"]) in revoked
             row["by"].append(f"{m['company']} ({m['case']} case, {datetime.fromisoformat(m['confirmed']):%d %b}, "
                              f"trace {m['trace'][:8]})" + (", taken back" if gone else ""))
@@ -972,23 +998,33 @@ class Story:
         return lines
 
     @staticmethod
-    def _case_file(lane: Lane, vendor_id: str) -> str:
-        """The confirmed case as one knowledge-base section, written from what the company's own systems logged."""
+    def _case_file(lane: Lane, vendor_id: str, shared: bool = False) -> str:
+        """The confirmed case as one knowledge-base section, written from what the company's own systems logged. The
+        copy `shared` with the consortium shows every account, phone, device and email address as its fingerprint."""
         v, req = lane.vendors[vendor_id], lane.requests[vendor_id]
         stop = next((d for d in lane.log if d["vendor_id"] == vendor_id and d["outcome"] != "allow"), None)
         sigs = sorted(stop["signals"] if stop else [], key=lambda s: s.at)
         iban, device, country = req.data["new_iban"], req.data["device"], req.data["country"]
-        return "\n".join([
+        where = COUNTRIES.get(iban[:2], iban[:2])
+        seen = "; ".join(f"{s.at:%a %d %b %H:%M} {s.type} ({s.detail.rstrip('.')})" for s in sigs)
+        lines = [
             f"# {CASE_TITLE} {v.name} ({vendor_id}), {req.ts:%B %Y}",
             f"Vendor-account takeover confirmed by the analyst on {lane.confirmed[vendor_id]:%A %d %B %H:%M}, by "
             f"calling the vendor on the phone number on file 60 days earlier: the vendor never asked to change its bank "
             f"details. [run {lane.mem.run_id}]",
-            f"- Bank account in the request: {iban} ({COUNTRIES.get(iban[:2], iban[:2])}), account holder given as "
-            f"{req.data['holder']}, entered through the {req.data['via']}",
-            f"- Device of the portal session: {device}, from {COUNTRIES.get(country, country)}",
-            "- What the agents saw, in order: " + "; ".join(f"{s.at:%a %d %b %H:%M} {s.type} ({s.detail.rstrip('.')})"
-                                                            for s in sigs),
-            f"- Signal types: [{', '.join(sorted(observable(s.type for s in sigs)))}]", ""])
+            f"- Bank account in the request: "
+            + (f"{fingerprint('bank account', iban)} (an account in {where}, {iban[:2]})" if shared else
+               f"{iban} ({where})")
+            + f", account holder given as {req.data['holder']}, entered through the {req.data['via']}",
+            f"- Device of the portal session: {fingerprint('device', device) if shared else device}, from "
+            f"{COUNTRIES.get(country, country)}",
+            "- What the agents saw, in order: " + (masked(seen) if shared else seen),
+            f"- Signal types: [{', '.join(sorted(observable(s.type for s in sigs)))}]"]
+        if shared:
+            lines.append("- Shared by the consortium: accounts, phones, devices and email addresses appear as their "
+                         "fingerprints (HMAC-SHA256 with the members' key); a member recognises one by fingerprinting "
+                         "what its own systems logged.")
+        return "\n".join(lines + [""])
 
     def summary(self) -> dict[str, dict]:
         out = {}

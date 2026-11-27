@@ -193,10 +193,12 @@ with story_tab:
             st.caption(":material/hub: Weller's consortium team runs in the same Meko as Hallberg's: its own "
                        "memories (by run), its own patterns and case files, and the `consortium` datapack they share. "
                        "Weller on its own, the comparison, runs on the offline simulator. Only what Hallberg's analyst "
-                       "confirmed and a person approved is shared." if story.week3_on_meko else
+                       "confirmed and a person approved is shared, and the attacker's accounts, phones and devices only "
+                       "as fingerprints." if story.week3_on_meko else
                        ":material/hub: Week 3 runs on the offline simulator of Meko in this mode: both companies and "
                        "their consortium are simulated in one place. Only what Hallberg's analyst confirmed and a "
-                       "person approved is shared.")
+                       "person approved is shared, and the attacker's accounts, phones and devices only as "
+                       "fingerprints.")
         if ch.kind in ("events", "payments"):
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
@@ -267,8 +269,8 @@ with story_tab:
                 st.markdown("- Attack patterns a person approved, in every member's collective memory: "
                             + ("; ".join(f"the pattern {p}" for p in net["patterns"]) or
                                "none in use"))
-                st.markdown("- Confirmed case files, in every member's knowledge base: the account, the device and "
-                            "the order of the attacker's steps")
+                st.markdown("- Confirmed case files, in every member's knowledge base: the order of the attacker's "
+                            "steps, with the account, the device and the phone as fingerprints")
             with right:
                 st.markdown("**Measured over 160 attacks in the next companies (round 5):** attacks stopped before "
                             "the attacker asks for new bank details")
@@ -280,14 +282,17 @@ with story_tab:
                            "attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in the consortium. Frictions "
                            "per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. Details in docs/RESULTS.md.")
             st.markdown("**The consortium's datapack after week 3**")
-            st.dataframe([{"what": r["what"],
-                           "value": spaced(r["value"]) if r["what"] == "bank account" else r["value"],
+            st.dataframe([{"what": r["what"], "fingerprint": r["fingerprint"],
                            "in use": "yes" if r["active"] else "no",
                            "confirmed by": "; ".join(r["by"])} for r in net["rows"]], hide_index=True,
                          column_config={"confirmed by": st.column_config.TextColumn(width="large")},
-                         alt="Attacker infrastructure the member companies confirmed")
+                         alt="Fingerprints of the attacker infrastructure the member companies confirmed")
             st.caption("Only what an analyst confirmed and a person approved goes in, each entry with the decision "
-                       "trace it came from. Raw signals, vendor data and payments stay inside each company.")
+                       "trace it came from, and never an account, phone or device in clear: a fingerprint is "
+                       "HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. Weller's agents "
+                       "fingerprint what their own systems log and look it up here: the account in Brenner's request "
+                       "matched the one from Hallberg's Nordwind case. Raw signals, vendor data and payments stay "
+                       "inside each company.")
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
                 with st.form("revoke"):
@@ -297,7 +302,7 @@ with story_tab:
                     if st.form_submit_button("Take it back", icon=":material/undo:"):
                         gone = story.revoke(pick[0], pick[1], "the member's analyst found the confirmation was wrong")
                         st.session_state.revoked_note = (f"{pick[0]} took back the {pick[1]} case: "
-                                                         f"{len(gone)} values left the shared list.")
+                                                         f"{len(gone)} fingerprints left the shared list.")
                         st.rerun()
             if st.session_state.get("revoked_note"):
                 where = ("In this replay it applies to what Meko returned; live, it is a record of its own in the "

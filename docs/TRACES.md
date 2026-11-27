@@ -129,7 +129,7 @@ On Tuesday 16:07 the vendor-master agent asked Meko (`context_search` in `sentin
 1. The decision above matched the attack pattern from the Nordwind Logistik GmbH case at Hallberg Components GmbH. Weller's agents read it from their collective memory in Meko.
 2. At Hallberg, the auditor agent wrote that pattern after the analyst confirmed the Nordwind case (Tuesday 17 November 17:30), and a person promoted it. Only then could it be shared.
 3. Hallberg's own stop on Nordwind is decision trace `57df515d` (walkthrough 3): bank change blocked, Tuesday 17 November 16:40, risk 19.
-4. On Tuesday, Weller's inbox agent found the account in the bank-change email on the consortium's list: the bank account LT32 0000 0815 9083 0166 was used in the Nordwind Logistik GmbH case that Hallberg Components GmbH confirmed on 17 Nov (shared by the consortium; decision trace 57df515d).
-5. Weller's vendor-master agent then asked Meko about the request (`context_search`) and found the Nordwind Logistik GmbH case file (the same bank account; Meko rates the match high).
+4. On Tuesday, Weller's inbox agent fingerprinted the account in the bank-change email and found the fingerprint on the consortium's list: the bank account LT32 0000 0815 9083 0166 has the fingerprint fp-ee6917c6e525c3c8, which Hallberg Components GmbH confirmed in the Nordwind Logistik GmbH case on 17 Nov (the consortium holds fingerprints, not the values; decision trace 57df515d).
+5. Weller's vendor-master agent then asked Meko about the request (`context_search`) and found the Nordwind Logistik GmbH case file (the same bank account; Meko rates the match mid).
 
 Week 3 runs on the offline simulator of Meko, in every mode. Hallberg's side of the chain comes from the same run as walkthroughs 1-5.

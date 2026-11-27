@@ -59,10 +59,13 @@ mule account of the Nordwind case. Weller runs the same agents twice, on its own
 confirmed and a person approved (round 5's rule, the same weights). On its own it stops the attack at Tuesday's
 callback, after the request; in the consortium, Hallberg's approved pattern freezes the vendor on Monday afternoon, 21
 hours before the attacker asks for new bank details, and on Tuesday the mule account comes up with the trace of
-Hallberg's decision. Week 3 runs on the same engine as weeks 1-2 when it is live or recorded: Weller's consortium
-team works in the same Meko as Hallberg's, in its own run, with its own patterns datapack and the shared
-`consortium` one (Weller on its own, the comparison, stays on the simulator). The run recorded on 9 Nov holds weeks
-1-2 only, so in today's replay week 3 still runs on the offline simulator.
+Hallberg's decision. The consortium holds only fingerprints of the attacker's accounts, phones and devices
+(HMAC-SHA256 with a key the members keep out of Meko, `payee_sentinel/fingerprint.py`): Weller fingerprints the account
+in its own request and finds it on the list, and the account itself never leaves Hallberg. Week 3 runs on the same
+engine as weeks 1-2 when it is live or recorded: Weller's consortium team works in the same Meko as Hallberg's, in its
+own run, with its own patterns datapack and the shared `consortium` one (Weller on its own, the comparison, stays on
+the simulator). The run recorded on 9 Nov holds weeks 1-2 only, so in today's replay week 3 still runs on the offline
+simulator.
 
 Three engines answer the agents, and the sidebar switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
@@ -95,8 +98,9 @@ the missing context after a confirmed case, and Meko replays the weak question t
 context: the ledger (vendor master with its history, bank-change requests, payments) is a Postgres database in a Meko
 datapack, every record linked to the decision trace behind it, with a SQLite copy where that database cannot be
 reached (`payee_sentinel/ledger.py`). Sharing between companies (week 3, simulated in one place): a `consortium`
-datapack with the accounts, phones and devices each member's analyst confirmed, every entry with the decision trace
-behind it, while approved patterns and case files go into each member's collective memory and knowledge base; a
+datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with
+the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone,
+device and email address) go into each member's collective memory and knowledge base; a
 member can take a case back with a revocation record, and nothing is deleted. Token tracking: with an Anthropic key,
 the tokens of every Claude call go to Meko against the agent's conversation (`track_token_usage`), except in a replay,
 which holds only the recorded calls.
@@ -169,4 +173,8 @@ python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
   email completes the match with Hallberg's approved pattern (6 of its 10 signal types); without it, the consortium
   would freeze the vendor on Tuesday, at the attacker's own email. Over 160 attacks, round 5 measured 41-61 stopped
   before the attacker asks in the consortium, against 27 for a company on its own.
+- The consortium's fingerprints keep accounts, phones and devices from Meko and from anyone without the members' key.
+  The demo's key is invented and public, so its fingerprints prove the mechanism, not secrecy; a real consortium sets
+  its own key (`CONSORTIUM_KEY`) and keeps it out of Meko. A member holding the key could still test a guess, such as
+  a phone number, against a fingerprint.
 - Built with Claude Code, which wrote most of the code; the author directed the work and made the product decisions.

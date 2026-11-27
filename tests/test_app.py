@@ -50,7 +50,8 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     _button(at, "Take it back").click()                  # a member takes a case back
     at.run()
     assert not at.exception
-    assert any("took back the Nordwind Logistik GmbH case: 2 values left the shared list" in i.value for i in at.info)
+    assert any("took back the Nordwind Logistik GmbH case: 2 fingerprints left the shared list" in i.value
+               for i in at.info)
 
 
 def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
@@ -85,6 +86,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
             assert sorted(m.value for m in at.metric if m.label == "Sent to the attackers") == ["€0", "€85,250"]
     assert at.subheader[0].value == "What the consortium shares"
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
+    table = next(d.value for d in at.dataframe if "fingerprint" in d.value.columns)   # fingerprints, not values
+    assert "value" not in table.columns and table["fingerprint"].str.startswith("fp-").all()
 
 
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):

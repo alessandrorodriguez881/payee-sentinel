@@ -130,7 +130,8 @@ def week_three(story: Story, n: int) -> list[str]:
             f"({hallberg.confirmed['V001']:%A %d %B %H:%M}), and a person promoted it. Only then could it be shared.",
             f"3. Hallberg's own stop on Nordwind is decision trace `{str(stop['trace_id'])[:8]}` (walkthrough 3): "
             f"{stop['what']}, {stop['at']:%A %d %B %H:%M}, risk {stop['risk']}.",
-            "4. On Tuesday, Weller's inbox agent found the account in the bank-change email on the consortium's list: "
+            "4. On Tuesday, Weller's inbox agent fingerprinted the account in the bank-change email and found the "
+            "fingerprint on the consortium's list: "
             + (known[0].detail[0].lower() + known[0].detail[1:] if known else "no match."),
             f"5. Weller's vendor-master agent then asked Meko about the request (`context_search`) and found "
             + (f"the {asked['related']} case file ({asked['link']}; Meko rates the match {asked.get('quality')})."
