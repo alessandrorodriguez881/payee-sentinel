@@ -422,3 +422,13 @@ def test_the_model_drafts_a_warning_to_the_real_supplier_never_with_contact_deta
              and c.summary.startswith("Warning to")]
     assert saved and "5550" not in saved[0] and "nordwind-pay" not in saved[0]
     assert not next(out for ch, out in without.done if ch.key == "audit")["learning2"].warning   # no model, none
+
+
+def test_contact_details_are_found_but_dates_times_and_amounts_are_not():
+    from payee_sentinel.reader import contact_details
+    for text in ["Call +49 30 1234 5678.", "Write to ap@nordwind-pay.example.", "Visit nordwind-pay.example now.",
+                 "Pay DE89 3704 0044 0532 0130 00."]:
+        assert contact_details(text), text
+    for text in ["On 2026-11-30 13:20 we froze it.", "Six failed logins, risk 0.92.", "We paid EUR 48,300 on Thursday.",
+                 "Nordwind Logistik GmbH. Please check your mailbox and your portal account."]:
+        assert not contact_details(text), text

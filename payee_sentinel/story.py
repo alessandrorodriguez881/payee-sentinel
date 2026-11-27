@@ -750,7 +750,7 @@ class Story:
         d = next((x for x in lane.log if x["vendor_id"] == vendor_id and x["outcome"] != "allow"), None)
         if d is None:
             return [], ""
-        from .reader import CONTACT, WARN_SYSTEM
+        from .reader import WARN_SYSTEM, contact_details
         v = lane.vendors[vendor_id]
         writes = lane.reader.store is not None
         conv = lane.mem.conversation("auditor") if writes else None
@@ -759,11 +759,12 @@ class Story:
                                         system=WARN_SYSTEM, job="supplier warning")
         lines, leaked = [], 0
         for s in res.items:
-            if CONTACT.search(s["text"]):
+            if contact_details(s["text"]):
                 leaked += 1
             else:
                 lines.append(s["text"])
-        to = f"{v.email} and {v.phone}, the contact on file before Monday's change"
+        changed = min((s.at for s in d["signals"] if s.type.startswith("contact.")), default=None)
+        to = f"{v.email} and {v.phone}, the contact on file before " +             (f"{changed:%A}'s change" if changed else "the change")
         if lines and writes:
             lane.store.memory_add(lane.mem.audit_dp, conv, "auditor",
                                   f"Warning to {v.name}, checked against the decision's trace, to send to {to}; "

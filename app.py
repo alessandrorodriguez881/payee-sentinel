@@ -261,7 +261,8 @@ with story_tab:
                 if outcomes["learning2"].warning:
                     with st.container(border=True):
                         st.markdown(f"**{story.reader.label} drafts a warning to the real supplier**")
-                        st.caption(f":material/mail: To {outcomes['learning2'].warn_to}")
+                        if outcomes["learning2"].warn_to:
+                            st.caption(f":material/mail: To {outcomes['learning2'].warn_to}")
                         for line in outcomes["learning2"].warning:
                             st.markdown(f"- {line}")
                         st.caption("The supplier may not know its account is in a thief's hands. A bank cannot "

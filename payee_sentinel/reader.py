@@ -94,8 +94,21 @@ its mailbox and its portal account. Write no email address, phone number or bank
 supplier's contact on file from before the change, and that is set outside your text. With each sentence, list the \
 memory ids of the signals it relies on. Add no number, name or fact that is not in the facts given."""
 
-# Contact details in a warning: an email address, or a run of digits as long as a phone number or a bank account.
-CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.]+|\+?\d[\d\s/().-]{6,}\d|\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}")
+# Contact details in a warning: an email address, a web domain, a bank account, or a run of digits as long as a
+# phone number (nine or more). Dates and times are taken out first, so "2026-11-30 13:20" is not a phone number.
+CONTACT = re.compile(r"[\w.+-]+@[\w-]+\.[\w.-]+|\b[\w-]+(?:\.[\w-]+)*\.[a-z]{2,}\b|\b[A-Z]{2}\d{2}(?:\s?[A-Z0-9]{4}){2,}"
+                     r"|\+?\d[\d\s/().-]{6,}\d")
+DATE_TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b|\b\d{1,2}:\d{2}\b")
+
+
+def contact_details(text: str) -> list[str]:
+    """The contact details a sentence holds: what a warning to a supplier must never carry."""
+    found = []
+    for m in CONTACT.findall(DATE_TIME.sub(" ", text)):
+        letters = any(c.isalpha() for c in m)
+        if letters or sum(c.isdigit() for c in m) >= 9:
+            found.append(m.strip())
+    return found
 
 # The same question without Meko (`payee_sentinel.tokens`): no signals and no trace, only each system's own records.
 RECORDS_SYSTEM = """You explain one decision of an accounts-payable agent to a reader who is not an engineer, in at \
