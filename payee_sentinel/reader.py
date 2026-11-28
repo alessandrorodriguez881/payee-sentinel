@@ -102,9 +102,13 @@ DATE_TIME = re.compile(r"\b\d{4}-\d{2}-\d{2}(?:[T ]\d{2}:\d{2}(?::\d{2})?)?\b|\b
 
 
 def contact_details(text: str) -> list[str]:
-    """The contact details a sentence holds: what a warning to a supplier must never carry."""
+    """The contact details a sentence holds: what a warning to a supplier must never carry. A signal's name, such as
+    `email.urgency`, looks like a web domain and is not one."""
+    from .agents import WEIGHTS
     found = []
     for m in CONTACT.findall(DATE_TIME.sub(" ", text)):
+        if m.strip().rstrip(".") in WEIGHTS:
+            continue
         letters = any(c.isalpha() for c in m)
         if letters or sum(c.isdigit() for c in m) >= 9:
             found.append(m.strip())
