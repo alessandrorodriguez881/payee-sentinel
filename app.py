@@ -266,16 +266,18 @@ with story_tab:
                         for line in outcomes["learning2"].warning:
                             st.markdown(f"- {line}")
                         st.caption("The supplier may not know its account is in a thief's hands. A bank cannot "
-                                   "warn it; the company that pays can. The address comes from the vendor master, "
-                                   "never from the model, and a sentence with any email, phone or bank account is "
-                                   "dropped. A person sends it.")
+                                   "warn it; the company that pays can. The address comes from the vendor master's "
+                                   "history (the contact on file 60 days earlier, since the thief changed it), never "
+                                   "from the model, and a sentence with any email, phone or bank account is dropped. "
+                                   "A person sends it.")
         elif ch.kind == "network":
             net = story.network()
             left, right = st.columns(2, gap="large")
             with left:
                 st.markdown(f"**{BUYER2}: the same attack, twice**")
                 st.markdown(f"- On its own: {stopped(net['alone'], net['asked'], 'stopped')} for new bank details")
-                st.markdown(f"- In the consortium: {stopped(net['consortium'], net['asked'], 'frozen')} for new bank "
+                verb = "frozen" if net["consortium_froze"] else "stopped"   # stopped: no pattern was promoted
+                st.markdown(f"- In the consortium: {stopped(net['consortium'], net['asked'], verb)} for new bank "
                             f"details")
                 st.markdown("- Attack patterns a person approved, in every member's collective memory: "
                             + ("; ".join(f"the pattern {p}" for p in net["patterns"]) or
@@ -302,8 +304,9 @@ with story_tab:
                        "trace it came from, and never an account, phone or device in clear: a fingerprint is "
                        "HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. Weller's agents "
                        "fingerprint what their own systems log and look it up here: the account in Brenner's request "
-                       "matched the one from Hallberg's Nordwind case. Raw signals, vendor data and payments stay "
-                       "inside each company.")
+                       "matched the one from Hallberg's Nordwind case. The signal memories, payments and vendor records "
+                       "stay inside each company; a shared case file names the case and summarises its signals, with "
+                       "fingerprints in place of every account, phone, device and email address.")
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
                 with st.form("revoke"):

@@ -383,6 +383,16 @@ def test_meko_client_refuses_a_missing_key(monkeypatch):
         MekoClient("")
 
 
+def test_without_a_promotion_week_three_reports_a_stop_not_a_freeze():
+    """Night review, 28-nov: in the simulator a judge may skip Promote. Weller's consortium team then stops the attack
+    at the callback, after the ask, and the network chapter must not call that a freeze."""
+    s = Story(LocalMeko)
+    while s.next_chapter:
+        s.advance()                                                  # nobody promotes the pattern
+    net = s.network()
+    assert not net["consortium_froze"] and net["consortium"] > net["asked"]
+
+
 def test_week_three_runs_on_the_same_meko_when_recorded_and_replays_exactly(tmp_path):
     """B1: while recording (here on the simulator), Weller's consortium team uses the same store as Hallberg's, with
     its own patterns datapack and the shared one; the replay goes through week 3 call by call and ends the same way."""

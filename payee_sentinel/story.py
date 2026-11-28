@@ -29,7 +29,7 @@ from .agents import (BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAge
 from .context.base import now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
-from .fingerprint import fingerprint, found_in, masked
+from .fingerprint import IBAN, PHONE, fingerprint, found_in, masked
 from .ledger import Ledger, SqliteLedger
 from .scenario import Event, Vendor, fictional_iban
 
@@ -755,16 +755,27 @@ class Story:
         writes = lane.reader.store is not None
         conv = lane.mem.conversation("auditor") if writes else None
         ids = {s.memory_id for s in d["signals"] if s.memory_id}
-        res = lane.reader.explain_facts(lane.reader.facts(d, v.name), ids, f"{v.name}: warning to the supplier", conv,
+        facts = lane.reader.facts(d, v.name)
+        res = lane.reader.explain_facts(facts, ids, f"{v.name}: warning to the supplier", conv,
                                         system=WARN_SYSTEM, job="supplier warning")
+        # the digits of every phone and account in the trace: a sentence with six or more of them in a row ("a number
+        # ending 28817386") carries part of the thief's details even when no full number is written
+        known = [re.sub(r"\D", "", m[0]) for rx in (PHONE, IBAN) for m in rx.finditer(facts)]
         lines, leaked = [], 0
         for s in res.items:
-            if contact_details(s["text"]):
+            runs = re.findall(r"\d{6,}", re.sub(r"(?<=\d)[  ./-](?=\d)", "", s["text"]))
+            if contact_details(s["text"]) or any(r in k for r in runs for k in known):
                 leaked += 1
             else:
                 lines.append(s["text"])
         changed = min((s.at for s in d["signals"] if s.type.startswith("contact.")), default=None)
-        to = f"{v.email} and {v.phone}, the contact on file before " +             (f"{changed:%A}'s change" if changed else "the change")
+        email, phone = v.email, v.phone
+        if lane.ledger:                  # the vendor master's history, read as the analyst reads it: 60 days back
+            then = d["at"] - timedelta(days=60)     # since Monday the vendor master itself holds the thief's contact
+            email = lane.ledger.value_as_of(vendor_id, "email", then) or email
+            phone = lane.ledger.value_as_of(vendor_id, "phone", then) or phone
+        to = f"{email} and {phone}, the contact on file before " + (f"{changed:%A}'s change" if changed else "the change")
+        drafted = bool(lines)                       # an address only for a warning the model actually wrote
         if lines and writes:
             lane.store.memory_add(lane.mem.audit_dp, conv, "auditor",
                                   f"Warning to {v.name}, checked against the decision's trace, to send to {to}; "
@@ -776,7 +787,7 @@ class Story:
                          "it held contact details)")
         if res.note:
             lines.append(f"{lane.reader.label}: {res.note}")
-        return lines, (to if lines else "")
+        return lines, (to if drafted else "")
 
     @property
     def week3_on_meko(self) -> bool:
@@ -835,7 +846,8 @@ class Story:
         """What one member gives the consortium, and only that: the infrastructure of each attack its analyst
         confirmed, as fingerprints; the attack patterns a person approved (into the receiving company's collective
         memory); and the confirmed case files (into its knowledge base), where every account, phone, device and email
-        address is a fingerprint too. Raw signals and vendor data stay at home."""
+        address is a fingerprint too. The signal memories, payments and vendor records stay at home; a case file
+        names the case and summarises its signals."""
         self._share_list(source, company, target)
         store, mem = target.store, target.mem
         conv = mem.conversation("auditor")
@@ -920,7 +932,8 @@ class Story:
         ask = min(e.ts for ch in CHAPTERS if ch.key == "tue3" for e in ch.events)
         return dict(rows=list(rows.values()), asked=ask, cases=cases, revoked=sorted(revoked),
                     patterns=[src for mid, src in lane.shared_patterns.items() if mid not in lane.mem.revoked],
-                    alone=self.act["alone"].first_action.get("V101"), consortium=lane.first_action.get("V101"))
+                    alone=self.act["alone"].first_action.get("V101"), consortium=lane.first_action.get("V101"),
+                    consortium_froze="frozen" in lane.decisions.get("V101", {}).get("what", ""))
 
     def promote(self, vendor_id: str) -> bool:
         """A person approves the pattern: it becomes collective memory for every agent (Meko's promotion)."""

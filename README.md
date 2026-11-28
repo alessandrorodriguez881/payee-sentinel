@@ -9,7 +9,7 @@ Payee Sentinel: accounts-payable agents that share what they see through [Meko](
 supplier-account takeover is stopped before the money leaves. Built for ContextCon: Remember Everything (theme 03,
 "Remember the Attacker").
 
-**Where it sits:** on the side of the company that pays, not the bank. A bank sees a payment once it has left; Payee Sentinel watches the supplier's account, the inbox and the vendor master, and stops a bank-detail change before the payment run releases the money. It also warns the real supplier, who may not know a thief is in its account: the model drafts the warning, and it goes to the contact on file from before the takeover, never to the new one.
+**Where it sits:** on the side of the company that pays, not the bank. A bank sees a payment once it has left; Payee Sentinel watches the supplier's account, the inbox and the vendor master, and stops a bank-detail change before the payment run releases the money. With a model key it can also warn the real supplier, who may not know a thief is in its account: the model drafts the warning, code addresses it to the contact on file from before the takeover, never to the new one, and a person sends it.
 
 **Live demo:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. **Or run it locally:**
 `pip install -r requirements.txt`, then `streamlit run app.py`. Both open on a replay of a run recorded on real Meko.
@@ -85,7 +85,8 @@ words behind every red flag, and explains the auditor's decision in plain words.
 whose reason adds an account, amount or date the email does not give, and sentences citing a memory or a number the
 trace does not hold, are dropped in code: a missing detail is rejected, never supplied. The model's flags carry no
 weight, so the decisions stay those of the measured rules (`payee_sentinel/reader.py`). Without a key nothing changes.
-A run recorded with a key keeps the model's answers next to Meko's, so the public replay shows them with no key.
+A run recorded with a key keeps the model's answers next to Meko's, so the public replay shows them with no key; the
+recording of 9 Nov was made without one, so the public demo shows no model answers yet.
 `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko; it
 needs the Anthropic key.
 
@@ -155,8 +156,9 @@ python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
 
 ## Honest notes
 - All data is invented. E-mail addresses and company domains use names reserved for examples (RFC 2606: `.example`,
-  `.test`), which no real mailbox or company can have; the recorded Meko run had its invented addresses moved to them
-  on 17 Nov 2026, and nothing else in it changed. The story's phone numbers come from the list the Bundesnetzagentur
+  `.test`), which no real mailbox or company can have. On 17 Nov 2026 the recorded Meko run had its invented addresses
+  moved to them, and the attackers' phone numbers and IBANs moved to the kinds described next (the recording's own
+  note says so); nothing else in it changed. The story's phone numbers come from the list the Bundesnetzagentur
   keeps free for films and books, its Drama Numbers
   (<https://www.bundesnetzagentur.de/DE/Fachthemen/Telekommunikation/Nummerierung/DramaNumbers/artikel.html>), so the
   three foreign suppliers show a German office number. Its IBANs keep valid check digits around a bank code that no

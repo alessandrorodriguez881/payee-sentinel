@@ -418,10 +418,42 @@ def test_the_model_drafts_a_warning_to_the_real_supplier_never_with_contact_deta
     assert "2 sentences dropped" in audit.warning[2]
     v = VENDORS["V001"]
     assert audit.warn_to.startswith(f"{v.email} and {v.phone}")       # the contact from before the change
+    # since Monday the vendor master holds the thief's contact, so the address is read from its history
+    master = {r["vendor_id"]: r for r in with_model.ledger.table("vendors")}
+    assert master["V001"]["email"] != v.email and master["V001"]["phone"] != v.phone
     saved = [c.summary for c in with_model.lanes["learning2"].store.calls if c.tool == "memory_add"
              and c.summary.startswith("Warning to")]
     assert saved and "5550" not in saved[0] and "nordwind-pay" not in saved[0]
     assert not next(out for ch, out in without.done if ch.key == "audit")["learning2"].warning   # no model, none
+
+
+def test_a_warning_never_carries_part_of_the_thiefs_number():
+    """Night review, 28-nov: «a number ending 28817386» holds no full phone number, yet it is part of the thief's,
+    which the trace holds: the sentence is dropped."""
+    def handler(request):
+        if "warning from a company's accounts-payable team" in json.loads(request.content)["messages"][0]["content"]:
+            return _reply({"sentences": [
+                dict(text="Our agents saw logins to your portal account from a new device.", memory_ids=[]),
+                dict(text="Your phone on file was changed to a number ending 28817386.", memory_ids=[])]})
+        return _groq_jobs(request)
+
+    audit = next(out for ch, out in _with_claude(Story(LocalMeko, reader=_groq(handler))).done
+                 if ch.key == "audit")["learning2"]
+    assert audit.warning[0] == "Our agents saw logins to your portal account from a new device."
+    assert not any("28817386" in line for line in audit.warning) and "1 sentence dropped" in audit.warning[1]
+
+
+def test_no_warning_written_means_no_address_shown():
+    """Night review, 28-nov: when the model writes no warning (here Groq fails), the box keeps the note and shows
+    no address, since there is nothing to send."""
+    def handler(request):
+        if "warning from a company's accounts-payable team" in json.loads(request.content)["messages"][0]["content"]:
+            return httpx.Response(500, json={"error": {"message": "down"}})
+        return _groq_jobs(request)
+
+    audit = next(out for ch, out in _with_claude(Story(LocalMeko, reader=_groq(handler))).done
+                 if ch.key == "audit")["learning2"]
+    assert audit.warning == ["gpt-oss on Groq: Groq returned an error (500)"] and audit.warn_to == ""
 
 
 def test_contact_details_are_found_but_dates_times_and_amounts_are_not():

@@ -136,8 +136,10 @@ def week_three(story: Story, n: int) -> list[str]:
             f"5. Weller's vendor-master agent then asked Meko about the request (`context_search`) and found "
             + (f"the {asked['related']} case file ({asked['link']}; Meko rates the match {asked.get('quality')})."
                if asked.get("related") else "no related case file."), "",
-            "Week 3 runs on the offline simulator of Meko, in every mode. Hallberg's side of the chain comes from the "
-            "same run as walkthroughs 1-5.", ""]
+            ("Week 3 ran on the same Meko as weeks 1-2 here." if story.week3_on_meko else
+             "Week 3 ran on the offline simulator here: the recording holds weeks 1-2 only (a run recorded with week 3 "
+             "replays it on the same Meko).") + " Hallberg's side of the chain comes from the same run as "
+            "walkthroughs 1-5.", ""]
     return out
 
 
