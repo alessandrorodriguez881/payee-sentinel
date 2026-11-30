@@ -133,10 +133,10 @@ story_tab, meko_tab, results_tab = st.tabs(["Story", "What Meko recorded", "Meas
 # ---------- the story ----------
 with story_tab:
     if not story.done:
-        st.subheader("A thief takes over your supplier's email. Who notices?")
-        st.markdown("**The scam in one sentence:** someone gets into a supplier's email and asks you to pay a new "
-                    "bank account. You know the supplier, so nobody doubts it, and each clue lands in a different "
-                    "system, so nobody sees the whole picture.")
+        st.subheader("A thief takes over your supplier's account. Who notices?")
+        st.markdown("**The scam in one sentence:** someone takes over a supplier's account on your supplier portal, "
+                    "changes its email and phone, and asks you to pay a new bank account. You know the supplier, so "
+                    "nobody doubts it, and each clue lands in a different system, so nobody sees the whole picture.")
         st.caption("It happens for real: Facebook and Google paid about $120 million to a man posing as Quanta, one "
                    "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
                    "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")

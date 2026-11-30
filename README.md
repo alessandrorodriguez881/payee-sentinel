@@ -1,8 +1,9 @@
 # Payee Sentinel
 
-**The scam in one sentence:** a thief gets into a supplier's email and asks you to pay a new bank account. You know the
-supplier, so nobody doubts it, and each clue lands in a different system, so nobody sees the whole picture. It
-happens for real: Facebook and Google paid about $120 million to a man posing as Quanta, one of their suppliers
+**The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
+phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
+different system, so nobody sees the whole picture. It happens for real: Facebook and Google paid about $120 million
+to a man posing as Quanta, one of their suppliers
 ([The Register, 2019](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).
 
 Payee Sentinel: accounts-payable agents that share what they see through [Meko](https://mekodata.ai), so that a
