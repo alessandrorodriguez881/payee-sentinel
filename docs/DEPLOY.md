@@ -1,9 +1,9 @@
 # Deploying the public demo
 
 The public demo runs at <https://payee-sentinel.streamlit.app>, on Streamlit Community Cloud from this repository, and
-needs no key. Without `.env` it opens on the replay of the run recorded on real Meko (`recordings/`), Claude is off, and
-the ledger is a local SQLite copy (`tests/test_app.py` clicks through exactly that, from the first screen to the end of
-week 3).
+needs no key. Without `.env` it opens on the replay of the run recorded on real Meko (`recordings/`), with the
+model's answers recorded in that run (no model is called), and the ledger is a local SQLite copy
+(`tests/test_app.py` clicks through exactly that, from the first screen to the end of week 3).
 
 1. **The repository is public.** The hackathon asks for it.
 2. **Create the app** at share.streamlit.io: from GitHub, repository `alessandrorodriguez881/payee-sentinel`, branch

@@ -11,6 +11,7 @@ from payee_sentinel.context.base import Hit
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoClient, MekoError
 from payee_sentinel.context.replay import Recorder, Replayer, ReplayMismatch, latest_recording
+from payee_sentinel.reader import ReplayReader
 from payee_sentinel.evaluate import carry_learning, run, run_chain, run_consortium, summarize
 from payee_sentinel.fingerprint import fingerprint
 from payee_sentinel.scenario import generate, iban_is_valid, infrastructure, reuse_infrastructure
@@ -231,19 +232,22 @@ def test_the_ledger_answers_as_of_queries_and_links_records_to_meko_traces(story
 
 
 def test_the_committed_real_meko_recording_still_replays():
-    """The public demo replays `recordings/`. If a change to the story alters its calls, this fails: record again."""
+    """The public demo replays `recordings/`, with the model's recorded answers when the run had a model, as the app
+    does. If a change to the story alters its calls, this fails: record again."""
     path = latest_recording()
     if path is None:
         pytest.skip("no real-Meko recording in recordings/")
     replay = Replayer(path)
-    story = Story(lambda: replay, run_id=replay.run_id)
+    reader = ReplayReader.from_recording(path)
+    story = Story(lambda: replay, run_id=replay.run_id, reader=reader)
     for ch in CHAPTERS:
         story.advance()
         if ch.key == "audit":
             story.promote("V001")
     assert replay.pos == len(replay.entries)
+    assert reader is None or reader.pos == len(reader.answers)        # every recorded answer, in order
     assert story.summary()["learning2"]["lost"] == 0 and story.summary()["siloed"]["lost"] == 85250
-    net = story.network()                                           # week 3 runs on the simulator after the replay
+    net = story.network()                                   # week 3: in the recording, or on the simulator after it
     assert net["consortium"] < net["asked"] < net["alone"]
 
 

@@ -112,7 +112,8 @@ optional `prompt` and `verify`.
 This was a probe: the question asked about the callback phone, and the case file was written by hand. The demo now
 runs the same loop with its own question (account and device) and a case file written from the run's records
 (`docs/MEKO_USAGE.md`). On the simulator, thresholds are set so that the demo's questions get the bands real Meko gave
-these similar ones. On real Meko the demo's own loop went from low to mid (last section).
+these similar ones. On real Meko the demo's own loop went from low to mid on 9 Nov, and from mid to mid on 30 Nov,
+when the knowledge base still held the case file of 9 Nov (last sections).
 
 ## Clean pass on emptied datapacks, recorded (2026-11-09, 10:56-11:00 CET)
 With Alessandro's yes («Sí, vacíalos»), the memories of the four demo datapacks were deleted with `memory_delete_all`,
@@ -135,6 +136,27 @@ Then one run of the whole story, recorded call by call (`scripts/record_run.py -
 `docs/TRACES.md` is generated from this recording (`scripts/trace_walkthroughs.py --replay`), and the demo offers it as
 "Replay of a recorded run". A change to the story that alters its calls breaks the replay; a test says so, and the run
 has to be recorded again on emptied datapacks.
+
+## Second clean pass, with the model and week 3, recorded (2026-11-30, 15:35-15:39 CET)
+With the same yes («Sí, vácialos», 20 Nov), the memories of the four demo datapacks were deleted again with
+`memory_delete_all`, agent by agent, after an inventory: 36 in `sentinel-signals`, 1 in `sentinel-patterns`, none in
+`sentinel-legit` and 12 in `sentinel-audit` (49 in all, every reply `complete: true`; a recount showed 0). Kept, as on
+9 Nov: the datapacks, the conversations, the knowledge files and the promoted patterns. The whole story had first run
+once on the simulator with the model, to check it before deleting anything.
+
+Then one run of the whole story with the free Groq key in `.env` (`scripts/record_run.py --real`, run `d73ecb5b`):
+
+| | Result |
+|---|---|
+| Outcome | The same as offline: siloed lane €85,250 to the attackers, Meko lane €0; Nordwind's bank change blocked Tue 16:40 (risk 19), Bergmann frozen Tue 09:05 by the promoted pattern |
+| Week 3 | On the same Meko, in its own run: Weller's consortium team freezes Brenner Mon 13:20, 21 hours before the attacker asks, through the shared `consortium` datapack (fingerprints only) and its own `weller-patterns` datapack, both created by this run |
+| The model | gpt-oss-20b on Groq, 5 answers, none failed (6,004 tokens): two emails read with their red flags quoted, the explanation of the Nordwind block, the attack pattern, and the warning to the real supplier. They are saved in the recording, so the public replay shows them with no key |
+| Self-learning loop | The vendor-master agent's question was graded `mid`, not `low` as on 9 Nov: the knowledge base still held Nordwind's case file from the run of 9 Nov, which no tool deletes (the demo says so at that step). After the new case file was added, `selflearning_verify` replayed it: **mid → mid** (best match 0.66 → 0.67), `outcome: improved` |
+| Calls and time | 200 calls in 2 min 40 s; `memory_search` median 1.3 s (max 2.0 s), `context_search` 1.3 s median, `selflearning_verify` 1.8 s, `memory_add` 0.4 s: much faster than on 9 Nov |
+| Recording | 200 entries, 837 KB, no keys and no personal data. In the text Meko returned from the case file of 9 Nov, written before the renaming of 17 Nov, the same renaming was applied, as the file's note says. The account now has 8 of the Free plan's 10 datapacks |
+
+`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko
+recording in `recordings/`; the run of 9 Nov stays there, and the tests replay both).
 
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,

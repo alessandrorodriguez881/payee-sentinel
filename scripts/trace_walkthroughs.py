@@ -42,8 +42,12 @@ def walkthrough(n: int, lane_key: str, d: dict, why: str) -> list[str]:
            f"- **Reasoning saved with the decision:** {d['reasoning']}",
            f"- **Search behind it:** `{d['query']}` in `{d['datapack']}`, {_n(len(d['memory_ids']), 'memory').replace('memorys', 'memories')} found."]
     if d.get("related_case"):
+        own = d["related_case"].startswith(v.name)       # on real Meko, a case file left by an earlier demo run
         out.append(f"- **Earlier case Meko pointed to for the request:** {d['related_case']} (knowledge base, "
-                   f"`context_search`; what it shares was checked in the case file's text).")
+                   f"`context_search`; what it shares was checked in the case file's text)."
+                   + (" It is this vendor's case file from an earlier run of this demo on the same datapacks: Meko "
+                      "keeps knowledge files when the memories are deleted. The rules decided, as always." if own
+                      else ""))
     if d["signals"]:
         out += ["", "| Seen | Written by | Signal | Weight | Detail | Memory id |", "|---|---|---|---|---|---|"]
         for s in sorted(d["signals"], key=lambda s: s.at):
@@ -64,8 +68,9 @@ def main() -> None:
         story, source = Story(MekoClient), "real Meko"
     elif replay:
         from payee_sentinel.context.replay import Replayer, latest_recording
-        rec = Replayer(latest_recording())
-        story = Story(lambda: rec, run_id=rec.run_id)
+        from payee_sentinel.reader import ReplayReader
+        rec = Replayer(latest_recording())          # with the model's recorded answers, as the demo replays it
+        story = Story(lambda: rec, run_id=rec.run_id, reader=ReplayReader.from_recording(latest_recording()))
         source = f"a replay of the real-Meko run recorded on {rec.recorded_at[:10]}, `recordings/`"
     else:
         story, source = Story(LocalMeko), "offline simulator of Meko"
@@ -99,7 +104,10 @@ def main() -> None:
         score = {k: "none" if v.get("best_score") is None else f"{v['best_score']:.2f}" for k, v in (("b", b), ("a", a))}
         lines += [f"## {n + 1}. Meko's self-learning loop: a weak question, the missing context, a replay", "",
                   f"On {q['at']:%A %H:%M} the vendor-master agent asked Meko (`context_search` in `sentinel-patterns`): "
-                  f"\"{q['query']}\" Meko graded the match **{b['band']}**. After the analyst confirmed the attack, "
+                  f"\"{q['query']}\" Meko graded the match **{b['band']}**"
+                  + (" (it found this vendor's case file from an earlier run of this demo, still in the knowledge "
+                     "base)" if q.get("related") == ALL_VENDORS["V001"].name else "")
+                  + f". After the analyst confirmed the attack, "
                   f"the auditor agent read Meko's self-learning status, found the question in Meko's search log, "
                   f"added the confirmed case file to the knowledge base, and asked Meko to replay the question "
                   f"(`selflearning_verify`): **{b['band']} → {a['band']}** (best match {score['b']} → "

@@ -63,7 +63,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     assert at.radio[0].value == "Replay of a recorded run"
-    assert any("Replay of a real Meko run recorded 2026-11-09" in c.value for c in at.caption)
+    assert any("Replay of a real Meko run recorded 2026-11-30" in c.value for c in at.caption)
     assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
     _button(at, "Start on Monday morning").click()
@@ -74,7 +74,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         _button(at, "Next:").click()
         at.run()
         assert not at.exception
-    assert any("**low → mid**" in m.value for m in at.markdown)        # what real Meko's self-learning loop did
+    assert any("**mid → mid**" in m.value for m in at.markdown)        # what real Meko's self-learning loop did
+    assert any("drafts a warning to the real supplier" in m.value for m in at.markdown)   # the model's, recorded
     assert _button(at, "Next:").disabled                 # in the recorded run a person promoted the pattern here
     _button(at, "Promote to collective memory").click()
     at.run()

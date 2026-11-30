@@ -176,10 +176,13 @@ def test_in_the_demo_claude_reads_and_explains_and_the_decisions_do_not_change()
 
 
 def test_a_replay_with_claude_still_matches_the_recording():
-    from payee_sentinel.context.replay import Replayer, latest_recording
-    path = latest_recording()
+    """A visitor with a key, on a run recorded with no model: the key's answers join the replay and make no token call.
+    A run recorded with a model replays that model's answers instead (`app.py`)."""
+    from payee_sentinel.context.replay import RECORDINGS, Replayer
+    path = next((p for p in sorted(RECORDINGS.glob("real-meko-*.json"), reverse=True)
+                 if not json.loads(p.read_text(encoding="utf-8")).get("llm")), None)
     if path is None:
-        pytest.skip("no real-Meko recording in recordings/")
+        pytest.skip("no real-Meko recording made with no model in recordings/")
     replay = Replayer(path)
     flags = [dict(kind="pressure", quote="Please update this before Friday's payment run.", why="A deadline.")]
     story = _with_claude(Story(lambda: replay, run_id=replay.run_id, reader=Reader(JobClient(flags, []))))
