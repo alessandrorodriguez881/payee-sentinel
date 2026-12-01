@@ -444,8 +444,22 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("Synthetic six-week periods with 60 vendors each, planted attacks and legitimate look-alikes. Hypotheses "
-                "were written before each run; the offline simulator of Meko was used. The fair comparison first.")
+    st.markdown("Hypotheses were written before each run, and the ones that failed are reported too. First, what Meko "
+                "adds over a table, measured on real Meko.")
+    st.markdown("**Recall by meaning (rounds 6 and 7, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
+                "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
+                "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language. "
+                "The nearest confirmed case decides; one search per email.")
+    st.table([{"": label, "Exact table (account, phone, name)": "0", "Keyword search (full text)": kw,
+               "Meko (by meaning)": meko}
+              for label, kw, meko in (("In English: scams recognised (of 40)", "40", "40"),
+                                      ("In English: legitimate changes flagged (of 40)", "0", "0"),
+                                      ("In German or Spanish: scams recognised (of 32)", "21", "31"),
+                                      ("In German or Spanish: legitimate changes flagged (of 32)", "8", "0"))])
+    st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
+               "hypothesis, that Meko would be ahead, failed. In another language only Meko still recognises the "
+               "trick, with no false alarm; its one miss is the careful attacker's calm notice in German. Rounds 1-5 "
+               "below use synthetic six-week periods with 60 vendors each and the offline simulator of Meko.")
     st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
                 "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
     st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",

@@ -31,12 +31,13 @@ and every decision is saved in Meko as a trace with its reasoning.
 |---|---|---|
 | The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 and 30 Nov 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py` |
+| What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours earlier; money lost falls from €710,177 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
 | The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 
-The measured rounds use synthetic data on the offline simulator of Meko. Hypotheses were written before each run, and
-the ones that failed are reported too.
+Rounds 1-5 use synthetic data on the offline simulator of Meko; rounds 6 and 7 ran on real Meko. Hypotheses were
+written before each run, and the ones that failed are reported too.
 
 ## Why it matters
 Redirecting a supplier's payments is one of the costliest frauds companies face, and it is the case this project
@@ -116,7 +117,7 @@ Feature by feature, with the code that uses each: `docs/MEKO_USAGE.md`. How the 
 `docs/ARCHITECTURE.md`. Seven decisions explained from their traces, the last one across two companies:
 `docs/TRACES.md`. What the live service actually returned: `docs/MEKO_SMOKE.md`.
 
-## What is measured (synthetic data, offline Meko simulator)
+## What is measured (synthetic data; rounds 1-5 on the offline Meko simulator, rounds 6-7 on real Meko)
 20 six-week periods, 60 vendors each, 160 planted attacks and 400 legitimate look-alike cases
 (`docs/HYPOTHESES.md` was written before the run; `docs/RESULTS.md` has everything, including what failed):
 
@@ -147,8 +148,15 @@ Round 5 joins companies: when one company confirms an attack, the accounts, phon
 patterns people approved go to a shared consortium. In the next companies, 41 of 160 attacks are stopped before the
 attacker even asks for a bank change when the crew changes all its infrastructure, and 61 when it reuses it all,
 against 27 for companies alone, with no more friction (89 and 122 against 36 when the stops at the attacker's own
-email, two minutes before the change is entered, also count). All five rounds, with their failed
-hypotheses and the corrections made after independent reviews, are in `docs/RESULTS.md`.
+email, two minutes before the change is entered, also count).
+
+Rounds 6 and 7 ask what Meko adds over a table, on real Meko. Sixteen bank-change emails an analyst confirmed (8
+scams, 8 legitimate changes) are memories in Meko. A new crew sends the same tricks again, from a new account, phone
+and supplier, in emails another model wrote (gpt-oss-120b on Groq); the nearest confirmed case decides. In English,
+keyword search (a full-text table) recognises every rewritten scam, as Meko does, so round 6's hypothesis that Meko
+would be ahead failed. In German or Spanish, Meko recognises 31 of 32 scams and flags none of 32 legitimate changes;
+keyword search recognises 21 and flags 8; an exact table of accounts, phones and names finds nothing. All seven
+rounds, with their failed hypotheses and the corrections made after independent reviews, are in `docs/RESULTS.md`.
 
 ## Run it
 ```bash
@@ -171,7 +179,9 @@ python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
   phone number, and from where, is known only to the portal and the support line. That is why a vendor-master agent on
   its own trusts a callback to a number the attacker put on file the day before.
 - The offline simulator ranks memories by shared words and exact entities; real Meko adds semantic search and
-  extracts facts with an LLM. Results from each are reported separately.
+  extracts facts with an LLM. Results from each are reported separately. Rounds 6 and 7 measure that difference on
+  real Meko: within one language it does not show, across languages it does. They are small: 16 confirmed cases and
+  160 new emails, all written for the test (the new ones by another model).
 - Real Meko reaches the offline outcome on empty datapacks. Once earlier runs fill the datapacks, their near-identical
   memories outrank a new run's and the Meko lane misses its own signals (`docs/MEKO_SMOKE.md`); that is why the demo
   replays one clean recorded run.

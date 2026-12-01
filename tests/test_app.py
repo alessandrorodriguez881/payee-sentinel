@@ -1,10 +1,12 @@
 """Smoke test of the demo screen: click through the whole story offline, approve the pattern, read the summary."""
+import json
 import re
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
 
-APP = str(Path(__file__).resolve().parents[1] / "app.py")
+ROOT = Path(__file__).resolve().parents[1]
+APP = str(ROOT / "app.py")
 
 
 def _button(at, starts):
@@ -67,6 +69,18 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("Replay of a real Meko run recorded 2026-11-30" in c.value for c in at.caption)
     assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
+    # «Measured results» shows rounds 6 and 7 as they came out of their runs on real Meko (data/round6, data/round7)
+    s6, s7 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
+              for r in ("round6", "round7"))
+    meaning = next(t.value for t in at.table if "Meko (by meaning)" in t.value.columns).set_index("")
+    for lane, col in (("keywords", "Keyword search (full text)"), ("meko", "Meko (by meaning)")):
+        f = lambda key: (s6 if key.startswith(("heavy", "light")) else s7)[f"{lane}/{key}"]["flagged"]  # noqa: E731
+        assert meaning.loc["In English: scams recognised (of 40)", col] == str(f("heavy/scam") + f("en/scam"))
+        assert meaning.loc["In English: legitimate changes flagged (of 40)", col] == str(
+            f("heavy/legitimate") + f("en/legitimate"))
+        assert meaning.loc["In German or Spanish: scams recognised (of 32)", col] == str(f("de/scam") + f("es/scam"))
+        assert meaning.loc["In German or Spanish: legitimate changes flagged (of 32)", col] == str(
+            f("de/legitimate") + f("es/legitimate"))
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception
