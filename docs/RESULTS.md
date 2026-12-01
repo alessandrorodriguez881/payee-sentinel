@@ -1,6 +1,6 @@
 # Results
 
-Five rounds, each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies): rounds 1 and 2 on 20 synthetic six-week periods
+Seven rounds. Rounds 1-5 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -202,7 +202,41 @@ supplier, signature, IBAN and phone of its own. The nearest confirmed case decid
 - **What it means.** Within one language, a rewrite that keeps the facts of the trick is found by a plain full-text
   table as surely as by Meko. Round 6 does not show what Meko adds over a table.
 
+## Round 7: the same trick on a new victim, in the victim's language, on real Meko (run on 2026-12-01, 17:50-17:52 CET)
+
+Pre-registered at 17:45 (`8099a4d`) after round 6's result. The 96 new emails (gpt-oss-120b on Groq: the same trick
+with new invoice numbers, dates, amounts and bank names, two versions each in English, German and Spanish) were
+committed in `ab0a1ec` before the run. Run once on real Meko: 96 `context_search` calls on round 6's datapack, which
+already held the 16 confirmed cases in English (nothing new was written), a median 1.4 s per search.
+
+| Lane | English: scams flagged (of 16) | English: legitimate flagged (of 16) | German and Spanish: scams flagged (of 32) | German and Spanish: legitimate flagged (of 32) | German and Spanish: source case first (of 64) |
+|---|---|---|---|---|---|
+| Exact table (IBAN, phone or supplier name) | 0 | 0 | 0 | 0 | 0 |
+| Keyword search (BM25, Snowball stemming) | 16 | 0 | 21 | 8 | 34 |
+| Meko (`context_search`, by meaning) | 16 | 0 | **31** | **0** | **63** |
+
+- **H21 holds.** Meko flags 31 of the 32 German and Spanish versions of scams, 10 more than keyword search (the bar was
+  26, and 8 more).
+- **H22 holds.** Meko flags none of the 32 German and Spanish legitimate changes (the bar was 6); keyword search flags 8.
+- **H23 holds.** In English with new facts, keyword search still flags all 16 scams and no legitimate change.
+- **E7 (exploratory).**
+  - Meko's one miss is the careful attacker's calm notice, in German: its nearest cases were the bank merger (0.696)
+    and the branch closing (0.693), both legitimate, and its own case came third (0.688).
+  - Across languages keyword search still flags 21 of 32 scams, largely by chance: it puts the source case first for
+    only 34 of 64 emails, and 10 of its 11 missed scams land on two legitimate cases (the new legal entity, 6, and the
+    zloty account, 4).
+  - Meko graded its searches lower than in round 6: in English 25 `high` and 7 `mid`, in German 18 and 14, in Spanish 8
+    and 24. The nearest case was still the right one for 95 of the 96 emails.
+  - In 33 of the 96 emails the model swapped or added a placeholder (for example a supplier name where the original
+    had a signature); they were kept as written.
+  - Without stemming, keyword search does about the same in German and Spanish (19 scams and 7 legitimate changes
+    flagged).
+- **What it means.** What Meko adds over a table is recall by meaning when the words change completely: the same trick
+  in another member's language is recognised from a case confirmed in English, with no false alarm. Within one
+  language (round 6, and round 7 in English) a full-text table does as well.
+
 ## What this means for the product
+- **What Meko adds over a table is recall by meaning across languages** (rounds 6 and 7, on real Meko): a known trick written by a new crew in German or Spanish is recognised from a case confirmed in English, 31 of 32 times with no false alarm, against 21 with 8 false alarms for keyword search; an exact table of accounts, phones and names finds none. Within one language a full-text table does as well as Meko.
 - **Between companies, the network acts earlier** (round 5): with a consortium, 41-61 of 160 attacks in the next companies are stopped before the attacker even asks for a bank change, against 27 for companies alone (89-122 against 36 counting the stops at the attacker's own email), with no more friction.
 - **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,177 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.
 - **Shared memory is the result to show.** In two independent sets of 20 periods it stops about twice as many attacks
