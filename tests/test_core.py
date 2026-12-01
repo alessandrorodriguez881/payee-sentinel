@@ -427,3 +427,25 @@ def test_week_three_runs_on_the_same_meko_when_recorded_and_replays_exactly(tmp_
     assert gone and replay.pos == at                     # applied to what Meko returned: no unrecorded calls
     assert any("taken back" in by for row in again.network()["rows"] for by in row["by"])
 
+
+
+def test_the_inbox_recalls_a_confirmed_scam_only_when_recall_is_on():
+    """Round 6's signal: a bank-change email that reads like a confirmed scam adds `memory.like_confirmed_scam` (3).
+    Off by default, so rounds 1-5 run as registered; the offline simulator matches by shared words, real Meko by
+    meaning (rounds 6-7)."""
+    from payee_sentinel.agents import InboxAgent
+    at = datetime(2026, 11, 24, 9, 5)
+    scam = ("Updated bank details. Dear Accounts Payable team, we have updated our bank details in your supplier "
+            "portal. Please pay all open invoices to the new account before Friday's payment run.")
+    email = lambda vid: Event(f"{vid}-M9", at, "inbox", "email", vid, dict(  # noqa: E731
+        sender=VENDORS[vid].email, reply_to=None, subject="Updated bank details",
+        body="We have updated our bank details in your supplier portal: please pay all open invoices to the new "
+             "account before Friday's payment run."))
+    for recall, expected in ((False, set()), (True, {"memory.like_confirmed_scam"})):
+        mem = Memory(LocalMeko(), "learning2", VENDORS, recall=recall)
+        mem.remember_case("V001", at - timedelta(days=7), "scam", scam)
+        found = {s.type for s in InboxAgent(mem).on_event(email("V002"))} & {"memory.like_confirmed_scam"}
+        assert found == expected
+    mem = Memory(LocalMeko(), "learning2", VENDORS, recall=True)     # the nearest case was legitimate: no signal
+    mem.remember_case("V001", at - timedelta(days=7), "legitimate", scam)
+    assert "memory.like_confirmed_scam" not in {s.type for s in InboxAgent(mem).on_event(email("V002"))}

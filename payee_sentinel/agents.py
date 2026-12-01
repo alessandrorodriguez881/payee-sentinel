@@ -54,6 +54,7 @@ WEIGHTS = {
     "bank.vop_close_match": 2,
     "consortium.known_infrastructure": 6,   # round 5, fixed on 10-nov before any run
     "pattern.match": 4,
+    "memory.like_confirmed_scam": 3,   # round 6, fixed on 1-dec before any run (docs/HYPOTHESES.md)
     "pay.recent_bank_change": 1,
     "pay.first_payment_new_iban": 1,
     "pay.invoice_sender_mismatch": 2,
@@ -75,7 +76,7 @@ PHONE_IN_TEXT = re.compile(r"\+\d{2} \d{3} \d{7}")
 PATTERN_TYPES = re.compile(r"Signal types: \[([^\]]+)\]")
 MODES = ("siloed", "shared", "learning", "learning2")
 LEARNING_MODES = ("learning", "learning2")
-OWN_REACTION = ("pay.", "pattern.")    # signal types that describe our own reaction, not what the vendor showed
+OWN_REACTION = ("pay.", "pattern.", "memory.")   # our own reaction or memory, not what the vendor showed
 
 
 def observable(types) -> set[str]:
@@ -134,9 +135,10 @@ class Memory:
     """What the agents share through Meko, seen through the mode of the run."""
 
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
-                 patterns: str = "sentinel-patterns"):
+                 patterns: str = "sentinel-patterns", recall: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
+        self.recall = recall    # round 6: recognise a bank-change email by its meaning; off in rounds 1-5
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.signals_dp = store.ensure_datapack("sentinel-signals", "Raw risk signals from every channel agent")
         self.patterns_dp = store.ensure_datapack(patterns, "Confirmed attack patterns and playbooks")
@@ -185,6 +187,20 @@ class Memory:
                               f"{at:%Y-%m-%d %H:%M}: {verdict} Earlier signals are closed." + self._run_words(),
                               self._tag(dict(kind="resolution", vendor_id=vendor_id, at=at.isoformat(),
                                              verdict=verdict)))
+
+    def remember_case(self, vendor_id: str, at: datetime, label: str, text: str) -> None:
+        """A person judged a bank-change email, a scam or a legitimate change: the auditor keeps its words, so the inbox
+        agent can recognise the same trick later by its meaning, in other words or another language (rounds 6-7)."""
+        self.store.memory_add(self.audit_dp, self.conversation("auditor"), "auditor", text + self._run_words(),
+                              self._tag(dict(kind="case_email", label=label, vendor_id=vendor_id,
+                                             vendor=self.vendors[vendor_id].name, at=at.isoformat())))
+
+    def like_confirmed(self, agent: str, text: str) -> Hit | None:
+        """The judged email nearest to `text` by meaning; returned only when it was a confirmed scam (the nearest
+        confirmed case decides, as in rounds 6-7)."""
+        hits = self.store.context_search(self.audit_dp, self.conversation(agent), agent, text, limit=10)["memory"]
+        cases = [h for h in hits if h.metadata.get("kind") == "case_email" and self._ours(h)]
+        return cases[0] if cases and cases[0].metadata.get("label") == "scam" else None
 
     def query(self, vendor_id: str) -> str:
         """The search an agent runs for a vendor's signals; each decision's trace keeps it."""
@@ -429,6 +445,10 @@ class InboxAgent(Agent):
                 if phone != v.phone:
                     out.append(self.emit(e, "email.new_phone_in_body", f"Email gives a new phone number {phone}.",
                                          phone=phone))
+            if self.mem.recall and (hit := self.mem.like_confirmed(self.name, body)):
+                out.append(self.emit(e, "memory.like_confirmed_scam",
+                                     f"The email reads like the scam confirmed at {hit.metadata.get('vendor')} "
+                                     f"(similarity {hit.score:.2f}).", case_memory=hit.id))
         if RECON_WORDS.search(body):
             out.append(self.emit(e, "email.open_items_request", "Email asks for the list of open invoices."))
         return out
