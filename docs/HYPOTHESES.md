@@ -187,6 +187,54 @@ Only infrastructure from cases an analyst confirmed enters the shared list, and 
 - **E5 (exploratory).** The whole sweep for every lane: attacks stopped, stopped before any request, hours before the
   target run, money lost and frictions.
 
+## Round 6: recognising a case by its meaning (written 2026-12-01, 17:32 CET, before any rewrite, search or measuring code)
+The adversarial review of 1 Dec read round 4 as "a shared table stops the same attacks as Meko": the table looks a
+vendor up by its id, and an attack pattern is a set of signal types that a table could store as well. Round 6 asks what
+an exact lookup cannot answer by construction: when the thief writes the same request in other words, from a new
+account, phone and device, does the team still recognise it from the cases it confirmed before?
+
+**Material, frozen before any search.**
+- *Confirmed cases:* 16 bank-change emails an analyst has already judged, written for this round
+  (`data/round6/sources.json`, committed with this text): 8 scams of eight kinds and 8 legitimate changes of eight
+  kinds (the file names each kind).
+- *New emails:* another model, OpenAI's gpt-oss-120b on Groq, rewrites each confirmed email with fixed prompts
+  (`scripts/round6_rewrite.py`, committed with this text): three *heavy* rewrites ("as three different people from the
+  same company would write it: the same request and facts, in your own words, without copying any sequence of four
+  words") and one *light* rewrite ("as a colleague editing it lightly"). That gives 64 new emails: 24 heavy rewrites of
+  scams, 24 of legitimate changes and 16 light ones. Each new email gets a supplier name, signature, IBAN and phone of
+  its own, so no account, phone or name repeats a confirmed case. The rewrites are generated once and kept as the model
+  writes them (a call that returns fewer versions is asked again for the rest); a heavy rewrite that copies a four-word
+  sequence is kept, and its overlap reported.
+
+**Lanes:** the same 16 cases, the same 64 emails, one search per email.
+- `exact`: a shared table looked up by IBAN, phone or supplier name (the round-4 table, the round-5 blacklist). Nothing
+  repeats, so it finds nothing; reported for completeness.
+- `keywords`: full-text search over the 16 cases, as a shared SQL table with full-text search would do it: lower case,
+  English stop words removed, Snowball stemming (the stemmer of PostgreSQL's English configuration), ranked by BM25
+  (k1 = 1.2, b = 0.75).
+- `meko`: one `context_search` per new email, the email as the query, on a datapack holding the 16 cases as memories
+  (the case's subject and body; its label in the metadata), written by the auditor agent and searched by the inbox
+  agent.
+
+**Rule, the same in every lane: the nearest confirmed case decides.** If the top-ranked case is a confirmed scam, the new
+email is *flagged as like a confirmed scam*. No threshold is tuned; a lane that returns no case flags nothing.
+
+- **H18, meaning survives a rewrite.** Of the 24 heavy rewrites of scams, `meko` flags at least 20, and at least 4 more
+  than `keywords`.
+- **H19, without more false alarms.** Of the 24 heavy rewrites of legitimate changes, `meko` flags at most 4, and at most
+  1 more than `keywords`.
+- **H20, a fair baseline.** On the 16 light rewrites, `keywords` puts the email's own source case first for at least 14.
+- **E6 (exploratory).** How often each lane puts the source case first; Meko's `match_quality` by outcome; the score gap
+  between the first and the second case; `keywords` without stemming; which kinds get confused.
+
+**Run once** on real Meko: 16 `memory_add` and 64 `context_search` calls, plus at most 3 searches to check that the
+memories are indexed, all counted against the Free plan's one-time allowance. If a hypothesis fails, the README and the
+video say so.
+
+**In the product, fixed now:** when the inbox agent's search puts a confirmed scam first for a bank-change email, it
+writes the signal `memory.like_confirmed_scam`, weight 3 (as much as a look-alike sender domain), naming the case it
+resembles.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
