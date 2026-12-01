@@ -135,7 +135,8 @@ def make_iban(rng: random.Random, country: str) -> str:
 
 # Where each country's bank code sits in the BBAN, and what blanks it. The story's IBANs keep valid check digits
 # around a bank code no bank has, so none can be a real account; the simulator's random ones exist only while it runs.
-NO_BANK = {"DE": (0, 8, "0"), "FR": (0, 5, "0"), "IT": (1, 6, "0"), "LT": (0, 5, "0"), "NL": (0, 4, "X")}
+NO_BANK = {"DE": (0, 8, "0"), "FR": (0, 5, "0"), "IT": (1, 6, "0"), "LT": (0, 5, "0"), "NL": (0, 4, "X"),
+           "PL": (0, 8, "0")}
 
 
 def fictional_iban(rng: random.Random, country: str) -> str:

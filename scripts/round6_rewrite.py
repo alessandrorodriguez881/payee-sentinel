@@ -97,7 +97,7 @@ def main() -> None:
             versions = versions[:n]
             for i, v in enumerate(versions, 1):
                 vendor = names.pop()
-                country = "PL" if c["case"] == "L7" else rng.choice(["DE", "DE", "AT", "NL", "LT"])
+                country = "PL" if c["case"] == "L7" else rng.choice(["DE", "DE", "FR", "NL", "LT"])
                 fill = {"VENDOR": vendor, "SIGNER": f"{rng.choice(GIVEN)} {rng.choice(FAMILY)}",
                         "IBAN": fictional_iban(rng, country), "PHONE": f"+49 15{rng.randint(1, 9)} {rng.randint(10**7, 10**8 - 1)}"}
                 source_text = f"{c['subject']}\n{c['body']}"
