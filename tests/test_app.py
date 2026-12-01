@@ -1,4 +1,5 @@
 """Smoke test of the demo screen: click through the whole story offline, approve the pattern, read the summary."""
+import re
 from pathlib import Path
 
 from streamlit.testing.v1 import AppTest
@@ -70,12 +71,15 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     at.run()
     assert not at.exception
     assert at.subheader[0].value == "Monday · the supplier portal"
+    assert any(b.key == "next_main" for b in at.button)  # Next at the end of the step too: phones fold the sidebar
     for _ in range(3):                                   # Tuesday, payment run, audit
         _button(at, "Next:").click()
         at.run()
         assert not at.exception
     assert any("**mid → mid**" in m.value for m in at.markdown)        # what real Meko's self-learning loop did
     assert any("drafts a warning to the real supplier" in m.value for m in at.markdown)   # the model's, recorded
+    pattern = [m.value for m in at.markdown if "5c323809" in m.value]                    # a memory the model cites,
+    assert pattern and not any(re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", v) for v in pattern)  # by its first 8 characters
     assert _button(at, "Next:").disabled                 # in the recorded run a person promoted the pattern here
     _button(at, "Promote to collective memory").click()
     at.run()
@@ -89,6 +93,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     table = next(d.value for d in at.dataframe if "fingerprint" in d.value.columns)   # fingerprints, not values
     assert "value" not in table.columns and table["fingerprint"].str.startswith("fp-").all()
+    # one pattern a person promoted; the consortium's copy of it into Weller's datapacks is not a person's promotion
+    assert {m.label: m.value for m in at.metric}["Promotions by a person"] == "1"
 
 
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):

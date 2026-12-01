@@ -28,7 +28,7 @@ self-learning ones were found by listing the server's tools; their descriptions 
 ## Wired, waiting for an Anthropic key
 | Meko feature | Status | Use |
 |---|---|---|
-| `track_token_usage` | Works against the live service (`docs/MEKO_SMOKE.md`); wired in `payee_sentinel/reader.py` and checked on the simulator (`tests/test_reader.py`); not yet run on live Meko with a real key | With `ANTHROPIC_API_KEY`, the tokens of every Claude call (the inbox agent's reading, the auditor's explanation) go to Meko against that agent's conversation. What Claude reads with and without Meko: `scripts/token_table.py`, which writes `docs/TOKENS.md` |
+| `track_token_usage` | Works against the live service (`docs/MEKO_SMOKE.md`); wired in `payee_sentinel/reader.py` and checked on the simulator (`tests/test_reader.py`); not yet run on live Meko with a real key | With `ANTHROPIC_API_KEY`, the tokens of every Claude call (the inbox agent's reading, the auditor's explanation) go to Meko against that agent's conversation. What Claude reads with and without Meko: `scripts/token_table.py`, which writes `docs/TOKENS.md` once it runs with an Anthropic key (not run yet, so that file does not exist) |
 
 ## What we learned about Meko along the way
 The live service and the offline simulator behave the same for everything above (`docs/MEKO_SMOKE.md`):

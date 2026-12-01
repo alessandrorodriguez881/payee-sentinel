@@ -1,4 +1,5 @@
-# The versions the tests ran on (Python 3.12), so the public demo installs the same ones.
+# The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
+# restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

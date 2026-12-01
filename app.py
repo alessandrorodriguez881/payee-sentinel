@@ -7,6 +7,7 @@ from __future__ import annotations
 
 from datetime import datetime
 import os
+import re
 
 import streamlit as st
 
@@ -44,8 +45,16 @@ def new_story(engine: str) -> Story:
     return Story(LocalMeko, make_ledger=open_ledger, reader=Reader.from_env())
 
 
+UUID = re.compile(r"\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+
+
 def money(x: float) -> str:
     return f"€{x:,.0f}"
+
+
+def short_ids(line: str) -> str:
+    """A memory id the model cites, shown by its first 8 characters as in the trace tables (Meko keeps the whole id)."""
+    return UUID.sub(r"\1", line)
 
 
 def spaced(value: str) -> str:
@@ -137,7 +146,8 @@ with story_tab:
         st.markdown("**The scam in one sentence:** someone takes over a supplier's account on your supplier portal, "
                     "changes its email and phone, and asks you to pay a new bank account. You know the supplier, so "
                     "nobody doubts it, and each clue lands in a different system, so nobody sees the whole picture.")
-        st.caption("It happens for real: Facebook and Google paid about $120 million to a man posing as Quanta, one "
+        st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
+                   "posing as Quanta, one "
                    "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
                    "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")
         st.markdown(f"In the demo, **{BUYER}** pays its suppliers every Thursday, and the thief takes over one of "
@@ -167,7 +177,8 @@ with story_tab:
             f"calls, the answers Meko gave. " + ("Week 3 too: the second company's team in Meko, next to the first "
                                                   "one's, and the datapack they share. " if story.week3_on_meko else
                                                   "Week 3 runs on the offline simulator. "))
-        st.caption(f"{recorded}{len(CHAPTERS)} steps; Next in the sidebar moves on. All data is invented. In this "
+        st.caption(f"{recorded}{len(CHAPTERS)} steps; Next, in the sidebar or at the end of each step, moves on. All "
+                   f"data is invented. In this "
                    f"story neither team checks the payee's name with the bank (Verification of Payee); with it in "
                    f"every team, see «Measured results», round 4.")
         with st.expander("How it works, and who is who", icon=":material/groups:"):
@@ -219,9 +230,8 @@ with story_tab:
                     st.markdown(f"- {line}")
             with right:
                 st.markdown(f"**{LANES['learning2']}**")
-                with st.container(border=True):
-                    for line in outcomes["learning2"].notes:
-                        st.markdown(f"- {line}")
+                # what a person has to decide first, where it is seen without scrolling (in the replay, Next waits for
+                # it); the decision's whole trace, rebuilt from Meko, after the boxes
                 cand = meko_lane.candidates.get("V001")
                 if cand:
                     with st.container(border=True):
@@ -247,7 +257,7 @@ with story_tab:
                     with st.container(border=True):
                         st.markdown(f"**{story.reader.label} explains it in plain words**")
                         for line in outcomes["learning2"].claude:
-                            st.markdown(f"- {line}")
+                            st.markdown(f"- {short_ids(line)}")
                         st.caption(f"{story.reader.label} reads the decision's trace in Meko. A sentence that "
                                    "cites a memory or a number the trace does not hold is dropped before it is "
                                    "shown.")
@@ -255,7 +265,7 @@ with story_tab:
                     with st.container(border=True):
                         st.markdown(f"**{story.reader.label} writes the attack pattern for the other agents**")
                         for line in outcomes["learning2"].pattern:
-                            st.markdown(f"- {line}")
+                            st.markdown(f"- {short_ids(line)}")
                         st.caption("Checked against the case's trace, then saved in Meko next to the case files, "
                                    "so the next agent and the analyst read it. The rules still decide.")
                 if outcomes["learning2"].warning:
@@ -270,13 +280,17 @@ with story_tab:
                                    "history (the contact on file 60 days earlier, since the thief changed it), never "
                                    "from the model, and a sentence with any email, phone or bank account is dropped. "
                                    "A person sends it.")
+                with st.container(border=True):
+                    st.markdown("**The decision's trace, rebuilt from what the agents saved in Meko**")
+                    for line in outcomes["learning2"].notes:
+                        st.markdown(f"- {line}")
         elif ch.kind == "network":
             net = story.network()
             left, right = st.columns(2, gap="large")
             with left:
                 st.markdown(f"**{BUYER2}: the same attack, twice**")
                 st.markdown(f"- On its own: {stopped(net['alone'], net['asked'], 'stopped')} for new bank details")
-                verb = "frozen" if net["consortium_froze"] else "stopped"   # stopped: no pattern was promoted
+                verb = "frozen" if net.get("consortium_froze") else "stopped"   # stopped: no pattern was promoted
                 st.markdown(f"- In the consortium: {stopped(net['consortium'], net['asked'], verb)} for new bank "
                             f"details")
                 st.markdown("- Attack patterns a person approved, in every member's collective memory: "
@@ -343,6 +357,9 @@ with story_tab:
                                         f"{hours:.0f} hours before the payment run")
                     if mode == "learning2":
                         st.markdown(f"- Patterns promoted by a person: {s['promoted']}")
+        if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
+            st.button(f"Next: {nxt.title}", type="secondary" if waiting else "primary", key="next_main",
+                      disabled=replaying and waiting, icon=":material/play_arrow:", on_click=start)
         if len(story.done) > 1:
             with st.expander("Earlier steps", icon=":material/history:"):
                 for c, out in story.done[:-1]:
@@ -364,17 +381,15 @@ with meko_tab:
                      border=True)
     counts[2].metric("Decisions with reasoning", sum(c.tool == "conversation_add_message" for c in calls),
                      border=True)
-    counts[3].metric("Promotions by a person", sum(c.tool in ("promote_memories", "POST /promote-memories")
-                                                   for c in calls), border=True)
+    # what a person approved here; the consortium's copy of an approved pattern into the next company is not counted
+    counts[3].metric("Promotions by a person", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
+                     border=True)
     log = meko_lane.log
     if log:
         st.markdown("**Every decision, with the search behind it**")
         st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
-                   "its plan, the query the agent ran and the ids of the memories it found.")
-        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}", agent=AGENT_NAMES[d["agent"]],
-                           vendor=VENDORS[d["vendor_id"]].name, decision=d["what"], outcome=d["outcome"],
-                           risk=d["risk"], memories=len(d["memory_ids"]), related_case=d.get("related_case", ""))
-                      for d in log], hide_index=True, alt="Every decision the Meko lane made")
+                   "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
+                   "all of them.")
         first_stop = next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
         pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
                             format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
@@ -392,6 +407,10 @@ with meko_tab:
                                    weight=s.weight, detail=s.detail, memory=s.memory_id[:8])
                               for s in sorted(d["signals"], key=lambda s: s.at)],
                              hide_index=True, alt="The memories behind the decision")
+        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}", agent=AGENT_NAMES[d["agent"]],
+                           vendor=VENDORS[d["vendor_id"]].name, decision=d["what"], outcome=d["outcome"],
+                           risk=d["risk"], memories=len(d["memory_ids"]), related_case=d.get("related_case", ""))
+                      for d in log], hide_index=True, alt="Every decision the Meko lane made")
     if story.ledger.kind.startswith("Postgres"):
         st.markdown("**The ledger: Postgres inside the context**")
     else:                                           # the public demo has no account: say what runs here

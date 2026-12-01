@@ -2,8 +2,8 @@
 
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
-different system, so nobody sees the whole picture. It happens for real: Facebook and Google paid about $120 million
-to a man posing as Quanta, one of their suppliers
+different system, so nobody sees the whole picture. Supplier impersonation happens for real: Facebook and Google paid
+about $120 million to a man posing as Quanta, one of their suppliers, with fake invoices
 ([The Register, 2019](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).
 
 Payee Sentinel: accounts-payable agents that share what they see through [Meko](https://mekodata.ai), so that a
@@ -72,7 +72,7 @@ answered it.
 
 Three engines answer the agents, and the sidebar switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
-  on 30 Nov 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss on Groq;
+  on 30 Nov 2026 on datapacks emptied of their memories, call by call, with the model's answers too (gpt-oss on Groq;
   `payee_sentinel/context/replay.py`). A visitor sees what real Meko and the model answered without a key and without
   spending the account's quota. That run had the same outcome as offline. Meko graded the agent's question mid, and
   after the case file was added its self-learning loop replayed it mid → mid (best match 0.66 → 0.67): the knowledge
