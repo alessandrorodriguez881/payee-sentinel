@@ -174,6 +174,34 @@ before the attacker asks: alone 24, blacklist 24-34, consortium 31-51.
   nearly all of them; what the network changes is how early. Money lost: €62,840 in most cells (two attacks by the careful attacker,
   neither stopped: €7,179 and €55,661), €0 at *r* = 0.25, and at *r* = 1 €0 with the blacklist or the consortium against €55,661 alone.
 
+## Round 6: recognising a rewritten case, on real Meko (run on 2026-12-01, ~17:45 CET)
+
+Pre-registered at 17:32 (`9ec7742`) before any rewrite or search. The 64 rewrites (OpenAI's gpt-oss-120b on Groq) and
+the measuring script were committed in `4c41520` before the run, which was made once on real Meko: 16 `memory_add` and
+65 `context_search` calls (one checked that the memories were indexed), a median 1.4 s per search. The 16 confirmed
+cases are 8 scams and 8 legitimate bank changes, each of a different kind (`data/round6/`); every new email has a
+supplier, signature, IBAN and phone of its own. The nearest confirmed case decides.
+
+| Lane | Heavy rewrites of scams flagged (of 24) | Heavy rewrites of legitimate changes flagged (of 24) | Own source case first (of 64) |
+|---|---|---|---|
+| Exact table (IBAN, phone or supplier name) | 0 | 0 | 0 |
+| Keyword search (BM25, Snowball stemming) | 24 | 0 | 64 |
+| Meko (`context_search`, by meaning) | 24 | 0 | 64 |
+
+- **H18 fails.** Meko recognises all 24 heavy rewrites of scams, and so does keyword search: Meko is not 4 ahead.
+- **H19 holds.** Neither lane flags a rewritten legitimate change.
+- **H20 holds.** Keyword search puts the source case first for all 16 light rewrites: the baseline is a fair one.
+- **E6 (exploratory).**
+  - Keyword search was the more decisive of the two. The gap between its first and second case was a median 65 % of
+    the first score (the smallest 23 %); Meko's was a median 17 % (the smallest 1.5 %: a rewrite of the CFO's
+    confidential request scored 0.712 for its own case and 0.702 for the portal takeover).
+  - Meko graded 60 of the searches `high` and 4 `mid`.
+  - 46 of the 48 heavy rewrites copied at least one four-word sequence of their source (up to 17). The model also kept
+    the facts it was told to keep (invoice numbers, dates, bank names), and those share words with the source.
+  - Without stemming, keyword search gives the same results.
+- **What it means.** Within one language, a rewrite that keeps the facts of the trick is found by a plain full-text
+  table as surely as by Meko. Round 6 does not show what Meko adds over a table.
+
 ## What this means for the product
 - **Between companies, the network acts earlier** (round 5): with a consortium, 41-61 of 160 attacks in the next companies are stopped before the attacker even asks for a bank change, against 27 for companies alone (89-122 against 36 counting the stops at the attacker's own email), with no more friction.
 - **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,177 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.

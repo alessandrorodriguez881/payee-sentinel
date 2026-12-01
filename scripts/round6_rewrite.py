@@ -110,7 +110,7 @@ def main() -> None:
             print(c["case"], style, len(versions), flush=True)
             time.sleep(2)
     OUT.write_text(json.dumps(dict(model=MODEL, generated_at=time.strftime("%Y-%m-%d %H:%M %Z"), prompts=dict(
-        system=SYSTEM, heavy=HEAVY, light=LIGHT), emails=out), ensure_ascii=False, indent=1), encoding="utf-8")
+        system=SYSTEM, heavy=HEAVY, light=LIGHT), emails=out), ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
     print(f"{len(out)} rewrites -> {OUT.relative_to(ROOT)}")
 
 

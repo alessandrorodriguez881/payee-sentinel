@@ -207,7 +207,7 @@ def main() -> None:
             meko_calls=Counter(c.tool for c in calls), context_search_ms=dict(
                 median=statistics.median(lat), max=max(lat)) if lat else None,
             cases={c["case"]: dict(label=c["label"], kind=c["kind"], text=c["text"]) for c in cases},
-            rows=rows, meko_log=meko_log), ensure_ascii=False, indent=1), encoding="utf-8")
+            rows=rows, meko_log=meko_log), ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
         print("written", args.out)
 
 
