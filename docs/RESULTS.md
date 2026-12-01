@@ -174,7 +174,7 @@ before the attacker asks: alone 24, blacklist 24-34, consortium 31-51.
   nearly all of them; what the network changes is how early. Money lost: €62,840 in most cells (two attacks by the careful attacker,
   neither stopped: €7,179 and €55,661), €0 at *r* = 0.25, and at *r* = 1 €0 with the blacklist or the consortium against €55,661 alone.
 
-## Round 6: recognising a rewritten case, on real Meko (run on 2026-12-01, ~17:45 CET)
+## Round 6: recognising a rewritten case, on real Meko (run on 2026-12-01, 17:38-17:40 CET)
 
 Pre-registered at 17:32 (`9ec7742`) before any rewrite or search. The 64 rewrites (OpenAI's gpt-oss-120b on Groq) and
 the measuring script were committed in `4c41520` before the run, which was made once on real Meko: 16 `memory_add` and

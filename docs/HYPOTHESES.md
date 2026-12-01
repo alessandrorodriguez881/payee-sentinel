@@ -235,6 +235,34 @@ video say so.
 writes the signal `memory.like_confirmed_scam`, weight 3 (as much as a look-alike sender domain), naming the case it
 resembles.
 
+## Round 7: the same trick on a new victim, in the victim's language (written 2026-12-01, 17:45 CET, after round 6's result, before any new email or search)
+Round 6 found that within one language a full-text table recognises a rewritten scam as surely as Meko. Its rewrites
+kept the facts of the trick (invoice numbers, dates, bank names), and those share words with the confirmed case. A crew
+that reuses a trick changes those facts for each new victim, and a consortium spans countries: the next member may get
+the same trick in German or in Spanish. Round 7 measures that.
+
+**Material.** The same 16 confirmed cases, in English, already in Meko from round 6 (nothing new is written to Meko).
+gpt-oss-120b on Groq writes each confirmed email again for a new recipient, with a fixed prompt
+(`scripts/round7_rewrite.py`, committed with this text): the same trick or reason, request and tone; new invoice
+numbers, dates, deadlines, amounts, and bank and partner names; two versions per language, as two different people
+would write them, in English, German and Spanish. That gives 96 new emails, 32 per language (16 versions of scams and
+16 of legitimate changes), each with a supplier, signature, IBAN and phone of its own. Generated once and kept as
+written.
+
+**Lanes and rule:** as in round 6 (`exact`, `keywords`, `meko`; the nearest confirmed case decides), one search per new
+email.
+
+- **H21, the trick in another language.** Of the 32 German and Spanish versions of scams, `meko` flags at least 26, and
+  at least 8 more than `keywords`.
+- **H22, without more false alarms.** Of the 32 German and Spanish versions of legitimate changes, `meko` flags at most
+  6.
+- **H23, in one language a table is still enough.** Of the 16 English versions of scams with new facts, `keywords`
+  flags at least 14.
+- **E7 (exploratory).** The source case first, per lane and language; Meko's `match_quality`; which kinds get confused.
+
+**Run once** on real Meko: 96 `context_search` calls on round 6's datapack. If a hypothesis fails, the README and the
+video say so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk

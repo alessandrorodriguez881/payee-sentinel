@@ -68,8 +68,8 @@ def confirmed_cases() -> list[dict]:
     return cases
 
 
-def new_emails() -> list[dict]:
-    emails = json.loads((DATA / "rewrites.json").read_text(encoding="utf-8"))["emails"]
+def new_emails(round_: int = 6) -> list[dict]:
+    emails = json.loads((ROOT / "data" / f"round{round_}" / "rewrites.json").read_text(encoding="utf-8"))["emails"]
     for e in emails:
         e["text"] = f"Subject: {e['subject']}\n\n{fill(e['body'], e['fill'])}"
     return emails
@@ -112,18 +112,30 @@ def keyword_lane(cases: list[dict], stem: bool = True):
 
 
 # ---------- lane: meko ----------
-def meko_lane(cases: list[dict], datapack: str, log: list):
-    from payee_sentinel.context.meko import MekoClient
+def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False):
+    """`reuse` (round 7): the confirmed cases are already memories in the datapack (round 6 wrote them); they are
+    matched by their text, and nothing is written."""
+    from payee_sentinel.context.meko import MekoClient, _items
     store = MekoClient()
     dp = store.ensure_datapack(datapack, "Round 6: bank-change emails an analyst confirmed, searched by meaning")
-    conv_a = store.conversation_create(dp, "auditor", "Round 6: the confirmed cases")
-    conv_i = store.conversation_create(dp, "inbox", "Round 6: the new emails")
     ids: dict[str, str] = {}
-    for c in cases:
-        for mid in store.memory_add(dp, conv_a, "auditor", c["text"],
-                                    metadata={"round": 6, "case": c["case"], "label": c["label"]}):
-            ids[mid] = c["case"]
-    print(f"meko: {len(ids)} memories written for {len(cases)} cases", flush=True)
+    if reuse:
+        by_text = {c["text"]: c["case"] for c in cases}
+        for item in _items(store._rest("GET", f"/memories?datapack_id={dp}&limit=100")):
+            if item.get("data") in by_text:
+                ids[str(item["id"])] = by_text[item["data"]]
+        if sorted(set(ids.values())) != sorted(by_text.values()):
+            raise SystemExit(f"meko: only {len(set(ids.values()))} of the {len(cases)} cases are in {datapack}")
+        conv_i = store.conversation_create(dp, "inbox", "Round 7: the new emails")
+        print(f"meko: reusing {len(ids)} memories for {len(cases)} cases", flush=True)
+    else:
+        conv_a = store.conversation_create(dp, "auditor", "Round 6: the confirmed cases")
+        conv_i = store.conversation_create(dp, "inbox", "Round 6: the new emails")
+        for c in cases:
+            for mid in store.memory_add(dp, conv_a, "auditor", c["text"],
+                                        metadata={"round": 6, "case": c["case"], "label": c["label"]}):
+                ids[mid] = c["case"]
+        print(f"meko: {len(ids)} memories written for {len(cases)} cases", flush=True)
 
     def search(text: str) -> tuple[list[tuple[str, float]], dict]:
         res = store.context_search(dp, conv_i, "inbox", text, limit=5)
@@ -138,6 +150,8 @@ def meko_lane(cases: list[dict], datapack: str, log: list):
         log.append(dict(query=text[:80], ranked=ranked, **extra))
         return ranked, extra
 
+    if reuse:
+        return search, store
     time.sleep(20)                                   # let Meko index the memories, then check at most 3 times
     for attempt in range(3):
         ranked, _ = search(cases[0]["text"])
@@ -154,17 +168,19 @@ def main() -> None:
     ap.add_argument("--lanes", default="exact,keywords")
     ap.add_argument("--datapack", default="sentinel-meaning")
     ap.add_argument("--self-check", action="store_true", help="query with the confirmed emails themselves")
+    ap.add_argument("--round", type=int, default=6, choices=(6, 7), help="7: the new emails of round 7")
+    ap.add_argument("--reuse", action="store_true", help="the cases are already memories in the datapack")
     ap.add_argument("--out")
     args = ap.parse_args()
     cases = confirmed_cases()
     label = {c["case"]: c["label"] for c in cases}
     queries = ([dict(id=c["case"], source=c["case"], label=c["label"], style="self", text=c["text"], overlap4=None)
-                for c in cases] if args.self_check else new_emails())
+                for c in cases] if args.self_check else new_emails(args.round))
     lanes = {"exact": exact_lane(cases), "keywords": keyword_lane(cases), "keywords_nostem": keyword_lane(cases, False)}
     meko_log: list = []
     store = None
     if "meko" in args.lanes.split(","):
-        lanes["meko"], store = meko_lane(cases, args.datapack, meko_log)
+        lanes["meko"], store = meko_lane(cases, args.datapack, meko_log, reuse=args.reuse)
     rows = []
     for q in queries:
         row = {k: q.get(k) for k in ("id", "source", "label", "style", "overlap4")}
@@ -178,8 +194,7 @@ def main() -> None:
         if "meko" in lanes:
             print(q["id"], "meko:", row["meko"]["top"], row["meko"].get("quality"), flush=True)
 
-    groups = [("heavy", "scam"), ("heavy", "legitimate"), ("light", "scam"), ("light", "legitimate"),
-              ("self", "scam"), ("self", "legitimate")]
+    groups = [(s, lab) for s in ("heavy", "light", "self", "en", "de", "es") for lab in ("scam", "legitimate")]
     summary = {}
     for name in lanes:
         for style, lab in groups:
@@ -190,8 +205,19 @@ def main() -> None:
     for key, v in summary.items():
         print(f"{key:34s} n={v['n']:2d} flagged={v['flagged']:2d} own case first={v['own_first']:2d}")
     verdicts = {}
-    if not args.self_check and "meko" in lanes:
-        g = lambda lane, style, lab, k: summary[f"{lane}/{style}/{lab}"][k]  # noqa: E731
+    g = lambda lane, style, lab, k: summary[f"{lane}/{style}/{lab}"][k]  # noqa: E731
+    if args.round == 7 and not args.self_check and "meko" in lanes:
+        m_s = g("meko", "de", "scam", "flagged") + g("meko", "es", "scam", "flagged")
+        k_s = g("keywords", "de", "scam", "flagged") + g("keywords", "es", "scam", "flagged")
+        m_l = g("meko", "de", "legitimate", "flagged") + g("meko", "es", "legitimate", "flagged")
+        k_en = g("keywords", "en", "scam", "flagged")
+        verdicts = {"H21": dict(holds=m_s >= 26 and m_s - k_s >= 8, meko=m_s, keywords=k_s),
+                    "H22": dict(holds=m_l <= 6, meko=m_l,
+                                keywords=g("keywords", "de", "legitimate", "flagged") +
+                                g("keywords", "es", "legitimate", "flagged")),
+                    "H23": dict(holds=k_en >= 14, keywords_english_scams=k_en)}
+        print(json.dumps(verdicts))
+    elif not args.self_check and "meko" in lanes:
         m_s, k_s = g("meko", "heavy", "scam", "flagged"), g("keywords", "heavy", "scam", "flagged")
         m_l, k_l = g("meko", "heavy", "legitimate", "flagged"), g("keywords", "heavy", "legitimate", "flagged")
         light = g("keywords", "light", "scam", "own_first") + g("keywords", "light", "legitimate", "own_first")
