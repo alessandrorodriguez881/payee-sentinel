@@ -6,7 +6,9 @@ memory through Meko. Run it from this folder (so the theme in .streamlit/ loads)
 from __future__ import annotations
 
 from datetime import datetime
+import json
 import os
+from pathlib import Path
 import re
 
 import streamlit as st
@@ -46,6 +48,17 @@ def new_story(engine: str) -> Story:
 
 
 UUID = re.compile(r"\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}\b")
+
+
+@st.cache_data
+def round7() -> tuple[dict, dict, dict]:
+    """Round 7 as it came out of its one run on real Meko: the confirmed cases, the new emails and each lane's ranking."""
+    data = Path(__file__).resolve().parent / "data"
+    load = lambda *p: json.loads(data.joinpath(*p).read_text(encoding="utf-8"))  # noqa: E731
+    cases = {c["case"]: c for c in load("round6", "sources.json")["cases"]}
+    emails = {e["id"]: e for e in load("round7", "rewrites.json")["emails"]}
+    rows = {r["id"]: r for r in load("round7", "results.json")["rows"]}
+    return cases, emails, rows
 
 
 def money(x: float) -> str:
@@ -460,6 +473,31 @@ with results_tab:
                "hypothesis, that Meko would be ahead, failed. In another language only Meko still recognises the "
                "trick, with no false alarm; its one miss is the careful attacker's calm notice in German. Rounds 1-5 "
                "below use synthetic six-week periods with 60 vendors each and the offline simulator of Meko.")
+    with st.expander("Look inside round 7: a new email, and the nearest confirmed cases by keywords and by meaning",
+                     icon=":material/translate:"):
+        cases, emails, rows = round7()
+        language = {"en": "English", "de": "German", "es": "Spanish"}
+        order = sorted(emails, key=lambda i: ({"de": 0, "es": 1, "en": 2}[emails[i]["style"]], i))
+        pick = st.selectbox("A new email", order, index=order.index("S1-de1"), format_func=lambda i: (
+            f"{language[emails[i]['style']]}: {cases[emails[i]['source']]['kind']} "
+            f"({cases[emails[i]['source']]['label']})"))
+        mail, row = emails[pick], rows[pick]
+        filled = lambda text: re.sub(r"\[([A-Z]+)\]", lambda m: mail["fill"].get(m.group(1), m.group(0)), text)  # noqa: E731
+        with st.container(border=True, height=220):
+            st.markdown(f"**{filled(mail['subject'])}**")
+            st.text(filled(mail["body"]))
+        for col, lane, title in zip(st.columns(2), ("keywords", "meko"),
+                                    ("Keyword search (full text)", "Meko (by meaning)")):
+            with col:
+                st.markdown(f"**{title}**" + (f" · match quality {row[lane]['quality']}" if lane == "meko" else ""))
+                st.table([{"Nearest confirmed cases": f"{c} · {cases[c]['kind']}", "Was": cases[c]["label"],
+                           "Score": f"{score:.2f}"} for c, score in row[lane]["ranked"][:3]])
+                right = row[lane]["flagged"] == (mail["label"] == "scam")
+                st.markdown(("Flagged as like a confirmed scam" if row[lane]["flagged"] else "Not flagged")
+                            + (": right." if right else ": **wrong**."))
+        st.caption("It opens on the demo's own trick, in German: one of the 11 scams keyword search missed (any of the "
+                   "96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. Scores do not "
+                   "compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 to 1.")
     st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
                 "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
     st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",

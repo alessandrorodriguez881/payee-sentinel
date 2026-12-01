@@ -81,6 +81,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert meaning.loc["In German or Spanish: scams recognised (of 32)", col] == str(f("de/scam") + f("es/scam"))
         assert meaning.loc["In German or Spanish: legitimate changes flagged (of 32)", col] == str(
             f("de/legitimate") + f("es/legitimate"))
+    pick = next(s for s in at.selectbox if s.label == "A new email")          # the round 7 explorer
+    assert pick.value == "S1-de1" and len(pick.options) == 96
+    keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
+    assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception
