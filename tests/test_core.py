@@ -189,7 +189,7 @@ def test_a_recorded_run_replays_exactly_and_stops_when_it_goes_off_script(tmp_pa
         first.advance()
         if ch.key == "audit":
             first.promote("V001")
-    path = rec.save(tmp_path / "run.json", first.run_id, consortium_on_meko=first.week3_on_meko)
+    path = rec.save(tmp_path / "run.json", first.run_id, **first.recording_flags())
     raw = path.read_text(encoding="utf-8")
     assert "user_email" not in raw and "user_name" not in raw          # only parsed results are kept
 
@@ -258,10 +258,17 @@ def test_week_three_the_consortium_freezes_before_the_crew_asks():
         s.advance()
         if ch.key == "audit":
             s.promote("V001")
-    before = s.summary()
+    before, hallberg = s.summary(), s.lanes["learning2"].store
+    calls = len(hallberg.calls)
     while s.next_chapter:
         s.advance()
-    assert s.summary() == before                                    # weeks 1-2 untouched, not one more Meko call
+    after = s.summary()                                             # weeks 1-2 untouched...
+    assert {m: {k: v for k, v in x.items() if k != "calls"} for m, x in after.items()} == \
+        {m: {k: v for k, v in x.items() if k != "calls"} for m, x in before.items()}
+    dp = s.act["consortium"].consortium_dp                          # ...and Hallberg's account writes only into the
+    assert dp == hallberg.datapacks["consortium"]                   # consortium's datapack, which it hosts
+    assert {(c.tool, c.datapack) for c in hallberg.calls[calls:]} == {
+        ("datapack_create", "consortium"), ("memory_add", dp), ("knowledgebase_upload", dp)}
     net = s.network()
     assert net["consortium"] == datetime(2026, 11, 30, 13, 20) < net["asked"] == datetime(2026, 12, 1, 10, 5)
     assert net["alone"] == datetime(2026, 12, 1, 15, 40)            # on its own: at the callback, after the ask
@@ -417,7 +424,7 @@ def test_week_three_runs_on_the_same_meko_when_recorded_and_replays_exactly(tmp_
     assert {"consortium", "weller-patterns", "sentinel-signals"} <= made
     net = story.network()
     assert net["consortium"] == datetime(2026, 11, 30, 13, 20) < net["asked"] == datetime(2026, 12, 1, 10, 5)
-    path = recorder.save(tmp_path / "run.json", story.run_id, consortium_on_meko=story.week3_on_meko)
+    path = recorder.save(tmp_path / "run.json", story.run_id, **story.recording_flags())
     replay = Replayer(path)
     again = run(Story(lambda: replay, run_id=replay.run_id))
     assert again.week3_on_meko and replay.pos == len(replay.entries)
@@ -426,6 +433,68 @@ def test_week_three_runs_on_the_same_meko_when_recorded_and_replays_exactly(tmp_
     gone = again.revoke("Hallberg Components GmbH", "Nordwind Logistik GmbH", "a test")
     assert gone and replay.pos == at                     # applied to what Meko returned: no unrecorded calls
     assert any("taken back" in by for row in again.network()["rows"] for by in row["by"])
+
+
+def test_week_three_on_two_accounts_hallberg_hosts_the_consortium_and_weller_reads_it_with_its_own_key():
+    """Two (simulated) Meko accounts: the consortium's datapack is Hallberg's, shared with Weller's account by
+    invitation. Weller reaches it by its id with its own store, never Hallberg's other datapacks; what a person approved
+    at Hallberg joins Weller's own collective memory, and the confirmed scam emails join what its inbox agent recalls,
+    masked. Weller on its own has judged only legitimate changes, so its inbox agent recalls no scam."""
+    s = Story(LocalMeko)
+    for ch in CHAPTERS:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    hallberg, joined, alone = s.lanes["learning2"].store, s.act["consortium"], s.act["alone"]
+    weller = joined.store
+    assert weller is not hallberg and joined.consortium_dp == hallberg.datapacks["consortium"]
+    assert "consortium" not in weller.datapacks and weller.shared[joined.consortium_dp][1] == "contributor"
+    for name in ("sentinel-signals", "sentinel-patterns", "sentinel-audit"):     # out of Weller's reach
+        with pytest.raises(KeyError):
+            weller.memory_search(hallberg.datapacks[name], "c", "auditor", "risk signals Nordwind")
+    approved = weller.collective(weller.datapacks["sentinel-patterns"], "c", "inbox")
+    assert [h.text.split(",")[0] for h in approved] == [
+        "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case"]
+    kept = [m for m in weller.memories.values() if m["metadata"].get("kind") == "case_email"]
+    assert sorted((m["metadata"]["label"], m["metadata"]["vendor"], m["metadata"].get("company")) for m in kept) == [
+        ("legitimate", "Lerche Hydraulik GmbH", None), ("legitimate", "Ulme Zerspanung GmbH", None),
+        ("scam", "Bergmann Verpackung GmbH", "Hallberg Components GmbH"),
+        ("scam", "Nordwind Logistik GmbH", "Hallberg Components GmbH")]
+    assert not [m for m in kept if CREW["V001"]["iban"] in m["text"] or CREW["V002"]["iban"] in m["text"]]
+    assert not [w for w in alone.mem.written if w.type == "memory.like_confirmed_scam"]
+    week2 = [w for w in s.lanes["learning2"].mem.written if w.type == "memory.like_confirmed_scam"]
+    assert [(w.vendor_id, "Nordwind Logistik GmbH case" in w.detail) for w in week2] == [("V002", True)]
+
+
+def test_week_three_on_two_accounts_is_recorded_on_one_tape_and_replays_exactly(tmp_path):
+    """While recording two accounts, each call is marked with its account; the replay hands each account's calls to
+    its own store, in the recorded order, and ends the same way."""
+    from payee_sentinel.context.replay import Recorder, Replayer
+
+    def run(story):
+        for ch in CHAPTERS:
+            story.advance()
+            if ch.key == "audit":
+                story.promote("V001")
+        return story
+
+    recorder = Recorder(LocalMeko(), "simulator")
+    story = run(Story(lambda: recorder, make_member_store=lambda: recorder.member(LocalMeko(), "weller")))
+    assert story.two_accounts and story.week3_on_meko and story.recording_flags()["two_accounts"]
+    made = {(e.get("account", ""), e["key"]) for e in recorder.entries if e["method"] == "ensure_datapack"}
+    assert ("", "consortium") in made and ("weller", "consortium") not in made    # Weller uses the shared id
+    assert ("weller", "sentinel-patterns") in made and ("", "weller-patterns") not in made
+    path = recorder.save(tmp_path / "run.json", story.run_id, **story.recording_flags())
+    replay = Replayer(path)
+    again = run(Story(lambda: replay, run_id=replay.run_id))
+    assert again.two_accounts and replay.pos == len(replay.entries)
+    assert again.network() == story.network() and again.summary() == story.summary()
+    assert len(again.act["consortium"].store.calls) == len(story.act["consortium"].store.calls)
+    at = replay.pos
+    assert again.revoke("Hallberg Components GmbH", "Nordwind Logistik GmbH", "a test") and replay.pos == at
+    other = Replayer(path)
+    with pytest.raises(ReplayMismatch):                  # Weller's calls handed to a store marked as another account
+        run(Story(lambda: other, run_id=other.run_id, make_member_store=lambda: other.member("hallberg")))
 
 
 

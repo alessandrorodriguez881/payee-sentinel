@@ -36,12 +36,14 @@ def test_the_consortium_holds_fingerprints_never_the_values():
         s.advance()
         if ch.key == "audit":
             s.promote("V001")
-    store = s.act["consortium"].store
-    dp = store.datapacks["consortium"]
-    listed = [m for m in store.memories.values() if m["datapack"] == dp and m["metadata"].get("kind") == "infrastructure"]
-    files = [c["text"] for chunks in store.knowledge.values() for c in chunks if c["file"].startswith("consortium-case-")]
+    store = s.lanes["learning2"].store                      # the consortium's datapack is in Hallberg's account
+    dp = s.act["consortium"].consortium_dp
+    entries = [m for m in store.memories.values() if m["datapack"] == dp]
+    listed = [m for m in entries if m["metadata"].get("kind") == "infrastructure"]
+    files = [c["text"] for c in store.knowledge[dp] if c["file"].startswith("consortium-case-")]
     assert len(listed) == 9 and len(files) == 2                     # 3 cases x (account, device, phone); 2 case files
-    shared = [m["text"] + " " + json.dumps(m["metadata"]) for m in listed] + files
+    assert {m["metadata"]["kind"] for m in entries} == {"infrastructure", "pattern", "case_email"}
+    shared = [m["text"] + " " + json.dumps(m["metadata"]) for m in entries] + files
     for text in shared:
         assert found_in(text) == [] and not EMAIL.search(text), text[:120]
     values = [crew[k] for crew in CREW.values() for k in ("iban", "phone", "device", "email")]

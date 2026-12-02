@@ -39,7 +39,9 @@ def new_story(engine: str) -> Story:
     """The ledger is Postgres in Meko when this machine can reach it (its details are in .env), else SQLite."""
     if engine == LIVE:
         from payee_sentinel.context.meko import MekoClient
-        return Story(MekoClient, make_ledger=open_ledger, reader=Reader.from_env())
+        key2 = os.environ.get("MEKO_API_KEY_2", "")      # week 3's second company in a Meko account of its own
+        weller = (lambda: MekoClient(api_key=key2)) if key2.startswith("mko_tkn_") else None
+        return Story(MekoClient, make_ledger=open_ledger, reader=Reader.from_env(), make_member_store=weller)
     if engine == REPLAY:
         replay = Replayer(RECORDING)
         reader = ReplayReader.from_recording(RECORDING) or Reader.from_env()   # the model's recorded answers, if any
@@ -187,9 +189,11 @@ with story_tab:
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
         recorded = "" if not replaying else (
             f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: the same "
-            f"calls, the answers Meko gave. " + ("Week 3 too: the second company's team in Meko, next to the first "
-                                                  "one's, and the datapack they share. " if story.week3_on_meko else
-                                                  "Week 3 runs on the offline simulator. "))
+            f"calls, the answers Meko gave. " + (
+                "Week 3 too: the second company in a Meko account of its own, reading what the first one shares with "
+                "it. " if story.week3_on_meko and story.two_accounts else
+                "Week 3 too: the second company's team in Meko, next to the first one's, and the datapack they "
+                "share. " if story.week3_on_meko else "Week 3 runs on the offline simulator. "))
         st.caption(f"{recorded}{len(CHAPTERS)} steps; Next, in the sidebar or at the end of each step, moves on. All "
                    f"data is invented. In this "
                    f"story neither team checks the payee's name with the bank (Verification of Payee); with it in "
@@ -214,15 +218,20 @@ with story_tab:
         st.caption(f"{ch.when:%A %d %B %Y, %H:%M}")
         st.write(ch.story)
         if ch.act:
-            st.caption(":material/hub: Weller's consortium team runs in the same Meko as Hallberg's: its own "
+            shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
+                      "accounts, phones and devices only as fingerprints.")
+            st.caption(":material/hub: Weller is a Meko account of its own. Hallberg's account hosts the `consortium` "
+                       "datapack and invited Weller's account to it as a contributor: Hallberg writes what it shares "
+                       "with its own key, Weller's agents read it with Weller's key, and Hallberg's other datapacks "
+                       "stay out of Weller's reach. Weller on its own, the comparison, runs on the offline simulator."
+                       + shared if story.week3_on_meko and story.two_accounts else
+                       ":material/hub: Weller's consortium team runs in the same Meko as Hallberg's: its own "
                        "memories (by run), its own patterns and case files, and the `consortium` datapack they share. "
-                       "Weller on its own, the comparison, runs on the offline simulator. Only what Hallberg's analyst "
-                       "confirmed and a person approved is shared, and the attacker's accounts, phones and devices only "
-                       "as fingerprints." if story.week3_on_meko else
-                       ":material/hub: Week 3 runs on the offline simulator of Meko in this mode: both companies and "
-                       "their consortium are simulated in one place. Only what Hallberg's analyst confirmed and a "
-                       "person approved is shared, and the attacker's accounts, phones and devices only as "
-                       "fingerprints.")
+                       "Weller on its own, the comparison, runs on the offline simulator." + shared
+                       if story.week3_on_meko else
+                       ":material/hub: Week 3 runs on the offline simulator of Meko in this mode, on two simulated "
+                       "accounts: Hallberg's, which hosts the consortium's datapack, and Weller's, invited to it."
+                       + shared)
         if ch.kind in ("events", "payments"):
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
@@ -309,8 +318,14 @@ with story_tab:
                 st.markdown("- Attack patterns a person approved, in every member's collective memory: "
                             + ("; ".join(f"the pattern {p}" for p in net["patterns"]) or
                                "none in use"))
-                st.markdown("- Confirmed case files, in every member's knowledge base: the order of the attacker's "
-                            "steps, with the account, the device and the phone as fingerprints")
+                st.markdown(("- Confirmed case files, in the consortium's datapack: " if
+                             story.act["consortium"].consortium_dp else
+                             "- Confirmed case files, in every member's knowledge base: ")
+                            + "the order of the attacker's steps, with the account, the device and the phone as "
+                              "fingerprints")
+                if story.recall and story.act["consortium"].consortium_dp:
+                    st.markdown("- The words of each confirmed scam email, masked the same way: Weller's inbox agent "
+                                "recalls them by meaning, next to the changes its own analyst judged legitimate")
             with right:
                 st.markdown("**Measured over 160 attacks in the next companies (round 5):** attacks stopped before "
                             "the attacker asks for new bank details")
@@ -397,6 +412,10 @@ with meko_tab:
     # what a person approved here; the consortium's copy of an approved pattern into the next company is not counted
     counts[3].metric("Promotions by a person", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
                      border=True)
+    weller_lane = story.act.get("consortium")
+    if weller_lane is not None and story.week3_on_meko and story.two_accounts:
+        st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
+                   "in week 3, in its own datapacks and in the consortium's.")
     log = meko_lane.log
     if log:
         st.markdown("**Every decision, with the search behind it**")

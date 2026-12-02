@@ -188,12 +188,12 @@ class Memory:
                               self._tag(dict(kind="resolution", vendor_id=vendor_id, at=at.isoformat(),
                                              verdict=verdict)))
 
-    def remember_case(self, vendor_id: str, at: datetime, label: str, text: str) -> None:
+    def remember_case(self, case: str, at: datetime, label: str, text: str, **meta) -> None:
         """A person judged a bank-change email, a scam or a legitimate change: the auditor keeps its words, so the inbox
-        agent can recognise the same trick later by its meaning, in other words or another language (rounds 6-7)."""
+        agent can recognise the same trick later by its meaning, in other words or another language (rounds 6-7).
+        `case` names the supplier whose email it was; `meta` may say which consortium member shared it (`company`)."""
         self.store.memory_add(self.audit_dp, self.conversation("auditor"), "auditor", text + self._run_words(),
-                              self._tag(dict(kind="case_email", label=label, vendor_id=vendor_id,
-                                             vendor=self.vendors[vendor_id].name, at=at.isoformat())))
+                              self._tag(dict(meta, kind="case_email", label=label, vendor=case, at=at.isoformat())))
 
     def like_confirmed(self, agent: str, text: str) -> Hit | None:
         """The judged email nearest to `text` by meaning; returned only when it was a confirmed scam (the nearest
@@ -385,7 +385,7 @@ class PortalAgent(Agent):
             recent = [t for t in self.fails.get(e.vendor_id, []) if e.ts - t <= timedelta(hours=1)] + [e.ts]
             self.fails[e.vendor_id] = recent
             if len(recent) == 5:
-                self.emit(e, "portal.failed_login_burst", f"{len(recent)} failed portal logins within an hour.")
+                self.emit(e, "portal.failed_login_burst", f"At least {len(recent)} failed portal logins within an hour.")
             return
         if e.kind == "login" and key not in self.logged_in:
             self.logged_in.add(key)
@@ -446,9 +446,11 @@ class InboxAgent(Agent):
                     out.append(self.emit(e, "email.new_phone_in_body", f"Email gives a new phone number {phone}.",
                                          phone=phone))
             if self.mem.recall and (hit := self.mem.like_confirmed(self.name, body)):
+                shared = hit.metadata.get("company")
                 out.append(self.emit(e, "memory.like_confirmed_scam",
-                                     f"The email reads like the scam confirmed at {hit.metadata.get('vendor')} "
-                                     f"(similarity {hit.score:.2f}).", case_memory=hit.id))
+                                     f"The email reads like the confirmed scam in the {hit.metadata.get('vendor')} case"
+                                     + (f", shared by {shared} through the consortium" if shared else "")
+                                     + f" (similarity {hit.score:.2f}).", case_memory=hit.id))
         if RECON_WORDS.search(body):
             out.append(self.emit(e, "email.open_items_request", "Email asks for the list of open invoices."))
         return out

@@ -115,6 +115,44 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert {m.label: m.value for m in at.metric}["Promotions by a person"] == "1"
 
 
+def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
+    """Week 3 recorded on two accounts (simulated here, under the label the demo looks for): the replay says that
+    Weller is a Meko account of its own, and where the shared case files are."""
+    from payee_sentinel.context.local import LocalMeko
+    from payee_sentinel.context.replay import Recorder
+    from payee_sentinel.story import CHAPTERS, Story
+
+    rec = Recorder(LocalMeko(), "real Meko")
+    first = Story(lambda: rec, make_member_store=lambda: rec.member(LocalMeko(), "weller"))
+    for ch in CHAPTERS:
+        first.advance()
+        if ch.key == "audit":
+            first.promote("V001")
+    path = rec.save(tmp_path / "run.json", first.run_id, **first.recording_flags())
+    for key in ("MEKO_API_KEY", "MEKO_API_KEY_2", "ANTHROPIC_API_KEY", "GROQ_API_KEY"):
+        monkeypatch.delenv(key, raising=False)
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert any("the second company in a Meko account of its own" in c.value for c in at.caption)
+    _button(at, "Start on Monday morning").click()
+    at.run()
+    for _ in range(3):                                   # Tuesday, payment run, audit
+        _button(at, "Next:").click()
+        at.run()
+    _button(at, "Promote to collective memory").click()
+    at.run()
+    while (b := next((b for b in at.button if b.label.startswith("Next:")), None)) and not b.disabled:
+        b.click()
+        at.run()
+        assert not at.exception
+        if at.subheader[0].value.startswith("Week 3"):
+            assert any("Weller is a Meko account of its own" in c.value for c in at.caption)
+    assert at.subheader[0].value == "What the consortium shares"
+    assert any("Confirmed case files, in the consortium's datapack" in m.value for m in at.markdown)
+    assert any("Weller's own account made" in c.value for c in at.caption)
+
+
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
     from payee_sentinel.context.local import LocalMeko
     from payee_sentinel.context.replay import Recorder
@@ -126,7 +164,7 @@ def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
         first.advance()
         if ch.key == "audit":
             first.promote("V001")
-    path = rec.save(tmp_path / "run.json", first.run_id)
+    path = rec.save(tmp_path / "run.json", first.run_id, **first.recording_flags())
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)

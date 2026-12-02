@@ -8,6 +8,9 @@ making an answer up.
 
 Only the parsed results the agents use are kept (memories, hits, ids, grades), never Meko's raw replies, which carry
 the account's name and e-mail.
+
+Week 3 can run in two Meko accounts (Hallberg's, which hosts the consortium's datapack, and Weller's own): both stores
+are recorded on one tape, each call marked with its account, so the replay keeps their order.
 """
 from __future__ import annotations
 
@@ -79,8 +82,13 @@ def _trim(method: str, result: Any) -> Any:
 class Recorder:
     """Wraps a store (real Meko, or the simulator in tests) and keeps every call the story makes."""
 
-    def __init__(self, inner, engine: str):
-        self.inner, self.engine, self.entries = inner, engine, []
+    def __init__(self, inner, engine: str, account: str = "", entries: list | None = None):
+        self.inner, self.engine, self.account = inner, engine, account
+        self.entries = [] if entries is None else entries
+
+    def member(self, inner, account: str) -> Recorder:
+        """Another account's store, recorded on the same tape: week 3's second company, with its own key."""
+        return Recorder(inner, self.engine, account, self.entries)
 
     def __getattr__(self, name: str):
         attr = getattr(self.inner, name)
@@ -93,7 +101,8 @@ class Recorder:
             self.entries.append(dict(
                 method=name, key=_key(name, args, kwargs), result=_dump(_trim(name, result)),
                 calls=[asdict(c) for c in self.inner.calls[before:]],
-                last_search=dict(getattr(self.inner, "last_search", None) or {}) if name == "context_search" else None))
+                last_search=dict(getattr(self.inner, "last_search", None) or {}) if name == "context_search" else None,
+                **({"account": self.account} if self.account else {})))
             return result
         return call
 
@@ -113,23 +122,44 @@ class Replayer:
         data = json.loads(Path(path).read_text(encoding="utf-8"))
         self.engine, self.run_id, self.recorded_at = data["engine"], data["run_id"], data["recorded_at"]
         self.consortium_on_meko = bool(data.get("consortium_on_meko"))   # week 3 is in the recording too
-        self.entries, self.pos = data["entries"], 0
+        self.two_accounts = bool(data.get("two_accounts"))   # week 3 in Weller's own Meko account (from 2-dec)
+        self.before_recall = "recall" not in data             # recorded before the inbox agent recalled by meaning
+        self.recall = bool(data.get("recall"))
+        self.account = ""
+        self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []
         self.last_search: dict = {}
         self.datapacks: dict[str, str] = {}
+
+    @property
+    def entries(self) -> list[dict]:
+        return self.tape["entries"]
+
+    @property
+    def pos(self) -> int:
+        return self.tape["pos"]
+
+    def member(self, account: str) -> Replayer:
+        """The second account's store in a recording of two (`Recorder.member`): the same tape, its own calls."""
+        twin = object.__new__(Replayer)
+        twin.__dict__.update(self.__dict__)
+        twin.account, twin.calls, twin.last_search, twin.datapacks = account, [], {}, {}
+        return twin
 
     def __getattr__(self, name: str):
         if name not in METHODS:
             raise AttributeError(name)
 
         def call(*args, **kwargs):
-            key = _key(name, args, kwargs)
-            if self.pos >= len(self.entries):
+            key, tape = _key(name, args, kwargs), self.tape
+            if tape["pos"] >= len(tape["entries"]):
                 raise ReplayMismatch(f"the recording ended before {name}({key!r})")
-            e = self.entries[self.pos]
-            if (e["method"], e["key"]) != (name, key):
-                raise ReplayMismatch(f"call {self.pos + 1}: recorded {e['method']}({e['key']!r}), got {name}({key!r})")
-            self.pos += 1
+            e = tape["entries"][tape["pos"]]
+            if (e["method"], e["key"], e.get("account", "")) != (name, key, self.account):
+                who = lambda a: f"{a}: " if a else ""  # noqa: E731
+                raise ReplayMismatch(f"call {tape['pos'] + 1}: recorded {who(e.get('account', ''))}{e['method']}"
+                                     f"({e['key']!r}), got {who(self.account)}{name}({key!r})")
+            tape["pos"] += 1
             self.calls += [Call(**c) for c in e["calls"]]
             if e["last_search"] is not None:
                 self.last_search = e["last_search"]

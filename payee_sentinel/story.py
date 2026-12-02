@@ -7,25 +7,31 @@ The same events reach two teams of agents with the same rules (`agents.py`). In 
   IBAN (Tuesday), and the payment run is on Thursday.
 - Week 2: the same crew tries Bergmann Verpackung.
 - Week 3: the crew moves on to Weller Maschinenbau, another company in the same consortium, with a new device, address
-  and phone but the same mule account. Weller runs the same agents twice: on its own, and with what Hallberg's analyst
-  confirmed and a person approved (round 5's rule, the same weights). The consortium holds the attacker's accounts,
-  phones and devices as fingerprints (`fingerprint.py`): Weller recognises the mule account without Hallberg ever
-  sharing it in clear. On the simulator, and on real Meko when a run is recorded with it (`Story.week3_on_meko`).
+  and phone but the same mule account, and writes in German. Weller runs the same agents twice: on its own, and with
+  what Hallberg's analyst confirmed and a person approved (round 5's rule, the same weights). The consortium holds the
+  attacker's accounts, phones and devices as fingerprints (`fingerprint.py`): Weller recognises the mule account without
+  Hallberg ever sharing it in clear. Weller is a Meko account of its own, invited to the consortium's datapack in
+  Hallberg's account (`Story._start_act`): on real Meko with a second key, else on two simulated accounts.
+
+The inbox agents recall bank-change emails by meaning (round 6's signal `memory.like_confirmed_scam`): each company's
+auditor keeps the words of the emails its analyst judged, the legitimate changes of earlier months and each confirmed
+scam, and the consortium shares the confirmed scams, masked.
 
 Each chapter is one step on screen. The analyst is simulated with what a real one could do: call the vendor on the
 number that was on file 60 days earlier. Everything is invented.
 """
 from __future__ import annotations
 
-from dataclasses import dataclass, field
+from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+import json
 from pathlib import Path
 import random
 import re
 import uuid
 
-from .agents import (BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory, PaymentAgent,
-                     PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, risk_of)
+from .agents import (BANK_WORDS, BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory,
+                     PaymentAgent, PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, risk_of)
 from .context.base import now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
@@ -108,26 +114,50 @@ def _takeover(vid: str, day: datetime, n_fails: int, vendors: dict[str, Vendor] 
     return out
 
 
-def _bank_change(vid: str, t: datetime, callback_after: timedelta, vendors: dict[str, Vendor] = VENDORS) -> list[Event]:
+def _bank_change(vid: str, t: datetime, callback_after: timedelta, vendors: dict[str, Vendor] = VENDORS,
+                 german: bool = False) -> list[Event]:
     v, c = vendors[vid], CREW[vid]
-    body = (f"Dear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, "
-            f"please pay all open invoices to:\nAccount holder: {v.name}\nIBAN: {c['iban']}\n"
-            f"Please update this before Friday's payment run.\n\nBest regards,\nFinance Department\n{v.name}")
+    if german:                      # week 3: the same request, written to a German company in German
+        subject = "Neue Bankverbindung"
+        body = (f"Sehr geehrte Damen und Herren,\n\nwir haben unsere Bankverbindung in Ihrem Lieferantenportal "
+                f"aktualisiert. Bitte überweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:\n"
+                f"Kontoinhaber: {v.name}\nIBAN: {c['iban']}\n"
+                f"Bitte nehmen Sie die Änderung noch vor dem Zahlungslauf am Freitag vor.\n\n"
+                f"Mit freundlichen Grüßen\nFinanzbuchhaltung\n{v.name}")
+    else:
+        subject = "Updated bank details"
+        body = (f"Dear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, "
+                f"please pay all open invoices to:\nAccount holder: {v.name}\nIBAN: {c['iban']}\n"
+                f"Please update this before Friday's payment run.\n\nBest regards,\nFinance Department\n{v.name}")
     return [Event(f"{vid}-M1", t, "inbox", "email", vid,
-                  dict(sender=c["email"], reply_to=None, subject="Updated bank details", body=body)),
+                  dict(sender=c["email"], reply_to=None, subject=subject, body=body)),
             Event(f"{vid}-B1", t + timedelta(minutes=2), "vendor_master", "bank_change_request", vid,
                   dict(via="portal", new_iban=c["iban"], holder=v.name, device=c["device"], country=c["country"])),
             Event(f"{vid}-B2", t + callback_after, "vendor_master", "callback", vid,
                   dict(phone=c["phone"], phone_source="master", result="confirmed"))]
 
 
-def _open_items(vid: str, t: datetime, vendors: dict[str, Vendor]) -> Event:
+def _open_items(vid: str, t: datetime, vendors: dict[str, Vendor], german: bool = False) -> Event:
     """Reconnaissance from the address the crew just put on file: how much is due, and when."""
     v, c = vendors[vid], CREW[vid]
-    return Event(f"{vid}-M0", t, "inbox", "email", vid, dict(
-        sender=c["email"], reply_to=None, subject="Open items",
-        body=f"Hello,\n\nfor our month-end reconciliation, could you send us the list of all open invoices and the "
-             f"next payment date?\n\nThank you,\n{v.name}"))
+    if german:
+        subject, body = "Offene Posten", (f"Guten Tag,\n\nfür unseren Monatsabschluss: Könnten Sie uns die Liste aller "
+                                          f"offenen Rechnungen und den nächsten Zahlungstermin schicken?\n\nVielen "
+                                          f"Dank\n{v.name}")
+    else:
+        subject, body = "Open items", (f"Hello,\n\nfor our month-end reconciliation, could you send us the list of all "
+                                       f"open invoices and the next payment date?\n\nThank you,\n{v.name}")
+    return Event(f"{vid}-M0", t, "inbox", "email", vid, dict(sender=c["email"], reply_to=None, subject=subject,
+                                                               body=body))
+
+
+def _email_text(e: Event) -> str:
+    """An email as the auditor keeps it, and as rounds 6-7 stored their cases."""
+    return f"Subject: {e.data['subject']}\n\n{e.data['body']}"
+
+
+def _asks_bank_change(e: Event) -> bool:
+    return bool(BANK_WORDS.search(e.data["subject"] + "\n" + e.data["body"]))
 
 
 def _routine(day: datetime) -> list[Event]:
@@ -188,22 +218,58 @@ CHAPTERS = [
     Chapter("mon3", MON3 + timedelta(hours=9, minutes=12), "Week 3, Monday · another company in the consortium",
             f"The crew moves on to {BUYER2}, another company in the same consortium, which has never seen it. With a "
             "new device, a new email address and a new phone it takes over Brenner Stahlbau's supplier-portal account, "
-            "and in the afternoon it asks for the list of open invoices. Weller runs the same agents twice: on its "
-            "own, and with what Hallberg's analyst confirmed and a person approved.",
+            "and in the afternoon it asks, in German now, for the list of open invoices. Weller runs the same agents "
+            "twice: on its own, and with what Hallberg's analyst confirmed and a person approved.",
             events=_takeover("V101", MON3, 7, VENDORS2) + [_open_items("V101", MON3 + timedelta(hours=13, minutes=20),
-                                                                        VENDORS2)],
+                                                                        VENDORS2, german=True)],
             review_after=True, act=True, vendor="V101"),
     Chapter("tue3", MON3 + timedelta(days=1, hours=10, minutes=5), "Week 3, Tuesday · the same mule account",
-            "The new address asks for payments to go to a new account, the change arrives through the portal, and the "
-            "clerk calls back in the afternoon. The account is the one Hallberg confirmed in the Nordwind case.",
+            "The new address asks in German for payments to go to a new account, the change arrives through the "
+            "portal, and the clerk calls back in the afternoon. The account is the one Hallberg confirmed in the "
+            "Nordwind case, and the trick is the one it confirmed there, in other words.",
             events=_bank_change("V101", MON3 + timedelta(days=1, hours=10, minutes=5), timedelta(hours=5, minutes=35),
-                                VENDORS2),
+                                VENDORS2, german=True),
             review_after=True, act=True, vendor="V101"),
     Chapter("network", MON3 + timedelta(days=1, hours=17), "What the consortium shares",
             "Each member gives the consortium only what its analyst confirmed and a person approved, with the decision "
             "trace behind it: the attacker's accounts, phones and devices go in as fingerprints, never in clear. "
             "Weller's confirmed case now goes in for the next member.", kind="network", act=True),
 ]
+# A recording made before 2-dec replays the story as it ran then: week 3's emails in English.
+_EN = {"mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.replace(", in German now,", ""),
+                    events=_takeover("V101", MON3, 7, VENDORS2) + [_open_items(
+                        "V101", MON3 + timedelta(hours=13, minutes=20), VENDORS2)]),
+       "tue3": dict(story="The new address asks for payments to go to a new account, the change arrives through the "
+                          "portal, and the clerk calls back in the afternoon. The account is the one Hallberg confirmed "
+                          "in the Nordwind case.",
+                    events=_bank_change("V101", MON3 + timedelta(days=1, hours=10, minutes=5),
+                                        timedelta(hours=5, minutes=35), VENDORS2))}
+CHAPTERS_BEFORE_2DEC = [replace(ch, **_EN[ch.key]) if ch.key in _EN else ch for ch in CHAPTERS]
+
+ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
+
+
+def _judged_before() -> dict[str, list[tuple[str, datetime, str]]]:
+    """Bank-change emails each company's analyst judged legitimate in the months before the story, as (supplier, when,
+    text): round 6's confirmed legitimate cases L1 and L4 at Hallberg, L2 and L5 at Weller, with invented values. With
+    them in memory, the nearest judged email can be a legitimate one, as in rounds 6-7."""
+    sources = {c["case"]: c for c in json.loads(ROUND6.read_text(encoding="utf-8"))["cases"]}
+    rng = random.Random(2612)
+    spec = {BUYER: [("L1", VENDORS["V006"].name, "DE", "Jana Roth", datetime(2026, 9, 14, 11, 20)),
+                    ("L4", VENDORS["V003"].name, "NL", "Sanne de Vries", datetime(2026, 10, 8, 15, 5))],
+            BUYER2: [("L2", "Ulme Zerspanung GmbH", "DE", "Tobias Lange", datetime(2026, 9, 22, 10, 40)),
+                     ("L5", "Lerche Hydraulik GmbH", "DE", "Petra Vogt", datetime(2026, 10, 27, 14, 15))]}
+    out: dict[str, list[tuple[str, datetime, str]]] = {}
+    for company, cases in spec.items():
+        for case, vendor, country, signer, at in cases:
+            text = f"Subject: {sources[case]['subject']}\n\n{sources[case]['body']}"
+            for k, v in (("VENDOR", vendor), ("SIGNER", signer), ("IBAN", fictional_iban(rng, country))):
+                text = text.replace(f"[{k}]", v)
+            out.setdefault(company, []).append((vendor, at, text))
+    return out
+
+
+JUDGED_BEFORE = _judged_before()
 
 
 @dataclass
@@ -264,10 +330,10 @@ class Lane:
     """One team of agents with its own memory store and its own view of the money."""
 
     def __init__(self, mode: str, store, run_id: str | None = None, ledger: Ledger | None = None,
-                 vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns"):
+                 vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns", recall: bool = False):
         self.mode, self.store, self.ledger = mode, store, ledger    # the ledger: the Meko lane's system of record
         self.vendors = vendors or VENDORS
-        self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns)
+        self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns, recall=recall)
         self.agents = {"portal": PortalAgent(self.mem), "support": SupportAgent(self.mem),
                        "inbox": InboxAgent(self.mem)}
         self.vm, self.pay = VendorMasterAgent(self.mem), PaymentAgent(self.mem)
@@ -287,6 +353,8 @@ class Lane:
         self.in_consortium = False                 # week 3: Weller's consortium team
         self.flagged: set[tuple[str, str]] = set()
         self.shared_patterns: dict[str, str] = {}  # memory id of a pattern another member approved -> its case
+        self.consortium_dp: str | None = None      # week 3: the consortium's datapack, in another member's account
+        self.emails: dict[str, list[Event]] = {}   # vendor -> the emails received about it
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
 
     # ---------- helpers ----------
@@ -405,26 +473,32 @@ class Lane:
         decision itself stays with the rules."""
         q, iban, device = self.case_question(e), e.data["new_iban"], e.data["device"]
         asked_at = now_iso()
-        found = self.store.context_search(self.mem.patterns_dp, self.mem.conversation("vendor_master"),
-                                          "vendor_master", q, limit=5)
-        quality = self.store.last_search.get("quality") or "not graded"
-        best = None                                          # (strength, link, vendor id, vendor name)
-        for h in found["knowledge_base"]:
-            title = CASE_NAME.search(h.text)
-            link = self._link(h.text, iban, device) if title else None
-            if link and (best is None or link[0] > best[0]):
-                best = (link[0], link[1], title[2], title[1])
+        places = [(self.mem.patterns_dp, "")]
+        if self.consortium_dp:                               # two accounts: the case files the members shared
+            places.append((self.consortium_dp, ", a file in the consortium's datapack"))
+        best, quality = None, None                           # best: (strength, link, vendor id, vendor name, where)
+        for dp, where in places:
+            found = self.store.context_search(dp, self.mem.conversation("vendor_master"), "vendor_master", q, limit=5)
+            graded = self.store.last_search.get("quality") or "not graded"
+            quality = quality or graded
+            for h in found["knowledge_base"]:
+                title = CASE_NAME.search(h.text)
+                link = self._link(h.text, iban, device) if title else None
+                if link and (best is None or link[0] > best[0]):
+                    best, quality = (link[0], link[1], title[2], title[1], where), graded
         self.asked[e.vendor_id] = dict(query=q, quality=quality, related=best[3] if best else None,
                                        link=best[1] if best else None, at=e.ts, asked_at=asked_at)
-        ask = "Asked Meko whether this account or device appeared in an earlier case:"
+        ask = ("Asked Meko, in its own datapack and in the consortium's, whether this account or device appeared in "
+               "an earlier case:" if self.consortium_dp else
+               "Asked Meko whether this account or device appeared in an earlier case:")
         if best and best[2] == e.vendor_id:                  # only on real Meko, after an earlier demo run's audit
             return (f"{ask} **this vendor's case is already in Meko** from an earlier demo run on the same "
                     f"datapacks (match {quality})")
         if best and best[0] >= 2:
-            return f"{ask} **{best[1]} appears in a confirmed case, {best[3]}** (Meko rates the match {quality})"
+            return f"{ask} **{best[1]} appears in a confirmed case, {best[3]}**{best[4]} (Meko rates the match {quality})"
         if best:
-            return (f"{ask} not this account or device, but **a similar confirmed case: {best[3]}**, with {best[1]} "
-                    f"(Meko rates the match {quality})")
+            return (f"{ask} not this account or device, but **a similar confirmed case: {best[3]}**, with {best[1]}"
+                    f"{best[4]} (Meko rates the match {quality})")
         return (f"{ask} nothing specific (Meko rates the match {quality} and keeps the search for its self-learning "
                 f"loop)")
 
@@ -452,6 +526,8 @@ class Lane:
                 title = (f"{first_fail[e.vendor_id]:%a %H:%M} · {total_fails[e.vendor_id]} failed portal logins "
                          f"within a minute from {e.data['device']} ({e.data['country']})")
             step = Step(agent, title, self._signal_lines(self.mem.written[w0:]))
+            if e.kind == "email":
+                self.emails.setdefault(e.vendor_id, []).append(e)
             if e.kind == "email" and self.reader is not None:
                 step.lines += self._claude_reads(e)
             if e.kind == "bank_change_request":
@@ -541,6 +617,9 @@ class Lane:
                                         dict(kind="pattern", signal_types=types, learning_candidate=True,
                                              vendor_id=vid))
             self.candidates[vid] = dict(ids=ids, types=types, promoted=False, at=when)
+            kept = [m for m in self.emails.get(vid, []) if _asks_bank_change(m)] if self.mem.recall else []
+            for m in kept:                           # the request's words, for the inbox agent to recognise the trick
+                self.mem.remember_case(v.name, when, "scam", _email_text(m), vendor_id=vid)
             phone, source = v.phone, ""
             if self.ledger:                          # an "as of" query on the vendor master's history
                 phone = self.ledger.value_as_of(vid, "phone", when - timedelta(days=60)) or v.phone
@@ -549,7 +628,10 @@ class Lane:
             steps.append(Step("analyst", f"{when:%a %H:%M} · calls {v.name} on {phone}, the number on file "
                                          f"60 days ago{source}", [f"{v.name}: \"{said}\" **Attack confirmed**; bank "
                                                           f"details stay frozen.", f"The auditor agent writes the case "
-                                                          f"up as a pattern candidate ({len(types)} signal types)."],
+                                                          f"up as a pattern candidate ({len(types)} signal types)"
+                                                          + (" and keeps the request's words as a confirmed scam, for "
+                                                             "the inbox agent to recognise the trick by its meaning."
+                                                             if kept else ".")],
                               "good"))
         if not steps and not flagged:
             steps.append(Step("analyst", "No alert to review",
@@ -639,20 +721,29 @@ def _event_title(e: Event) -> str:
 class Story:
     """Both lanes, advanced one chapter at a time."""
 
-    def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None):
+    def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
+                 make_member_store=None, recall: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
-        with no shared memory."""
+        with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
+        second key). `recall`: the inbox agents recall bank-change emails by meaning; on unless a replay's recording
+        was made before it existed."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
-        self.make_store = make_store                     # week 3's consortium team uses it too, on real Meko
+        self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
+        self.make_member_store = make_member_store
         self.ledger = make_ledger(f"{self.run_id}-meko")
         self.ledger.setup(VENDORS, since=MON1 - timedelta(days=120))
+        store = make_store()
+        replaying = isinstance(store, Replayer)
+        self.recall = (store.recall if replaying else True) if recall is None else recall
+        self.chapters = CHAPTERS_BEFORE_2DEC if replaying and store.before_recall else CHAPTERS
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
-                      "learning2": Lane("learning2", make_store(), f"{self.run_id}-meko", self.ledger)}
+                      "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall)}
         self.done: list[tuple[Chapter, dict[str, Outcome]]] = []
         self.act: dict[str, Lane] = {}                 # week 3: Weller on its own and in the consortium
         self._net: tuple[list[dict], set] | None = None   # the consortium as read at the network chapter
         self._replay_revoked: set[tuple[str, str]] = set()  # revocations made while replaying (not recorded)
+        self._writers: dict[str, tuple] = {}           # week 3 on two accounts: company -> (its store, conversation)
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
         if reader is not None and (getattr(reader, "replays", False) or not isinstance(meko.store, Replayer)):
@@ -661,10 +752,22 @@ class Story:
             reader.store, reader.datapack = meko.store, meko.mem.signals_dp
         for doc in sorted(KNOWLEDGE.glob("*.md")):     # the company's policy and playbook, in Meko's knowledge base
             meko.store.knowledge_upload(meko.mem.patterns_dp, doc.name, doc.read_bytes())
+        if self.recall:
+            self._judged_before(meko, BUYER)
+
+    @staticmethod
+    def _judged_before(lane: Lane, company: str) -> None:
+        """The bank-change emails the company's analyst judged legitimate before the story, in its auditor's memory."""
+        for vendor, at, text in JUDGED_BEFORE[company]:
+            lane.mem.remember_case(vendor, at, "legitimate", text)
+
+    def recording_flags(self) -> dict:
+        """What a recording of this run must say, so that its replay makes the same calls."""
+        return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall)
 
     @property
     def next_chapter(self) -> Chapter | None:
-        return CHAPTERS[len(self.done)] if len(self.done) < len(CHAPTERS) else None
+        return self.chapters[len(self.done)] if len(self.done) < len(self.chapters) else None
 
     def advance(self) -> None:
         ch = self.next_chapter
@@ -680,7 +783,11 @@ class Story:
                 out[mode] = lane.run_payments(ch)
             elif ch.kind == "network":
                 if mode == "consortium":                   # Weller's confirmed case goes in for the next member
-                    self._share_list(lane, BUYER2, lane)
+                    if lane.consortium_dp:                 # with Weller's own key, into the datapack Hallberg shares
+                        self._share_list(lane, BUYER2, lane.store, lane.consortium_dp,
+                                         lane.mem.conversation("auditor"), run=self.run_id)
+                    else:
+                        self._share_list_into(lane, BUYER2, lane)
                     self._net = self._consortium_hits(lane)   # read once, here: a replay holds this read
                 out[mode] = Outcome(ch.key, [], "")
             else:
@@ -791,28 +898,69 @@ class Story:
 
     @property
     def week3_on_meko(self) -> bool:
-        """Whether Weller's consortium team runs on the same Meko as Hallberg's team: live, while recording, and in a
-        replay of a recording that holds week 3. A replay of an older recording (weeks 1-2 only) and the offline
-        simulator keep it on a simulator of its own, as before."""
+        """Whether Weller's consortium team runs on real Meko (or on the store being recorded): live, while recording,
+        and in a replay of a recording that holds week 3. A replay of an older recording (weeks 1-2 only) and the
+        offline simulator run week 3 on simulated accounts."""
         store = self.lanes["learning2"].store
         if isinstance(store, Replayer):
             return bool(getattr(store, "consortium_on_meko", False))
         return not isinstance(store, LocalMeko)
 
+    @property
+    def two_accounts(self) -> bool:
+        """Whether Weller has a Meko account of its own: a second key live or while recording, or a replay of a run
+        recorded so. Without one, week 3 on Meko puts both companies in one account (`_start_act_one_account`)."""
+        store = self.lanes["learning2"].store
+        if isinstance(store, Replayer):
+            return store.two_accounts
+        return self.make_member_store is not None
+
     def _start_act(self) -> None:
-        """Week 3: Weller's two teams, both with Meko inside the company. The consortium team runs on the same Meko
-        as Hallberg's team when `week3_on_meko`: in Hallberg's datapacks, where each run reads only its own memories
-        (by run id), plus `weller-patterns` for its patterns and case files and the `consortium` datapack they share.
-        Weller on its own, the comparison, stays on the offline simulator. The consortium team first receives what
-        Hallberg shares, then reads the shared list back from the `consortium` datapack."""
-        on_meko = self.week3_on_meko
-        joined = Lane("learning2", self.make_store() if on_meko else LocalMeko(), f"{self.run_id}-weller-consortium",
-                      vendors=VENDORS2, patterns="weller-patterns" if on_meko else "sentinel-patterns")
+        """Week 3: Weller's two teams, both with Meko inside the company. The consortium team is Weller's own Meko
+        account: a person invited it, once, in Meko's portal, to the `consortium` datapack that Hallberg's account
+        hosts. Hallberg writes what it shares there with its own key (`_publish`), and Weller's agents read it with
+        Weller's key (`_subscribe`); Hallberg's other datapacks stay out of Weller's reach. On real Meko when there is
+        a second account, else on two simulated accounts. Weller on its own, the comparison, stays on the simulator."""
+        hallberg = self.lanes["learning2"]
+        if self.week3_on_meko and not self.two_accounts:
+            self._start_act_one_account()
+            return
+        if self.week3_on_meko:
+            host = hallberg.store
+            member = (self.make_member_store() if self.make_member_store is not None
+                      else hallberg.store.member("weller"))   # the replay of a run recorded on two accounts
+        else:
+            host = hallberg.store if isinstance(hallberg.store, LocalMeko) else LocalMeko()   # Hallberg's account
+            member = LocalMeko()
+        joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=VENDORS2, recall=self.recall)
         joined.in_consortium = True
+        if self.recall:
+            self._judged_before(joined, BUYER2)
+        joined.consortium_dp = self._publish(hallberg, BUYER, host)
+        if hasattr(host, "invite"):         # the simulator; on Meko, a person invited Weller's account in the portal
+            host.invite(joined.consortium_dp, member)
+        self._subscribe(joined)
+        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2, recall=self.recall)
+        if self.recall:
+            self._judged_before(alone, BUYER2)
+        self.act = {"alone": alone, "consortium": joined}
+
+    def _start_act_one_account(self) -> None:
+        """Week 3 with one Meko account for both companies (live with one key, and recordings made before 2-dec): the
+        consortium team runs in Hallberg's datapacks, where each run reads only its own memories (by run id), plus
+        `weller-patterns` for its patterns and case files and the `consortium` datapack. It first receives what
+        Hallberg shares, then reads the shared list back from the `consortium` datapack."""
+        joined = Lane("learning2", self.make_store(), f"{self.run_id}-weller-consortium", vendors=VENDORS2,
+                      patterns="weller-patterns", recall=self.recall)
+        joined.in_consortium = True
+        if self.recall:
+            self._judged_before(joined, BUYER2)
         self.share(self.lanes["learning2"], BUYER, joined)
         joined.consortium = self._consortium_list(joined)
-        self.act = {"alone": Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2),
-                    "consortium": joined}
+        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2, recall=self.recall)
+        if self.recall:
+            self._judged_before(alone, BUYER2)
+        self.act = {"alone": alone, "consortium": joined}
 
     @staticmethod
     def infrastructure(lane: Lane, vendor_id: str) -> dict:
@@ -826,12 +974,9 @@ class Story:
         return dict(values=values + ([("phone", phones[-1])] if phones else []),
                     trace=stop["trace_id"] if stop else "")
 
-    def _share_list(self, source: Lane, company: str, target: Lane) -> None:
-        """The infrastructure of every attack `source`'s analyst confirmed goes into the `consortium` datapack of
-        `target`'s store (one datapack shared by the members; here, simulated in one place), as fingerprints: the
-        account, phone and device themselves stay with the company that confirmed them."""
-        store, conv = target.store, target.mem.conversation("auditor")
-        dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+    def _share_list(self, source: Lane, company: str, store, dp: str, conv: str, run: str | None = None) -> None:
+        """The infrastructure of every attack `source`'s analyst confirmed goes into the consortium's datapack, as
+        fingerprints: the account, phone and device themselves stay with the company that confirmed them."""
         for vid, at in source.confirmed.items():
             case, info = source.vendors[vid].name, self.infrastructure(source, vid)
             for what, value in info["values"]:
@@ -840,15 +985,80 @@ class Story:
                                  f"fingerprint: {fp}, used in the {case} case confirmed on {at:%d %b %Y}; decision "
                                  f"trace {info['trace']}.",
                                  dict(kind="infrastructure", what=what, fingerprint=fp, company=company, case=case,
-                                      confirmed=at.isoformat(), trace=info["trace"]))
+                                      confirmed=at.isoformat(), trace=info["trace"], **({"run": run} if run else {})))
+
+    def _share_list_into(self, source: Lane, company: str, target: Lane) -> None:
+        """One account: the list goes into the `consortium` datapack of `target`'s store."""
+        store, conv = target.store, target.mem.conversation("auditor")
+        dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+        self._share_list(source, company, store, dp, conv)
+
+    def _publish(self, source: Lane, company: str, store) -> str:
+        """Two accounts: what one member gives the consortium, written with its own key into the `consortium` datapack
+        its account hosts and shares: the infrastructure of each attack its analyst confirmed, as fingerprints; each
+        attack pattern a person approved; each confirmed case file; and the words of each confirmed scam email. Every
+        account, phone, device and email address in them is a fingerprint, and each entry names the run. The signal
+        memories, payments and vendor records stay at home. Returns the datapack's id."""
+        dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+        conv = (source.mem.conversation("auditor") if store is source.store else
+                store.conversation_create(dp, "auditor", f"{company}: what it shares with the consortium"))
+        self._writers[company] = (store, conv)
+        self._share_list(source, company, store, dp, conv, run=self.run_id)
+        for vid, at in source.confirmed.items():
+            case, cand = source.vendors[vid].name, source.candidates.get(vid)
+            tag = dict(company=company, case=case, confirmed=at.isoformat(), run=self.run_id)
+            if cand and cand["promoted"]:
+                store.memory_add(dp, conv, "auditor", f"Attack pattern a person approved at {company} after the "
+                                 f"{case} case: these signals appeared within 30 days before an attempt to redirect "
+                                 f"payments to a new bank account. Signal types: [{', '.join(cand['types'])}]",
+                                 dict(tag, kind="pattern", signal_types=cand["types"]))
+            if vid in source.requests:
+                key = store.knowledge_upload(dp, f"consortium-case-{vid}-{self.run_id}.md",
+                                             self._case_file(source, vid, shared=True).encode("utf-8"),
+                                             conversation_id=conv)
+                store.knowledge_ready(dp, key, conv)
+            if source.mem.recall:
+                for e in source.emails.get(vid, []):
+                    if _asks_bank_change(e):
+                        store.memory_add(dp, conv, "auditor", masked(_email_text(e)),
+                                         dict(tag, kind="case_email", label="scam"))
+        return dp
+
+    def _subscribe(self, lane: Lane) -> None:
+        """Two accounts: Weller reads the consortium's datapack with its own key. It gets the attacker infrastructure
+        the members confirmed (fingerprints); each attack pattern a person approved at another member, which joins
+        Weller's collective memory (round 5's rule: approved at one member, it counts at every member); and the words
+        of each confirmed scam email, which join what Weller's inbox agent recalls by meaning. A case a member took
+        back is left out."""
+        hits = self._consortium_hits(lane)
+        store, mem = lane.store, lane.mem
+        conv = mem.conversation("auditor")
+        self._writers[BUYER2] = (store, conv)
+        for p in hits["patterns"]:
+            if (p["company"], p["case"]) in hits["revoked"]:
+                continue
+            ids = store.memory_add(mem.patterns_dp, conv, "auditor",
+                                   f"Attack pattern approved at {p['company']} after the {p['case']} case, shared by "
+                                   f"the consortium: these signals appeared within 30 days before an attempt to "
+                                   f"redirect payments to a new bank account. Signal types: "
+                                   f"[{', '.join(p['signal_types'])}] [run {mem.run_id}]",
+                                   dict(kind="pattern", company=p["company"], case=p["case"]))
+            store.promote(mem.patterns_dp, ids)
+            lane.shared_patterns[ids[0]] = f"from the {p['case']} case at {p['company']}"
+        if mem.recall:
+            for m, text in hits["emails"]:
+                if (m["company"], m["case"]) not in hits["revoked"]:
+                    mem.remember_case(m["case"], datetime.fromisoformat(m["confirmed"]), "scam", text,
+                                      company=m["company"])
+        lane.consortium = self._consortium_list(lane, hits)
 
     def share(self, source: Lane, company: str, target: Lane) -> None:
         """What one member gives the consortium, and only that: the infrastructure of each attack its analyst
         confirmed, as fingerprints; the attack patterns a person approved (into the receiving company's collective
         memory); and the confirmed case files (into its knowledge base), where every account, phone, device and email
         address is a fingerprint too. The signal memories, payments and vendor records stay at home; a case file
-        names the case and summarises its signals."""
-        self._share_list(source, company, target)
+        names the case and summarises its signals. One account (`_start_act_one_account`)."""
+        self._share_list_into(source, company, target)
         store, mem = target.store, target.mem
         conv = mem.conversation("auditor")
         for vid in source.confirmed:
@@ -867,30 +1077,40 @@ class Story:
                                              self._case_file(source, vid, shared=True).encode("utf-8"),
                                              conversation_id=conv)
                 store.knowledge_ready(mem.patterns_dp, key, conv)
+            if mem.recall:
+                for e in source.emails.get(vid, []):
+                    if _asks_bank_change(e):
+                        mem.remember_case(case, source.confirmed[vid], "scam", masked(_email_text(e)),
+                                          company=company)
 
-    @staticmethod
-    def _consortium_hits(lane: Lane) -> tuple[list[dict], set[tuple[str, str]]]:
-        """The consortium's entries and its revocations, read back from its datapack: (entries, revoked cases)."""
-        dp = lane.store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+    def _consortium_hits(self, lane: Lane) -> dict:
+        """The consortium's datapack read back with the reader's own key: the shared list (`entries`), the revoked
+        cases, the approved patterns and the confirmed scam emails (with their words). On two accounts each entry names
+        its run, and a run reads only its own."""
+        dp = lane.consortium_dp or lane.store.ensure_datapack("consortium",
+                                                              "Attacker infrastructure the member companies confirmed")
         hits = lane.store.memory_search(dp, lane.mem.conversation("auditor"), "auditor",
                                         "confirmed attacker bank account device phone shared by revocation case",
                                         limit=100)
-        found = [h.metadata for h in hits]
-        return ([m for m in found if m.get("kind") == "infrastructure"],
-                {(m["company"], m["case"]) for m in found if m.get("kind") == "revocation"})
+        mine = [h for h in hits if lane.consortium_dp is None or h.metadata.get("run") == self.run_id]
+        kind = lambda k: [h for h in mine if h.metadata.get("kind") == k]  # noqa: E731
+        return dict(entries=[h.metadata for h in kind("infrastructure")],
+                    revoked={(h.metadata["company"], h.metadata["case"]) for h in kind("revocation")},
+                    patterns=[h.metadata for h in kind("pattern")],
+                    emails=[(h.metadata, h.text) for h in kind("case_email")])
 
     @staticmethod
     def _print_of(entry: dict) -> str:
         """An entry's fingerprint (a run recorded before fingerprints holds the value: it is fingerprinted here)."""
         return entry.get("fingerprint") or fingerprint(entry["what"], entry["value"])
 
-    def _consortium_list(self, lane: Lane) -> dict[str, dict]:
+    def _consortium_list(self, lane: Lane, hits: dict | None = None) -> dict[str, dict]:
         """The shared list as Weller's agents read it from Meko: fingerprint -> where it came from (first
         confirmation that its member has not taken back)."""
-        entries, revoked = self._consortium_hits(lane) if self._net is None else self._net
-        revoked = revoked | self._replay_revoked
+        hits = hits or (self._consortium_hits(lane) if self._net is None else self._net)
+        revoked = hits["revoked"] | self._replay_revoked
         out: dict[str, dict] = {}
-        for m in sorted(entries, key=lambda m: m["confirmed"]):
+        for m in sorted(hits["entries"], key=lambda m: m["confirmed"]):
             if (m["company"], m["case"]) not in revoked:
                 out.setdefault(self._print_of(m), dict(m, confirmed=datetime.fromisoformat(m["confirmed"])))
         return out
@@ -900,15 +1120,21 @@ class Story:
         the consortium datapack (the audit trail stays), the shared list is read again without the case, and the
         pattern from that case stops counting in the members' checks. Returns the fingerprints that left the list."""
         lane = self.act["consortium"]
-        at = next(ch.when for ch in CHAPTERS if ch.key == "network")
+        at = next(ch.when for ch in self.chapters if ch.key == "network")
         if isinstance(lane.store, Replayer):      # a replay holds no more calls: apply it to what Meko returned
             self._replay_revoked.add((company, case))
         else:
-            store, conv = lane.store, lane.mem.conversation("auditor")
-            dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+            if lane.consortium_dp:                # two accounts: the member that shared the case, with its own key
+                store, conv = self._writers.get(company) or (lane.store, lane.mem.conversation("auditor"))
+                dp, run = lane.consortium_dp, {"run": self.run_id}
+            else:
+                store, conv = lane.store, lane.mem.conversation("auditor")
+                dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+                run = {}
             store.memory_add(dp, conv, "auditor", f"Revocation by {company}: everything shared about the {case} case "
                              f"is taken back on {at:%d %b %Y}. Reason: {reason}",
-                             dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason))
+                             dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason,
+                                  **run))
             self._net = self._consortium_hits(lane)
         before = set(lane.consortium)
         lane.consortium = self._consortium_list(lane)
@@ -919,8 +1145,8 @@ class Story:
     def network(self) -> dict:
         """The consortium after week 3, read back from its datapack, and when each of Weller's teams acted."""
         lane, rows = self.act["consortium"], {}
-        entries, revoked = self._consortium_hits(lane) if self._net is None else self._net
-        revoked = revoked | self._replay_revoked
+        hits = self._consortium_hits(lane) if self._net is None else self._net
+        entries, revoked = hits["entries"], hits["revoked"] | self._replay_revoked
         for m in sorted(entries, key=lambda m: (m["confirmed"], m["what"])):
             fp = self._print_of(m)
             row = rows.setdefault(fp, dict(what=m["what"], fingerprint=fp, by=[], active=False))
@@ -929,7 +1155,7 @@ class Story:
                              f"trace {m['trace'][:8]})" + (", taken back" if gone else ""))
             row["active"] = row["active"] or not gone
         cases = list(dict.fromkeys((m["company"], m["case"]) for m in sorted(entries, key=lambda m: m["confirmed"])))
-        ask = min(e.ts for ch in CHAPTERS if ch.key == "tue3" for e in ch.events)
+        ask = min(e.ts for ch in self.chapters if ch.key == "tue3" for e in ch.events)
         return dict(rows=list(rows.values()), asked=ask, cases=cases, revoked=sorted(revoked),
                     patterns=[src for mid, src in lane.shared_patterns.items() if mid not in lane.mem.revoked],
                     alone=self.act["alone"].first_action.get("V101"), consortium=lane.first_action.get("V101"),

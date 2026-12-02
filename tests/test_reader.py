@@ -74,11 +74,11 @@ def test_a_detail_the_email_does_not_give_is_rejected_not_supplied():
     email = next(e for e in next(c for c in CHAPTERS if c.key == "mon3").events if e.kind == "email").data
     assert "IBAN" not in email["body"] and "€" not in email["body"]
     flags = [
-        dict(kind="payment_change", quote="please pay all open invoices to LT32 0000 0815 9083 0166",
+        dict(kind="payment_change", quote="Liste aller offenen Rechnungen auf LT32 0000 0815 9083 0166",
              why="A new account."),
-        dict(kind="other", quote="could you send us the list of all open invoices",
+        dict(kind="other", quote="Könnten Sie uns die Liste aller offenen Rechnungen",
              why="Next it will ask to move the €48,300 payment to LT32 0000 0815 9083 0166."),
-        dict(kind="other", quote="could you send us the list of all open invoices and the next payment date",
+        dict(kind="other", quote="Liste aller offenen Rechnungen und den nächsten Zahlungstermin",
              why="A new address asks how much is due and when: the step before a bank-change request."),
     ]
     client, v = FakeClient(dict(flags=flags)), VENDORS2["V101"]
@@ -359,8 +359,7 @@ def test_a_run_recorded_with_the_model_replays_its_answers_with_no_key(tmp_path)
     answers = AnswerRecorder(reader)
     recorder = Recorder(LocalMeko(), "simulator")
     recorded = _with_claude(Story(lambda: recorder, reader=reader))
-    path = recorder.save(tmp_path / "run.json", recorded.run_id, llm=answers.dump(),
-                         consortium_on_meko=recorded.week3_on_meko)
+    path = recorder.save(tmp_path / "run.json", recorded.run_id, llm=answers.dump(), **recorded.recording_flags())
     replay = Replayer(path)
     again = _with_claude(Story(lambda: replay, run_id=replay.run_id, reader=ReplayReader.from_recording(path)))
     assert replay.pos == len(replay.entries)                  # every Meko call, the token reports included
