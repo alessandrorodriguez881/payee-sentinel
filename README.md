@@ -27,12 +27,17 @@ A supplier's account is taken over in pieces, and each piece reaches a different
 Here every channel has an agent that writes what looks risky to shared memory in Meko, and the agents that change bank
 details or release payments search that memory first. Rules decide, a person approves what becomes collective memory,
 and every decision is saved in Meko as a trace with its reasoning.
+Raw signals and confirmed patterns live in separate datapacks, as theme 03 suggests (`sentinel-signals`,
+`sentinel-patterns`). Two more hold what the rest of the theme asks for: `sentinel-audit` keeps each decision's record,
+which the auditor agent rebuilds its explanations from, and the words of each judged bank-change email, which the inbox
+agent recalls by meaning; `sentinel-legit` keeps the legitimate look-alikes an analyst confirmed, so that a known
+pattern does not freeze an honest supplier.
 
 ## Key numbers
 | What | Result | Source |
 |---|---|---|
-| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 and 30 Nov 2026) |
-| The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py` |
+| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov and 3 Dec 2026) |
+| The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the run recorded on two real Meko accounts (3 Dec 2026) |
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours earlier; money lost falls from €710,177 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
