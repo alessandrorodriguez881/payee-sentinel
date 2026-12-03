@@ -21,7 +21,8 @@ from typing import Any
 
 from .base import Call, Hit, now_iso
 
-METHODS = ("ensure_datapack", "conversation_create", "add_message", "memory_add", "memory_search", "context_search",
+METHODS = ("ensure_datapack", "conversation_create", "add_message", "memory_add", "memory_search", "memory_list",
+           "context_search",
            "collective", "list_learnings", "promote", "knowledge_upload", "knowledge_ready", "knowledge_search",
            "artifact_put", "track_tokens", "selflearning_status", "search_log", "selflearning_verify")
 KEEP = {"selflearning_status": ("quality",),                    # what the story reads from each raw reply

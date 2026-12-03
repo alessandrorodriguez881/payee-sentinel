@@ -32,7 +32,7 @@ import uuid
 
 from .agents import (BANK_WORDS, BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory,
                      PaymentAgent, PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, risk_of)
-from .context.base import now_iso
+from .context.base import Hit, now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
 from .fingerprint import IBAN, PHONE, fingerprint, found_in, masked
@@ -718,6 +718,27 @@ def _event_title(e: Event) -> str:
     return f"{t} · {e.kind}"
 
 
+FIELDS = "\nfields: "
+
+
+def _with_fields(text: str, fields: dict) -> str:
+    """A consortium entry for the other members, with its fields at the end of its text: in a datapack shared between
+    Meko accounts, one account reads what another wrote only from the datapack's listing, which gives the text and not
+    the metadata (`memory_search` returns only the caller's own memories; checked on 2026-12-03)."""
+    return text + FIELDS + json.dumps(fields, sort_keys=True, separators=(",", ":"))
+
+
+def _fields_of(hit: Hit) -> tuple[str, dict]:
+    """An entry's text and fields, read back from the listing (`_with_fields`); one without them keeps its metadata."""
+    text, sep, tail = hit.text.rpartition(FIELDS)
+    if sep:
+        try:
+            return text, json.loads(tail)
+        except ValueError:
+            pass
+    return hit.text, hit.metadata
+
+
 class Story:
     """Both lanes, advanced one chapter at a time."""
 
@@ -981,11 +1002,11 @@ class Story:
             case, info = source.vendors[vid].name, self.infrastructure(source, vid)
             for what, value in info["values"]:
                 fp = fingerprint(what, value)
-                store.memory_add(dp, conv, "auditor", f"Confirmed attacker {what} shared by {company} as a "
-                                 f"fingerprint: {fp}, used in the {case} case confirmed on {at:%d %b %Y}; decision "
-                                 f"trace {info['trace']}.",
-                                 dict(kind="infrastructure", what=what, fingerprint=fp, company=company, case=case,
-                                      confirmed=at.isoformat(), trace=info["trace"], **({"run": run} if run else {})))
+                fields = dict(kind="infrastructure", what=what, fingerprint=fp, company=company, case=case,
+                              confirmed=at.isoformat(), trace=info["trace"], **({"run": run} if run else {}))
+                text = (f"Confirmed attacker {what} shared by {company} as a fingerprint: {fp}, used in the {case} "
+                        f"case confirmed on {at:%d %b %Y}; decision trace {info['trace']}.")
+                store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
 
     def _share_list_into(self, source: Lane, company: str, target: Lane) -> None:
         """One account: the list goes into the `consortium` datapack of `target`'s store."""
@@ -1008,10 +1029,11 @@ class Story:
             case, cand = source.vendors[vid].name, source.candidates.get(vid)
             tag = dict(company=company, case=case, confirmed=at.isoformat(), run=self.run_id)
             if cand and cand["promoted"]:
-                store.memory_add(dp, conv, "auditor", f"Attack pattern a person approved at {company} after the "
-                                 f"{case} case: these signals appeared within 30 days before an attempt to redirect "
-                                 f"payments to a new bank account. Signal types: [{', '.join(cand['types'])}]",
-                                 dict(tag, kind="pattern", signal_types=cand["types"]))
+                fields = dict(tag, kind="pattern", signal_types=cand["types"])
+                store.memory_add(dp, conv, "auditor", _with_fields(
+                    f"Attack pattern a person approved at {company} after the {case} case: these signals appeared "
+                    f"within 30 days before an attempt to redirect payments to a new bank account. Signal types: "
+                    f"[{', '.join(cand['types'])}]", fields), fields)
             if vid in source.requests:
                 key = store.knowledge_upload(dp, f"consortium-case-{vid}-{self.run_id}.md",
                                              self._case_file(source, vid, shared=True).encode("utf-8"),
@@ -1020,8 +1042,8 @@ class Story:
             if source.mem.recall:
                 for e in source.emails.get(vid, []):
                     if _asks_bank_change(e):
-                        store.memory_add(dp, conv, "auditor", masked(_email_text(e)),
-                                         dict(tag, kind="case_email", label="scam"))
+                        fields = dict(tag, kind="case_email", label="scam")
+                        store.memory_add(dp, conv, "auditor", _with_fields(masked(_email_text(e)), fields), fields)
         return dp
 
     def _subscribe(self, lane: Lane) -> None:
@@ -1085,19 +1107,23 @@ class Story:
 
     def _consortium_hits(self, lane: Lane) -> dict:
         """The consortium's datapack read back with the reader's own key: the shared list (`entries`), the revoked
-        cases, the approved patterns and the confirmed scam emails (with their words). On two accounts each entry names
-        its run, and a run reads only its own."""
-        dp = lane.consortium_dp or lane.store.ensure_datapack("consortium",
-                                                              "Attacker infrastructure the member companies confirmed")
-        hits = lane.store.memory_search(dp, lane.mem.conversation("auditor"), "auditor",
-                                        "confirmed attacker bank account device phone shared by revocation case",
-                                        limit=100)
-        mine = [h for h in hits if lane.consortium_dp is None or h.metadata.get("run") == self.run_id]
-        kind = lambda k: [h for h in mine if h.metadata.get("kind") == k]  # noqa: E731
-        return dict(entries=[h.metadata for h in kind("infrastructure")],
-                    revoked={(h.metadata["company"], h.metadata["case"]) for h in kind("revocation")},
-                    patterns=[h.metadata for h in kind("pattern")],
-                    emails=[(h.metadata, h.text) for h in kind("case_email")])
+        cases, the approved patterns and the confirmed scam emails (with their words). On two accounts Weller reads the
+        datapack's listing, the one call that also returns what Hallberg's account wrote (Meko's memory search returns
+        only the caller's own memories): each entry's fields travel at the end of its text, each entry names its run,
+        and a run reads only its own."""
+        if lane.consortium_dp:
+            listed = lane.store.memory_list(lane.consortium_dp, lane.mem.conversation("auditor"), "auditor")
+            rows = [(text, m) for text, m in map(_fields_of, listed) if m.get("run") == self.run_id]
+        else:
+            dp = lane.store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
+            rows = [(h.text, h.metadata) for h in lane.store.memory_search(
+                dp, lane.mem.conversation("auditor"), "auditor",
+                "confirmed attacker bank account device phone shared by revocation case", limit=100)]
+        kind = lambda k: [(text, m) for text, m in rows if m.get("kind") == k]  # noqa: E731
+        return dict(entries=[m for _, m in kind("infrastructure")],
+                    revoked={(m["company"], m["case"]) for _, m in kind("revocation")},
+                    patterns=[m for _, m in kind("pattern")],
+                    emails=[(m, text) for text, m in kind("case_email")])
 
     @staticmethod
     def _print_of(entry: dict) -> str:
@@ -1131,10 +1157,10 @@ class Story:
                 store, conv = lane.store, lane.mem.conversation("auditor")
                 dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
                 run = {}
-            store.memory_add(dp, conv, "auditor", f"Revocation by {company}: everything shared about the {case} case "
-                             f"is taken back on {at:%d %b %Y}. Reason: {reason}",
-                             dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason,
-                                  **run))
+            fields = dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason, **run)
+            text = (f"Revocation by {company}: everything shared about the {case} case is taken back on "
+                    f"{at:%d %b %Y}. Reason: {reason}")
+            store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
             self._net = self._consortium_hits(lane)
         before = set(lane.consortium)
         lane.consortium = self._consortium_list(lane)

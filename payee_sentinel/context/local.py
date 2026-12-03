@@ -3,6 +3,9 @@
 It keeps Meko's rules that the agents depend on:
 - memory belongs to the account and is searchable by all of its agents in the same datapack (`agent_id` is only for
   attribution); nothing crosses datapacks;
+- in a datapack shared between accounts, `memory_search` returns only the memories the calling account wrote; the
+  datapack's listing (`memory_list`, Meko's Datapack API) returns everyone's, as text without metadata (checked on real
+  Meko on 2026-12-03). Here the memory bucket of `context_search` follows `memory_search`;
 - promoting a memory is one-way: it leaves the private store (and `memory_search`), joins the shared knowledge side,
   and is listed by `collective()` without its metadata, as real Meko does (checked on 2026-11-08);
 - `context_search` answers in separate buckets (memory, knowledge base, conversations), grades itself (high, mid or
@@ -61,6 +64,7 @@ class LocalMeko:
         self.searches: list[dict] = []               # every context_search, graded like Meko's self-learning log
         self.last_search: dict = {}
         self.shared: dict[str, tuple[LocalMeko, str]] = {}   # datapack id -> (the account that shared it, role)
+        self.account_id = str(uuid.uuid4())                  # who wrote each memory
 
     # ---------- bookkeeping ----------
     def _log(self, agent_id, tool, datapack, conversation_id, summary, t0, returned=None) -> None:
@@ -133,16 +137,16 @@ class LocalMeko:
         mid = str(uuid.uuid4())
         owner.memories[mid] = dict(id=mid, datapack=datapack_id, conversation_id=conversation_id,
                                   agent_id=agent_id, text=text, metadata=metadata or {}, state="private",
-                                  at=now_iso())
+                                  at=now_iso(), by=self.account_id)
         self._log(agent_id, "memory_add", datapack_id, conversation_id, text[:120], t0)
         return [mid]
 
-    def _memory_hits(self, datapack_id: str, query: str, promoted: bool = False) -> list[Hit]:
+    def _memory_hits(self, datapack_id: str, query: str, promoted: bool = False, by: str | None = None) -> list[Hit]:
         """Private memories (as real Meko: promoted ones leave `memory_search`); `promoted=True` for the knowledge
-        side, where they live after promotion."""
+        side, where they live after promotion. `by`: only the memories that account wrote."""
         hits = []
         for m in self.memories.values():
-            if m["datapack"] != datapack_id or (m["state"] == "promoted") != promoted:
+            if m["datapack"] != datapack_id or (m["state"] == "promoted") != promoted or by not in (None, m["by"]):
                 continue
             s = _score(query, m["text"])
             if s > 0:
@@ -152,11 +156,22 @@ class LocalMeko:
 
     def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10) -> list[Hit]:
         t0 = time.perf_counter()
-        hits = self._at(datapack_id)._memory_hits(datapack_id, query)[:limit]
+        hits = self._at(datapack_id)._memory_hits(datapack_id, query, by=self.account_id)[:limit]
         self._log(agent_id, "memory_search", datapack_id, conversation_id, query, t0, [h.text for h in hits])
         return hits
 
-    def _context_hits(self, datapack_id: str, query: str, limit: int) -> dict[str, list[Hit]]:
+    def memory_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
+        """Every memory in the datapack, whoever wrote it: Meko's Datapack API listing. Like Meko, it gives the text
+        without the metadata; `is_mine` says whether the calling account wrote it."""
+        t0 = time.perf_counter()
+        out = [Hit(m["id"], m["text"], 1.0, dict(agent_id=m["agent_id"], is_mine=m["by"] == self.account_id), "memory")
+               for m in self._at(datapack_id).memories.values()
+               if m["datapack"] == datapack_id and m["state"] == "private"]
+        self._log(agent_id, "memory_list", datapack_id, conversation_id, f"{len(out)} memories", t0,
+                  [h.text for h in out])
+        return out
+
+    def _context_hits(self, datapack_id: str, query: str, limit: int, by: str | None = None) -> dict[str, list[Hit]]:
         conv = []
         for cid, c in self.conversations.items():
             if c["datapack"] != datapack_id:
@@ -167,7 +182,7 @@ class LocalMeko:
                 if s > 0:
                     conv.append(Hit(msg["id"], msg["output"], s, dict(msg["metadata"], agent_id=msg["agent_id"],
                                                                       conversation_id=cid), "conversation"))
-        return {"memory": self._memory_hits(datapack_id, query)[:limit],
+        return {"memory": self._memory_hits(datapack_id, query, by=by)[:limit],
                 "knowledge_base": self._kb_hits(datapack_id, query)[:limit],
                 "conversation": sorted(conv, key=lambda h: -h.score)[:limit]}
 
@@ -180,10 +195,10 @@ class LocalMeko:
         """Like Meko, grades the search (`last_search`) and logs it for the self-learning loop."""
         t0 = time.perf_counter()
         owner = self._at(datapack_id)                # the search log belongs to the datapack, so to its account
-        out = owner._context_hits(datapack_id, query, limit)
+        out = owner._context_hits(datapack_id, query, limit, by=self.account_id)
         band, best = self._band(out)
         owner.searches.append(dict(id=str(uuid.uuid4()), datapack=datapack_id, query=query, agent_id=agent_id,
-                                    band=band, best_score=best, at=now_iso()))
+                                    band=band, best_score=best, at=now_iso(), by=self.account_id))
         self.last_search = dict(quality=band, hint=HINTS[band])
         self._log(agent_id, "context_search", datapack_id, conversation_id, query, t0,
                   [h.text for b in out.values() for h in b])
@@ -216,7 +231,7 @@ class LocalMeko:
         t0 = time.perf_counter()
         owner = self._at(datapack_id)
         row = next(r for r in owner.searches if r["id"] == log_id)
-        band, best = self._band(owner._context_hits(datapack_id, row["query"], 10))
+        band, best = self._band(owner._context_hits(datapack_id, row["query"], 10, by=row["by"]))
         out = dict(query=row["query"], before=dict(band=row["band"], best_score=row["best_score"]),
                    after=dict(band=band, best_score=best),
                    outcome="improved" if BANDS.index(band) > BANDS.index(row["band"]) else "unchanged")

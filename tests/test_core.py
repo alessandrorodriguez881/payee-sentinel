@@ -466,6 +466,28 @@ def test_week_three_on_two_accounts_hallberg_hosts_the_consortium_and_weller_rea
     assert [(w.vendor_id, "Nordwind Logistik GmbH case" in w.detail) for w in week2] == [("V002", True)]
 
 
+def test_on_two_accounts_each_account_searches_only_its_own_memories_and_reads_the_others_in_the_listing():
+    """Real Meko (checked on 2026-12-03): in a datapack shared between accounts, `memory_search` returns only what the
+    caller's account wrote, and the datapack's listing returns everyone's memories as text, without metadata. Weller
+    reads the consortium from the listing, where each entry carries its fields at the end of its text, so week 3 still
+    freezes the crew's request before they ask."""
+    from payee_sentinel.story import BUYER, BUYER2
+    s = Story(LocalMeko)
+    for ch in CHAPTERS:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    joined = s.act["consortium"]
+    dp, weller = joined.consortium_dp, joined.store
+    searched = weller.memory_search(dp, "c", "auditor", "confirmed attacker bank account device phone shared", 100)
+    assert searched and all(BUYER2 in h.text and BUYER not in h.text for h in searched)
+    listed = weller.memory_list(dp, "c", "auditor")
+    assert {h.metadata["is_mine"] for h in listed} == {True, False}
+    assert all(set(h.metadata) == {"agent_id", "is_mine"} and "\nfields: {" in h.text for h in listed)
+    net = s.network()
+    assert net["consortium_froze"] and net["consortium"] < net["asked"]
+
+
 def test_week_three_on_two_accounts_is_recorded_on_one_tape_and_replays_exactly(tmp_path):
     """While recording two accounts, each call is marked with its account; the replay hands each account's calls to
     its own store, in the recorded order, and ends the same way."""

@@ -404,7 +404,7 @@ with meko_tab:
     calls = store.calls
     counts = st.columns(4)
     counts[0].metric("Memories written", sum(c.tool == "memory_add" for c in calls), border=True)
-    counts[1].metric("Searches", sum(c.tool in ("memory_search", "memory_get_all", "context_search",
+    counts[1].metric("Searches", sum(c.tool in ("memory_search", "memory_list", "memory_get_all", "context_search",
                                                 "knowledgebase_search", "selflearning_verify") for c in calls),
                      border=True)
     counts[2].metric("Decisions with reasoning", sum(c.tool == "conversation_add_message" for c in calls),

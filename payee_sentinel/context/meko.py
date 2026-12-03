@@ -210,6 +210,27 @@ class MekoClient:
             raise MekoError(f"memory_search failed: {out}")
         return _hits(out, "memory")
 
+    def memory_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
+        """Every memory in a datapack, whoever wrote it: the Datapack API's listing, page by page. In a datapack shared
+        between accounts it is how one account reads what another wrote, because `memory_search` and `memory_get_all`
+        return only the caller's own memories (checked on 2026-12-03). It gives each memory's text but not its
+        metadata; the account names and e-mails it also returns are left out here."""
+        t0, before, out, page = time.perf_counter(), len(self.calls), [], 1
+        while True:
+            body = self._rest("GET", f"/memories?datapack_id={datapack_id}&page={page}&page_size=100")
+            items = _items(body)
+            out += [Hit(str(i.get("id") or ""), str(i.get("data") or ""), 1.0,
+                        dict(agent_id=i.get("agent_id"), is_mine=bool(i.get("is_mine"))), "memory") for i in items]
+            pages = int(body.get("total_pages") or 1) if isinstance(body, dict) else 1
+            if not items or page >= pages:
+                break
+            page += 1
+        del self.calls[before:]                       # one entry in the audit view, as for an MCP tool
+        self.calls.append(Call(now_iso(), agent_id, "memory_list", datapack_id, conversation_id,
+                               f"{len(out)} memories", round((time.perf_counter() - t0) * 1000, 1),
+                               approx_tokens(" ".join(h.text for h in out)), len(out)))
+        return out
+
     def context_search(self, datapack_id, conversation_id, agent_id, query, limit=10) -> dict[str, list[Hit]]:
         """Meko grades every `context_search` (`match_quality`: high, mid or low, with a hint for the agent) and logs
         it for the self-learning loop; `last_search` keeps that verdict and Meko's `token_savings`."""

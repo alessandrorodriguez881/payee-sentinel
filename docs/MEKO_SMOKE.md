@@ -112,8 +112,8 @@ optional `prompt` and `verify`.
 This was a probe: the question asked about the callback phone, and the case file was written by hand. The demo now
 runs the same loop with its own question (account and device) and a case file written from the run's records
 (`docs/MEKO_USAGE.md`). On the simulator, thresholds are set so that the demo's questions get the bands real Meko gave
-these similar ones. On real Meko the demo's own loop went from low to mid on 9 Nov, and from mid to mid on 30 Nov,
-when the knowledge base still held the case file of 9 Nov (last sections).
+these similar ones. On real Meko the demo's own loop went from low to mid on 9 Nov, from mid to mid on 30 Nov,
+when the knowledge base still held the case file of 9 Nov, and from low to mid on 3 Dec (last sections).
 
 ## Clean pass on emptied datapacks, recorded (2026-11-09, 10:56-11:00 CET)
 With Alessandro's yes («Sí, vacíalos»), the memories of the four demo datapacks were deleted with `memory_delete_all`,
@@ -155,8 +155,38 @@ Then one run of the whole story with the free Groq key in `.env` (`scripts/recor
 | Calls and time | 200 calls in 2 min 40 s; `memory_search` median 1.3 s (max 2.0 s), `context_search` 1.3 s median, `selflearning_verify` 1.8 s, `memory_add` 0.4 s: much faster than on 9 Nov |
 | Recording | 200 entries, 837 KB, no keys and no personal data. In the text Meko returned from the case file of 9 Nov, written before the renaming of 17 Nov, the same renaming was applied, as the file's note says. The account now has 8 of the Free plan's 10 datapacks |
 
-`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko
-recording in `recordings/`; the run of 9 Nov stays there, and the tests replay both).
+Until 3 Dec, `docs/TRACES.md` was generated from this recording and the demo replayed it by default. It stays in
+`recordings/`, with the run of 9 Nov.
+
+## Third clean pass, on two Meko accounts, recorded (2026-12-03, 04:24-04:26 CET)
+Week 3 now runs on two accounts, both the author's: Hallberg's (`MEKO_API_KEY`), which hosts the `consortium` datapack,
+and Weller's (`MEKO_API_KEY_2`), invited to it in the portal as a contributor (`scripts/consortium_check.py` passed on
+2 Dec).
+
+The first try, on 2 Dec (run `1f3c975e`), went as offline in weeks 1-2 but not in week 3: Weller's agents got nothing
+from the consortium and acted on Tuesday at 15:40, as on their own. In a datapack shared between accounts, Meko's
+`memory_search` returns only the memories the caller's own account wrote: the recording showed it, and a probe on 3 Dec
+confirmed it for `memory_search` and `memory_get_all`, while the Datapack API's listing (`GET /memories?datapack_id=`)
+returns every account's memories, as text without metadata. That run was discarded, and its 86 memories and 3 case
+files were deleted, each account deleting its own. The fix: Weller reads the shared list, the approved pattern and the
+masked emails from the listing (`memory_list`), each entry carrying its fields at the end of its text, and the
+simulator now keeps each account's search to its own memories (with that, the week-3 test fails on the old code).
+
+Then one run of the whole story with the Groq key (`scripts/record_run.py --real`, run `44a5e172`), on datapacks emptied
+on 1 and 2 Dec (memories and earlier case files; the two policy files and the promoted patterns, which no tool
+deletes, stay):
+
+| | Result |
+|---|---|
+| Outcome | The same as offline: siloed lane €85,250 to the attackers, Meko lane €0; Nordwind's bank change blocked Tue 16:40 (risk 19), Bergmann frozen Tue 09:05 by the promoted pattern |
+| Week 3 | Weller's first read of the listing returned 9 memories, none written by its own account: Hallberg's six fingerprints, its approved pattern and the masked emails of its two confirmed scams. Weller's consortium team freezes Brenner Mon 30 Nov 13:20, 21 hours before the attacker asks; on its own, Weller acts on Tuesday at 15:40. On Tuesday its inbox agent finds that the new email reads like the Bergmann scam Hallberg shared (similarity 0.70) |
+| The model | gpt-oss-20b on Groq, 5 answers, each one's tokens sent to Meko (`track_token_usage`) |
+| Self-learning loop | The vendor-master agent's question was graded `low`; after the case file was added, `selflearning_verify` replayed it: **low → mid** (best match 0.63), `outcome: improved` |
+| Calls and time | 212 calls, 59 of them by Weller's account, in about 2 minutes; `memory_search` median 0.7 s (max 1.7 s), `context_search` 1.3 s, `selflearning_verify` 1.9 s, `memory_add` 0.4 s, the listing 0.6 s |
+| Recording | 212 entries, 683 KB, no keys and no personal data: the listing's account names and e-mails are dropped before anything is recorded |
+
+`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
+in `recordings/`).
 
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,

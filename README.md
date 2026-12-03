@@ -14,6 +14,8 @@ supplier-account takeover is stopped before the money leaves. Built for ContextC
 
 **Live demo:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. **Or run it locally:**
 `pip install -r requirements.txt`, then `streamlit run app.py`. Both open on a replay of a run recorded on real Meko.
+If the live demo shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute
+(a GitHub workflow opens it every hour to keep it awake).
 
 ## The attack
 A supplier's account is taken over in pieces, and each piece reaches a different system:
@@ -66,19 +68,22 @@ hours before the attacker asks for new bank details, and on Tuesday the mule acc
 Hallberg's decision. The consortium holds only fingerprints of the attacker's accounts, phones and devices
 (HMAC-SHA256 with a key the members keep out of Meko, `payee_sentinel/fingerprint.py`): Weller fingerprints the account
 in its own request and finds it on the list, and the account itself never leaves Hallberg. Week 3 runs on the same
-engine as weeks 1-2 when it is live or recorded: Weller's consortium team works in the same Meko as Hallberg's, in its
-own run, with its own patterns datapack and the shared `consortium` one (Weller on its own, the comparison, stays on
-the simulator). The run recorded on 30 Nov holds all three weeks, so the public replay shows week 3 as real Meko
-answered it.
+engine as weeks 1-2 when it is live or recorded, on two Meko accounts (both the author's, made for the demo):
+Hallberg's account hosts the `consortium` datapack and shared it with Weller's in Meko's portal (Share › Invite People,
+as a contributor), and Weller's consortium team works with Weller's own key, in its own datapacks and in the shared one
+(Weller on its own, the comparison, stays on the simulator). In a shared datapack Meko's memory search returns only the
+memories the caller's own account wrote, so Weller reads what Hallberg shared from the datapack's listing, where each
+entry carries its fields at the end of its text (`Story._consortium_hits`). The run recorded on 3 Dec holds all three
+weeks, so the public replay shows week 3 as real Meko answered it, 59 of its 212 calls made by Weller's account.
 
 Three engines answer the agents, and the sidebar switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
-  on 30 Nov 2026 on datapacks emptied of their memories, call by call, with the model's answers too (gpt-oss on Groq;
+  on 3 Dec 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss on Groq;
   `payee_sentinel/context/replay.py`). A visitor sees what real Meko and the model answered without a key and without
-  spending the account's quota. That run had the same outcome as offline. Meko graded the agent's question mid, and
-  after the case file was added its self-learning loop replayed it mid → mid (best match 0.66 → 0.67): the knowledge
-  base still held the case file of the run of 9 Nov, which no tool deletes, and in that first run the same loop went
-  from low to mid. `docs/TRACES.md` is generated from the run of 30 Nov.
+  spending the accounts' quota. That run had the same outcome as offline. Meko graded the agent's question low, and
+  after the case file was added its self-learning loop replayed it low → mid (best match 0.63), as in the first run of
+  9 Nov; on 30 Nov, with an older case file still in the knowledge base, it went mid → mid. `docs/TRACES.md` is
+  generated from the run of 3 Dec.
 - **Offline simulator** (`payee_sentinel/context/local.py`): the same calls in memory, with no key.
 - **Real Meko, live**: with a `MEKO_API_KEY` in `.env` (see `.env.example`). `python scripts/meko_smoke.py` checks
   every Meko feature used here against the real service, and `python scripts/record_run.py --real` records a new run
@@ -91,7 +96,7 @@ whose reason adds an account, amount or date the email does not give, and senten
 trace does not hold, are dropped in code: a missing detail is rejected, never supplied. The model's flags carry no
 weight, so the decisions stay those of the measured rules (`payee_sentinel/reader.py`). Without a key nothing changes.
 A run recorded with a key keeps the model's answers next to Meko's, so the public replay shows them with no key: the
-run recorded on 30 Nov used gpt-oss on Groq.
+run recorded on 3 Dec used gpt-oss on Groq.
 `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko; it
 needs the Anthropic key.
 
@@ -105,13 +110,13 @@ memories behind it), memory with metadata, hybrid search, promotion by a person,
 the missing context after a confirmed case, and Meko replays the weak question to check the fix. Postgres inside the
 context: the ledger (vendor master with its history, bank-change requests, payments) is a Postgres database in a Meko
 datapack, every record linked to the decision trace behind it, with a SQLite copy where that database cannot be
-reached (`payee_sentinel/ledger.py`). Sharing between companies (week 3, simulated in one place): a `consortium`
-datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with
+reached (`payee_sentinel/ledger.py`). Sharing between companies (week 3, on two Meko accounts in the recorded run): a
+`consortium` datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with
 the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone,
 device and email address) go into each member's collective memory and knowledge base; a
-member can take a case back with a revocation record, and nothing is deleted. Token tracking: with an Anthropic key,
-the tokens of every Claude call go to Meko against the agent's conversation (`track_token_usage`), except in a replay,
-which holds only the recorded calls.
+member can take a case back with a revocation record, and nothing is deleted. Token tracking: with a model key,
+the tokens of every model call go to Meko against the agent's conversation (`track_token_usage`; 5 calls in each run
+recorded with the model), except in a replay, which holds only the recorded calls.
 
 Feature by feature, with the code that uses each: `docs/MEKO_USAGE.md`. How the pieces fit, with two diagrams:
 `docs/ARCHITECTURE.md`. Seven decisions explained from their traces, the last one across two companies:

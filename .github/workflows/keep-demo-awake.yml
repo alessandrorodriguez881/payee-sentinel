@@ -1,10 +1,12 @@
 name: keep the live demo awake
 
 # Free Streamlit apps sleep after a while without visitors, and then take about a minute to wake up. This opens the
-# live demo every 6 hours (and wakes it if it is asleep), so a judge never lands on the sleeping page.
+# live demo every hour (and wakes it if it is asleep), so a judge never lands on the sleeping page. GitHub runs
+# scheduled workflows when it can: asked for every 6 hours, it ran about once a day from 30 Nov, and the demo was found
+# asleep on 3 Dec. Minute 17, away from the busy top of the hour.
 on:
   schedule:
-    - cron: "41 */6 * * *"
+    - cron: "17 * * * *"
   workflow_dispatch:
 
 jobs:
