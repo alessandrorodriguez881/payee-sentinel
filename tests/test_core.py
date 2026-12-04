@@ -182,6 +182,28 @@ def test_self_learning_loop_fixes_the_weak_search_and_week_two_finds_a_similar_c
     assert "nothing specific" in meko._ask_about_request(other) and meko.asked["V005"]["related"] is None
 
 
+def test_the_case_file_has_a_card_for_the_account_and_one_for_the_device_each_naming_its_case(story):
+    """Meko searches a knowledge file section by section, so the attacker's account and device each get a short card
+    in the words of the agents' question; a card found alone must still name its case and carry its value, and the
+    copy shared with the consortium must carry fingerprints only."""
+    from payee_sentinel.story import CASE_NAME
+    meko = story.lanes["learning2"]
+    iban, device = meko.requests["V001"].data["new_iban"], meko.requests["V001"].data["device"]
+    for shared in (False, True):
+        text = Story._case_file(meko, "V001", shared=shared)
+        account_card, device_card, case = text.split("\n\n")
+        assert account_card.startswith("# Confirmed fraud case:") and "\n# " not in case
+        assert all(CASE_NAME.search(s).groups() == ("Nordwind Logistik GmbH", "V001")
+                   for s in (account_card, device_card, case))
+        assert Lane._link(account_card, iban, device) == (3, "the same bank account")
+        assert Lane._link(device_card, iban, device) == (2, "the same device")
+        assert "appeared in an earlier confirmed fraud case" in account_card + device_card
+        assert (iban in text and device in text) != shared
+    # Bergmann's request (another account and device) is no match for Nordwind's cards: only the case is similar
+    other = meko.requests["V002"].data
+    assert Lane._link(account_card, other["new_iban"], other["device"]) is None
+
+
 def test_a_recorded_run_replays_exactly_and_stops_when_it_goes_off_script(tmp_path):
     rec = Recorder(LocalMeko(), "simulator")
     first = Story(lambda: rec)

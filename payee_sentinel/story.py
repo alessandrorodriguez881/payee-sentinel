@@ -1289,7 +1289,8 @@ class Story:
                                      self._case_file(lane, vendor_id).encode("utf-8"), conversation_id=conv)
         store.knowledge_ready(mem.patterns_dp, key, conv)
         lines.append("The auditor agent adds what was missing to Meko's knowledge base: the confirmed case file, with "
-                     "the account, the device and the order of the attacker's steps")
+                     "a short card for the attacker's bank account and one for its device, in the words the agents "
+                     "ask with, and the order of the attacker's steps")
         if not asked or row is None or band == "high":
             lane.learning = dict(quality=q)
             reason = ("no question about this case was asked" if not asked else
@@ -1307,32 +1308,44 @@ class Story:
 
     @staticmethod
     def _case_file(lane: Lane, vendor_id: str, shared: bool = False) -> str:
-        """The confirmed case as one knowledge-base section, written from what the company's own systems logged. The
-        copy `shared` with the consortium shows every account, phone, device and email address as its fingerprint."""
+        """The confirmed case for Meko's knowledge base, written from what the company's own systems logged: one short
+        card for the attacker's bank account and one for its device, each in the words the agents use when they ask
+        about a new request, then the case itself. Meko searches a file section by section, and a long case section
+        matches a short question about one account only weakly: in a probe on real Meko (docs/MEKO_SMOKE.md, 5 Dec
+        2026) the agents' question matched the case alone at 0.64 (mid) and an account card like these at 0.85
+        (high). Each card carries the case's title, so a card found alone still names its case. The copy `shared`
+        with the consortium shows every account, phone, device and email address as its fingerprint."""
         v, req = lane.vendors[vendor_id], lane.requests[vendor_id]
         stop = next((d for d in lane.log if d["vendor_id"] == vendor_id and d["outcome"] != "allow"), None)
         sigs = sorted(stop["signals"] if stop else [], key=lambda s: s.at)
         iban, device, country = req.data["new_iban"], req.data["device"], req.data["country"]
         where = COUNTRIES.get(iban[:2], iban[:2])
         seen = "; ".join(f"{s.at:%a %d %b %H:%M} {s.type} ({s.detail.rstrip('.')})" for s in sigs)
+        account = (f"{fingerprint('bank account', iban)} (an account in {where}, {iban[:2]})" if shared else
+                   f"{iban} ({where})")
+        dev, title = fingerprint("device", device) if shared else device, f"{CASE_TITLE} {v.name} ({vendor_id})"
+        confirmed = f"{lane.confirmed[vendor_id]:%A %d %B %Y}"
+        cards = [f"# {title}: the bank account {account}\nThe bank account {account} appeared in an earlier confirmed "
+                 f"fraud case: the attackers asked to be paid there in the vendor-account takeover of {v.name}, "
+                 f"confirmed on {confirmed}. A bank-change request to this account comes from the same attackers.",
+                 f"# {title}: the device {dev}\nThe device {dev} appeared in an earlier confirmed fraud case: the "
+                 f"bank-change request in the vendor-account takeover of {v.name} came from it, through the "
+                 f"{req.data['via']}, confirmed on {confirmed}."]
         lines = [
-            f"# {CASE_TITLE} {v.name} ({vendor_id}), {req.ts:%B %Y}",
+            f"# {title}, {req.ts:%B %Y}",
             f"Vendor-account takeover confirmed by the analyst on {lane.confirmed[vendor_id]:%A %d %B %H:%M}, by "
             f"calling the vendor on the phone number on file 60 days earlier: the vendor never asked to change its bank "
             f"details. [run {lane.mem.run_id}]",
-            f"- Bank account in the request: "
-            + (f"{fingerprint('bank account', iban)} (an account in {where}, {iban[:2]})" if shared else
-               f"{iban} ({where})")
-            + f", account holder given as {req.data['holder']}, entered through the {req.data['via']}",
-            f"- Device of the portal session: {fingerprint('device', device) if shared else device}, from "
-            f"{COUNTRIES.get(country, country)}",
+            f"- Bank account in the request: {account}, account holder given as {req.data['holder']}, entered "
+            f"through the {req.data['via']}",
+            f"- Device of the portal session: {dev}, from {COUNTRIES.get(country, country)}",
             "- What the agents saw, in order: " + (masked(seen) if shared else seen),
             f"- Signal types: [{', '.join(sorted(observable(s.type for s in sigs)))}]"]
         if shared:
             lines.append("- Shared by the consortium: accounts, phones, devices and email addresses appear as their "
                          "fingerprints (HMAC-SHA256 with the members' key); a member recognises one by fingerprinting "
                          "what its own systems logged.")
-        return "\n".join(lines + [""])
+        return "\n\n".join(cards) + "\n\n" + "\n".join(lines + [""])
 
     def summary(self) -> dict[str, dict]:
         out = {}

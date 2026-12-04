@@ -40,8 +40,9 @@ def test_the_consortium_holds_fingerprints_never_the_values():
     dp = s.act["consortium"].consortium_dp
     entries = [m for m in store.memories.values() if m["datapack"] == dp]
     listed = [m for m in entries if m["metadata"].get("kind") == "infrastructure"]
-    files = [c["text"] for c in store.knowledge[dp] if c["file"].startswith("consortium-case-")]
-    assert len(listed) == 9 and len(files) == 2                     # 3 cases x (account, device, phone); 2 case files
+    chunks = [c for c in store.knowledge[dp] if c["file"].startswith("consortium-case-")]
+    files = [c["text"] for c in chunks]                             # each file: an account card, a device card, the case
+    assert len(listed) == 9 and len({c["file"] for c in chunks}) == 2 and len(files) == 6  # 3 cases x 3 values; 2 files
     assert {m["metadata"]["kind"] for m in entries} == {"infrastructure", "pattern", "case_email"}
     shared = [m["text"] + " " + json.dumps(m["metadata"]) for m in entries] + files
     for text in shared:

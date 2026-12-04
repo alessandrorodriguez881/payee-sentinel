@@ -188,6 +188,30 @@ deletes, stay):
 `docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
 in `recordings/`).
 
+## Self-learning probe: why the replay stopped at mid (2026-12-05, 00:05-00:15 CET)
+In all three clean passes the replayed question rose only from low to mid (best match 0.63-0.65), while on the simulator
+it reaches high. Hypothesis: Meko scores a knowledge file section by section, and the case file was one long section
+(title, confirmation, account, device, timeline, signal types), while the question is short and about one account and
+one device. Probe, outside the demo's datapacks: two new datapacks with one file each, the same questions asked in
+both (8 `context_search` calls; band and best match from Meko's search log). Not pre-registered; run once.
+
+| Question | The case file alone | An account card, a device card, then the case file |
+|---|---|---|
+| The demo's question: Nordwind's request, its account and device | mid, 0.64 | **high, 0.85** |
+| The same account at another vendor, from a new device (Brenner in week 3) | mid, 0.54 | **high, 0.77** |
+| Nordwind again, with another account and device | mid, 0.65 | high, 0.84 |
+| Another vendor, another account and device (the control) | mid, 0.55 | mid, 0.72 |
+
+Each section came back as a hit of its own, so Meko does search section by section. The cards lift the question about
+the same account to high, also at another vendor, and a question with nothing in common stays mid. A question about the
+same vendor with another account reaches high too: the band says that the vendor's own confirmed takeover is relevant,
+not that the account is the same, which is why the agents check the account and the device in the card's own text
+(`Lane._link`). Since then `Story._case_file` writes the two cards before the case, each with the case's title. The
+probe's cards were written by hand, close to the code's but not word for word, and the recorded run of 3 Dec still
+shows the old file: the next clean pass is the real check. A third variant, a section that answers the
+question word for word, was not run: the Free plan allows 10 datapacks per account ("Upgrade to Standard to create a new
+datapack"), and the two probe datapacks took the last two.
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month. The large evaluation stays on the simulator; real Meko
