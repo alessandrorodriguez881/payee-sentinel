@@ -1,6 +1,6 @@
 # Results
 
-Eight rounds. Rounds 1-5 and 8 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Nine rounds. Rounds 1-5, 8 and 9 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -117,14 +117,14 @@ and a callback that follows the payment policy (the number on file 60 days earli
 | Lane | Attacks stopped (of 320) | Money sent to attackers (40 periods) | Frictions per period, periods 2-4 | Hours before the target run, periods 2-4 |
 |---|---|---|---|---|
 | Silos, no best practices (reference) | 163 | €7,490,207 | 0 | — |
-| **Silos with best practices** | 305 | €710,177 | **0** | 61.7 |
+| **Silos with best practices** | 305 | €710,176 | **0** | 61.7 |
 | **Shared table** (one table every agent writes and reads; no learning) | **319** | €12,535 | 3.83 | 80.8 |
 | **Meko** (shared memory plus the collective memory a person approves) | **319** | €12,535 | 4.20 | **136.7** |
 
 - **H12 holds.** Best practices alone take silos from 163 to 305 attacks stopped: most of the old gap was the missing
   controls, as the review said.
 - **H13 holds.** A shared table still stops 14 more (319 against 305), and fewer in none of the 40 chain-periods. Money
-  lost falls from €710,177 to €12,535 (one careful attacker, in period 4). The price: about 3.8 frictions per period
+  lost falls from €710,176 to €12,535 (one careful attacker, in period 4). The price: about 3.8 frictions per period
   (legitimate changes held for a call, false holds), where silos with best practices have none.
 - **H14 holds.** Meko stops the same attacks as the table, and on the 239 attacks both stop in periods 2-4 it acts
   55.9 hours earlier on average (the bar was 24); its frictions are 4.20 per period against 3.83 (the bar was 4.33).
@@ -271,11 +271,77 @@ against the public key of the member it names; a revocation counts only from the
 - **What it means.** One stolen Meko key is enough to switch the consortium off without anyone noticing; a signature
   on every record, with keys kept out of Meko, switches it back on at no measurable cost.
 
+## Round 9: a real payer's supplier book (run on 2026-12-05, 11:22-11:24 CET)
+
+Pre-registered at 11:19 (`a47a002`), before any code. The engine (`d7c32a2`) was committed at 11:23 while the run,
+started at 11:22 from the same working tree, was going; one smoke period on seed 901, run after the hypotheses and
+before the full run, changed nothing. The suppliers come from the City of Madrid's 2025 payments to third parties
+(Ayuntamiento de Madrid, CC BY 4.0): 3,272 companies under pseudonyms, of which the 1,123 paid at least quarterly are
+the pool each period draws its 60 vendors from, with their real amounts and invoicing rhythm (`data/README.md`). The
+attacks and look-alike cases are planted as in round 4: they stay invented. Ten chains of four periods (seeds 901-994,
+320 attacks) and round 4's lanes (`python -m payee_sentinel.evaluate --book data/madrid_2025_book.csv --chains
+901-904,...,991-994 --best-practices --modes siloed,shared,learning2`, and `--modes siloed` without best practices for
+the reference).
+
+| Lane | Attacks stopped (of 320) | Money sent to attackers (40 periods) | Frictions per period, periods 2-4 | Hours before the target run, periods 2-4 | Steps before the theft, periods 2-4 |
+|---|---|---|---|---|---|
+| Silos, no best practices (reference) | 167 | €18,865,041 | 0 | 71.2 | 1.58 |
+| **Silos with best practices** | 309 | €645,904 | **0** | 69.5 | 1.31 |
+| **Shared table** | **319** | €12,030 | 4.03 | 82.4 | 1.47 |
+| **Meko** | **319** | €12,030 | 4.33 | **135.2** | **2.76** |
+
+Hours and steps are means over the attacks each lane stopped in periods 2-4 (steps: those stopped before money moved).
+
+- **H26 holds.** Meko stops 319 of the 320 attacks on the real book (the bar was 304), against 309 for silos with best
+  practices. The one it misses is the careful attacker, as in round 4.
+- **H27 holds.** 4.33 frictions per period in periods 2-4 (the bar was 6; round 4: 4.20). As expected, real amounts
+  cause more false holds (1.03 per period against 0.57 in round 4), but fewer legitimate bank changes are held (2.47
+  against 2.70), and the step-up calls fall from 6.43 to 4.47 per period because the real book has fewer payments per
+  period (107 against 158).
+- **H28 holds.** Meko lets through €12,030, 0.064 % of the €18,865,041 the reference lane sends to attackers (the bar
+  was 1 %).
+- **E9 (exploratory).** On the 239 attacks that the shared table and Meko both stop in periods 2-4, Meko acts 52.8
+  hours and 1.29 steps earlier (round 4: 55.9 hours and 1.37 steps). The real book is concentrated: the 100 largest of
+  the 3,272 companies received 88.6 % of the €3.07 billion paid to companies in 2025. Silos with best practices miss
+  11 attacks: 8 by the careful attacker, 2 portal takeovers and 1 slow burn.
+- **What it means.** Round 4's result is not an artefact of invented suppliers: on a real public payer's book, with
+  real amounts and rhythm, sharing still stops the attacks that best practices miss, and Meko still acts about two days
+  and more than one step earlier, for about four frictions per six weeks. The attackers are still invented.
+
+## Steps before the theft, every round (added 2026-12-05)
+
+The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
+defined before the reruns (`a47a002`): for an attack stopped before money moved, the steps are the attacker's own
+planted events still to come after the first protective action, up to the payment run the attack aims at, plus that
+payment; an attack held only at the payment run scores 0. Rounds 1-5 and 8 were rerun from their seeds on 2026-12-05
+(11:22-11:36 CET) to add it. Every decision and every number reported above came out the same, with two exceptions:
+the retrieval tokens per decision of rounds 1 and 2 (E1) are now 1-2 higher (about 0.1 %), from a later change to the
+memories' text and not from this one (seed 101 gives the same count with and without the steps code); and one rounding
+slip in the text (correction 5).
+
+| Round | Mean steps before the theft, over the attacks each lane stopped before money moved |
+|---|---|
+| 1 (20 periods) | siloed 1.67 · shared 1.51 · learning v1 1.94 |
+| 2 (20 periods) | siloed 1.71 · shared 1.58 · learning v1 2.13 · learning v2 2.12 |
+| 3 (periods 2-4) | siloed 1.67 · shared 1.48 · learning v1 3.00 · learning v2 2.85 |
+| 4 (periods 2-4) | silos, no best practices 1.63 · silos with best practices 1.34 · shared table 1.51 · **Meko 2.88** |
+| 5 (companies 2-3; reuse 0 / 1) | alone 1.91 / 1.96 · blacklist 1.91 / 2.33 · consortium 2.66 / 3.24 |
+| 8 (companies 2-3) | alone 1.96 · consortium 3.24 · poisoned 2.33 · signed 3.24 |
+| 9 (periods 2-4, real book) | silos, no best practices 1.58 · silos with best practices 1.31 · shared table 1.47 · **Meko 2.76** |
+
+Each mean is over the attacks that lane stopped, so a lane that stops few attacks, mostly those with early signs, is
+averaged over an easier set: silos look earlier than the shared table only because they stop half as many. Compared
+on the same attacks, Meko acts 1.37 steps earlier than the shared table in round 4 (the 239 attacks both stop in
+periods 2-4) and 1.29 in round 9. The shared table stops most attacks when only the payment is left (one step);
+Meko's approved patterns stop about two thirds of them three steps or more before the theft.
+
 ## What this means for the product
 - **What Meko adds over a table is recall by meaning across languages** (rounds 6 and 7, on real Meko): a known trick written by a new crew in German or Spanish is recognised from a case confirmed in English, 31 of 32 times with no false alarm, against 21 with 8 false alarms for keyword search; an exact table of accounts, phones and names finds none. Within one language a full-text table does as well as Meko.
 - **Between companies, the network acts earlier** (round 5): with a consortium, 41-61 of 160 attacks in the next companies are stopped before the attacker even asks for a bank change, against 27 for companies alone (89-122 against 36 counting the stops at the attacker's own email), with no more friction.
 - **A stolen Meko key could switch the network off; signatures switch it back on** (round 8): forged revocations cut the consortium's early stops from 61 to 34 of 160 and lost €55,661; with every record signed by the member it names, nothing changed (61, €0) and none of 373 forged records was acted on.
-- **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,177 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.
+- **On a real payer's supplier book the result holds** (round 9): with 60 of the City of Madrid's suppliers per period, their real amounts and rhythm, Meko stops 319 of 320 invented attacks and lets through 0.064 % of the money silos would lose, at 4.33 frictions per period.
+- **Meko stops attacks more steps before the theft** (every round, measured since 5 Dec): 2.8-2.9 steps before it in rounds 4 and 9, against about 1.5 for a shared table, which mostly stops an attack when only the payment is left.
+- **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,176 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.
 - **Shared memory is the result to show.** In two independent sets of 20 periods it stops about twice as many attacks
   as siloed agents (156-158 against 81-82) and cuts the money lost from €2.27M to €0.13M (round 1) and from €3.17M to
   €7,274 (round 2), at a cost of about one false hold, four step-up calls and four or five bank-change calls per six
@@ -320,3 +386,6 @@ thresholds and the world generator were not changed by any correction.
    - "About two days earlier" became "41-51 hours".
    - The pre-registration's seed formula ("chain *k* (1-10) uses seeds 3*k*1-3*k*4") does not give the seeds it lists.
      The listed seeds, 301-304 to 391-394, are the ones that ran; `docs/HYPOTHESES.md` says so in a note.
+5. **2026-12-05, 11:37: a rounding slip, found when round 4 was rerun to add the steps.** The money silos with best
+   practices sent to attackers in round 4 was written €710,177; the run's total is €710,176.19, in the original run
+   file and in the rerun. Fixed here and in the README. Nothing else changed.

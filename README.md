@@ -27,12 +27,13 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 | The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov and 3 Dec 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the run recorded on two real Meko accounts (3 Dec 2026) |
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
-| A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours earlier; money lost falls from €710,177 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
+| A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours and 1.4 steps earlier; money lost falls from €710,176 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
 | The consortium under attack, 160 attacks (round 8) | With one member's Meko key stolen and nothing signed, forged revocations cut those early stops from 61 to **34** and €55,661 is lost; with every shared record signed (Ed25519, keys kept out of Meko): **61**, €0, and **0 of 373** forged records acted on | `docs/RESULTS.md` |
+| A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
 | The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 
-Rounds 1-5 and 8 use synthetic data on the offline simulator of Meko; rounds 6 and 7 ran on real Meko. Hypotheses were
+Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised); rounds 6 and 7 ran on real Meko. Hypotheses were
 written before each run, and the ones that failed are reported too.
 
 ## Where each judging criterion is answered
@@ -40,7 +41,7 @@ written before each run, and the ones that failed are reported too.
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: `docs/MEKO_USAGE.md` |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
-| Technical execution (20 %) | [What is measured](#what-is-measured): eight rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
+| Technical execution (20 %) | [What is measured](#what-is-measured): nine rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); seven decisions explained from their traces in `docs/TRACES.md` |
 
@@ -101,7 +102,7 @@ decision in plain words; code drops any quote not in the email and any number no
 carry no weight. All of it, word for word as it was here until 5 Dec: `docs/DEMO.md`.
 
 ## What is measured
-Synthetic data, rounds 1-5 and 8 on the offline Meko simulator and rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
+Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers; rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
 before each run; `docs/RESULTS.md` has everything, including what failed. Round 1: 20 six-week periods, 60 vendors
 each, 160 planted attacks and 400 legitimate look-alike cases:
 
@@ -119,13 +120,14 @@ in silos, and €7,274 lost against €3.17M.
 | 1 | Does a learning loop (approved attack patterns promoted to collective memory) improve on shared memory? | **No**, and it raised the analysts' workload |
 | 2 | Learning v2 also remembers the legitimate look-alikes the analyst confirms | Wrong freezes fall by more than half and it acts about 6 hours earlier; it nearly pays for itself, but not quite over six weeks (6.15 frictions per period against 5.60) |
 | 3 | The collective memory carried over four consecutive periods | By the fourth, v2's wrong freezes are down from 3.1 to 0.6 per period, it costs 6.0 frictions against 5.8 for shared memory alone, and it acts 41-51 hours earlier. v1 acts as early but never stops freezing legitimate vendors by mistake |
-| 4 | A fair comparison, after an adversarial review called it a straw man: every lane gets Verification of Payee and a callback that follows the payment policy, and a plain shared table runs as a lane of its own | Best practices alone take silos from 163 to 305 of 320 attacks stopped. A shared table stops 319 and cuts the money lost from €710,177 to €12,535 over 40 six-week periods, at about 4 frictions per period (silos with best practices have none). Meko stops the same 319 as the table and acts about 56 hours earlier |
+| 4 | A fair comparison, after an adversarial review called it a straw man: every lane gets Verification of Payee and a callback that follows the payment policy, and a plain shared table runs as a lane of its own | Best practices alone take silos from 163 to 305 of 320 attacks stopped. A shared table stops 319 and cuts the money lost from €710,176 to €12,535 over 40 six-week periods, at about 4 frictions per period (silos with best practices have none). Meko stops the same 319 as the table and acts about 56 hours earlier |
 | 5 | Companies joined in a consortium: when one confirms an attack, the accounts, phones and devices it used and the patterns people approved are shared | In the next companies, 41 of 160 attacks are stopped before the attacker even asks for a bank change when the crew changes all its infrastructure, and 61 when it reuses it all, against 27 for companies alone, with no more friction (89 and 122 against 36 when the stops at the attacker's own email, two minutes before the change is entered, also count) |
 | 6 | What Meko adds over a table, on real Meko: sixteen bank-change emails an analyst confirmed (8 scams, 8 legitimate changes) are memories in Meko; a new crew sends the same tricks again, from a new account, phone and supplier, in emails another model wrote (gpt-oss-120b on Groq); the nearest confirmed case decides | In English, keyword search (a full-text table) recognises every rewritten scam, as Meko does, so the hypothesis that Meko would be ahead **failed** |
 | 7 | The same, in German or Spanish | Meko recognises 31 of 32 scams and flags none of 32 legitimate changes; keyword search recognises 21 and flags 8; an exact table of accounts, phones and names finds nothing |
 | 8 | A crew steals one member's Meko key: it takes back, in that member's name, the cases whose accounts it reuses, and puts honest suppliers' accounts on the list. Then the same with every shared record signed | Unsigned, the consortium stops 34 of 160 attacks before the attacker asks (61 without the crew) and €55,661 is lost; signed, exactly as without the crew, with none of 373 forged records acted on |
+| 9 | Round 4 again on a real payer's supplier book: 60 of the City of Madrid's suppliers per period, with their real 2025 amounts and invoicing rhythm, under pseudonyms; the attacks stay invented | Meko stops 319 of 320 (silos with best practices, 309) and lets through €12,030 of the €18.9M the reference lane loses, at 4.33 frictions per period; it acts 2.76 steps before the theft, against 1.47 for a shared table |
 
-All eight rounds, with their failed hypotheses and the corrections made after independent reviews, are in
+All nine rounds, with their failed hypotheses and the corrections made after independent reviews, are in
 `docs/RESULTS.md`.
 
 ## What is different

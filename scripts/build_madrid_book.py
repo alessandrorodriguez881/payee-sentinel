@@ -80,7 +80,7 @@ def main() -> None:
     rows.sort(key=lambda r: r["id"])
     out.parent.mkdir(parents=True, exist_ok=True)
     with out.open("w", newline="", encoding="utf-8") as f:
-        w = csv.DictWriter(f, fieldnames=["id", "legal", "obligations", "amounts"])
+        w = csv.DictWriter(f, fieldnames=["id", "legal", "obligations", "amounts"], lineterminator="\n")
         w.writeheader()
         w.writerows(rows)
     totals.sort(reverse=True)

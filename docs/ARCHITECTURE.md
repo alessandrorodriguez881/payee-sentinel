@@ -115,8 +115,8 @@ datapack.
 | `payee_sentinel/agents.py` | Signals, weights and thresholds; the channel agents; memory as seen through each mode |
 | `payee_sentinel/story.py` | The demo: three weeks, the lanes side by side, the analyst, the auditor and the consortium |
 | `payee_sentinel/fingerprint.py` | What the consortium shares instead of accounts, phones and devices: their HMAC-SHA256 fingerprints |
-| `payee_sentinel/scenario.py` | Synthetic worlds for the measurements: vendors, attacks and legitimate look-alikes |
-| `payee_sentinel/evaluate.py` | The measured rounds (pre-registered in `docs/HYPOTHESES.md`, results in `docs/RESULTS.md`) |
+| `payee_sentinel/scenario.py` | Synthetic worlds for the measurements: vendors, attacks and legitimate look-alikes. Round 9 draws the vendors, their amounts and their rhythm from a real payer's book instead (`load_book`, `data/madrid_2025_book.csv`, built by `scripts/build_madrid_book.py`) |
+| `payee_sentinel/evaluate.py` | The measured rounds (pre-registered in `docs/HYPOTHESES.md`, results in `docs/RESULTS.md`), with hours and steps before the theft for every stopped attack |
 | `payee_sentinel/ledger.py` | The ledger: Postgres in Meko AMP, or SQLite |
 | `payee_sentinel/reader.py` | The model (gpt-oss on Groq, free, or Claude): reads emails and explains decisions, checked in code; records its answers for a replay |
 | `payee_sentinel/tokens.py` | The token table: what Claude reads to explain the same decision with and without Meko (needs a key) |
