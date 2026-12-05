@@ -29,9 +29,10 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours earlier; money lost falls from €710,177 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
+| The consortium under attack, 160 attacks (round 8) | With one member's Meko key stolen and nothing signed, forged revocations cut those early stops from 61 to **34** and €55,661 is lost; with every shared record signed (Ed25519, keys kept out of Meko): **61**, €0, and **0 of 373** forged records acted on | `docs/RESULTS.md` |
 | The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 
-Rounds 1-5 use synthetic data on the offline simulator of Meko; rounds 6 and 7 ran on real Meko. Hypotheses were
+Rounds 1-5 and 8 use synthetic data on the offline simulator of Meko; rounds 6 and 7 ran on real Meko. Hypotheses were
 written before each run, and the ones that failed are reported too.
 
 ## Where each judging criterion is answered
@@ -39,7 +40,7 @@ written before each run, and the ones that failed are reported too.
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: `docs/MEKO_USAGE.md` |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
-| Technical execution (20 %) | [What is measured](#what-is-measured): seven rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
+| Technical execution (20 %) | [What is measured](#what-is-measured): eight rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); seven decisions explained from their traces in `docs/TRACES.md` |
 
@@ -100,7 +101,7 @@ decision in plain words; code drops any quote not in the email and any number no
 carry no weight. All of it, word for word as it was here until 5 Dec: `docs/DEMO.md`.
 
 ## What is measured
-Synthetic data, rounds 1-5 on the offline Meko simulator and rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
+Synthetic data, rounds 1-5 and 8 on the offline Meko simulator and rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
 before each run; `docs/RESULTS.md` has everything, including what failed. Round 1: 20 six-week periods, 60 vendors
 each, 160 planted attacks and 400 legitimate look-alike cases:
 
@@ -122,16 +123,21 @@ in silos, and €7,274 lost against €3.17M.
 | 5 | Companies joined in a consortium: when one confirms an attack, the accounts, phones and devices it used and the patterns people approved are shared | In the next companies, 41 of 160 attacks are stopped before the attacker even asks for a bank change when the crew changes all its infrastructure, and 61 when it reuses it all, against 27 for companies alone, with no more friction (89 and 122 against 36 when the stops at the attacker's own email, two minutes before the change is entered, also count) |
 | 6 | What Meko adds over a table, on real Meko: sixteen bank-change emails an analyst confirmed (8 scams, 8 legitimate changes) are memories in Meko; a new crew sends the same tricks again, from a new account, phone and supplier, in emails another model wrote (gpt-oss-120b on Groq); the nearest confirmed case decides | In English, keyword search (a full-text table) recognises every rewritten scam, as Meko does, so the hypothesis that Meko would be ahead **failed** |
 | 7 | The same, in German or Spanish | Meko recognises 31 of 32 scams and flags none of 32 legitimate changes; keyword search recognises 21 and flags 8; an exact table of accounts, phones and names finds nothing |
+| 8 | A crew steals one member's Meko key: it takes back, in that member's name, the cases whose accounts it reuses, and puts honest suppliers' accounts on the list. Then the same with every shared record signed | Unsigned, the consortium stops 34 of 160 attacks before the attacker asks (61 without the crew) and €55,661 is lost; signed, exactly as without the crew, with none of 373 forged records acted on |
 
-All seven rounds, with their failed hypotheses and the corrections made after independent reviews, are in
+All eight rounds, with their failed hypotheses and the corrections made after independent reviews, are in
 `docs/RESULTS.md`.
 
 ## What is different
 - **The payer's side.** It acts before the payment run, on the bank-detail change, and can warn the real supplier
-  through the contact on file from before the takeover.
+  through the contact on file from before the takeover, which only the paying company holds.
 - **Memory across companies without sharing the data.** Members share fingerprints of the attacker's accounts, phones
   and devices, not the values; another company recognises the mule account in its own request. Measured over 160
   attacks (round 5) and shown in week 3 on two real Meko accounts.
+- **Shared memory that a stolen key cannot poison.** One stolen Meko key is enough to take cases back in another
+  member's name. With every shared record signed by the member that wrote it (Ed25519, keys kept out of Meko), round 8
+  keeps the consortium exactly as it was: none of 373 forged records acted on, at 0.14 ms per check
+  (`payee_sentinel/signing.py`).
 - **Recall by meaning, measured where it matters.** On real Meko, Meko's search beats keyword search across languages
   and not within one (rounds 6-7); both results are reported.
 - **A self-learning loop that is checked, not assumed.** Meko grades the agent's question and replays it after the

@@ -1,6 +1,6 @@
 # Results
 
-Seven rounds. Rounds 1-5 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Eight rounds. Rounds 1-5 and 8 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -235,9 +235,46 @@ already held the 16 confirmed cases in English (nothing new was written), a medi
   in another member's language is recognised from a case confirmed in English, with no false alarm. Within one
   language (round 6, and round 7 in English) a full-text table does as well.
 
+## Round 8: a poisoned consortium, with and without signatures (run on 2026-12-05, 06:11-06:12 CET)
+
+Pre-registered at about 05:00 (`8d24a28`), before any code; engine in `62141fe`, checked only on the development chain
+1-3. Round 5's ten chains of three companies (seeds 601-693) at full reuse (*r* = 1), counted in companies 2 and 3
+(160 attacks), as round 5 was. `alone` and `consortium` are round 5's lanes, without the attacker. In `poisoned` the
+consortium's list is kept as records any member account can write, and a crew holds the first member's Meko key and no
+signing key: just before each attack that reuses an earlier case's account, phone or device, it writes a revocation of
+that case in the name of the member that confirmed it (a revocation takes back the case's entries and its approved
+pattern), and at the start of each period it writes five entries that put five honest suppliers' current accounts on
+the list. `signed` faces the same crew, with every record signed with Ed25519 (`payee_sentinel/signing.py`) and checked
+against the public key of the member it names; a revocation counts only from the member that confirmed the case
+(`python -m payee_sentinel.evaluate --round8 --chains 601-603,611-613,...,691-693`).
+
+| Lane | Stopped before the attacker asks | Stopped before any payment | Frictions per period | Wrong freezes | Money lost | Forged records acted on |
+|---|---|---|---|---|---|---|
+| alone | 27 | 156 | 4.25 | 28 | €55,661 | - |
+| consortium | 61 | 160 | 3.95 | 12 | €0 | - |
+| poisoned | **34** | 156 | 3.95 | 11 | €55,661 | 370 of 370 |
+| signed | **61** | 160 | 3.95 | 12 | €0 | 0 of 373 |
+
+*Stopped before any payment* counts the attacks stopped before money moved; it is not round 5's pre-registered
+*before the change is entered*. Frictions and wrong freezes are counted in companies 2 and 3 (20 periods).
+
+- **H24 holds, by one attack.** With forged revocations the consortium stops 34 of the 160 attacks before the attacker
+  asks (the bar was 35), against 61 without the crew, and €55,661 is lost, as by the companies alone.
+- **H25 holds.** Signed, every attack is stopped at the same moment and every period has the same frictions as in the
+  consortium without the crew (compared attack by attack and period by period), and none of the 373 forged records is
+  acted on. This checks the implementation, not Ed25519.
+- **E8 (exploratory).** Checking a signature took 0.14 ms (926 checks in 0.128 s). The five honest suppliers' accounts
+  written each period caused no friction in any lane: the agents check the list against what reaches the company
+  (bank-change requests, logins, calls and emails), and in this simulator no event carries a supplier's current
+  account. A member that also checked its payment runs against the list would hold those suppliers' payments; signed,
+  those entries are rejected like the rest.
+- **What it means.** One stolen Meko key is enough to switch the consortium off without anyone noticing; a signature
+  on every record, with keys kept out of Meko, switches it back on at no measurable cost.
+
 ## What this means for the product
 - **What Meko adds over a table is recall by meaning across languages** (rounds 6 and 7, on real Meko): a known trick written by a new crew in German or Spanish is recognised from a case confirmed in English, 31 of 32 times with no false alarm, against 21 with 8 false alarms for keyword search; an exact table of accounts, phones and names finds none. Within one language a full-text table does as well as Meko.
 - **Between companies, the network acts earlier** (round 5): with a consortium, 41-61 of 160 attacks in the next companies are stopped before the attacker even asks for a bank change, against 27 for companies alone (89-122 against 36 counting the stops at the attacker's own email), with no more friction.
+- **A stolen Meko key could switch the network off; signatures switch it back on** (round 8): forged revocations cut the consortium's early stops from 61 to 34 of 160 and lost €55,661; with every record signed by the member it names, nothing changed (61, €0) and none of 373 forged records was acted on.
 - **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,177 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.
 - **Shared memory is the result to show.** In two independent sets of 20 periods it stops about twice as many attacks
   as siloed agents (156-158 against 81-82) and cuts the money lost from €2.27M to €0.13M (round 1) and from €3.17M to
