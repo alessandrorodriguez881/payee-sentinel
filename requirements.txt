@@ -7,3 +7,4 @@ streamlit==1.66.1
 anthropic==2.3.0
 pytest>=8
 snowballstemmer==2.2.0      # rounds 6-7: the keyword baseline (scripts/round6_meaning.py)
+cryptography==51.0.1        # round 8: Ed25519 signatures on what the consortium shares (payee_sentinel/signing.py)

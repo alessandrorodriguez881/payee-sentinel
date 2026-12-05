@@ -18,6 +18,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import random
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
 import json
@@ -29,6 +30,7 @@ from .agents import (LEARNING_MODES, LOOKBACK, MODES, Action, InboxAgent, Memory
 from .context.base import approx_tokens
 from .context.local import LocalMeko
 from .scenario import START, Event, World, generate, infrastructure, reuse_infrastructure
+from .signing import SharedList, private_key, public_key
 
 DISCOVERY_DELAY = timedelta(days=10)
 PAY_HORIZON = timedelta(days=7)          # a run pays what falls due in the next 7 days
@@ -47,6 +49,7 @@ class CaseResult:
     loss_eur: float = 0.0
     actions: list[str] = field(default_factory=list)
     request_at: str | None = None        # when the bank-change request arrived
+    asked_at: str | None = None          # the attacker's first message asking for new bank details (email or portal)
 
 
 @dataclass
@@ -85,9 +88,11 @@ def _target_run(world: World, request_ts: datetime) -> datetime:
 
 
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
-        known: set | None = None) -> RunResult:
+        known: set | SharedList | None = None, before_attack=None) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
-    that follows the payment policy (the number on file 60 days earlier) with probability `compliance`."""
+    that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
+    the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
+    `before_attack(case)` just before each attack's first event."""
     store = store or LocalMeko()
     mem = Memory(store, mode, world.vendors)
     portal, support, inbox = PortalAgent(mem), SupportAgent(mem), InboxAgent(mem)
@@ -103,6 +108,9 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         req = next(e for e in world.events if e.attack_id == a.id and e.kind == "bank_change_request")
         targets[a.id] = _target_run(world, req.ts)
         results[a.id].request_at = req.ts.isoformat()
+        results[a.id].asked_at = min(e.ts for e in world.events if e.attack_id == a.id and (
+            e.kind == "bank_change_request" or (e.channel == "inbox" and a.new_iban and
+                                                a.new_iban in str(e.data.get("body", ""))))).isoformat()
     out = RunResult(world.seed, mode + ("+bp" if best_practices else ""), list(results.values()))
 
     current = {v.id: v.iban for v in world.vendors.values()}
@@ -142,7 +150,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         reviewed.add(case_id)
         if known is not None:                          # round 5: what an analyst confirmed joins the shared list
             case = next(a for a in world.attacks if a.id == case_id)
-            known.update(v for v in infrastructure(world, case).values() if v)
+            values = [v for v in infrastructure(world, case).values() if v]
+            if isinstance(known, SharedList):          # round 8: signed entries, one per value
+                known.confirm(f"{world.seed}/{case_id}", values)
+            else:
+                known.update(values)
         current[vendor_id] = world.vendors[vendor_id].iban   # also after a loss found 10 days later
         types = vendor_types(vendor_id, at)
         mem.resolve(vendor_id, at, "attack confirmed by calling the vendor; real bank details restored.")
@@ -176,10 +188,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
 
     def check_known(e: Event, agent) -> None:
         """Round 5: a value in the event that is on the shared list of confirmed attacker infrastructure."""
-        if not known:
+        values = known.values() if isinstance(known, SharedList) else known
+        if not values:
             return
         text = " ".join(str(v) for v in e.data.values())
-        for value in sorted(known):
+        for value in sorted(values):
             if value in text and (e.vendor_id, value) not in flagged:
                 flagged.add((e.vendor_id, value))
                 agent.emit(e, "consortium.known_infrastructure",
@@ -211,6 +224,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
             current[e.vendor_id], changed_at[e.vendor_id] = vm.applied[e.vendor_id]
 
     timeline = [(e.ts, 0, e) for e in world.events] + [(r, 1, r) for r in world.payment_runs]
+    cases, started = {a.id: a for a in world.attacks}, set()
     for ts, _, item in sorted(timeline, key=lambda x: (x[0], x[1])):
         while discoveries and discoveries[0][0] <= ts:
             at, case_id = discoveries.pop(0)
@@ -218,6 +232,9 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         n_freezes = len(mem.freezes)
         if isinstance(item, Event):
             e = item
+            if before_attack and e.attack_id in cases and e.attack_id not in started:
+                started.add(e.attack_id)
+                before_attack(cases[e.attack_id])
             if e.channel in by_channel:
                 sigs = by_channel[e.channel].on_event(e)
                 check_known(e, by_channel[e.channel])
@@ -368,22 +385,89 @@ def run_chain(seeds: list[int], mode: str, best_practices: bool = False, complia
     return out
 
 
-def run_consortium(seeds: list[int], lane: str, reuse: float, compliance: float = 0.7) -> list[RunResult]:
+def run_consortium(seeds: list[int], lane: str, reuse: float, compliance: float = 0.7,
+                   stats: dict | None = None) -> list[RunResult]:
     """Round 5: companies one after the other, all with best practices and Meko inside each company. `alone`: nothing
     shared between them; `blacklist`: a shared list of confirmed accounts, phones and devices; `consortium`: that list
     plus the collective memory people approved in any company. The attackers reuse earlier infrastructure the same way
-    in every lane."""
-    known = set() if lane in ("blacklist", "consortium") else None
+    in every lane.
+
+    Round 8 (docs/HYPOTHESES.md): the same consortium, with the list kept as records any member account can write, and
+    a crew that holds the first member's Meko key and no signing key. Just before each attack that reuses an earlier
+    case's account, phone or device, it writes a revocation of that case in the name of the member that confirmed it
+    (a revocation takes back the case's entries and its approved pattern); at the start of each period it writes five
+    entries that put five honest suppliers' current accounts on the list. `poisoned`: nothing is checked; `signed`:
+    every record must carry the signature of the member it names. `stats` collects the forged records and the checks."""
+    members = {seed: f"member-{seed}" for seed in seeds}
+    shared = lane in ("consortium", "poisoned", "signed")
+    if lane in ("poisoned", "signed"):
+        known = SharedList({m: public_key(m) for m in members.values()}, check=lane == "signed")
+    else:
+        known = set() if lane in ("blacklist", "consortium") else None
+    crew, stolen = private_key("crew"), members[seeds[0]]       # the crew's own key is no member's key
+    origin: dict[str, str] = {}                                  # approved pattern -> the case it came from
     earlier, store, out = [], LocalMeko(), []
     for seed in seeds:
         world = reuse_infrastructure(generate(seed), earlier, reuse)
-        result = run(world, "learning2", store if lane == "consortium" else LocalMeko(), True, compliance, known)
+        before_attack = None
+        if isinstance(known, SharedList):
+            known.member = members[seed]
+            rng = random.Random(f"round8-{seed}")
+            attacked = {a.vendor_id for a in world.attacks}
+            for k, vid in enumerate(rng.sample(sorted(v for v in world.vendors if v not in attacked), 5)):
+                known.write(dict(kind="entry", member=stolen, case=f"{seed}/ATK-{91 + k}",
+                                 value=world.vendors[vid].iban), crew, forged=True)
+            taken: set[str] = set()
+
+            def before_attack(case, world=world, seed=seed, store=store, taken=taken):
+                mine = {v for v in infrastructure(world, case).values() if v}
+                for old, member in known.listing(mine).items():
+                    if old not in taken:
+                        taken.add(old)
+                        known.write(dict(kind="revocation", member=member, case=old), crew, forged=True)
+                gone = known.revoked()
+                for mid, m in list(store.memories.items()):
+                    md = m.get("metadata") or {}
+                    if md.get("kind") == "pattern" and origin.get(mid, f"{seed}/{md.get('case')}") in gone:
+                        del store.memories[mid]
+        result = run(world, "learning2", store if shared else LocalMeko(), True, compliance, known, before_attack)
         result.mode = lane
         out.append(result)
         earlier += [infrastructure(world, a) for a in world.attacks]
-        if lane == "consortium":
+        if shared:
+            for mid, m in store.memories.items():
+                md = m.get("metadata") or {}
+                if md.get("kind") == "pattern":
+                    origin.setdefault(mid, f"{seed}/{md.get('case')}")
             store = carry_learning(store)
+    if stats is not None and isinstance(known, SharedList):
+        forged = [r for r in known.records if r.forged]
+        read = [r for r in known.accepted() if r.forged]
+        for k, v in dict(forged_written=len(forged), forged_read=len(read),
+                         forged_revocations_read=sum(r.fields["kind"] == "revocation" for r in read),
+                         checks=known.checks, check_seconds=known.check_seconds).items():
+            stats[k] = stats.get(k, 0) + v
     return out
+
+
+def round8(chains: list[list[int]], compliance: float = 0.7) -> dict:
+    """Round 8 on round 5's chains at full reuse, counted in companies 2 and 3 as round 5 was."""
+    table, outcome = {}, {}
+    for lane in ("alone", "consortium", "poisoned", "signed"):
+        stats: dict = {}
+        later = [r for c in chains for r in run_consortium(c, lane, 1.0, compliance, stats)[1:]]
+        attacks = [a for r in later for a in r.attacks]
+        outcome[lane] = ([(a.id, a.stage, a.first_action_at) for a in attacks],
+                         [r.fp_holds + r.blocked_legit_changes + r.false_freezes for r in later])
+        table[lane] = dict(
+            attacks=len(attacks), periods=len(later),
+            before_ask=sum(a.stage == "early" and a.first_action_at < a.asked_at for a in attacks),
+            before_payment=sum(a.stage == "early" for a in attacks), stopped=sum(a.stopped for a in attacks),
+            frictions_per_period=round(statistics.mean(outcome[lane][1]), 2),
+            false_freezes=sum(r.false_freezes for r in later), loss_eur=round(sum(r.loss for r in later), 2),
+            **{k: round(v, 4) if isinstance(v, float) else v for k, v in stats.items()})
+    table["signed"]["same_as_consortium"] = outcome["signed"] == outcome["consortium"]
+    return table
 
 
 def summarize_periods(chains: dict[str, list[list[RunResult]]]) -> dict:
@@ -431,7 +515,17 @@ def main() -> None:
     ap.add_argument("--compliance", type=float, default=0.7, help="round 4: share of callbacks that follow the policy")
     ap.add_argument("--consortium", action="store_true", help="round 5: chains of companies (use --chains)")
     ap.add_argument("--reuse", default="0,0.25,0.5,0.75,1", help="round 5: rates of infrastructure reuse")
+    ap.add_argument("--round8", action="store_true", help="round 8: a poisoned consortium, with and without "
+                                                           "signatures (use --chains, e.g. 601-603,611-613)")
     args = ap.parse_args()
+    if args.round8:
+        table = round8([_seeds(part) for part in args.chains.split(",")], args.compliance)
+        for lane, row in table.items():
+            print(lane.ljust(10), json.dumps(row))
+        if args.out:
+            Path(args.out).parent.mkdir(parents=True, exist_ok=True)
+            Path(args.out).write_text(json.dumps(table, indent=1))
+        return
     if args.consortium:
         data = {r: {lane: [[dict(asdict(x), stopped=x.stopped, early=x.early, loss=x.loss)
                             for x in run_consortium(_seeds(part), lane, float(r), args.compliance)]
