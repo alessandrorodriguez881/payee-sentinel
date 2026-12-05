@@ -338,6 +338,78 @@ out as reported, which checks that adding it changed nothing else.
 
 **Run once** on the offline simulator. If a hypothesis fails, the README says so.
 
+## Round 10: real login fingerprints (written 2026-12-05 before any code; the commit time is the time of writing)
+
+Rounds 1-9 invent how attackers and suppliers log in to the portal. Every invented takeover arrives on a device the
+supplier never used, so the portal agent's device checks always have something to see. Round 10 takes the logins'
+fingerprints from real data: the RBA dataset (Login Data Set for Risk-Based Authentication, Zenodo record 6782156,
+CC BY 4.0, downloaded on 2026-12-05; source article: Stephan Wiefling, Paul René Jørgensen, Sigurd Thunem and Luigi
+Lo Iacono, "Pump Up Password Security! Evaluating and Enhancing Risk-Based Authentication on a Real-World Large-Scale
+Online Service", ACM Transactions on Privacy and Security, 2022, doi:10.1145/3546069). It holds 31,269,264 logins to a
+large single sign-on service over 13 months, 141 of them labelled as account takeovers by the service's incident
+response team. Its values are synthetic but consistent (the dataset's README): each real country became a random
+code, so whether a login's country is new for the account is real, while the code itself means nothing.
+
+**What was seen before writing this.** A profiling pass on 2026-12-05, with a looser definition of history (earlier
+legitimate logins), found that of the 86 takeover logins with history, the device combination (device type, operating
+system, browser) was already known for the account in 55.8 % and the country was new in 83.7 %; legitimate users with
+20 to 999 logins log in from a new country in 0.20 % of logins and from a new device combination in 5.7 %. The portal
+agent only checks the country when the device is new, so it would see about 44 % of these takeovers. The agent change
+below was designed after seeing this. What is registered here is what the simulator will show, which has not been
+run; the change and its weights are fixed now. The table built with the portal's own definition (history = the
+account's earlier successful logins) is being computed while this is written, and has not been seen.
+
+**Material.** A small derived file, `data/rba_login_profile.json`, with no ids, IP addresses, user agents or times:
+for each takeover login whose account had at least one earlier successful login, whether its device combination and
+its country were new for the account, and how many failed logins the account had in the hour before; for legitimate
+users with 20 to 999 logins (after their first 10), how often a successful login comes from a new device combination,
+a new country or both, and how often 5 failed logins fall within an hour.
+
+**The world.** Round 9's worlds (the Madrid book, seeds 901-994), unchanged except the portal's fingerprints, which
+are drawn from a random stream of their own, as round 4's best practices are:
+- each portal takeover and slow burn copies one real takeover login, drawn with replacement. If its device combination
+  was known, the attacker uses one of the supplier's own devices. If its country was known, the attacker's session
+  comes from Spain, otherwise from round 9's far country. Its count of failed logins replaces round 9's invented one.
+  The rest of the attack (the password reset, the contact changes, the bank-change request, the mule account) stays as
+  in round 9;
+- each routine successful login of a supplier follows the real legitimate rates: a new device, another European
+  country, both, or neither. Bursts of 5 failed logins come before a routine login at the real rate.
+
+**The agent change.** The portal agent also remembers the countries each supplier has logged in from (the usual
+countries in the vendor master, plus every country of a later successful login). A session from a country that is new
+for the supplier counts like a session from a new device:
+- `portal.new_country` (weight 2): a successful login on a known device from a country the supplier has never logged in
+  from;
+- `portal.reset_new_country` (2): a password reset on a known device from a country first seen in the last 72 hours;
+- `portal.contact_change_new_country` (3): a contact change on a known device from a country first seen in the last 72
+  hours.
+The weights are those of the device signals they mirror (`new_device_foreign`, `reset_new_device`,
+`contact_change_new_device`). On a new device the device signals fire as before and the new ones do not.
+
+**Lanes.** Round 4's four lanes, each run with the portal agent as built and with the country memory: eight runs of ten
+chains of four periods (320 attacks each).
+
+- **H29, nothing changes where the gap does not exist.** (a) With the country memory on, rounds 4 and 9 come out
+  decision for decision as published: no invented event puts a known device in a new country. (b) In round 10, both
+  silo lanes make exactly round 9's decisions, with the agent as built and with the memory: silos never read what the
+  portal saw.
+- **H30, the gap is real.** With real fingerprints and the portal agent as built, Meko acts later on portal-borne
+  attacks (portal takeovers and slow burns): their mean steps before the theft in periods 2-4 fall below 2.5 (round 9:
+  3.47 on the same attacks, computed for this registration from round 9's published runs).
+- **H31, remembering countries closes most of it.** With the country memory, the same number is at least 0.4 steps
+  above the as-built value and stays below round 9's 3.47, because some real takeovers reuse both a known device and a
+  known country, which no portal rule can see.
+- **H32, the price stays bearable.** With real legitimate logins, Meko's frictions with the country memory stay at or
+  below 6 per period in periods 2-4 (round 9: 4.33), and the memory adds at most 0.5 frictions per period to the
+  as-built agent's.
+- **H33, the count and the money.** With the country memory, Meko stops at least 304 of the 320 attacks and lets
+  through at most 1 % of the money the reference lane sends to attackers (round 9: 319 and 0.064 %).
+- **E10 (exploratory).** On the RBA itself, the share of real takeover logins each rule flags and how often it fires on
+  legitimate logins; the shared table's lane; steps before the theft on the other attacks; hours before the target;
+  frictions by cause; and how many new-device and new-country signals legitimate suppliers raise per period.
+
+**Run once** on the offline simulator. If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
