@@ -237,7 +237,7 @@ already held the 16 confirmed cases in English (nothing new was written), a medi
 
 ## Round 8: a poisoned consortium, with and without signatures (run on 2026-12-05, 06:11-06:12 CET)
 
-Pre-registered at about 05:00 (`8d24a28`), before any code; engine in `62141fe`, checked only on the development chain
+Pre-registered before 04:33 (`8d24a28`), before any code; engine in `62141fe`, checked only on the development chain
 1-3. Round 5's ten chains of three companies (seeds 601-693) at full reuse (*r* = 1), counted in companies 2 and 3
 (160 attacks), as round 5 was. `alone` and `consortium` are round 5's lanes, without the attacker. In `poisoned` the
 consortium's list is kept as records any member account can write, and a crew holds the first member's Meko key and no

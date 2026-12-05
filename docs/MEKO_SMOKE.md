@@ -212,7 +212,7 @@ shows the old file: the next clean pass is the real check. A third variant, a se
 question word for word, was not run: the Free plan allows 10 datapacks per account ("Upgrade to Standard to create a new
 datapack"), and the two probe datapacks took the last two.
 
-## Self-learning probe, part 2: the code's own cards on the run's three weak questions (2026-12-05, 09:45-10:10 CET)
+## Self-learning probe, part 2: the code's own cards on the run's three weak questions (2026-12-05, 09:24-09:32 CET)
 Meko graded three questions of the run recorded on 3 Dec (`44a5e172`) weak: 34 (week 1, Nordwind's request; nothing
 in the knowledge base yet), 113 (week 2, Bergmann's request, another account and device, so the right answer is no;
 Meko found Nordwind's case file and graded it mid) and 203 (week 3, Brenner's request at Weller, with Nordwind's

@@ -263,7 +263,7 @@ email.
 **Run once** on real Meko: 96 `context_search` calls on round 6's datapack. If a hypothesis fails, the README and the
 video say so.
 
-## Round 8: a poisoned consortium, with and without signatures (written 2026-12-05, ~05:00 CET, before any code)
+## Round 8: a poisoned consortium, with and without signatures (written 2026-12-05 before 04:33 CET, when it was committed, before any code)
 Round 5 trusts every entry in the consortium's datapack. Every member account the datapack is shared with can write
 into it, so a crew that steals one member's Meko key can write there in any member's name: it can take back the cases
 whose infrastructure it is about to reuse, and it can put honest suppliers' real accounts on the list. Round 8 measures
