@@ -298,6 +298,46 @@ with every entry signed and checked.
 week 3 gets the same attack once, on real Meko: a revocation of Hallberg's case written into the consortium's datapack
 with another member's Meko key, without Hallberg's signature.
 
+## Round 9: a real payer's supplier book (written 2026-12-05 before any code; the commit time is the time of writing)
+
+Rounds 1-8 draw the suppliers, their invoice amounts and their rhythm from invented distributions. Round 9 takes them
+from a real payer: the City of Madrid's payments to third parties in 2025 (*Pagos a terceros*, areas and districts plus
+autonomous bodies, 113,854 recognised obligations; Ayuntamiento de Madrid, CC BY 4.0, downloaded from datos.madrid.es
+on 2026-12-05).
+
+**Material.** Only companies (tax ids starting with A or B: *S.A.* and *S.L.*); natural persons and public bodies are
+left out. Each company becomes a pseudonym, and no name or tax id enters the repository: what is kept is how many
+obligations it had in 2025 and their amounts, rounded to 10 euros (`data/madrid_2025_book.csv`, built by
+`scripts/build_madrid_book.py` from the downloaded files). Each period draws 60 suppliers at random from the companies
+with at least 4 obligations in 2025, the ones paid at least quarterly. A supplier invoices every 365/n days, kept
+between 7 and 91, where n is its number of obligations in 2025; each invoice amount is drawn from that supplier's own
+2025 amounts; payment terms are 30 days, the legal limit for a Spanish public payer; bank accounts, phones and web
+domains are Spanish. The agents' "usual amount" for a supplier is the mean of its 2025 amounts. Attacks and
+legitimate look-alike cases are planted as in round 4, with the same kinds and rates: they stay synthetic.
+
+**Lanes and seeds.** Round 4's four lanes: silos without best practices (the reference), silos with best practices,
+the shared table and Meko, with Verification of Payee and callbacks that follow the policy 70 % of the time in every
+lane but the reference. Ten chains of four periods: seeds 901-904, 911-914, ..., 991-994 (320 planted attacks).
+
+- **H26, detection holds on a real book.** Meko's lane stops at least 304 of the 320 attacks (95 %; round 4 stopped
+  319), and at least as many as silos with best practices.
+- **H27, the price stays bearable.** Real amounts swing more than invented ones, so the "over twice the usual amount"
+  signal will fire on more legitimate invoices. Meko's frictions (H6: false-positive holds, legitimate bank changes
+  held for a call, wrong freezes) stay at or below 6 per period in periods 2-4 (round 4: 4.20).
+- **H28, the money.** Meko's lane lets through at most 1 % of the money that the reference lane sends to attackers in
+  the same periods (round 4: €12,535 of €7,490,207, 0.17 %).
+- **E9 (exploratory).** Steps before the theft (defined below), hours before the target run, frictions by cause, and
+  how concentrated the real book is (the share of the money that goes to the largest suppliers).
+
+**Steps before the theft, for every round (defined 2026-12-05, after rounds 1-8 ran).** The theme asks how many steps
+before the theft each attack is stopped; the rounds so far reported hours. For an attack stopped before money moved,
+the steps are the attacker's own planted events still to come after the first protective action, up to the payment
+run the attack aims at, plus that payment. An attack held only at the payment run scores 0; one caught after a payment
+went out scores nothing. Rounds 1-5 and 8 are rerun from their seeds to add this number. Every other number must come
+out as reported, which checks that adding it changed nothing else.
+
+**Run once** on the offline simulator. If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
