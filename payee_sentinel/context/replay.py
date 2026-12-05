@@ -126,6 +126,7 @@ class Replayer:
         self.two_accounts = bool(data.get("two_accounts"))   # week 3 in Weller's own Meko account (from 2-dec)
         self.before_recall = "recall" not in data             # recorded before the inbox agent recalled by meaning
         self.recall = bool(data.get("recall"))
+        self.signed = bool(data.get("signed"))               # week 3's shared records signed (from 5-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []

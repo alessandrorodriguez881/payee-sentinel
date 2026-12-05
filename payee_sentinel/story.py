@@ -38,6 +38,7 @@ from .context.replay import Replayer
 from .fingerprint import IBAN, PHONE, fingerprint, found_in, masked
 from .ledger import Ledger, SqliteLedger
 from .scenario import Event, Vendor, fictional_iban
+from .signing import private_key, public_key, sign, verify
 
 LANES = {"siloed": "Agents in silos (today)", "learning2": "Agents sharing memory in Meko"}
 KNOWLEDGE = Path(__file__).resolve().parent / "knowledge"
@@ -719,6 +720,7 @@ def _event_title(e: Event) -> str:
 
 
 FIELDS = "\nfields: "
+FORGER = "a crew holding a stolen Meko key"      # signs with a key of its own: it has no member's (`forge_revocation`)
 
 
 def _with_fields(text: str, fields: dict) -> str:
@@ -743,12 +745,13 @@ class Story:
     """Both lanes, advanced one chapter at a time."""
 
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
-                 make_member_store=None, recall: bool | None = None):
+                 make_member_store=None, recall: bool | None = None, signed: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
         second key). `recall`: the inbox agents recall bank-change emails by meaning; on unless a replay's recording
-        was made before it existed."""
+        was made before it existed. `signed`: in week 3 each member signs what it shares and the readers check it
+        (Ed25519, round 8); on unless a replay's recording was made before it existed."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -757,6 +760,7 @@ class Story:
         store = make_store()
         replaying = isinstance(store, Replayer)
         self.recall = (store.recall if replaying else True) if recall is None else recall
+        self.signed = (store.signed if replaying else True) if signed is None else signed
         self.chapters = CHAPTERS_BEFORE_2DEC if replaying and store.before_recall else CHAPTERS
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall)}
@@ -764,6 +768,7 @@ class Story:
         self.act: dict[str, Lane] = {}                 # week 3: Weller on its own and in the consortium
         self._net: tuple[list[dict], set] | None = None   # the consortium as read at the network chapter
         self._replay_revoked: set[tuple[str, str]] = set()  # revocations made while replaying (not recorded)
+        self._replay_rejected: list[dict] = []          # forged records dropped while replaying (not recorded)
         self._writers: dict[str, tuple] = {}           # week 3 on two accounts: company -> (its store, conversation)
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
@@ -784,7 +789,8 @@ class Story:
 
     def recording_flags(self) -> dict:
         """What a recording of this run must say, so that its replay makes the same calls."""
-        return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall)
+        return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
+                    signed=self.signed)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -1002,8 +1008,9 @@ class Story:
             case, info = source.vendors[vid].name, self.infrastructure(source, vid)
             for what, value in info["values"]:
                 fp = fingerprint(what, value)
-                fields = dict(kind="infrastructure", what=what, fingerprint=fp, company=company, case=case,
-                              confirmed=at.isoformat(), trace=info["trace"], **({"run": run} if run else {}))
+                fields = self._signed(company, dict(kind="infrastructure", what=what, fingerprint=fp, company=company,
+                                                    case=case, confirmed=at.isoformat(), trace=info["trace"],
+                                                    **({"run": run} if run else {})))
                 text = (f"Confirmed attacker {what} shared by {company} as a fingerprint: {fp}, used in the {case} "
                         f"case confirmed on {at:%d %b %Y}; decision trace {info['trace']}.")
                 store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
@@ -1029,7 +1036,7 @@ class Story:
             case, cand = source.vendors[vid].name, source.candidates.get(vid)
             tag = dict(company=company, case=case, confirmed=at.isoformat(), run=self.run_id)
             if cand and cand["promoted"]:
-                fields = dict(tag, kind="pattern", signal_types=cand["types"])
+                fields = self._signed(company, dict(tag, kind="pattern", signal_types=cand["types"]))
                 store.memory_add(dp, conv, "auditor", _with_fields(
                     f"Attack pattern a person approved at {company} after the {case} case: these signals appeared "
                     f"within 30 days before an attempt to redirect payments to a new bank account. Signal types: "
@@ -1042,7 +1049,7 @@ class Story:
             if source.mem.recall:
                 for e in source.emails.get(vid, []):
                     if _asks_bank_change(e):
-                        fields = dict(tag, kind="case_email", label="scam")
+                        fields = self._signed(company, dict(tag, kind="case_email", label="scam"))
                         store.memory_add(dp, conv, "auditor", _with_fields(masked(_email_text(e)), fields), fields)
         return dp
 
@@ -1110,7 +1117,8 @@ class Story:
         cases, the approved patterns and the confirmed scam emails (with their words). On two accounts Weller reads the
         datapack's listing, the one call that also returns what Hallberg's account wrote (Meko's memory search returns
         only the caller's own memories): each entry's fields travel at the end of its text, each entry names its run,
-        and a run reads only its own."""
+        and a run reads only its own. When the run signs, a record counts only if the member it names signed it
+        (`valid`); the others are dropped (`rejected`)."""
         if lane.consortium_dp:
             listed = lane.store.memory_list(lane.consortium_dp, lane.mem.conversation("auditor"), "auditor")
             rows = [(text, m) for text, m in map(_fields_of, listed) if m.get("run") == self.run_id]
@@ -1119,8 +1127,14 @@ class Story:
             rows = [(h.text, h.metadata) for h in lane.store.memory_search(
                 dp, lane.mem.conversation("auditor"), "auditor",
                 "confirmed attacker bank account device phone shared by revocation case", limit=100)]
+        rejected: list[dict] = []
+        if self.signed:
+            verdicts = [self._genuine(m) for _, m in rows]
+            rejected = [m for (_, m), ok in zip(rows, verdicts) if not ok]
+            rows = [row for row, ok in zip(rows, verdicts) if ok]
         kind = lambda k: [(text, m) for text, m in rows if m.get("kind") == k]  # noqa: E731
-        return dict(entries=[m for _, m in kind("infrastructure")],
+        return dict(valid=len(rows) if self.signed else 0, rejected=rejected,
+                    entries=[m for _, m in kind("infrastructure")],
                     revoked={(m["company"], m["case"]) for _, m in kind("revocation")},
                     patterns=[m for _, m in kind("pattern")],
                     emails=[(m, text) for text, m in kind("case_email")])
@@ -1141,35 +1155,72 @@ class Story:
                 out.setdefault(self._print_of(m), dict(m, confirmed=datetime.fromisoformat(m["confirmed"])))
         return out
 
+    def _signed(self, company: str, fields: dict, forged: bool = False) -> dict:
+        """`fields` signed in `company`'s name when the run signs (round 8): with `company`'s own key, which never goes
+        into Meko, or, `forged`, with a key of the crew's own (`FORGER`), the best a stolen Meko key allows."""
+        if not self.signed:
+            return fields
+        return dict(fields, signature=sign(fields, private_key(FORGER if forged else company)))
+
+    @staticmethod
+    def _genuine(m: dict) -> bool:
+        """Round 8's check: a shared record counts only if its signature verifies against the public key of the member
+        it names. What the reader's store adds is not part of the record: who wrote it (`agent_id`, `is_mine`) and, on
+        real Meko, the datapack (`meko_datapack_id`, the only key Meko's search added in the run of 3 Dec). A
+        revocation then takes back only that member's own entries, since cases are matched by member and case."""
+        fields = {k: v for k, v in m.items()
+                  if k not in ("signature", "agent_id", "is_mine") and not k.startswith("meko_")}
+        return bool(m.get("company")) and verify(fields, m.get("signature", ""), public_key(m["company"]))
+
     def revoke(self, company: str, case: str, reason: str) -> list[str]:
-        """A member takes back everything it shared about one case. Nothing is deleted: a revocation record goes into
-        the consortium datapack (the audit trail stays), the shared list is read again without the case, and the
-        pattern from that case stops counting in the members' checks. Returns the fingerprints that left the list."""
+        """A member takes back everything it shared about one case. Nothing is deleted: a revocation record, signed by
+        the member when the run signs, goes into the consortium datapack (the audit trail stays), the shared list is
+        read again without the case, and the pattern from that case stops counting in the members' checks. Returns
+        the fingerprints that left the list."""
+        return self._revocation(company, case, reason)
+
+    def forge_revocation(self, company: str, case: str) -> list[str]:
+        """Round 8's attack on the consortium, in the demo: a crew that stole Weller's Meko key writes a revocation in
+        `company`'s name, to take off the list the case whose accounts it means to reuse. Meko lets that key write into
+        the consortium's datapack, but `company`'s signing key never went into Meko, so the crew signs with a key of
+        its own. When the run signs, every reader drops the record and the case stays on the list; when it does not,
+        the case leaves the list. Returns the fingerprints that left the list."""
+        return self._revocation(company, case, "the member's analyst found the confirmation was wrong", forger=BUYER2)
+
+    def _revocation(self, company: str, case: str, reason: str, forger: str | None = None) -> list[str]:
+        """A revocation in `company`'s name: written with `company`'s own Meko key, or with `forger`'s stolen one."""
         lane = self.act["consortium"]
         at = next(ch.when for ch in self.chapters if ch.key == "network")
-        if isinstance(lane.store, Replayer):      # a replay holds no more calls: apply it to what Meko returned
-            self._replay_revoked.add((company, case))
+        fields = dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason)
+        if isinstance(lane.store, Replayer):
+            # a replay holds no more calls: the record is checked here and applied to what Meko returned
+            record = self._signed(company, fields, forged=forger is not None)
+            if self.signed and not self._genuine(record):
+                self._replay_rejected.append(record)
+            else:
+                self._replay_revoked.add((company, case))
         else:
-            if lane.consortium_dp:                # two accounts: the member that shared the case, with its own key
-                store, conv = self._writers.get(company) or (lane.store, lane.mem.conversation("auditor"))
-                dp, run = lane.consortium_dp, {"run": self.run_id}
+            if lane.consortium_dp:                # two accounts: the writer's own Meko key (or the stolen one)
+                store, conv = self._writers.get(forger or company) or (lane.store, lane.mem.conversation("auditor"))
+                dp, fields = lane.consortium_dp, dict(fields, run=self.run_id)
             else:
                 store, conv = lane.store, lane.mem.conversation("auditor")
                 dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
-                run = {}
-            fields = dict(kind="revocation", company=company, case=case, at=at.isoformat(), reason=reason, **run)
+            record = self._signed(company, fields, forged=forger is not None)
             text = (f"Revocation by {company}: everything shared about the {case} case is taken back on "
                     f"{at:%d %b %Y}. Reason: {reason}")
-            store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
+            store.memory_add(dp, conv, "auditor", _with_fields(text, record) if lane.consortium_dp else text, record)
             self._net = self._consortium_hits(lane)
         before = set(lane.consortium)
         lane.consortium = self._consortium_list(lane)
-        lane.mem.revoked |= {mid for mid, src in lane.shared_patterns.items()
-                             if src == f"from the {case} case at {company}"}
+        if (company, case) in (self._net or {}).get("revoked", set()) | self._replay_revoked:   # the readers took it
+            lane.mem.revoked |= {mid for mid, src in lane.shared_patterns.items()
+                                 if src == f"from the {case} case at {company}"}
         return sorted(before - set(lane.consortium))
 
     def network(self) -> dict:
-        """The consortium after week 3, read back from its datapack, and when each of Weller's teams acted."""
+        """The consortium after week 3, read back from its datapack, and when each of Weller's teams acted. When the
+        run signs: how many records verified, and each record dropped (kind, the member it named, the case)."""
         lane, rows = self.act["consortium"], {}
         hits = self._consortium_hits(lane) if self._net is None else self._net
         entries, revoked = hits["entries"], hits["revoked"] | self._replay_revoked
@@ -1182,7 +1233,9 @@ class Story:
             row["active"] = row["active"] or not gone
         cases = list(dict.fromkeys((m["company"], m["case"]) for m in sorted(entries, key=lambda m: m["confirmed"])))
         ask = min(e.ts for ch in self.chapters if ch.key == "tue3" for e in ch.events)
-        return dict(rows=list(rows.values()), asked=ask, cases=cases, revoked=sorted(revoked),
+        return dict(rows=list(rows.values()), asked=ask, cases=cases, revoked=sorted(revoked), signed=self.signed,
+                    valid=hits["valid"], rejected=[(m.get("kind"), m.get("company"), m.get("case"))
+                                                   for m in hits["rejected"] + self._replay_rejected],
                     patterns=[src for mid, src in lane.shared_patterns.items() if mid not in lane.mem.revoked],
                     alone=self.act["alone"].first_action.get("V101"), consortium=lane.first_action.get("V101"),
                     consortium_froze="frozen" in lane.decisions.get("V101", {}).get("what", ""))

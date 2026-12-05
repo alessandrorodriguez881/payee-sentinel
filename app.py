@@ -137,6 +137,7 @@ with st.sidebar:
 if engine != ss.engine or restart:
     ss.engine = engine
     ss.pop("revoked_note", None)
+    ss.pop("forged_note", None)
     with st.status("Setting up the datapacks…" if engine == LIVE else "Starting again…"):
         ss.story = new_story(engine)
     st.rerun()
@@ -349,6 +350,13 @@ with story_tab:
                        "matched the one from Hallberg's Nordwind case. The signal memories, payments and vendor records "
                        "stay inside each company; a shared case file names the case and summarises its signals, with "
                        "fingerprints in place of every account, phone, device and email address.")
+            if net["signed"]:
+                dropped = "; ".join(f"a {kind} in {company}'s name for the {case} case, not signed by it"
+                                    for kind, company, case in net["rejected"])
+                st.caption(":material/verified: Each member signs what it shares with its own key, kept out of Meko, "
+                           "and every reader checks each record against the public key of the member it names "
+                           f"(Ed25519, round 8): {net['valid']} records verified"
+                           + (f"; dropped: {dropped}." if dropped else "."))
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
                 with st.form("revoke"):
@@ -367,6 +375,28 @@ with story_tab:
                 st.info(st.session_state.revoked_note + f" Nothing was deleted. {where}, and the pattern from that "
                         "case stops counting in every member's checks (Meko keeps a promoted memory; the agents skip "
                         "it).", icon=":material/undo:")
+            if story.signed and open_cases:
+                with st.form("forge"):
+                    st.markdown("**Forge a revocation with a stolen key**: a crew that stole Weller's Meko key can "
+                                "write into the consortium's datapack in any member's name, and would take back the "
+                                "case whose accounts it means to reuse. It cannot sign as that member.")
+                    pick = st.selectbox("Case", open_cases, format_func=lambda c: f"{c[0]}: the {c[1]} case",
+                                        key="forge_case")
+                    if st.form_submit_button("Forge a revocation with a stolen key", icon=":material/key_off:"):
+                        gone = story.forge_revocation(pick[0], pick[1])
+                        st.session_state.forged_note = (
+                            f"The forged revocation took the {pick[1]} case off the list: {len(gone)} fingerprints "
+                            "left." if gone else
+                            f"Dropped: a revocation in {pick[0]}'s name for the {pick[1]} case, written with Weller's "
+                            f"stolen Meko key. The crew holds no key to sign as {pick[0]}, so the signature does not "
+                            f"verify against {pick[0]}'s public key and every member's reader ignores the record: the "
+                            "case stays on the shared list and its pattern keeps counting.")
+                        st.rerun()
+            if st.session_state.get("forged_note"):
+                where = ("In this replay the record is checked here, against what Meko returned; live, it is written "
+                         "into the consortium's datapack and stays there as evidence." if replaying and
+                         story.week3_on_meko else "The record stays in the consortium's datapack as evidence.")
+                st.success(f"{st.session_state.forged_note} {where}", icon=":material/verified_user:")
         else:
             summary = story.summary()
             cols = st.columns(2, gap="large")

@@ -50,6 +50,13 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         assert not at.exception
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     assert _button(at, "End of the story").disabled
+    assert any("records verified." in c.value for c in at.caption)                     # every shared record signed
+    _button(at, "Forge a revocation").click()            # a crew holding Weller's stolen Meko key
+    at.run()
+    assert not at.exception
+    assert any("Dropped: a revocation in Hallberg Components GmbH's name for the Nordwind Logistik GmbH case" in s.value
+               for s in at.success)
+    assert any("dropped: a revocation in Hallberg Components GmbH's name" in c.value for c in at.caption)
     _button(at, "Take it back").click()                  # a member takes a case back
     at.run()
     assert not at.exception
