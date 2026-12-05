@@ -160,7 +160,9 @@ python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
 
 ## Honest notes
-- All data is invented. E-mail addresses and company domains use names reserved for examples (RFC 2606: `.example`,
+- All data is invented except round 9's supplier book: the City of Madrid's 2025 payments to companies (CC BY 4.0),
+  pseudonymised, with no name or tax id (`data/README.md`); round 9's attacks are invented too. E-mail addresses and
+  company domains use names reserved for examples (RFC 2606: `.example`,
   `.test`), which no real mailbox or company can have. On 17 Nov 2026 the recorded Meko run had its invented addresses
   moved to them, and the attackers' phone numbers and IBANs moved to the kinds described next (the recording's own
   note says so); nothing else in it changed. The story's phone numbers come from the list the Bundesnetzagentur
