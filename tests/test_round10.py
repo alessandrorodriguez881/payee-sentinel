@@ -36,7 +36,7 @@ def _portal(memory_on: bool, events: list[tuple]) -> list[str]:
 TAKEOVER_ON_A_KNOWN_DEVICE = [
     (0, "password_reset", "known", "XX", {}),
     (5, "login", "known", "XX", dict(success=True)),
-    (30, "contact_change", "known", "XX", dict(field="email", old="a@b.es", new="c@mail.test")),
+    (30, "contact_change", "known", "XX", dict(field="email", old="ap@supplier.example", new="c@mail.test")),
 ]
 
 
@@ -51,7 +51,7 @@ def test_as_built_the_portal_misses_a_known_device_in_a_new_country():
 
 def test_on_a_new_device_the_device_signals_fire_as_before():
     events = [(0, "password_reset", "dev-ffffff", "XX", {}), (5, "login", "dev-ffffff", "XX", dict(success=True)),
-              (30, "contact_change", "dev-ffffff", "XX", dict(field="email", old="a@b.es", new="c@mail.test"))]
+              (30, "contact_change", "dev-ffffff", "XX", dict(field="email", old="ap@supplier.example", new="c@mail.test"))]
     expected = ["portal.reset_new_device", "portal.new_device_foreign", "portal.contact_change_new_device"]
     assert _portal(True, events) == _portal(False, events) == expected
 
