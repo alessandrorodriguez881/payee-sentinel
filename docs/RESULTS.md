@@ -1,6 +1,6 @@
 # Results
 
-Nine rounds. Rounds 1-5, 8 and 9 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Ten rounds. Rounds 1-5 and 8-10 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -308,6 +308,82 @@ Hours and steps are means over the attacks each lane stopped in periods 2-4 (ste
   real amounts and rhythm, sharing still stops the attacks that best practices miss, and Meko still acts about two days
   and more than one step earlier, for about four frictions per six weeks. The attackers are still invented.
 
+## Round 10: real login fingerprints (run on 2026-12-05, 19:13-19:15 CET)
+
+Pre-registered at 18:58 (`40264a4`), before any code and before the table built with the portal's own definition of
+history was seen; the engine (`7fa88e9`) was committed at 19:13, before the run. The fingerprints come from the RBA
+dataset (Login Data Set for Risk-Based Authentication, Zenodo record 6782156, CC BY 4.0; Wiefling, Jørgensen, Thunem and
+Lo Iacono, ACM Transactions on Privacy and Security, 2022, doi:10.1145/3546069): 31,269,264 logins to a large single
+sign-on service, 141 of them account takeovers labelled by its incident response team (`data/README.md`). Round 9's
+worlds (seeds 901-994) are kept and only the portal's logins change: each portal takeover and slow burn copies one of
+the 87 real takeovers whose account had logged in successfully before, and the suppliers' routine logins follow the
+real legitimate rates. Round 4's lanes, each with the portal agent as built and with its new memory of countries
+(`--logins data/rba_login_profile.json`, with and without `--as-built`).
+
+**On the data itself (E10).**
+
+| | Real takeovers (87) | Legitimate successful logins (2,222,197) |
+|---|---|---|
+| New device combination: what the agent as built checks | 37 (42.5 %) | 6.24 % |
+| Known device, new country: what the memory adds | 35 (40.2 %) | 0.20 % |
+| Known device, known country: no portal rule sees it | 15 (17.2 %) | |
+| Five failed logins within the hour before | 0 (16 failed logins in all) | 6,047 bursts (0.27 per 100 logins) |
+
+A new country on a known device is about 200 times likelier in a takeover than in a legitimate login (40.2 % against
+0.20 %); a new device about 7 times (42.5 % against 6.24 %). Real takeovers do not fumble: none had five failed logins
+in the hour before, while round 9 invented 5 to 12 for 60 % of its portal attacks. The dataset's values are synthetic
+but consistent, so whether a country or a device is new for the account is real and the country codes are not.
+
+**In the simulator.**
+
+| Periods 2-4 | Round 9 (invented logins) | Round 10, agent as built | Round 10, with the memory of countries |
+|---|---|---|---|
+| Meko: steps before the theft, portal-borne attacks (85) | 3.47 | 2.29 | **2.85** |
+| Meko: steps before the theft, all attacks | 2.76 | 2.34 | 2.54 |
+| Meko: hours before the target run | 135.2 | 101.9 | 120.9 |
+| Meko: frictions per period | 4.33 | 5.40 | 5.53 |
+| Meko: attacks stopped of 320 (all periods) and money sent to attackers | 319, €12,030 | 320, €0 | 320, €0 |
+| Shared table: steps before the theft, portal-borne attacks | 1.52 | 1.28 | 1.45 |
+| Shared table: frictions per period | 4.03 | 4.73 | 4.87 |
+| Silos, with and without best practices | | same as round 9 | same as round 9 |
+
+By the real login each attack copied (Meko; portal-borne attacks stopped before money moved in periods 2-4; steps
+before the theft):
+
+| Copied login | Attacks | Round 9 | As built | With the memory |
+|---|---|---|---|---|
+| Known device, new country | 38 | 3.61 | 1.71 | **3.11** |
+| Known device, known country | 18 | 3.61 | 1.89 | 1.56 |
+| New device, new country | 27 | 3.15 | 3.33 | 3.33 |
+| New device, known country | 2 | 4.00 | 3.00 | 3.00 |
+
+- **H29 holds.** (a) Rounds 4 and 9, rerun with the memory on (19:03-19:05), come out identical decision by decision in
+  all four lanes, Meko calls and tokens included, and no country signal fires on a legitimate supplier. (b) In round 10
+  both silo lanes make exactly round 9's decisions, with the agent as built and with the memory: silos never read what
+  the portal saw.
+- **H30 holds.** With real fingerprints and the agent as built, Meko's steps before the theft on portal-borne attacks
+  fall from 3.47 to 2.29 (the bar was below 2.5). On a known device the password reset, the login and the contact
+  change raise no device signal, so Meko's learned patterns match later.
+- **H31 holds.** With the memory, 2.85 (the bar: at least 2.69 and below 3.47). The memory wins back about half of what
+  real logins cost, all of it on attacks from a known device in a new country (1.71 to 3.11 steps). Attacks that reuse
+  both a known device and a known country stay late (1.56; 1.89 as built, with other learned patterns).
+- **H32 holds.** Meko's frictions are 5.53 per period with the memory (the bar was 6), 0.13 more than as built (the bar
+  was 0.5). Real legitimate logins cost more than the memory does: per period of 60 suppliers they raise 57.2
+  new-device signals, 2.85 new-device-abroad signals, 2.77 failed-login bursts and, with the memory, 1.55 new-country
+  signals. Meko's wrong freezes go from 0.83 per period in round 9 to 1.63 as built and 1.70 with the memory, and its
+  false holds from 1.03 to 1.23 and 1.30.
+- **H33 holds.** With the memory, Meko stops 320 of 320 and lets no money through (the bars were 304 and 1 %). One of the
+  320 is luck: the careful attacker that round 9 missed (chain 961-964, period 2) is caught by a step-up call at the
+  payment run, because the supplier's own new-device login that month added the point that reached the threshold.
+  Without it, 319 as in round 9; the shared table gains the same catch.
+- **What it means.** Rounds 1-9 flattered the portal's checks: every invented attacker came on a new device. In real
+  takeovers 57 % come on a device combination the account already used, and a device check sees 43 % of them.
+  Remembering where each supplier logs in from sees 83 %, at the cost of 0.2 % of legitimate logins, and gives Meko back
+  about half of its head start. The other 17 % look exactly like the supplier at the portal and are left to the later
+  signals: the bank change, Verification of Payee and the callback. Only the login fingerprint is real; the attacks'
+  other steps and the suppliers' behaviour beyond logging in are as in round 9, and the legitimate rates come from users
+  of a sign-on service, not from suppliers on a payment portal.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
@@ -328,6 +404,7 @@ slip in the text (correction 5).
 | 5 (companies 2-3; reuse 0 / 1) | alone 1.91 / 1.96 · blacklist 1.91 / 2.33 · consortium 2.66 / 3.24 |
 | 8 (companies 2-3) | alone 1.96 · consortium 3.24 · poisoned 2.33 · signed 3.24 |
 | 9 (periods 2-4, real book) | silos, no best practices 1.58 · silos with best practices 1.31 · shared table 1.47 · **Meko 2.76** |
+| 10 (periods 2-4, real book and real logins; as built / with the memory of countries) | silos as in round 9 · shared table 1.39 / 1.45 · **Meko 2.34 / 2.54** |
 
 Each mean is over the attacks that lane stopped, so a lane that stops few attacks, mostly those with early signs, is
 averaged over an easier set: silos look earlier than the shared table only because they stop half as many. Compared
@@ -354,6 +431,7 @@ Meko's approved patterns stop about two thirds of them three steps or more befor
 - The attacker that gets money out is the careful one in the vendor's real mailbox. No signal in this design catches it
   before the first payment; Verification of Payee at the bank, or reading the email's content more closely, would be
   the next things to try.
+- **Remember where each supplier logs in from** (round 10, on 87 real account takeovers): 57 % of them come on a device the account already used, so a device check alone sees 43 %. A per-supplier memory of login countries sees 83 % at the cost of 0.2 % of legitimate logins, and gives back about half of the steps that real logins take from Meko. The remaining 17 % look like the supplier and are caught later, at the bank change.
 
 ## Corrections
 Every number above was recomputed after each fix by re-running the same seeds (the runs are deterministic). Weights,
