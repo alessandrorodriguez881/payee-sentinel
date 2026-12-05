@@ -263,6 +263,41 @@ email.
 **Run once** on real Meko: 96 `context_search` calls on round 6's datapack. If a hypothesis fails, the README and the
 video say so.
 
+## Round 8: a poisoned consortium, with and without signatures (written 2026-12-05, ~05:00 CET, before any code)
+Round 5 trusts every entry in the consortium's datapack. Every member account the datapack is shared with can write
+into it, so a crew that steals one member's Meko key can write there in any member's name: it can take back the cases
+whose infrastructure it is about to reuse, and it can put honest suppliers' real accounts on the list. Round 8 measures
+that damage, and whether a signature on every entry stops it.
+
+**Signatures.** Each member signs what it shares (each entry of the list, each approved pattern, each revocation) with
+an Ed25519 key that stays out of Meko, like the fingerprint key; the members exchange their public keys once, outside
+Meko. A reader acts on an entry only if its signature verifies against the public key of the member it names, and on a
+revocation only if the member that confirmed the case signed it. A stolen Meko key gives write access to the datapack,
+not a signing key.
+
+**Attacker.** From the first period on, the crew holds one member's Meko key and no signing key. Before each attack
+that reuses infrastructure from an earlier confirmed case, it writes a revocation of that case in the name of the
+member that confirmed it; a revocation takes back the case's entries and its approved pattern, as in the demo. In each
+period it also writes five entries that put the current bank accounts of five honest suppliers, chosen at random, on
+the list.
+
+**Material and lanes.** Round 5's 20 periods and seeds, with the crew reusing all its infrastructure (`reuse` = 1.0,
+where round 5 stopped 61 of 160 attacks before the attacker asks). Lanes: `alone` and `consortium` as in round 5,
+without the attacker; `poisoned`, the consortium with the attacker and unsigned entries; `signed`, the same attacker,
+with every entry signed and checked.
+
+- **H24, the poison works.** In `poisoned`, at most 35 of the 160 attacks are stopped before the attacker asks,
+  against round 5's 61.
+- **H25, a signature stops it.** In `signed`, the attacks stopped before the attacker asks and the frictions per period
+  (H6) are the same as in `consortium`, to the unit, and every forged entry is rejected. This checks the implementation,
+  not Ed25519.
+- **E8 (exploratory).** Money lost and frictions per lane, wrong freezes of honest suppliers in `poisoned`, how many
+  forged entries each lane reads, and the time to check a signature.
+
+**Run once** on the offline simulator, like round 5. If a hypothesis fails, the README and the video say so. The demo's
+week 3 gets the same attack once, on real Meko: a revocation of Hallberg's case written into the consortium's datapack
+with another member's Meko key, without Hallberg's signature.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
