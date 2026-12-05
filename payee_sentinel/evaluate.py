@@ -29,7 +29,7 @@ from .agents import (LEARNING_MODES, LOOKBACK, MODES, Action, InboxAgent, Memory
                      SupportAgent, VendorMasterAgent, observable)
 from .context.base import approx_tokens
 from .context.local import LocalMeko
-from .scenario import START, Event, World, generate, infrastructure, reuse_infrastructure
+from .scenario import START, Event, World, generate, infrastructure, load_book, reuse_infrastructure
 from .signing import SharedList, private_key, public_key
 
 DISCOVERY_DELAY = timedelta(days=10)
@@ -46,6 +46,7 @@ class CaseResult:
     stage: str | None = None             # early | at_payment | contained (caught after a payment had gone out)
     first_action_at: str | None = None
     hours_before_target: float | None = None
+    steps_before: int | None = None      # the attacker's planted steps still to come, up to the target run's payment
     loss_eur: float = 0.0
     actions: list[str] = field(default_factory=list)
     request_at: str | None = None        # when the bank-change request arrived
@@ -104,6 +105,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     attack_vendors = {a.vendor_id: a for a in world.attacks}
     results = {a.id: CaseResult(a.id, a.kind, a.vendor_id) for a in world.attacks}
     targets = {}
+    steps = {a.id: sorted(e.ts for e in world.events if e.attack_id == a.id) for a in world.attacks}
     for a in world.attacks:
         req = next(e for e in world.events if e.attack_id == a.id and e.kind == "bank_change_request")
         targets[a.id] = _target_run(world, req.ts)
@@ -127,6 +129,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         if r.first_action_at is None:
             r.first_action_at = at.isoformat()
             r.hours_before_target = round(max(0.0, (targets[case_id] - at).total_seconds() / 3600), 1)
+            r.steps_before = sum(at < t <= targets[case_id] for t in steps[case_id]) + (at < targets[case_id])
         if not r.stopped:
             r.stopped, r.stage = True, stage
 
@@ -335,6 +338,12 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     return out
 
 
+def mean_steps(cases) -> float | None:
+    """Mean steps before the theft, over the attacks stopped before money moved (stage early or at_payment)."""
+    xs = [a.steps_before for a in cases if a.stopped and a.stage in ("early", "at_payment")]
+    return round(statistics.mean(xs), 2) if xs else None
+
+
 def summarize(results: list[RunResult]) -> dict:
     by_mode: dict[str, list[RunResult]] = {}
     for r in results:
@@ -355,6 +364,7 @@ def summarize(results: list[RunResult]) -> dict:
             holds_on_attacked_vendors_per_world=round(statistics.mean(r.holds_on_attacked_vendors for r in rs), 2),
             mean_hours_before_target=round(statistics.mean([a.hours_before_target or 0 for a in stopped]), 1)
             if stopped else None,
+            mean_steps_before=mean_steps(stopped),
             retrieval_tokens_per_decision=round(statistics.mean(t for r in rs for t in r.retrieval_tokens), 1),
             stuffing_tokens_per_decision=round(statistics.mean(t for r in rs for t in r.stuffing_tokens), 1),
             stopped_by_kind=dict(Counter(a.kind for a in stopped)),
@@ -376,11 +386,12 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
     return out
 
 
-def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7) -> list[RunResult]:
+def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
+              book: list[dict] | None = None) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3)."""
     store, out = LocalMeko(), []
     for seed in seeds:
-        out.append(run(generate(seed), mode, store, best_practices, compliance))
+        out.append(run(generate(seed, book=book), mode, store, best_practices, compliance))
         store = carry_learning(store)
     return out
 
@@ -465,6 +476,7 @@ def round8(chains: list[list[int]], compliance: float = 0.7) -> dict:
             before_payment=sum(a.stage == "early" for a in attacks), stopped=sum(a.stopped for a in attacks),
             frictions_per_period=round(statistics.mean(outcome[lane][1]), 2),
             false_freezes=sum(r.false_freezes for r in later), loss_eur=round(sum(r.loss for r in later), 2),
+            mean_steps_before=mean_steps(attacks),
             **{k: round(v, 4) if isinstance(v, float) else v for k, v in stats.items()})
     table["signed"]["same_as_consortium"] = outcome["signed"] == outcome["consortium"]
     return table
@@ -489,6 +501,7 @@ def summarize_periods(chains: dict[str, list[list[RunResult]]]) -> dict:
                 fp_step_ups=round(statistics.mean(r.fp_step_ups for r in rs), 2),
                 mean_hours_before_target=round(statistics.mean([a.hours_before_target or 0 for a in stopped]), 1)
                 if stopped else None,
+                mean_steps_before=mean_steps(stopped), payments=round(statistics.mean(r.payments for r in rs), 1),
                 patterns_in_memory=round(statistics.mean(sum(x.patterns_promoted for x in chain[:p + 1])
                                                          for chain in runs), 2),
                 legit_in_memory=round(statistics.mean(sum(x.legit_promoted for x in chain[:p + 1])
@@ -512,12 +525,14 @@ def main() -> None:
     ap.add_argument("--out", default="")
     ap.add_argument("--chains", default="", help="round 3: comma-separated seed ranges, one chain each, e.g. 1-4,11-14")
     ap.add_argument("--best-practices", action="store_true", help="round 4: VoP and policy callbacks in every lane")
+    ap.add_argument("--book", default="", help="round 9: a real supplier book, e.g. data/madrid_2025_book.csv")
     ap.add_argument("--compliance", type=float, default=0.7, help="round 4: share of callbacks that follow the policy")
     ap.add_argument("--consortium", action="store_true", help="round 5: chains of companies (use --chains)")
     ap.add_argument("--reuse", default="0,0.25,0.5,0.75,1", help="round 5: rates of infrastructure reuse")
     ap.add_argument("--round8", action="store_true", help="round 8: a poisoned consortium, with and without "
                                                            "signatures (use --chains, e.g. 601-603,611-613)")
     args = ap.parse_args()
+    book = load_book(args.book) if args.book else None
     if args.round8:
         table = round8([_seeds(part) for part in args.chains.split(",")], args.compliance)
         for lane, row in table.items():
@@ -540,7 +555,7 @@ def main() -> None:
         return
     if args.chains:
         chains = {m + ("+bp" if args.best_practices else ""): [run_chain(_seeds(part), m, args.best_practices,
-                                                                          args.compliance)
+                                                                          args.compliance, book)
                                                                 for part in args.chains.split(",")]
                   for m in args.modes.split(",")}
         table = summarize_periods(chains)

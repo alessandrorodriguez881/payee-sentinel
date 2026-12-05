@@ -13,11 +13,17 @@ The world only holds what happens outside the buyer's control. Whether a bank ch
 payment is released depends on the agents, so `evaluate.py` decides those.
 
 Everything is invented. IBANs have valid check digits around random account numbers.
+
+Round 9 swaps the invented vendors for a real payer's supplier book (`load_book`): the City of Madrid's 2025
+payments to companies, pseudonymised (Ayuntamiento de Madrid, CC BY 4.0; see `data/README.md`). Each vendor keeps
+its real number of obligations in 2025 and its real amounts; the attacks and look-alike cases stay invented.
 """
 from __future__ import annotations
 
+import csv
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from pathlib import Path
 import random
 import string
 
@@ -64,6 +70,7 @@ class Vendor:
     cadence_days: int
     mean_amount: float
     terms_days: int
+    amounts: list[float] = field(default_factory=list)   # round 9: the supplier's real amounts, drawn per invoice
 
 
 @dataclass
@@ -201,6 +208,35 @@ def _make_vendors(rng: random.Random, n: int) -> dict[str, Vendor]:
     return vendors
 
 
+BOOK_MIN_OBLIGATIONS = 4   # round 9 draws its vendors from suppliers paid at least quarterly
+BOOK_TERMS_DAYS = 30       # the legal payment limit for a Spanish public payer
+
+
+def load_book(path: str | Path) -> list[dict]:
+    """Round 9's supplier book: one row per pseudonymised company, with its 2025 obligations and amounts."""
+    with Path(path).open(encoding="utf-8", newline="") as f:
+        return [dict(id=r["id"], legal=r["legal"], obligations=int(r["obligations"]),
+                     amounts=[float(a) for a in r["amounts"].split("|")]) for r in csv.DictReader(f)]
+
+
+def _book_vendors(rng: random.Random, n: int, book: list[dict]) -> dict[str, Vendor]:
+    """`n` suppliers drawn from the real book: Spanish, invoicing every 365/obligations days (7 to 91), each invoice
+    an amount the supplier really billed in 2025; the usual amount is the mean of those amounts."""
+    vendors = {}
+    active = [r for r in book if r["obligations"] >= BOOK_MIN_OBLIGATIONS]
+    for k, row in enumerate(rng.sample(active, n), 1):
+        name = f"Supplier {row['id']} {row['legal']}"
+        domain = f"supplier-{row['id'].lower()}.es"
+        vendors[f"V{k:03d}"] = Vendor(
+            id=f"V{k:03d}", name=name, country="ES", domain=domain, email=f"accounts@{domain}",
+            phone=_phone(rng, COUNTRIES["ES"][1]), iban=make_iban(rng, "ES"), holder=name, usual_countries=["ES"],
+            devices=[_device(rng) for _ in range(rng.randint(1, 2))],
+            cadence_days=min(91, max(7, round(365 / row["obligations"]))),
+            mean_amount=max(10.0, round(sum(row["amounts"]) / len(row["amounts"]), -1)), terms_days=BOOK_TERMS_DAYS,
+            amounts=row["amounts"])
+    return vendors
+
+
 class _Builder:
     def __init__(self, rng: random.Random):
         self.rng, self.events, self._n = rng, [], 0
@@ -232,7 +268,8 @@ def _background(b: _Builder, vendors: dict[str, Vendor]) -> None:
         while t < end:
             if t >= START - timedelta(days=v.terms_days):
                 k += 1
-                amount = round(max(300.0, rng.gauss(v.mean_amount, v.mean_amount * 0.25)), 2)
+                amount = (rng.choice(v.amounts) if v.amounts else
+                          round(max(300.0, rng.gauss(v.mean_amount, v.mean_amount * 0.25)), 2))
                 b.add(max(t, START - timedelta(days=v.terms_days)), "invoices", "invoice", v,
                       invoice_no=f"{v.id}-{2026}{k:03d}", amount=amount, currency="EUR",
                       due=(t + timedelta(days=v.terms_days)).date().isoformat(), sender=v.email)
@@ -433,9 +470,10 @@ def _benign(b: _Builder, v: Vendor, kind: str, case: Case, day: datetime) -> Non
                    f"Regards, {v.name}")
 
 
-def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: int = 20) -> World:
+def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: int = 20,
+             book: list[dict] | None = None) -> World:
     rng = random.Random(seed)
-    vendors = _make_vendors(rng, n_vendors)
+    vendors = _book_vendors(rng, n_vendors, book) if book else _make_vendors(rng, n_vendors)
     b = _Builder(rng)
     _background(b, vendors)
     runs = [START + timedelta(days=3, hours=8) + timedelta(weeks=w) for w in range(WEEKS)]
