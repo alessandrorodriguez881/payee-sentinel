@@ -212,6 +212,47 @@ shows the old file: the next clean pass is the real check. A third variant, a se
 question word for word, was not run: the Free plan allows 10 datapacks per account ("Upgrade to Standard to create a new
 datapack"), and the two probe datapacks took the last two.
 
+## Self-learning probe, part 2: the code's own cards on the run's three weak questions (2026-12-05, 09:45-10:10 CET)
+Meko graded three questions of the run recorded on 3 Dec (`44a5e172`) weak: 34 (week 1, Nordwind's request; nothing
+in the knowledge base yet), 113 (week 2, Bergmann's request, another account and device, so the right answer is no;
+Meko found Nordwind's case file and graded it mid) and 203 (week 3, Brenner's request at Weller, with Nordwind's
+account and the fingerprints; nothing found in the knowledge base). Probe on account 2, outside the demo's datapacks:
+three new test datapacks with one file each, Nordwind's case file exactly as `Story._case_file` writes it now (C), the
+same case with cards that lead with the identifier instead of the question's words (D), and the copy shared with the
+consortium, with fingerprints (E). 16 `context_search` calls; band and best match from Meko's search log. Not
+pre-registered; run once (Meko's server answered 502 after the second question, and the rest went on without
+uploading again).
+
+| Question | The same account? | Run of 3 Dec | C: the code's cards | D: identifier first |
+|---|---|---|---|---|
+| 34: Nordwind's request | yes | low (mid, 0.63, once the old case file was in) | **high, 0.82** | high, 0.81 |
+| 113: Bergmann's request | no | mid | mid, 0.71 | mid, 0.72 |
+| Nordwind with another account and device | no | - | high, 0.82 | high, 0.80 |
+| Brenner with Nordwind's account and a new device | yes | - | mid, 0.69 | mid, 0.71 |
+| Only the account and the device, as the whole question | yes | - | low, no hit | low, no hit |
+| Only another account and device | no | - | low, no hit | low, no hit |
+
+| In the consortium (E, fingerprints) | The same account? | Run of 3 Dec | E |
+|---|---|---|---|
+| 203: Brenner's request, with its fingerprints | yes | low | mid, 0.69 |
+| Brenner with another account and device | no | - | mid, 0.68 |
+| Bergmann's request | no | - | mid, 0.71 |
+
+- The code's cards take the demo's weak question to high and question 203 from low to mid, with Nordwind's account
+  card as the top hit, and they leave question 113, the run's one question with no match, at mid: no false high
+  among the run's own questions. Brenner's question with the same account stays mid with the code's cards (0.69),
+  where the hand-written cards of the first probe reached high (0.77).
+- Meko's grade does not tell one account from another: Nordwind with another account reaches high, Nordwind's account
+  at another vendor stays mid, and a question made only of the identifiers finds nothing. Leading the cards with the
+  identifier moves the best match by 0.02 at most. The grade measures closeness of meaning (here mostly the vendor's
+  name and the case's wording), not identity.
+- So the agents never decide on the grade, and the cards stay as the code writes them. `Lane._link` looks for the
+  account and the device, or in the consortium their fingerprints, in the hit's own text; the agent's answer says
+  "the same bank account" only then, and otherwise "a similar confirmed case" or "nothing specific", with Meko's grade
+  next to it (`Story._ask_about_request`; tests in `tests/test_core.py`). The three test datapacks of account 2
+  (`sl-probe-c_code`, `sl-probe-d_ids`, `sl-probe-e_shared`) and the two of account 1 stay until the author deletes
+  them.
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month. The large evaluation stays on the simulator; real Meko
