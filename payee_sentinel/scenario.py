@@ -21,6 +21,7 @@ its real number of obligations in 2025 and its real amounts; the attacks and loo
 from __future__ import annotations
 
 import csv
+import json
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -217,6 +218,20 @@ def load_book(path: str | Path) -> list[dict]:
     with Path(path).open(encoding="utf-8", newline="") as f:
         return [dict(id=r["id"], legal=r["legal"], obligations=int(r["obligations"]),
                      amounts=[float(a) for a in r["amounts"].split("|")]) for r in csv.DictReader(f)]
+
+
+LOGIN_ATTACKS = ("portal_takeover", "slow_burn")   # the attacks that log in to the portal
+
+
+def load_logins(path: str | Path) -> dict:
+    """Round 10's real login profile (`data/rba_login_profile.json`, derived from the RBA dataset) as the simulator
+    uses it: for a supplier's routine successful login, the chances of a new device only, a new country only, both,
+    and a burst of 5 failed logins before it; and the real takeover logins an attacker copies."""
+    d = json.loads(Path(path).read_text(encoding="utf-8"))
+    ok, n = d["legit"]["legit_successful"], d["legit"]["legit_successful"]["logins"]
+    return dict(both=ok["both"] / n, device=(ok["new_combo"] - ok["both"]) / n,
+                country=ok["new_country_known_combo"] / n, burst=d["legit"]["failed_bursts"] / n,
+                ato=[(a["new_combo"], a["new_country"], a["failed_prior_hour"]) for a in d["ato"]])
 
 
 def _book_vendors(rng: random.Random, n: int, book: list[dict]) -> dict[str, Vendor]:
@@ -470,8 +485,67 @@ def _benign(b: _Builder, v: Vendor, kind: str, case: Case, day: datetime) -> Non
                    f"Regards, {v.name}")
 
 
+def _real_logins(b: _Builder, events: list[Event], vendors: dict[str, Vendor], attacks: list[Case],
+                 logins: dict, seed: int) -> list[Event]:
+    """Round 10: the portal's fingerprints come from real logins, drawn from a random stream of their own, so every
+    other event stays as in round 9. An attacker copies a real takeover login: one of the supplier's own devices if
+    the takeover's device was known, a far country if its country was new (Spain if not), and its failed logins in
+    the hour before. A supplier's routine successful login gets a new device, another European country, both or
+    neither at the real legitimate rates, and now and then a burst of 5 failed logins before it."""
+    rng = random.Random(f"logins-{seed}")
+    by_id = {e.id: e for e in events}
+    drop: set[str] = set()
+    extra: list[Event] = []
+
+    def failed_login(ts: datetime, v: Vendor, case: Case | None, device: str, country: str) -> None:
+        b._n += 1
+        e = Event(f"E{b._n:05d}", ts, "portal", "login", v.id, dict(device=device, country=country, success=False),
+                  attack_id=case.id if case else None)
+        extra.append(e)
+        if case:
+            case.event_ids.append(e.id)
+
+    for case in attacks:
+        if case.kind not in LOGIN_ATTACKS:
+            continue
+        v = vendors[case.vendor_id]
+        new_device, new_country, fails = rng.choice(logins["ato"])
+        portal = [by_id[i] for i in case.event_ids if by_id[i].channel == "portal"]
+        device = portal[0].data["device"] if new_device else rng.choice(v.devices)
+        country = v.country
+        if new_country:
+            country = portal[0].data["country"]
+            if country == v.country:        # round 9's attacker hid behind a VPN at home: send it far
+                country = rng.choice(FAR_COUNTRIES)
+        failed = {e.id for e in portal if e.kind == "login" and not e.data["success"]}
+        drop |= failed
+        case.event_ids = [i for i in case.event_ids if i not in failed]
+        for i in case.event_ids:
+            if "device" in by_id[i].data:
+                by_id[i] = replace(by_id[i], data=dict(by_id[i].data, device=device, country=country))
+        first = min(by_id[i].ts for i in case.event_ids if by_id[i].channel == "portal")
+        for k in range(fails):
+            failed_login(first - timedelta(minutes=55) + timedelta(seconds=k * 3000 // fails), v, case, device,
+                         country)
+    for e in events:
+        if not (e.channel == "portal" and e.kind == "login" and e.data.get("success")
+                and e.attack_id is None and e.benign_id is None):
+            continue
+        v, u, data = vendors[e.vendor_id], rng.random(), dict(e.data)
+        if u < logins["both"] + logins["device"]:
+            data["device"] = _device(rng)
+        if u < logins["both"] or 0 <= u - logins["both"] - logins["device"] < logins["country"]:
+            data["country"] = rng.choice([c for c in COUNTRIES if c != v.country])
+        if data != e.data:
+            by_id[e.id] = replace(e, data=data)
+        if rng.random() < logins["burst"]:
+            for k in range(5):
+                failed_login(e.ts - timedelta(minutes=30 - 5 * k), v, None, data["device"], data["country"])
+    return sorted([by_id[e.id] for e in events if e.id not in drop] + extra, key=lambda e: (e.ts, e.id))
+
+
 def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: int = 20,
-             book: list[dict] | None = None) -> World:
+             book: list[dict] | None = None, logins: dict | None = None) -> World:
     rng = random.Random(seed)
     vendors = _book_vendors(rng, n_vendors, book) if book else _make_vendors(rng, n_vendors)
     b = _Builder(rng)
@@ -494,6 +568,8 @@ def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: i
         _benign(b, vendors[case.vendor_id], kind, case, day)
         benign.append(case)
     events = sorted(b.events, key=lambda e: (e.ts, e.id))
+    if logins:                              # round 10: the portal's fingerprints from real logins
+        events = _real_logins(b, events, vendors, attacks, logins, seed)
     # best practices (round 4) come from a random stream of their own, so the events above stay as in rounds 1-3
     bp, kinds = random.Random(f"best-practices-{seed}"), {c.id: c.kind for c in attacks}
     vop, draws = {}, {}

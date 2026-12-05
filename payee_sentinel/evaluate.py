@@ -25,11 +25,13 @@ import json
 from pathlib import Path
 import statistics
 
+from . import agents
 from .agents import (LEARNING_MODES, LOOKBACK, MODES, Action, InboxAgent, Memory, PaymentAgent, PortalAgent, Signal,
                      SupportAgent, VendorMasterAgent, observable)
 from .context.base import approx_tokens
 from .context.local import LocalMeko
-from .scenario import START, Event, World, generate, infrastructure, load_book, reuse_infrastructure
+from .scenario import (START, Event, World, generate, infrastructure, load_book, load_logins,
+                       reuse_infrastructure)
 from .signing import SharedList, private_key, public_key
 
 DISCOVERY_DELAY = timedelta(days=10)
@@ -70,6 +72,7 @@ class RunResult:
     meko_calls: dict = field(default_factory=dict)
     retrieval_tokens: list[int] = field(default_factory=list)
     stuffing_tokens: list[int] = field(default_factory=list)
+    legit_portal_signals: dict = field(default_factory=dict)   # round 10: portal signals no attack caused, by type
 
     @property
     def stopped(self) -> int:
@@ -335,6 +338,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         if r.loss_eur > 0 and r.stopped:    # caught only after money had left: contained, not stopped (HYPOTHESES.md)
             r.stopped, r.stage = False, "contained"
     out.meko_calls = dict(Counter(c.tool for c in store.calls))
+    out.legit_portal_signals = dict(Counter(s.type for s in portal.emitted if s.evidence[0] not in attack_of))
     return out
 
 
@@ -387,11 +391,11 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 
 
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
-              book: list[dict] | None = None) -> list[RunResult]:
+              book: list[dict] | None = None, logins: dict | None = None) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3)."""
     store, out = LocalMeko(), []
     for seed in seeds:
-        out.append(run(generate(seed, book=book), mode, store, best_practices, compliance))
+        out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance))
         store = carry_learning(store)
     return out
 
@@ -526,6 +530,8 @@ def main() -> None:
     ap.add_argument("--chains", default="", help="round 3: comma-separated seed ranges, one chain each, e.g. 1-4,11-14")
     ap.add_argument("--best-practices", action="store_true", help="round 4: VoP and policy callbacks in every lane")
     ap.add_argument("--book", default="", help="round 9: a real supplier book, e.g. data/madrid_2025_book.csv")
+    ap.add_argument("--logins", default="", help="round 10: real login fingerprints, data/rba_login_profile.json")
+    ap.add_argument("--as-built", action="store_true", help="round 10: the portal agent without its country memory")
     ap.add_argument("--compliance", type=float, default=0.7, help="round 4: share of callbacks that follow the policy")
     ap.add_argument("--consortium", action="store_true", help="round 5: chains of companies (use --chains)")
     ap.add_argument("--reuse", default="0,0.25,0.5,0.75,1", help="round 5: rates of infrastructure reuse")
@@ -533,6 +539,9 @@ def main() -> None:
                                                            "signatures (use --chains, e.g. 601-603,611-613)")
     args = ap.parse_args()
     book = load_book(args.book) if args.book else None
+    logins = load_logins(args.logins) if args.logins else None
+    if args.as_built:
+        agents.COUNTRY_MEMORY = False
     if args.round8:
         table = round8([_seeds(part) for part in args.chains.split(",")], args.compliance)
         for lane, row in table.items():
@@ -555,7 +564,7 @@ def main() -> None:
         return
     if args.chains:
         chains = {m + ("+bp" if args.best_practices else ""): [run_chain(_seeds(part), m, args.best_practices,
-                                                                          args.compliance, book)
+                                                                          args.compliance, book, logins)
                                                                 for part in args.chains.split(",")]
                   for m in args.modes.split(",")}
         table = summarize_periods(chains)

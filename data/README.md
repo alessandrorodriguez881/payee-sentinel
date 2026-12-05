@@ -2,6 +2,7 @@
 
 - `round6/`, `round7/`: the rewritten cases and search results of rounds 6 and 7 (invented text, see `docs/RESULTS.md`).
 - `madrid_2025_book.csv`: round 9's supplier book, derived from real open data (below).
+- `rba_login_profile.json`: round 10's login fingerprints, derived from a real login dataset (below).
 
 ## `madrid_2025_book.csv` (round 9)
 
@@ -29,3 +30,40 @@ python -I scripts/build_madrid_book.py <folder with the two CSVs> data/madrid_20
 **What it is used for.** Round 9 (`docs/HYPOTHESES.md`, `docs/RESULTS.md`): the simulator draws its vendors, their
 invoice amounts and their invoicing rhythm from this book instead of inventing them. The attacks and the legitimate
 look-alike cases stay invented: nothing here says that any of these companies was attacked.
+
+## `rba_login_profile.json` (round 10)
+
+**Source.** The RBA dataset, *Login Data Set for Risk-Based Authentication*, Zenodo record 6782156
+(https://zenodo.org/records/6782156), `rba-dataset.zip`, MD5 `cc1b1078b3929650e6c08678caffcc57`, downloaded on
+2026-12-05: 31,269,264 logins by 4,304,857 user ids of a large single sign-on service, February 2020 to February 2021
+(the dataset's README says over 33 million logins and over 3.3 million users; the numbers here are those of the CSV).
+The dataset asks that this article be cited as its source: Stephan Wiefling, Paul René Jørgensen, Sigurd Thunem, and
+Luigi Lo Iacono: Pump Up Password Security! Evaluating and Enhancing Risk-Based Authentication on a Real-World
+Large-Scale Online Service. In: ACM Transactions on Privacy and Security (2022). doi: 10.1145/3546069.
+
+**Licence.** Creative Commons Attribution 4.0 (CC BY 4.0). The file here is an adaptation, and the dataset's authors do
+not endorse this project.
+
+**What the data is.** Real logins whose values were synthesized (the dataset's README): countries, IP addresses, ASNs,
+user agents and round-trip times were replaced by plausible random values, consistently, while the time order, the
+device types, the statistics of each variable and the account-takeover labels (set by the service's incident response
+team) were kept. So whether a login's country or device combination is new for the account is real; the country codes
+themselves are random labels.
+
+**What was kept.** Counts and flags only: no user ids, IP addresses, user agents or times.
+- For each of the 87 account-takeover logins whose account had at least one earlier successful login: whether its
+  device combination (device type, operating system and browser, without versions) and its country were new for the
+  account, its country label, whether it succeeded, the hours since the account's previous login, how many logins the
+  account had before, and how many of its logins failed in the hour before.
+- For the 97,855 users with 20 to 999 logins, after each user's first 10 logins: how many logins came from a new device
+  combination, a new country or both, for all of them and for the successful ones (2,222,197), and how often 5 failed
+  logins fell within an hour.
+
+**Rebuild.** One streaming pass over the zip, standard library only, about 12 minutes:
+
+```
+python -I scripts/build_rba_profile.py <rba-dataset.zip> data/rba_login_profile.json
+```
+
+**What it is used for.** Round 10 (`docs/HYPOTHESES.md`, `docs/RESULTS.md`): the simulated attackers and suppliers log
+in to the portal with these fingerprints. Nothing here concerns any real supplier.

@@ -36,6 +36,9 @@ WEIGHTS = {
     "portal.reset_new_device": 2,
     "portal.contact_change": 1,
     "portal.contact_change_new_device": 3,
+    "portal.new_country": 2,                     # round 10, fixed on 5-dec before any code (docs/HYPOTHESES.md)
+    "portal.reset_new_country": 2,
+    "portal.contact_change_new_country": 3,
     "support.contact_change_weak_check": 2,
     "contact.phone_changed": 1,
     "email.lookalike_domain": 3,
@@ -62,6 +65,7 @@ WEIGHTS = {
 }
 LOOKBACK = timedelta(days=30)
 NEW_DEVICE_WINDOW = timedelta(hours=72)
+COUNTRY_MEMORY = True          # round 10: the portal remembers each supplier's login countries (False: as built)
 BLOCK_BANK_CHANGE_AT = 6       # vendor master: block a confirmed change at this risk or more
 HOLD_AT = 7                    # payments: hold for a person at this risk or more
 STEP_UP_AT = 4                 # payments: call the phone on file 60+ days ago, if the bank details changed recently
@@ -334,10 +338,12 @@ class Agent:
     def __init__(self, memory: Memory):
         self.mem = memory
         self.actions: list[Action] = []
+        self.emitted: list[Signal] = []      # what this agent wrote, for the counts in the results
 
     def emit(self, e: Event, type_: str, detail: str, **extra) -> Signal:
         sig = Signal(type_, e.vendor_id, e.ts, self.name, [e.id], detail, extra)
         self.mem.write(sig)
+        self.emitted.append(sig)
         if self.mem.mode in LEARNING_MODES:
             self._check_patterns(e)
         return sig
@@ -370,10 +376,15 @@ class PortalAgent(Agent):
         self.first_seen: dict[tuple[str, str], datetime] = {}   # (vendor, device) -> first activity
         self.logged_in: set[tuple[str, str]] = set()
         self.fails: dict[str, list[datetime]] = {}
+        self.country_seen: dict[tuple[str, str], datetime] = {}   # (vendor, country) -> first activity
+        self.login_countries: set[tuple[str, str]] = set()         # (vendor, country) with a successful login
         for v in memory.vendors.values():
             for d in v.devices:
                 self.first_seen[(v.id, d)] = datetime.min
                 self.logged_in.add((v.id, d))
+            for c in v.usual_countries:
+                self.country_seen[(v.id, c)] = datetime.min
+                self.login_countries.add((v.id, c))
 
     def on_event(self, e: Event) -> None:
         v = self.mem.vendors[e.vendor_id]
@@ -381,6 +392,10 @@ class PortalAgent(Agent):
         key = (e.vendor_id, dev)
         first = self.first_seen.setdefault(key, e.ts)
         new = e.ts - first <= NEW_DEVICE_WINDOW
+        # round 10: a session from a country new for the supplier counts like one from a new device
+        ckey = (e.vendor_id, country)
+        new_country = (COUNTRY_MEMORY and country is not None
+                       and e.ts - self.country_seen.setdefault(ckey, e.ts) <= NEW_DEVICE_WINDOW)
         if e.kind == "login" and not e.data["success"]:
             recent = [t for t in self.fails.get(e.vendor_id, []) if e.ts - t <= timedelta(hours=1)] + [e.ts]
             self.fails[e.vendor_id] = recent
@@ -394,18 +409,30 @@ class PortalAgent(Agent):
                           country=country)
             else:
                 self.emit(e, "portal.new_device", f"Portal login from new device {dev}.")
+        elif e.kind == "login" and COUNTRY_MEMORY and country is not None and ckey not in self.login_countries:
+            self.emit(e, "portal.new_country", f"Portal login from {country} on known device {dev}: this supplier "
+                                               f"has never logged in from {country}.", country=country)
         elif e.kind == "password_reset" and new:
             self.emit(e, "portal.reset_new_device", f"Portal password reset from new device {dev} in {country}.")
+        elif e.kind == "password_reset" and new_country:
+            self.emit(e, "portal.reset_new_country", f"Portal password reset from {country}, a country first seen "
+                                                     f"for this supplier in the last 72 hours (known device {dev}).")
         elif e.kind == "contact_change":
             field_, newval = e.data["field"], e.data["new"]
             if new:
                 self.emit(e, "portal.contact_change_new_device",
                           f"Contact {field_} changed to {newval} from a device first seen in the last 72 hours.")
+            elif new_country:
+                self.emit(e, "portal.contact_change_new_country",
+                          f"Contact {field_} changed to {newval} from {country}, a country first seen for this "
+                          f"supplier in the last 72 hours.")
             else:
                 self.emit(e, "portal.contact_change", f"Contact {field_} changed to {newval}.")
             if field_ == "phone":
                 self.emit(e, "contact.phone_changed", f"Phone number on file changed to {newval} via the portal.",
                           new_phone=newval)
+        if e.kind == "login":
+            self.login_countries.add(ckey)
 
 
 class SupportAgent(Agent):
