@@ -58,7 +58,7 @@ written before each run, and the ones that failed are reported too.
 | Knowledge base and artifacts | The company's payment policy, quoted by the auditor, and the confirmed case files; one report per case as an artifact |
 | Self-learning loop | Meko grades each open question an agent asks it; after a confirmed case the auditor adds the missing context, and Meko replays the weak question to check the fix. In the recorded run it rose from low to mid (best match 0.63). A probe on 5 Dec found why: Meko scores a knowledge file section by section, and the case file was one long section. A short card for the attacker's account and one for its device took the same question to high (0.85), so the case file now starts with those cards. With the code's own cards, the run's three weak questions went low to high (0.82), low to mid in the consortium (0.69), and mid to mid for the one whose answer is no (0.71). Meko's grade measures meaning, not identity (another account at the same vendor also reached high), so the agents look for the account and device in the text themselves; the next recorded run will show the cards (`docs/MEKO_SMOKE.md`) |
 | Postgres inside the context | The ledger (vendor master with its history, bank-change requests, payments) is a Postgres database in a Meko datapack, every record linked to the decision trace behind it, with a SQLite copy where that database cannot be reached (`payee_sentinel/ledger.py`) |
-| Sharing between companies | Week 3, on two Meko accounts in the recorded run: a `consortium` datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone, device and email address) go into each member's collective memory and knowledge base. A member can take a case back with a revocation record, and nothing is deleted; each member signs what it shares, so a revocation forged with a stolen Meko key is dropped |
+| Sharing between companies | Week 3, on two Meko accounts in the recorded run: a `consortium` datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone, device and email address) go into each member's collective memory and knowledge base. A member can take a case back with a revocation record, and nothing is deleted; each member signs the records it shares, so a revocation forged with a stolen Meko key is dropped |
 | Token tracking | With a model key, the tokens of every model call go to Meko against the agent's conversation (`track_token_usage`; 5 calls in each run recorded with the model), except in a replay, which holds only the recorded calls |
 
 Feature by feature, with the code that uses each: `docs/MEKO_USAGE.md`. How the pieces fit, with two diagrams:
@@ -143,9 +143,10 @@ All ten rounds, with their failed hypotheses and the corrections made after inde
 - **Shared memory that a stolen key cannot poison.** One stolen Meko key is enough to take cases back in another
   member's name. With every shared record signed by the member that wrote it (Ed25519, keys kept out of Meko), round 8
   keeps the consortium exactly as it was: none of 373 forged records acted on, at 0.14 ms per check
-  (`payee_sentinel/signing.py`). Week 3 of the demo signs and checks every shared record too: in its last step,
-  "Forge a revocation with a stolen key" writes one in Hallberg's name with Weller's Meko key, and every reader drops
-  it (live and offline; the run recorded on 3 Dec predates the signatures).
+  (`payee_sentinel/signing.py`). Week 3 of the demo signs and checks the entries, patterns, scam emails and
+  revocations its members share too (not the case files, uploaded as documents): in its last step, "Forge a revocation
+  with a stolen key" writes one in Hallberg's name with Weller's Meko key, and every reader drops it (live and offline;
+  the run recorded on 3 Dec predates the signatures).
 - **Checked against real attackers' logins.** On 87 real account takeovers (the RBA dataset), the device check the
   portal agent started with saw 43 %. The agent now also remembers where each supplier logs in from and sees 83 %,
   at 0.2 % of legitimate logins; rounds 4 and 9, rerun with it, come out unchanged (round 10).

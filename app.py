@@ -353,9 +353,10 @@ with story_tab:
             if net["signed"]:
                 dropped = "; ".join(f"a {kind} in {company}'s name for the {case} case, not signed by it"
                                     for kind, company, case in net["rejected"])
-                st.caption(":material/verified: Each member signs what it shares with its own key, kept out of Meko, "
-                           "and every reader checks each record against the public key of the member it names "
-                           f"(Ed25519, round 8): {net['valid']} records verified"
+                st.caption(":material/verified: Each member signs the entries, patterns, scam emails and revocations "
+                           "it shares here with its own key, kept out of Meko, and every reader checks each one "
+                           "against the public key of the member it names (Ed25519, round 8; the case files, uploaded "
+                           f"as documents, are not signed): {net['valid']} records verified"
                            + (f"; dropped: {dropped}." if dropped else "."))
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
@@ -390,7 +391,7 @@ with story_tab:
                             f"Dropped: a revocation in {pick[0]}'s name for the {pick[1]} case, written with Weller's "
                             f"stolen Meko key. The crew holds no key to sign as {pick[0]}, so the signature does not "
                             f"verify against {pick[0]}'s public key and every member's reader ignores the record: the "
-                            "case stays on the shared list and its pattern keeps counting.")
+                            "case stays on the shared list.")
                         st.rerun()
             if st.session_state.get("forged_note"):
                 where = ("In this replay the record is checked here, against what Meko returned; live, it is written "

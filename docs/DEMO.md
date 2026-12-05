@@ -21,11 +21,12 @@ as a contributor), and Weller's consortium team works with Weller's own key, in 
 memories the caller's own account wrote, so Weller reads what Hallberg shared from the datapack's listing, where each
 entry carries its fields at the end of its text (`Story._consortium_hits`). The run recorded on 3 Dec holds all three
 weeks, so the public replay shows week 3 as real Meko answered it, 59 of its 212 calls made by Weller's account.
-Each member also signs what it shares with its own Ed25519 key, kept out of Meko (`payee_sentinel/signing.py`), and a
-reader drops any record whose signature does not verify against the public key of the member it names (round 8's
-rule). In the last step, "Forge a revocation with a stolen key" writes a revocation in Hallberg's name with Weller's
-Meko key, as a crew that stole it would, and the case stays on the list. This runs live and offline; the run recorded on
-3 Dec predates the signatures, so its replay shows week 3 without them.
+Each member also signs each entry, pattern, scam email and revocation it shares with its own Ed25519 key, kept out of
+Meko (`payee_sentinel/signing.py`), and a reader drops any whose signature does not verify against the public key of the
+member it names (round 8's rule); the case files, uploaded as documents, are not signed. In the last step, "Forge a
+revocation with a stolen key" writes a revocation in Hallberg's name with Weller's Meko key, as a crew that stole it
+would, and the case stays on the list. This runs live and offline; the run recorded on 3 Dec predates the signatures, so
+its replay shows week 3 without them.
 
 ## Three engines
 Three engines answer the agents, and the sidebar switches between them:
