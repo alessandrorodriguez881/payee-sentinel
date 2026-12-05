@@ -4,6 +4,8 @@ Accounts-payable agents that share what they see through [Meko](https://mekodata
 supplier's account is stopped before the money leaves. Built for ContextCon: Remember Everything (theme 03,
 "Remember the Attacker").
 
+**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. On a real payer's supplier book (the City of Madrid's 2025 payments, with invented attacks), Meko stops 319 of 320 attacks, lets through 0.064 % of the money, and acts 2.8 steps before the theft, against 1.5 for a shared table. What it does not prove yet: [Honest notes](#honest-notes).
+
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
 different system, so nobody sees the whole picture. Supplier impersonation happens for real: Facebook and Google paid
@@ -24,14 +26,14 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 ## Key numbers
 | What | Result | Source |
 |---|---|---|
+| The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
+| A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
 | The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov and 3 Dec 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the run recorded on two real Meko accounts (3 Dec 2026) |
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours and 1.4 steps earlier; money lost falls from €710,176 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
 | The consortium under attack, 160 attacks (round 8) | With one member's Meko key stolen and nothing signed, forged revocations cut those early stops from 61 to **34** and €55,661 is lost; with every shared record signed (Ed25519, keys kept out of Meko): **61**, €0, and **0 of 373** forged records acted on | `docs/RESULTS.md` |
-| A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
-| The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 
 Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised); rounds 6 and 7 ran on real Meko. Hypotheses were
 written before each run, and the ones that failed are reported too.
