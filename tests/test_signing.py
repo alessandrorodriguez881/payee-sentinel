@@ -3,7 +3,7 @@ from payee_sentinel.evaluate import round8
 from payee_sentinel.signing import SharedList, private_key, public_key, sign, verify
 
 KEYS = {m: public_key(m) for m in ("hallberg", "weller")}
-MULE, DEVICE, HONEST = "LT320000081590830166", "dev-7f3a91", "DE89370400440532013000"
+MULE, DEVICE, HONEST = "LT320000081590830166", "dev-7f3a91", "DE57000000000532013000"
 
 
 def test_a_signature_holds_only_for_the_same_fields_signed_by_the_member_named():
