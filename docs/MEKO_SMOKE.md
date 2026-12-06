@@ -113,7 +113,8 @@ This was a probe: the question asked about the callback phone, and the case file
 runs the same loop with its own question (account and device) and a case file written from the run's records
 (`docs/MEKO_USAGE.md`). On the simulator, thresholds are set so that the demo's questions get the bands real Meko gave
 these similar ones. On real Meko the demo's own loop went from low to mid on 9 Nov, from mid to mid on 30 Nov,
-when the knowledge base still held the case file of 9 Nov, and from low to mid on 3 Dec (last sections).
+when the knowledge base still held the case file of 9 Nov, from low to mid on 3 Dec, and from low to high on 6 Dec,
+with the case file starting with the account and device cards (last sections).
 
 ## Clean pass on emptied datapacks, recorded (2026-11-09, 10:56-11:00 CET)
 With Alessandro's yes («Sí, vacíalos»), the memories of the four demo datapacks were deleted with `memory_delete_all`,
@@ -185,8 +186,8 @@ deletes, stay):
 | Calls and time | 212 calls, 59 of them by Weller's account, in about 2 minutes; `memory_search` median 0.7 s (max 1.7 s), `context_search` 1.3 s, `selflearning_verify` 1.9 s, `memory_add` 0.4 s, the listing 0.6 s |
 | Recording | 212 entries, 683 KB, no keys and no personal data: the listing's account names and e-mails are dropped before anything is recorded |
 
-`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
-in `recordings/`).
+Until 6 Dec, `docs/TRACES.md` was generated from this recording and the demo replayed it by default. It stays in
+`recordings/`.
 
 ## Self-learning probe: why the replay stopped at mid (2026-12-05, 00:05-00:15 CET)
 In all three clean passes the replayed question rose only from low to mid (best match 0.63-0.65), while on the simulator
@@ -252,6 +253,25 @@ uploading again).
   next to it (`Story._ask_about_request`; tests in `tests/test_core.py`). The three test datapacks of account 2
   (`sl-probe-c_code`, `sl-probe-d_ids`, `sl-probe-e_shared`) and the two of account 1 stay until the author deletes
   them.
+
+## Fourth clean pass, signed, recorded (2026-12-06, 12:16-12:18 CET)
+On datapacks emptied minutes before, in both accounts (the 73 memories and 3 case files of the run of 3 Dec; the two
+policy files, the promoted patterns, `sentinel-smoke` and the probe datapacks stay), one run of the whole story with
+the Groq key (`scripts/record_run.py --real`, run `ccdb50e0`), with week 3 signed (round 8's rule,
+`payee_sentinel/signing.py`) and the case file starting with the account and device cards (5 Dec):
+
+| | Result |
+|---|---|
+| Outcome | The same as offline and as on 3 Dec: siloed lane €85,250 to the attackers, Meko lane €0 |
+| Week 3 | The same times as on 3 Dec: Weller's consortium team freezes Brenner Mon 30 Nov 13:20, 21 hours before the attacker asks; on its own, Weller acts on Tuesday at 15:40. Weller's first read of the listing returned 9 memories, its last 12 |
+| Signatures | All 12 records in the consortium's listing at the end of week 3 verified against the public key of the member each names, after the keys Meko and the client add to the metadata are set aside; none was dropped. In the replay, "Forge a revocation with a stolen key" builds a revocation in Hallberg's name, signed with another key, and checks it in the app: it is dropped and the case stays on the list |
+| Self-learning loop | The vendor-master agent's question was graded `low`; after the case file was added, `selflearning_verify` replayed it: **low → high** (best match 0.82), `outcome: improved`. In the three earlier clean passes it stopped at mid |
+| The model | gpt-oss-20b on Groq, 5 answers, each one's tokens sent to Meko (`track_token_usage`) |
+| Calls and time | 212 calls, 59 of them by Weller's account, in under 2 minutes |
+| Recording | 212 entries, 710 KB, no keys and no personal data |
+
+`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
+in `recordings/`).
 
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
