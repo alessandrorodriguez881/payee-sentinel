@@ -25,8 +25,8 @@ Each member also signs each entry, pattern, scam email and revocation it shares 
 Meko (`payee_sentinel/signing.py`), and a reader drops any whose signature does not verify against the public key of the
 member it names (round 8's rule); the case files, uploaded as documents, are not signed. In the last step, "Forge a
 revocation with a stolen key" writes a revocation in Hallberg's name with Weller's Meko key, as a crew that stole it
-would, and the case stays on the list. This runs live and offline; the run recorded on 3 Dec predates the signatures, so
-its replay shows week 3 without them.
+would, and the case stays on the list. Live mode has it too, but so far it has run only on the offline simulator: the
+run recorded on 3 Dec predates the signatures, so its replay shows week 3 without them.
 
 ## Three engines
 Three engines answer the agents, and the sidebar switches between them:
