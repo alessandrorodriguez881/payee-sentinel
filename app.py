@@ -169,7 +169,9 @@ with story_tab:
         st.markdown(f"In the demo, **{BUYER}** pays its suppliers every Thursday, and the thief takes over one of "
                     f"them, **Nordwind Logistik**:")
         days = st.columns(3, border=True)
-        days[0].markdown("**Monday · the supplier portal**\n\nSix failed logins from a new device in Nigeria, a "
+        where = ("in a country Nordwind has never logged in from" if story.unnamed_countries
+                 else "in Nigeria")                     # a recording made before 8-dec names the country
+        days[0].markdown(f"**Monday · the supplier portal**\n\nSix failed logins from a new device {where}, a "
                          "password reset, then a new contact email and phone. Only the portal sees it.")
         days[1].markdown("**Tuesday · the inbox and the vendor master**\n\nAn email from the new address asks to pay a "
                          "new IBAN before Friday. The clerk calls the number on file to confirm: since Monday, it is "

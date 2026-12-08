@@ -47,7 +47,8 @@ CASE_NAME = re.compile(re.escape(CASE_TITLE) + r"\s*(.+?) \((V\d{3})\)")      # 
 CASE_ACCOUNT = re.compile(r"Bank account in the request: (?:([A-Z]{2})\d{2}[A-Z0-9]+|fp-[0-9a-f]+ \(an account in "
                           r"[^,]+, ([A-Z]{2})\))")       # the account's country, in a company's own or a shared file
 COUNTRIES = {"DE": "Germany", "FR": "France", "IT": "Italy", "LT": "Lithuania", "NG": "Nigeria", "NL": "Netherlands",
-             "RU": "Russia"}
+             "RU": "Russia", "XA": "a country the vendor has never logged in from (XA)",
+             "XB": "a country the vendor has never logged in from (XB)"}
 BUYER = "Hallberg Components GmbH"
 AGENT_NAMES = {"portal": "Portal agent", "inbox": "Inbox agent", "support": "Support agent",
                "vendor_master": "Vendor-master agent", "payments": "Payments agent", "analyst": "Analyst (a person)",
@@ -246,6 +247,30 @@ _EN = {"mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.rep
                     events=_bank_change("V101", MON3 + timedelta(days=1, hours=10, minutes=5),
                                         timedelta(hours=5, minutes=35), VENDORS2))}
 CHAPTERS_BEFORE_2DEC = [replace(ch, **_EN[ch.key]) if ch.key in _EN else ch for ch in CHAPTERS]
+
+# Until 8-dec the attackers logged in from named countries (Nigeria, and Russia in week 2), a stereotype a review
+# flagged. Since then the story names none: XA and XB, codes ISO 3166 leaves to its users, stand for countries the
+# vendor has never logged in from, which is all the agents check. A recording made before replays the story as it ran.
+NAMED_COUNTRIES = {"NG": "XA", "RU": "XB"}
+_UNNAMED_STORY = {"mon1": ("from a new device in Nigeria,",
+                           "from a new device, in a country Nordwind has never logged in from (XA in the logs),"),
+                  "mon2": ("from a new device in Russia,",
+                           "from a new device, in a country Bergmann has never logged in from (XB),")}
+
+
+def _unnamed(ch: Chapter) -> Chapter:
+    events = [replace(e, data=e.data | {"country": NAMED_COUNTRIES[e.data["country"]]})
+              if e.data.get("country") in NAMED_COUNTRIES else e for e in ch.events]
+    story = ch.story
+    if ch.key in _UNNAMED_STORY:
+        named, unnamed = _UNNAMED_STORY[ch.key]
+        assert named in story, ch.key
+        story = story.replace(named, unnamed)
+    return replace(ch, events=events, story=story)
+
+
+CHAPTERS_BEFORE_8DEC = CHAPTERS
+CHAPTERS = [_unnamed(ch) for ch in CHAPTERS_BEFORE_8DEC]
 
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
@@ -745,13 +770,16 @@ class Story:
     """Both lanes, advanced one chapter at a time."""
 
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
-                 make_member_store=None, recall: bool | None = None, signed: bool | None = None):
+                 make_member_store=None, recall: bool | None = None, signed: bool | None = None,
+                 unnamed_countries: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
         second key). `recall`: the inbox agents recall bank-change emails by meaning; on unless a replay's recording
         was made before it existed. `signed`: in week 3 each member signs what it shares and the readers check it
-        (Ed25519, round 8); on unless a replay's recording was made before it existed."""
+        (Ed25519, round 8); on unless a replay's recording was made before it existed. `unnamed_countries`: the
+        attackers log in from countries the story does not name (XA, XB); on unless a replay's recording was made
+        before 8-dec, when they were Nigeria and Russia."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -761,7 +789,10 @@ class Story:
         replaying = isinstance(store, Replayer)
         self.recall = (store.recall if replaying else True) if recall is None else recall
         self.signed = (store.signed if replaying else True) if signed is None else signed
-        self.chapters = CHAPTERS_BEFORE_2DEC if replaying and store.before_recall else CHAPTERS
+        self.unnamed_countries = ((store.unnamed_countries if replaying else True) if unnamed_countries is None
+                                  else unnamed_countries)
+        self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
+                         else CHAPTERS if self.unnamed_countries else CHAPTERS_BEFORE_8DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall)}
         self.done: list[tuple[Chapter, dict[str, Outcome]]] = []
@@ -790,7 +821,7 @@ class Story:
     def recording_flags(self) -> dict:
         """What a recording of this run must say, so that its replay makes the same calls."""
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
-                    signed=self.signed)
+                    signed=self.signed, unnamed_countries=self.unnamed_countries)
 
     @property
     def next_chapter(self) -> Chapter | None:
