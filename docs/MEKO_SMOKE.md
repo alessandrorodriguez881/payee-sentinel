@@ -270,6 +270,38 @@ the Groq key (`scripts/record_run.py --real`, run `ccdb50e0`), with week 3 signe
 | Calls and time | 212 calls, 59 of them by Weller's account, in under 2 minutes |
 | Recording | 212 entries, 710 KB, no keys and no personal data |
 
+Until 9 Dec, `docs/TRACES.md` was generated from this recording and the demo replayed it by default. It stays in
+`recordings/`.
+
+## Fifth clean pass, two accounts by promotion, recorded (2026-12-09, 12:24-12:26 CET)
+A run recorded at 12:01-12:03 the same day (`e3ea2bd5`, set aside, not in `recordings/`) went as before in weeks 1-2,
+but in week 3 Weller's listing of the `consortium` datapack returned only Weller's own memories (0, then 3), so its
+consortium team knew nothing Hallberg had shared and acted when Weller on its own did (Tuesday 15:40). Meko's tools
+now document the roles (`memory_get_all`, `memory_promote`, `datapack_share` in `tools/list`): the owner and
+maintainers list every member's memories and may promote any of them, a member (contributor) or viewer lists only its
+own, and "promotion is how a memory becomes shared". Two probes with both keys (12:11-12:16) confirmed it: Weller
+could search the consortium's case files but not list Hallberg's memories; Weller's own promotion was refused (403
+`FORBIDDEN`, "only datapack owners and maintainers are allowed"); Hallberg promoted one memory written by each account,
+and Weller then listed both with `memory_get_all(promoted=True)`, text byte for byte, signature included. Those two
+probe memories (run `probe-09dec`) stay in the datapack, since no tool deletes a promoted memory; no run reads them.
+
+So since 9 Dec each member writes what it shares with its own key, Hallberg's account, the datapack's owner, promotes
+it (`Story._promote_shared`), and Weller reads the promoted memories (`promoted_list`); runs recorded before replay
+from the listing as they were recorded (`promoted_sharing` in each recording). The offline simulator follows the same
+roles, and the offline story came out the same step by step. Then, on datapacks emptied minutes before in both
+accounts, one run of the whole story with the Groq key (`scripts/record_run.py --real`, run `ebfa0e50`), the first
+with countries the story does not name (XA, XB):
+
+| | Result |
+|---|---|
+| Outcome | The same as offline and as on 6 Dec: siloed lane €85,250 to the attackers, Meko lane €0 |
+| Week 3 | The same times as on 6 Dec: Weller's consortium team freezes Brenner Mon 30 Nov 13:20, 21 hours before the attacker asks; on its own, Weller acts on Tuesday at 15:40. Weller's first read of the promoted memories returned 11 (Hallberg's 9 of this run and the 2 probes), its last 14; a run reads only its own |
+| Signatures | All 12 records of this run verified against the public key of the member each names; none was dropped |
+| Self-learning loop | **low → high** (best match 0.82), `outcome: improved`, as on 6 Dec |
+| The model | gpt-oss-20b on Groq, 5 answers, each one's tokens sent to Meko (`track_token_usage`). In the warning to the supplier it also wrote the memory ids of its signals into the text; the code now takes them out of what the supplier would read (the trace keeps them) |
+| Calls and time | 214 calls, 59 of them by Weller's account, in under 2 minutes; `context_search` median 1.4 s (max 1.5 s) |
+| Recording | 214 entries, 759 KB, no keys and no personal data (who promoted each memory is dropped before anything is recorded) |
+
 `docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
 in `recordings/`).
 

@@ -468,3 +468,15 @@ def test_contact_details_are_found_but_dates_times_and_amounts_are_not():
                  "The email.urgency signal shows the request pushed for speed.",      # signal names, not domains
                  "It matched an approved pattern (pattern.match)."]:
         assert not contact_details(text), text
+
+
+def test_a_warning_to_the_supplier_carries_no_memory_ids():
+    """In the run of 9 Dec the model wrote the memory ids of its signals into the warning's text as well as beside it.
+    They mean nothing to the supplier: the text loses them, the trace keeps them."""
+    from payee_sentinel.story import _for_the_supplier
+    text = ("Our agents saw failed logins and a password reset from a new device (8464adeb-a4f0-49c9-a3b0-ce511d8001f7, "
+            "cfdf21b1-f1b9-40f0-a8b9-83924f98bca4).")
+    assert _for_the_supplier(text) == "Our agents saw failed logins and a password reset from a new device."
+    assert _for_the_supplier("We held the change (8464adeb) before Friday.") == "We held the change before Friday."
+    kept = "We held the change on 2026-11-30 at 13:20 (risk 19)."
+    assert _for_the_supplier(kept) == kept

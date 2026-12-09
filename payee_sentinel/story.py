@@ -745,6 +745,16 @@ def _event_title(e: Event) -> str:
 
 
 FIELDS = "\nfields: "
+MEMORY_ID = r"[0-9a-f]{8}(?:-[0-9a-f]{4}){3}-[0-9a-f]{12}"
+CITED_IDS = re.compile(rf"\s*\((?:\s*(?:{MEMORY_ID}|[0-9a-f]{{8}})\s*[,;]?)+\)|\b{MEMORY_ID}\b")
+
+
+def _for_the_supplier(text: str) -> str:
+    """A warning sentence without the memory ids the model wrote into its text: they mean nothing to the supplier, and
+    the trace keeps them, since each sentence lists its ids apart (seen in the run of 9 Dec)."""
+    return re.sub(r"\s+([.,;:])", r"\1", CITED_IDS.sub("", text)).strip()
+
+
 FORGER = "a crew holding a stolen Meko key"      # signs with a key of its own: it has no member's (`forge_revocation`)
 
 
@@ -936,11 +946,12 @@ class Story:
         known = [re.sub(r"\D", "", m[0]) for rx in (PHONE, IBAN) for m in rx.finditer(facts)]
         lines, leaked = [], 0
         for s in res.items:
-            runs = re.findall(r"\d{6,}", re.sub(r"(?<=\d)[  ./-](?=\d)", "", s["text"]))
-            if contact_details(s["text"]) or any(r in k for r in runs for k in known):
+            text = _for_the_supplier(s["text"])
+            runs = re.findall(r"\d{6,}", re.sub(r"(?<=\d)[  ./-](?=\d)", "", text))
+            if contact_details(text) or any(r in k for r in runs for k in known):
                 leaked += 1
             else:
-                lines.append(s["text"])
+                lines.append(text)
         changed = min((s.at for s in d["signals"] if s.type.startswith("contact.")), default=None)
         email, phone = v.email, v.phone
         if lane.ledger:                  # the vendor master's history, read as the analyst reads it: 60 days back

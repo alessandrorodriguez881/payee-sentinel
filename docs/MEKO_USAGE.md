@@ -28,7 +28,7 @@ self-learning ones were found by listing the server's tools; their descriptions 
 ## Wired, waiting for an Anthropic key
 | Meko feature | Status | Use |
 |---|---|---|
-| `track_token_usage` | Run on real Meko: in the runs recorded on 30 Nov, 3 Dec and 6 Dec, each of the 5 model calls (gpt-oss on Groq: the inbox agent reading two emails, the auditor's explanation, the attack pattern and the warning to the supplier) sent its tokens to Meko. Also in the probe (`docs/MEKO_SMOKE.md`) and on the simulator (`tests/test_reader.py`); wired in `payee_sentinel/reader.py` | With a model key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), the tokens of every model call go to Meko against that agent's conversation. What Claude reads with and without Meko: `scripts/token_table.py`, which writes `docs/TOKENS.md` once it runs with an Anthropic key (not run yet, so that file does not exist) |
+| `track_token_usage` | Run on real Meko: in the runs recorded on 30 Nov, 3 Dec, 6 Dec and 9 Dec, each of the 5 model calls (gpt-oss on Groq: the inbox agent reading two emails, the auditor's explanation, the attack pattern and the warning to the supplier) sent its tokens to Meko. Also in the probe (`docs/MEKO_SMOKE.md`) and on the simulator (`tests/test_reader.py`); wired in `payee_sentinel/reader.py` | With a model key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), the tokens of every model call go to Meko against that agent's conversation. What Claude reads with and without Meko: `scripts/token_table.py`, which writes `docs/TOKENS.md` once it runs with an Anthropic key (not run yet, so that file does not exist) |
 
 ## What we learned about Meko along the way
 The live service and the offline simulator behave the same for everything above (`docs/MEKO_SMOKE.md`):

@@ -4,7 +4,7 @@ Accounts-payable agents that share what they see through [Meko](https://mekodata
 supplier's account is stopped before the money leaves. Built for ContextCon: Remember Everything (theme 03,
 "Remember the Attacker").
 
-**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. In Meko's offline simulator, on a real payer's supplier book (the City of Madrid's 2025 payments, with invented attacks), Meko stops 319 of 320 attacks, lets through 0.064 % of the money, and acts 2.8 steps before the theft, against 1.5 for a shared table without learning. Checked against 87 real account takeovers from a 31-million-login dataset, remembering where each supplier logs in from flags 83 % of them, against 43 % for a device check. What it does not prove yet: [Honest notes](#honest-notes).
+**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. On real Meko, a known scam that a new crew sends again in German or Spanish is recognised **31 times out of 32** from cases confirmed in English, with no false alarm. The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
 
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
@@ -19,7 +19,7 @@ its account: the model drafts the warning, code addresses it to the contact on f
 the new one, and a person sends it.
 
 **Live demo:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. It opens on a replay of a run recorded on
-real Meko on 6 Dec 2026, call by call. **Or run it locally:** `pip install -r requirements.txt`, then
+real Meko on 9 Dec 2026, call by call. **Or run it locally:** `pip install -r requirements.txt`, then
 `streamlit run app.py`. If the live demo shows Streamlit's sleeping page, press **Yes, get this app back up!** and give
 it about a minute (a GitHub workflow opens it every hour to keep it awake).
 
@@ -29,8 +29,8 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 | The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 | A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
 | Real attackers' logins, 87 account takeovers (round 10) | In a real login dataset (31 million logins, takeovers labelled by the service's incident team), 57 % of takeovers come on a device the account already used: a device check sees 43 %, remembering each supplier's login countries **83 %**, at a cost of 0.2 % of legitimate logins. In the simulator the memory gives Meko back about half of the head start real logins take away (**2.85** steps before the theft on portal attacks, against 2.29 without it and 3.47 with invented logins) | `docs/RESULTS.md`; `data/README.md` |
-| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec and 6 Dec 2026) |
-| The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3 and 6 Dec 2026) |
+| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec and 9 Dec 2026) |
+| The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3, 6 and 9 Dec 2026) |
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours and 1.4 steps earlier; money lost falls from €710,176 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
@@ -58,7 +58,7 @@ written before each run, and the ones that failed are reported too.
 | Knowledge base and artifacts | The company's payment policy, quoted by the auditor, and the confirmed case files; one report per case as an artifact |
 | Self-learning loop | Meko grades each open question an agent asks it; after a confirmed case the auditor adds the missing context, and Meko replays the weak question to check the fix. In the run recorded on 3 Dec it rose from low to mid (best match 0.63). A probe on 5 Dec found why: Meko scores a knowledge file section by section, and the case file was one long section. A short card for the attacker's account and one for its device took the same question to high (0.85), so the case file now starts with those cards, and in the run recorded on 6 Dec the same question rose from low to high (best match 0.82). In the probe, the code's own cards took the three weak questions of the run of 3 Dec low to high (0.82), low to mid in the consortium (0.69), and mid to mid for the one whose answer is no (0.71). Meko's grade measures meaning, not identity (another account at the same vendor also reached high), so the agents look for the account and device in the text themselves (`docs/MEKO_SMOKE.md`) |
 | Postgres inside the context | The ledger (vendor master with its history, bank-change requests, payments) can run as a Postgres database in a Meko datapack (AMP), every record linked to the decision trace behind it; the recorded demo runs on its SQLite copy (`payee_sentinel/ledger.py`) |
-| Sharing between companies | Week 3, on two Meko accounts in the recorded run: a `consortium` datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone, device and email address) go into each member's collective memory and knowledge base. A member can take a case back with a revocation record, and nothing is deleted; each member signs the records it shares, so a revocation forged with a stolen Meko key is dropped (in the run recorded on 6 Dec, all 12 shared records verified) |
+| Sharing between companies | Week 3, on two Meko accounts in the recorded run: a `consortium` datapack with the fingerprints of the accounts, phones and devices each member's analyst confirmed, every entry with the decision trace behind it, while approved patterns and case files (fingerprints in place of every account, phone, device and email address) go into each member's collective memory and knowledge base. A member can take a case back with a revocation record, and nothing is deleted; each member signs the records it shares, so a revocation forged with a stolen Meko key is dropped (in the run recorded on 9 Dec, all 12 shared records verified) |
 | Token tracking | With a model key, the tokens of every model call go to Meko against the agent's conversation (`track_token_usage`; 5 calls in each run recorded with the model), except in a replay, which holds only the recorded calls |
 
 Feature by feature, with the code that uses each: `docs/MEKO_USAGE.md`. How the pieces fit, with two diagrams:
@@ -104,7 +104,7 @@ shows what changes when the same crew tries Bergmann Verpackung. In week 3 the c
 another company of the consortium, with a new device, address and phone but the same mule account: on its own Weller
 stops the attack after the request; in the consortium it freezes the vendor 21 hours before the attacker asks, and
 recognises the mule account from a fingerprint, while the account itself never leaves the company that confirmed it.
-The run recorded on 6 Dec holds all three weeks, week 3 on two real Meko accounts with every shared record signed.
+The run recorded on 9 Dec holds all three weeks, week 3 on two real Meko accounts with every shared record signed.
 
 Three engines answer the agents: the replay of that recorded run (the default), an offline simulator of Meko, and real
 Meko live with a key. With an optional model key (Groq or Anthropic), a model reads each email and explains each
@@ -153,7 +153,7 @@ All ten rounds, with their failed hypotheses and the corrections made after inde
   (`payee_sentinel/signing.py`). Week 3 of the demo signs and checks the entries, patterns, scam emails and
   revocations its members share too (not the case files, uploaded as documents): in its last step, "Forge a revocation
   with a stolen key" writes one in Hallberg's name with Weller's Meko key, and every reader drops it. In the run
-  recorded on real Meko on 6 Dec, all 12 records the members shared verified; its replay builds and checks the forged
+  recorded on real Meko on 9 Dec, all 12 records the members shared verified; its replay builds and checks the forged
   revocation in the app, with no new call to Meko.
 - **Checked against real attackers' logins.** On 87 real account takeovers (the RBA dataset), the device check the
   portal agent started with saw 43 %. The agent now also remembers where each supplier logs in from and sees 83 %,

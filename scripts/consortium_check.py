@@ -5,8 +5,8 @@
 Hallberg's account (`MEKO_API_KEY`) hosts the `consortium` datapack; a person invited Weller's account
 (`MEKO_API_KEY_2`) to it as a contributor in Meko's portal (Share › Invite People). With Weller's key, this makes the
 calls week 3 makes there, in the story's order: open a conversation in Weller's own `sentinel-signals` datapack, search
-the shared datapack's memories and its knowledge base with that conversation, and write one memory into it (the
-network chapter does). The memory it writes is deleted at the end. It also checks that Weller's key cannot read
+the shared datapack's memories and its knowledge base with that conversation, list its promoted memories (what week 3
+reads), and write one memory into it (the network chapter does). The memory it writes is deleted at the end. It also checks that Weller's key cannot read
 Hallberg's `sentinel-signals`. About a dozen calls on the Free plan's one-time allowance.
 """
 from __future__ import annotations
@@ -57,6 +57,8 @@ def main() -> None:
     step("Weller asks the consortium's knowledge base", lambda: print(
         f"      {sum(len(v) for v in weller.context_search(dp, conv, 'vendor_master', 'confirmed fraud case', 5).values())}"
         f" hits, match {weller.last_search.get('quality')}"))
+    step("Weller lists the consortium's promoted memories (what week 3 reads)", lambda: print(
+        f"      {len(weller.promoted_list(dp, conv, 'auditor'))} promoted memories"))
     ids = step("Weller writes one memory into the consortium", lambda: weller.memory_add(
         dp, conv, "auditor", "Consortium check: a contributor can write here. Delete me.", {"kind": "check"}))
     if ids:
