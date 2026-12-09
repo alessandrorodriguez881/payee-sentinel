@@ -288,9 +288,9 @@ def test_week_three_the_consortium_freezes_before_the_crew_asks():
     assert {m: {k: v for k, v in x.items() if k != "calls"} for m, x in after.items()} == \
         {m: {k: v for k, v in x.items() if k != "calls"} for m, x in before.items()}
     dp = s.act["consortium"].consortium_dp                          # ...and Hallberg's account writes only into the
-    assert dp == hallberg.datapacks["consortium"]                   # consortium's datapack, which it hosts
-    assert {(c.tool, c.datapack) for c in hallberg.calls[calls:]} == {
-        ("datapack_create", "consortium"), ("memory_add", dp), ("knowledgebase_upload", dp)}
+    assert dp == hallberg.datapacks["consortium"]                   # consortium's datapack, which it hosts, and
+    assert {(c.tool, c.datapack) for c in hallberg.calls[calls:]} == {   # promotes what each member shares there
+        ("datapack_create", "consortium"), ("memory_add", dp), ("knowledgebase_upload", dp), ("promote_memories", dp)}
     net = s.network()
     assert net["consortium"] == datetime(2026, 11, 30, 13, 20) < net["asked"] == datetime(2026, 12, 1, 10, 5)
     assert net["alone"] == datetime(2026, 12, 1, 15, 40)            # on its own: at the callback, after the ask
@@ -488,11 +488,12 @@ def test_week_three_on_two_accounts_hallberg_hosts_the_consortium_and_weller_rea
     assert [(w.vendor_id, "Nordwind Logistik GmbH case" in w.detail) for w in week2] == [("V002", True)]
 
 
-def test_on_two_accounts_each_account_searches_only_its_own_memories_and_reads_the_others_in_the_listing():
-    """Real Meko (checked on 2026-12-03): in a datapack shared between accounts, `memory_search` returns only what the
-    caller's account wrote, and the datapack's listing returns everyone's memories as text, without metadata. Weller
-    reads the consortium from the listing, where each entry carries its fields at the end of its text, so week 3 still
-    freezes the crew's request before they ask."""
+def test_on_two_accounts_a_member_lists_only_its_own_memories_and_reads_what_the_host_promoted():
+    """Real Meko (checked on 2026-12-09, as its tools document): in a datapack shared between accounts,
+    `memory_search` and the datapack's listing give a member (contributor) only what its own account wrote, a member
+    may not promote, and the owner may promote any member's memory, which every member then reads. So Hallberg's
+    account, the consortium's host, promotes every record a member shares, Weller reads the promoted memories, where
+    each entry carries its fields at the end of its text, and week 3 still freezes the crew's request before they ask."""
     from payee_sentinel.story import BUYER, BUYER2
     s = Story(LocalMeko)
     for ch in CHAPTERS:
@@ -500,14 +501,52 @@ def test_on_two_accounts_each_account_searches_only_its_own_memories_and_reads_t
         if ch.key == "audit":
             s.promote("V001")
     joined = s.act["consortium"]
-    dp, weller = joined.consortium_dp, joined.store
-    searched = weller.memory_search(dp, "c", "auditor", "confirmed attacker bank account device phone shared", 100)
-    assert searched and all(BUYER2 in h.text and BUYER not in h.text for h in searched)
-    listed = weller.memory_list(dp, "c", "auditor")
-    assert {h.metadata["is_mine"] for h in listed} == {True, False}
-    assert all(set(h.metadata) == {"agent_id", "is_mine"} and "\nfields: {" in h.text for h in listed)
+    dp, weller, hallberg = joined.consortium_dp, joined.store, s.lanes["learning2"].store
+    assert s.promoted_sharing and s.recording_flags()["promoted_sharing"]
+    assert weller.memory_search(dp, "c", "auditor", "confirmed attacker bank account device phone shared", 100) == []
+    assert weller.memory_list(dp, "c", "auditor") == []          # everything shared was promoted: none left to list
+    shared = weller.promoted_list(dp, "c", "auditor")
+    assert {BUYER, BUYER2} <= {h.text.split(" shared by ")[-1].split(" as ")[0] for h in shared
+                                if h.text.startswith("Confirmed attacker")}
+    assert all("\nfields: {" in h.text and h.source == "collective" for h in shared)
     net = s.network()
+    assert net["valid"] == len(shared) == 12 and not net["rejected"]
     assert net["consortium_froze"] and net["consortium"] < net["asked"]
+    mine = weller.memory_add(dp, "c", "auditor", "a member's own note")
+    assert [h.text for h in weller.memory_list(dp, "c", "auditor")] == ["a member's own note"]
+    assert len(hallberg.memory_list(dp, "c", "auditor")) == 1      # the owner lists every member's memories
+    with pytest.raises(PermissionError):                         # a member may not promote, not even its own
+        weller.promote(dp, mine)
+    assert hallberg.promote(dp, mine) == mine                    # the owner may promote any member's memory
+
+
+def test_meko_client_lists_every_page_of_promoted_memories():
+    """`memory_get_all(promoted=True)` answers one page at a time (at most 100 rows); the client reads them all and
+    keeps who promoted each memory out of what it returns."""
+    pages = {1: [{"id": f"p{i}", "data": f"record {i}", "agent_id": "auditor", "promoted_to_kb_at": "2026-12-09",
+                  "promoted_by_email": "someone@example.com", "promoted_by_name": "Someone"} for i in range(100)],
+             2: [{"id": "p100", "data": "record 100", "promoted_to_kb_at": "2026-12-09"}]}
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        if body.get("method") == "initialize":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if "id" not in body:
+            return httpx.Response(202)
+        args = body["params"]["arguments"]
+        assert body["params"]["name"] == "memory_get_all" and args["promoted"] is True
+        asked.append((args["page"], args["page_size"]))
+        payload = {"promoted_memories": pages[args["page"]], "total": "101", "page": str(args["page"]),
+                   "page_size": "100", "total_pages": "2"}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
+            "content": [{"type": "text", "text": json.dumps(payload)}]}})
+
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    hits = client.promoted_list("dp", "c1")
+    assert asked == [(1, 100), (2, 100)] and len(hits) == 101 and hits[-1].text == "record 100"
+    assert "someone" not in json.dumps([h.metadata for h in hits]).lower()
+    assert [c.tool for c in client.calls] == ["memory_get_all"] and client.calls[0].found == 101
 
 
 def test_week_three_on_two_accounts_is_recorded_on_one_tape_and_replays_exactly(tmp_path):

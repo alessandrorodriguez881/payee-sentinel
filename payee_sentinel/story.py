@@ -771,7 +771,7 @@ class Story:
 
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
-                 unnamed_countries: bool | None = None):
+                 unnamed_countries: bool | None = None, promoted_sharing: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -779,7 +779,10 @@ class Story:
         was made before it existed. `signed`: in week 3 each member signs what it shares and the readers check it
         (Ed25519, round 8); on unless a replay's recording was made before it existed. `unnamed_countries`: the
         attackers log in from countries the story does not name (XA, XB); on unless a replay's recording was made
-        before 8-dec, when they were Nigeria and Russia."""
+        before 8-dec, when they were Nigeria and Russia. `promoted_sharing`: on two accounts, the consortium's host
+        promotes every record a member writes into the shared datapack and the readers list the promoted memories
+        (`_promote_shared`), as Meko's roles ask since 9-dec; off in replays of runs recorded before, which read the
+        datapack's listing."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -791,6 +794,8 @@ class Story:
         self.signed = (store.signed if replaying else True) if signed is None else signed
         self.unnamed_countries = ((store.unnamed_countries if replaying else True) if unnamed_countries is None
                                   else unnamed_countries)
+        self.promoted_sharing = ((store.promoted_sharing if replaying else True) if promoted_sharing is None
+                                 else promoted_sharing)
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS if self.unnamed_countries else CHAPTERS_BEFORE_8DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
@@ -801,6 +806,7 @@ class Story:
         self._replay_revoked: set[tuple[str, str]] = set()  # revocations made while replaying (not recorded)
         self._replay_rejected: list[dict] = []          # forged records dropped while replaying (not recorded)
         self._writers: dict[str, tuple] = {}           # week 3 on two accounts: company -> (its store, conversation)
+        self._host = None                              # week 3 on two accounts: the store of the datapack's owner
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
         if reader is not None and (getattr(reader, "replays", False) or not isinstance(meko.store, Replayer)):
@@ -821,7 +827,8 @@ class Story:
     def recording_flags(self) -> dict:
         """What a recording of this run must say, so that its replay makes the same calls."""
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
-                    signed=self.signed, unnamed_countries=self.unnamed_countries)
+                    signed=self.signed, unnamed_countries=self.unnamed_countries,
+                    promoted_sharing=self.promoted_sharing)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -842,8 +849,9 @@ class Story:
             elif ch.kind == "network":
                 if mode == "consortium":                   # Weller's confirmed case goes in for the next member
                     if lane.consortium_dp:                 # with Weller's own key, into the datapack Hallberg shares
-                        self._share_list(lane, BUYER2, lane.store, lane.consortium_dp,
-                                         lane.mem.conversation("auditor"), run=self.run_id)
+                        self._promote_shared(lane.consortium_dp, self._share_list(
+                            lane, BUYER2, lane.store, lane.consortium_dp, lane.mem.conversation("auditor"),
+                            run=self.run_id))
                     else:
                         self._share_list_into(lane, BUYER2, lane)
                     self._net = self._consortium_hits(lane)   # read once, here: a replay holds this read
@@ -1032,9 +1040,12 @@ class Story:
         return dict(values=values + ([("phone", phones[-1])] if phones else []),
                     trace=stop["trace_id"] if stop else "")
 
-    def _share_list(self, source: Lane, company: str, store, dp: str, conv: str, run: str | None = None) -> None:
+    def _share_list(self, source: Lane, company: str, store, dp: str, conv: str,
+                    run: str | None = None) -> list[str]:
         """The infrastructure of every attack `source`'s analyst confirmed goes into the consortium's datapack, as
-        fingerprints: the account, phone and device themselves stay with the company that confirmed them."""
+        fingerprints: the account, phone and device themselves stay with the company that confirmed them. Returns the
+        ids of the memories written."""
+        ids: list[str] = []
         for vid, at in source.confirmed.items():
             case, info = source.vendors[vid].name, self.infrastructure(source, vid)
             for what, value in info["values"]:
@@ -1044,7 +1055,8 @@ class Story:
                                                     **({"run": run} if run else {})))
                 text = (f"Confirmed attacker {what} shared by {company} as a fingerprint: {fp}, used in the {case} "
                         f"case confirmed on {at:%d %b %Y}; decision trace {info['trace']}.")
-                store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
+                ids += store.memory_add(dp, conv, "auditor", _with_fields(text, fields) if run else text, fields)
+        return ids
 
     def _share_list_into(self, source: Lane, company: str, target: Lane) -> None:
         """One account: the list goes into the `consortium` datapack of `target`'s store."""
@@ -1061,14 +1073,14 @@ class Story:
         dp = store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
         conv = (source.mem.conversation("auditor") if store is source.store else
                 store.conversation_create(dp, "auditor", f"{company}: what it shares with the consortium"))
-        self._writers[company] = (store, conv)
-        self._share_list(source, company, store, dp, conv, run=self.run_id)
+        self._writers[company], self._host = (store, conv), store
+        ids = self._share_list(source, company, store, dp, conv, run=self.run_id)
         for vid, at in source.confirmed.items():
             case, cand = source.vendors[vid].name, source.candidates.get(vid)
             tag = dict(company=company, case=case, confirmed=at.isoformat(), run=self.run_id)
             if cand and cand["promoted"]:
                 fields = self._signed(company, dict(tag, kind="pattern", signal_types=cand["types"]))
-                store.memory_add(dp, conv, "auditor", _with_fields(
+                ids += store.memory_add(dp, conv, "auditor", _with_fields(
                     f"Attack pattern a person approved at {company} after the {case} case: these signals appeared "
                     f"within 30 days before an attempt to redirect payments to a new bank account. Signal types: "
                     f"[{', '.join(cand['types'])}]", fields), fields)
@@ -1081,8 +1093,19 @@ class Story:
                 for e in source.emails.get(vid, []):
                     if _asks_bank_change(e):
                         fields = self._signed(company, dict(tag, kind="case_email", label="scam"))
-                        store.memory_add(dp, conv, "auditor", _with_fields(masked(_email_text(e)), fields), fields)
+                        ids += store.memory_add(dp, conv, "auditor", _with_fields(masked(_email_text(e)), fields),
+                                                fields)
+        self._promote_shared(dp, ids)
         return dp
+
+    def _promote_shared(self, dp: str, ids: list[str]) -> None:
+        """Two accounts: the consortium's host promotes what a member wrote into the shared datapack. On Meko that is
+        how a memory reaches the other members: a member (contributor) lists only its own memories and may not promote
+        (403), while the datapack's owner may promote any member's (checked on 2026-12-09). So every record a member
+        shares, signed in its own name, reaches every reader through the host; the signature, not the key that wrote
+        or promoted it, says who it is from. Off in replays of runs recorded before 9-dec."""
+        if self.promoted_sharing and ids:
+            self._host.promote(dp, ids)
 
     def _subscribe(self, lane: Lane) -> None:
         """Two accounts: Weller reads the consortium's datapack with its own key. It gets the attacker infrastructure
@@ -1146,12 +1169,13 @@ class Story:
     def _consortium_hits(self, lane: Lane) -> dict:
         """The consortium's datapack read back with the reader's own key: the shared list (`entries`), the revoked
         cases, the approved patterns and the confirmed scam emails (with their words). On two accounts Weller reads the
-        datapack's listing, the one call that also returns what Hallberg's account wrote (Meko's memory search returns
-        only the caller's own memories): each entry's fields travel at the end of its text, each entry names its run,
-        and a run reads only its own. When the run signs, a record counts only if the member it names signed it
-        (`valid`); the others are dropped (`rejected`)."""
+        promoted memories (`_promote_shared`), which every member may list; runs recorded before 9-dec read the
+        datapack's listing, which then still returned what Hallberg's account wrote. Each entry's fields travel at the
+        end of its text, each entry names its run, and a run reads only its own. When the run signs, a record counts
+        only if the member it names signed it (`valid`); the others are dropped (`rejected`)."""
         if lane.consortium_dp:
-            listed = lane.store.memory_list(lane.consortium_dp, lane.mem.conversation("auditor"), "auditor")
+            read = lane.store.promoted_list if self.promoted_sharing else lane.store.memory_list
+            listed = read(lane.consortium_dp, lane.mem.conversation("auditor"), "auditor")
             rows = [(text, m) for text, m in map(_fields_of, listed) if m.get("run") == self.run_id]
         else:
             dp = lane.store.ensure_datapack("consortium", "Attacker infrastructure the member companies confirmed")
@@ -1240,7 +1264,10 @@ class Story:
             record = self._signed(company, fields, forged=forger is not None)
             text = (f"Revocation by {company}: everything shared about the {case} case is taken back on "
                     f"{at:%d %b %Y}. Reason: {reason}")
-            store.memory_add(dp, conv, "auditor", _with_fields(text, record) if lane.consortium_dp else text, record)
+            ids = store.memory_add(dp, conv, "auditor", _with_fields(text, record) if lane.consortium_dp else text,
+                                   record)
+            if lane.consortium_dp:                # the host promotes it like every member's record (`_promote_shared`)
+                self._promote_shared(dp, ids)
             self._net = self._consortium_hits(lane)
         before = set(lane.consortium)
         lane.consortium = self._consortium_list(lane)

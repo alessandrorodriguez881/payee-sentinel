@@ -47,7 +47,9 @@ class ContextStore(Protocol):
     def memory_search(self, datapack_id: str, conversation_id: str, agent_id: str, query: str,
                       limit: int = 10) -> list[Hit]: ...
     def memory_list(self, datapack_id: str, conversation_id: str | None = None,
-                    agent_id: str = "auditor") -> list[Hit]: ...      # everyone's memories, text only
+                    agent_id: str = "auditor") -> list[Hit]: ...      # the memories the caller's role may list
+    def promoted_list(self, datapack_id: str, conversation_id: str | None = None,
+                      agent_id: str = "auditor") -> list[Hit]: ...    # every promoted memory, for any member
     def context_search(self, datapack_id: str, conversation_id: str, agent_id: str, query: str,
                        limit: int = 10) -> dict[str, list[Hit]]: ...
     def collective(self, datapack_id: str, conversation_id: str, agent_id: str) -> list[Hit]: ...

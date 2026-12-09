@@ -160,13 +160,19 @@ class LocalMeko:
         self._log(agent_id, "memory_search", datapack_id, conversation_id, query, t0, [h.text for h in hits])
         return hits
 
+    def _role(self, datapack_id: str) -> str:
+        """This account's role in the datapack: `owner` of its own, else the role it was invited with."""
+        return self.shared[datapack_id][1] if datapack_id in self.shared else "owner"
+
     def memory_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
-        """Every memory in the datapack, whoever wrote it: Meko's Datapack API listing. Like Meko, it gives the text
-        without the metadata; `is_mine` says whether the calling account wrote it."""
+        """Meko's Datapack API listing, as Meko documents it and as it answered on 2026-12-09: the owner and
+        maintainers get every member's memories, a member (contributor) or viewer only its own. Like Meko, it gives
+        the text without the metadata; `is_mine` says whether the calling account wrote it."""
         t0 = time.perf_counter()
+        everyone = self._role(datapack_id) in ("owner", "maintainer")
         out = [Hit(m["id"], m["text"], 1.0, dict(agent_id=m["agent_id"], is_mine=m["by"] == self.account_id), "memory")
                for m in self._at(datapack_id).memories.values()
-               if m["datapack"] == datapack_id and m["state"] == "private"]
+               if m["datapack"] == datapack_id and m["state"] == "private" and (everyone or m["by"] == self.account_id)]
         self._log(agent_id, "memory_list", datapack_id, conversation_id, f"{len(out)} memories", t0,
                   [h.text for h in out])
         return out
@@ -249,6 +255,17 @@ class LocalMeko:
                   [h.text for h in out])
         return out
 
+    def promoted_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
+        """Every promoted memory in the datapack, for any member whatever its role (Meko's `memory_get_all` with
+        `promoted=True`, every page). As in Meko, the text without the metadata."""
+        t0 = time.perf_counter()
+        out = [Hit(m["id"], m["text"], 1.0, dict(agent_id=m["agent_id"]), "collective")
+               for m in self._at(datapack_id).memories.values()
+               if m["datapack"] == datapack_id and m["state"] == "promoted"]
+        self._log(agent_id, "memory_get_all", datapack_id, conversation_id, f"{len(out)} promoted memories", t0,
+                  [h.text for h in out])
+        return out
+
     # ---------- learnings and promotion (Datapack API) ----------
     def list_learnings(self, datapack_id) -> list[Hit]:
         """Memories waiting for a promote-or-keep decision. Meko picks them itself; here, the ones an agent marked
@@ -262,7 +279,11 @@ class LocalMeko:
         return out
 
     def promote(self, datapack_id, memory_ids) -> list[str]:
+        """Like Meko: only the datapack's owner and maintainers promote (a contributor or viewer is refused, 403 on
+        Meko), and they may promote any member's memory in it."""
         t0 = time.perf_counter()
+        if self._role(datapack_id) not in ("owner", "maintainer"):
+            raise PermissionError(f"datapack {datapack_id}: only datapack owners and maintainers are allowed to promote")
         moved, owner = [], self._at(datapack_id, write=True)
         for mid in memory_ids:
             m = owner.memories.get(mid)

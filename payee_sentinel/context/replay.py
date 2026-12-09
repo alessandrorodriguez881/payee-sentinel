@@ -22,7 +22,7 @@ from typing import Any
 from .base import Call, Hit, now_iso
 
 METHODS = ("ensure_datapack", "conversation_create", "add_message", "memory_add", "memory_search", "memory_list",
-           "context_search",
+           "promoted_list", "context_search",
            "collective", "list_learnings", "promote", "knowledge_upload", "knowledge_ready", "knowledge_search",
            "artifact_put", "track_tokens", "selflearning_status", "search_log", "selflearning_verify")
 KEEP = {"selflearning_status": ("quality",),                    # what the story reads from each raw reply
@@ -128,6 +128,7 @@ class Replayer:
         self.recall = bool(data.get("recall"))
         self.signed = bool(data.get("signed"))               # week 3's shared records signed (from 5-dec)
         self.unnamed_countries = bool(data.get("unnamed_countries"))   # attackers' countries not named (from 8-dec)
+        self.promoted_sharing = bool(data.get("promoted_sharing"))     # week 3's records travel by promotion (9-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []

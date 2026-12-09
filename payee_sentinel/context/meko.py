@@ -211,10 +211,12 @@ class MekoClient:
         return _hits(out, "memory")
 
     def memory_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
-        """Every memory in a datapack, whoever wrote it: the Datapack API's listing, page by page. In a datapack shared
-        between accounts it is how one account reads what another wrote, because `memory_search` and `memory_get_all`
-        return only the caller's own memories (checked on 2026-12-03). It gives each memory's text but not its
-        metadata; the account names and e-mails it also returns are left out here."""
+        """The datapack's memories as the Datapack API lists them, page by page: each memory's text but not its
+        metadata (the account names and e-mails it also returns are left out here). What it lists depends on the
+        caller's role: the owner and maintainers get every member's memories, a member (contributor) or viewer only
+        its own. On 2026-12-03 and 12-06 a contributor's listing still held every member's memories, and week 3 read
+        the consortium from it; on 2026-12-09 it held only the caller's own, as Meko documents, so since then the
+        consortium's records travel by promotion (`promoted_list`)."""
         t0, before, out, page = time.perf_counter(), len(self.calls), [], 1
         while True:
             body = self._rest("GET", f"/memories?datapack_id={datapack_id}&page={page}&page_size=100")
@@ -228,6 +230,31 @@ class MekoClient:
         del self.calls[before:]                       # one entry in the audit view, as for an MCP tool
         self.calls.append(Call(now_iso(), agent_id, "memory_list", datapack_id, conversation_id,
                                f"{len(out)} memories", round((time.perf_counter() - t0) * 1000, 1),
+                               approx_tokens(" ".join(h.text for h in out)), len(out)))
+        return out
+
+    def promoted_list(self, datapack_id, conversation_id=None, agent_id="auditor") -> list[Hit]:
+        """Every promoted memory in a datapack, page by page (`memory_get_all` with `promoted=True`). Promotion is how
+        a memory becomes shared on Meko: only the datapack's owner and maintainers may promote (a contributor's key
+        gets 403), they may promote any member's memory, and every member reads the result, whatever its role
+        (checked on 2026-12-09 with both keys: the text came back byte for byte). Like `collective`, it gives the text
+        without the metadata; who promoted each memory is left out here."""
+        t0, before, out, page = time.perf_counter(), len(self.calls), [], 1
+        conv = conversation_id or self.conversation_create(datapack_id, agent_id, "promoted memories")
+        while True:
+            body = self._tool(agent_id, "memory_get_all", dict(datapack_id=datapack_id, conversation_id=conv,
+                                                               agent_id=agent_id, promoted=True, page=page,
+                                                               page_size=100))
+            items = body.get("promoted_memories", []) if isinstance(body, dict) else []
+            out += [Hit(str(i.get("id") or ""), str(i.get("data") or ""), 1.0,
+                        dict(agent_id=i.get("agent_id"), promoted_at=i.get("promoted_to_kb_at")), "collective")
+                    for i in items]
+            if not items or page >= int(body.get("total_pages") or 1):
+                break
+            page += 1
+        del self.calls[before:]                       # one entry in the audit view, as for an MCP tool
+        self.calls.append(Call(now_iso(), agent_id, "memory_get_all", datapack_id, conv,
+                               f"{len(out)} promoted memories", round((time.perf_counter() - t0) * 1000, 1),
                                approx_tokens(" ".join(h.text for h in out)), len(out)))
         return out
 

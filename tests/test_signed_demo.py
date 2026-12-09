@@ -25,7 +25,7 @@ def test_week_three_signs_what_each_member_shares_and_every_reader_checks_it():
     s = _run(Story(LocalMeko))
     assert s.signed and s.recording_flags()["signed"]
     joined = s.act["consortium"]
-    listed = joined.store.memory_list(joined.consortium_dp, "c", "auditor")
+    listed = joined.store.promoted_list(joined.consortium_dp, "c", "auditor")   # every record, promoted by the host
     shared = [r for r in (json.loads(h.text.rpartition(FIELDS)[2]) for h in listed if FIELDS in h.text)
               if r.get("run") == s.run_id]
     assert {r["kind"] for r in shared} >= {"infrastructure", "pattern", "case_email"}
@@ -57,9 +57,10 @@ def test_a_revocation_forged_with_a_stolen_meko_key_is_dropped_and_the_case_stay
     assert set(before) <= set(joined.consortium) and joined.mem.revoked == patterns   # Weller's own case joins later
     net = s.network()
     assert net["rejected"] == [("revocation", BUYER, CASE)] and (BUYER, CASE) not in net["revoked"]
-    written = [h for h in joined.store.memory_list(joined.consortium_dp, "c", "auditor")
-               if h.text.startswith(f"Revocation by {BUYER}")]
-    assert len(written) == 1 and written[0].metadata["is_mine"]       # Weller's key, in Hallberg's name
+    written = [h for h in joined.store.promoted_list(joined.consortium_dp, "c", "auditor")
+               if h.text.startswith(f"Revocation by {BUYER}")]           # the host promoted it, as all Weller shares
+    host = s.lanes["learning2"].store
+    assert len(written) == 1 and host.memories[written[0].id]["by"] == joined.store.account_id   # Weller's key
     gone = s.revoke(BUYER, CASE, "a test")                            # Hallberg itself still can
     assert len(gone) == 2 and (BUYER, CASE) in s.network()["revoked"]
     assert joined.mem.revoked > patterns                              # and its pattern stops counting

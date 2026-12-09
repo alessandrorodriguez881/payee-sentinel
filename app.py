@@ -224,6 +224,14 @@ with story_tab:
             shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
                       "accounts, phones and devices only as fingerprints.")
             st.caption(":material/hub: Weller is a Meko account of its own. Hallberg's account hosts the `consortium` "
+                       "datapack and invited Weller's account to it as a contributor. Each member writes what it "
+                       "shares with its own key and Hallberg's account, the owner, promotes it: on Meko a contributor "
+                       "lists only its own memories and cannot promote, so a record reaches the other members once "
+                       "the owner promotes it. Weller's agents read the promoted records with Weller's key, and "
+                       "Hallberg's other datapacks stay out of Weller's reach. Weller on its own, the comparison, runs "
+                       "on the offline simulator." + shared
+                       if story.week3_on_meko and story.two_accounts and story.promoted_sharing else
+                       ":material/hub: Weller is a Meko account of its own. Hallberg's account hosts the `consortium` "
                        "datapack and invited Weller's account to it as a contributor: Hallberg writes what it shares "
                        "with its own key, Weller's agents read it with Weller's key, and Hallberg's other datapacks "
                        "stay out of Weller's reach. Weller on its own, the comparison, runs on the offline simulator."
