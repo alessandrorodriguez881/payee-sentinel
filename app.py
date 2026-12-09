@@ -16,7 +16,7 @@ import streamlit as st
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
-from payee_sentinel.ledger import PgLedger, open_ledger
+from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
 from payee_sentinel.story import ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, LANES, RUNS, VENDORS, Story
 
@@ -25,6 +25,9 @@ st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock
 load_env()
 HAS_KEY = os.environ.get("MEKO_API_KEY", "").startswith("mko_tkn_")
 RECORDING = latest_recording()
+# What the recorded run's ledger did on Postgres in Meko (AMP), kept by scripts/record_ledger.py, if it was kept.
+AMP_LEDGER = (json.loads(p.read_text(encoding="utf-8")) if RECORDING and
+              (p := RECORDING.parent / "ledger" / RECORDING.name).exists() else None)
 SIMULATOR, REPLAY, LIVE = "Offline simulator", "Replay of a recorded run", "Real Meko, live"
 ENGINES = [SIMULATOR] + ([REPLAY] if RECORDING else []) + ([LIVE] if HAS_KEY else [])
 DEFAULT_ENGINE = REPLAY if RECORDING else SIMULATOR     # a visitor first sees what real Meko answered, with no key
@@ -36,7 +39,10 @@ LANE_LABEL = {**LANES, **ACT_LANES}
 
 
 def new_story(engine: str) -> Story:
-    """The ledger is Postgres in Meko when this machine can reach it (its details are in .env), else SQLite."""
+    """The ledger is Postgres in Meko when this machine can reach it (its details are in .env), else SQLite.
+
+    A replay keeps a local SQLite copy: its run id is the recorded one, whose rows are already in Meko's Postgres
+    (scripts/record_ledger.py), and the app shows the queries that run recorded there (AMP_LEDGER)."""
     if engine == LIVE:
         from payee_sentinel.context.meko import MekoClient
         key2 = os.environ.get("MEKO_API_KEY_2", "")      # week 3's second company in a Meko account of its own
@@ -45,7 +51,7 @@ def new_story(engine: str) -> Story:
     if engine == REPLAY:
         replay = Replayer(RECORDING)
         reader = ReplayReader.from_recording(RECORDING) or Reader.from_env()   # the model's recorded answers, if any
-        return Story(lambda: replay, run_id=replay.run_id, make_ledger=open_ledger, reader=reader)
+        return Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger, reader=reader)
     return Story(LocalMeko, make_ledger=open_ledger, reader=Reader.from_env())
 
 
@@ -128,7 +134,9 @@ with st.sidebar:
                 ":material/cloud: Real Meko, mcp.mekodata.ai" if ss.engine == LIVE else
                 ":material/computer: Offline simulator of Meko") + " · all data is invented")
     st.caption((":material/database: Ledger: Postgres in Meko (AMP)" if isinstance(story.ledger, PgLedger) else
-                ":material/database: Ledger: a local SQLite copy"))
+                f":material/database: Ledger: a local SQLite copy; the recorded run's {len(AMP_LEDGER['queries'])} "
+                f"ledger queries ran on Postgres in Meko (AMP), {AMP_LEDGER['recorded_at'][:10]}"
+                if replaying and AMP_LEDGER else ":material/database: Ledger: a local SQLite copy"))
     st.caption(f":material/smart_toy: {story.reader.label} reads the emails and explains decisions; it never decides"
                if story.reader else ":material/smart_toy: Language model off: no Groq or Claude key here, so the rules "
                "alone run, exactly as measured. With a key, a model reads each email and explains each decision; it "
@@ -488,13 +496,24 @@ with meko_tab:
         st.markdown("**The ledger: Postgres inside the context**")
     else:                                           # the public demo has no account: say what runs here
         st.markdown("**The ledger** · with the Meko account it is Postgres inside the context; without it, as in "
-                    "this public demo, a local copy with the same tables")
+                    "this public demo, a local copy with the same tables" +
+                    (": the recorded run's queries on Postgres in Meko are under «SQL queries»"
+                     if replaying and AMP_LEDGER else ""))
     st.caption(f"{story.ledger.kind}. The vendor master with its history, the bank-change requests and the payments of "
                f"the Meko lane; every record a decision made carries the id of that decision's trace in Meko.")
     pick_table = st.segmented_control("Ledger table", ["Payments", "Bank-change requests", "Vendor master",
                                                        "Changes on file", "SQL queries"], default="Payments",
                                       label_visibility="collapsed")
-    if pick_table == "SQL queries":
+    amp = AMP_LEDGER if replaying and not isinstance(story.ledger, PgLedger) else None
+    if pick_table == "SQL queries" and amp:
+        st.caption(f"The same queries, in the same order, recorded on {amp['server']} in Meko (AMP), cluster "
+                   f"{amp['cluster']} in the datapack sentinel-audit, {amp['recorded_at'][:10]}: the recorded run "
+                   f"replayed with its ledger there ({len(amp['queries'])} queries, median "
+                   f"{amp['median_ms']:.0f} ms from the laptop that ran them). Here they run again on the local copy.")
+        st.dataframe([dict(sql=q.sql, rows=q.rows, rows_in_meko=a["rows"], ms_in_meko=a["ms"], ms_here=q.ms)
+                      for q, a in reversed(list(zip(story.ledger.queries, amp["queries"])))], hide_index=True,
+                     alt="Every query the ledger ran, with the same query as recorded on Postgres in Meko")
+    elif pick_table == "SQL queries":
         st.dataframe([dict(sql=q.sql, rows=q.rows, ms=q.ms) for q in reversed(story.ledger.queries)], hide_index=True,
                      alt="Every query the ledger ran")
     elif pick_table:
