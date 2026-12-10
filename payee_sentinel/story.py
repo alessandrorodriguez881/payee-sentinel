@@ -1473,10 +1473,15 @@ class Story:
         status = store.selflearning_status(mem.patterns_dp, conv)
         q = status.get("quality") or {}
         n = q.get("searches") or 0
-        lines = [f"Meko's self-learning check of `{mem.patterns_name}`: {q.get('high') or 0} of {n} "
-                 f"{'search' if n == 1 else 'searches'} today found a strong match"]
         asked = lane.asked.get(vendor_id)
         row = store.search_log(mem.patterns_dp, conv, asked["query"], since=asked["asked_at"]) if asked else None
+        if n:
+            lines = [f"Meko's self-learning check of `{mem.patterns_name}`: {q.get('high') or 0} of {n} "
+                     f"{'search' if n == 1 else 'searches'} today found a strong match"]
+        else:   # seen on real Meko (11 Dec, Weller's account): the day's count was still 0 while the log had the search
+            then = ", so the auditor looks the question up in Meko's search log" if row is not None else ""
+            lines = [f"Meko's self-learning check of `{mem.patterns_name}`: its count for today shows no graded search "
+                     f"yet{then}"]
         band = (row or {}).get("band") or (asked or {}).get("quality")
         if asked:
             lines.append(f"{'Strong' if band == 'high' else 'Weak'} search: the vendor-master agent's question on "

@@ -80,8 +80,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert not at.exception
     assert at.radio[0].value == "Replay of a recorded run"
     from payee_sentinel.context.replay import latest_recording
-    german_week2 = bool(json.loads(latest_recording().read_text(encoding="utf-8")).get("german_week2"))
-    assert any("Replay of a real Meko run recorded 2026-12-09" in c.value for c in at.caption)
+    newest = json.loads(latest_recording().read_text(encoding="utf-8"))
+    german_week2 = bool(newest.get("german_week2"))
+    assert latest_recording().name.startswith("real-meko-2026-12-")     # the demo opens on a run on real Meko
+    assert any(f"Replay of a real Meko run recorded {newest['recorded_at'][:10]}" in c.value for c in at.caption)
     assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
     # «Measured results» shows rounds 6 and 7 as they came out of their runs on real Meko (data/round6, data/round7)
