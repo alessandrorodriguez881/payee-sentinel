@@ -37,7 +37,7 @@ from .context.local import LocalMeko
 from .context.replay import latest_recording
 from .reader import EXPLAIN_SCHEMA, EXPLAIN_SYSTEM, MAX_TOKENS, MODEL, RECORDS_SYSTEM, Reader
 from .scenario import START, Event, generate
-from .story import BUYER, BUYER2, CHAPTERS, INVOICES, VENDORS, VENDORS2, Story
+from .story import BUYER, BUYER2, CHAPTERS, HISTORY, INVOICES, VENDORS, VENDORS2, Story
 
 ROOT = Path(__file__).resolve().parents[1]
 PRICE = {"input": 4.0, "output": 20.0}            # $ per million tokens, Claude Opus 5.5 (Nov 2026)
@@ -65,8 +65,8 @@ def records_facts(d: dict, vendor: str, vendors: dict, records: list[Event]) -> 
 
 def company_records(week3: bool) -> list[Event]:
     """Every record of the company in the demo: Hallberg's in weeks 1-2 (with the invoices it received), Weller's in
-    week 3."""
-    events = [e for c in CHAPTERS if c.act == week3 for e in c.events]
+    week 3, each with what its portal logged before the story (`HISTORY`)."""
+    events = [e for c in CHAPTERS if c.act == week3 for e in c.events] + HISTORY[BUYER2 if week3 else BUYER]
     if not week3:
         events += [e for run in INVOICES.values() for e in run]
     return sorted(events, key=lambda e: e.ts)
@@ -81,11 +81,11 @@ def demo_items() -> list[dict]:
         if ch.key == "audit":
             story.promote("V001")
     items = []
-    for company, lane, week3, vendors in ((BUYER, story.lanes["learning2"], False, VENDORS),
-                                          (BUYER2, story.act["consortium"], True, VENDORS2)):
+    for company, lane, week3 in ((BUYER, story.lanes["learning2"], False), (BUYER2, story.act["consortium"], True)):
+        vendors = lane.vendors
         records = company_records(week3)
         for d in lane.log:
-            if d["outcome"] == "allow":
+            if d["outcome"] == "allow" or d["agent"] == "auditor":   # the auditor's own freezes, from looking back
                 continue
             vendor = vendors[d["vendor_id"]].name
             upto = [e for e in records if e.ts <= d["at"]]

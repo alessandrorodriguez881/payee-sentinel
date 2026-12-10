@@ -55,7 +55,9 @@ def test_the_table_counts_each_stop_three_ways(tmp_path):
     m = json.loads((tmp_path / "t.json").read_text(encoding="utf-8"))
     assert len(m["items"]) == 5 and m["schema_counted"] and not m["runs"]
     assert all(it["tokens"]["meko"] < it["tokens"]["vendor"] <= it["tokens"]["all"] for it in m["items"])
-    assert [it["records"]["vendor"] == it["records"]["all"] for it in m["items"]] == [False] * 3 + [True] * 2
+    # every company also logged another supplier before the story (`HISTORY`: the sign-in looking back finds), so
+    # all records are always more than the vendor's own, Weller's included
+    assert all(it["records"]["vendor"] < it["records"]["all"] for it in m["items"])
     # (in week 3 the demo's Weller has one supplier, so its records are all of the company's)
     assert m["scale"]["vendors"] == 60 and m["scale"]["records"] > m["items"][0]["records"]["all"]
     md = (tmp_path / "TOKENS.md").read_text(encoding="utf-8")

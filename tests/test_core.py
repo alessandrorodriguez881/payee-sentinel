@@ -650,3 +650,37 @@ def test_the_auditor_runs_meko_self_learning_after_every_confirmed_case_since_10
     assert "Brenner Stahlbau GmbH" in " ".join(lines["network"]["consortium"].learning)
     old = Replayer(RECORDINGS / "real-meko-2026-12-09-ebfa0e50.json")
     assert not old.weekly_learning and not Story(lambda: old, run_id=old.run_id).weekly_learning
+
+
+def test_looking_back_finds_what_the_crew_did_before_and_weller_finds_it_by_fingerprint():
+    """Since 10-dec. Before the story the week-1 crew signed in, from its own laptop, to Bertoli's portal account at
+    Hallberg and, during week 1, to Lerche's at Weller, and left. Once Nordwind is confirmed, Hallberg's auditor looks
+    six weeks back in Meko for the case's account, device and phone and finds Bertoli; when Weller joins the
+    consortium it fingerprints what its own agents logged and finds Lerche, never seeing Hallberg's values. The
+    analyst freezes both; nothing else in the story moves, and in silos nobody looks back. A run recorded before
+    replays without the history or the look-back."""
+    from payee_sentinel.context.replay import RECORDINGS
+    from payee_sentinel.story import VENDORS2_LOOK_BACK
+    s = Story(LocalMeko)
+    assert s.looks_back and s.recording_flags()["looks_back"]
+    for ch in CHAPTERS:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    hallberg, weller, silo = s.lanes["learning2"], s.act["consortium"], s.lanes["siloed"]
+    found = {ch.key: out for ch, out in s.done}
+    assert any("**Found at Bertoli Imballaggi S.r.l.:**" in line and "12 days before the attack" in line
+               for line in found["audit"]["learning2"].lookback)
+    assert not found["audit"]["siloed"].lookback
+    lerche = [line for line in found["mon3"]["consortium"].lookback if "**Found at Lerche Hydraulik GmbH:**" in line]
+    assert lerche and "fp-" in lerche[0] and CREW["V001"]["device"] in lerche[0]   # Weller's own log, matched by fp
+    frozen = lambda lane: [(d["vendor_id"], d["agent"]) for d in lane.log  # noqa: E731
+                           if d["what"] == "bank details frozen after looking back"]
+    assert frozen(hallberg) == [("V004", "auditor")] and frozen(weller) == [("V102", "auditor")] and not frozen(silo)
+    assert hallberg.mem.frozen("V004") and "V004" not in hallberg.confirmed   # frozen by the analyst, not a new case
+    assert s.summary()["learning2"]["lost"] == 0 and s.summary()["siloed"]["lost"] == 85250
+    net = s.network()
+    assert (net["asked"] - net["consortium"]).total_seconds() / 3600 == 20.75             # still 21 hours early
+    assert "V102" in weller.vendors and "V102" in VENDORS2_LOOK_BACK
+    old = Replayer(RECORDINGS / "real-meko-2026-12-09-ebfa0e50.json")
+    assert not old.looks_back and not Story(lambda: old, run_id=old.run_id).looks_back

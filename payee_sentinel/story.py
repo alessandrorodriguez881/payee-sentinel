@@ -83,6 +83,18 @@ VENDORS2 = {"V101": Vendor("V101", "Brenner Stahlbau GmbH", "DE", "brenner-stahl
                            ["dev-v101a"], 14, 26000, 30)}
 CREW["V101"] = dict(device="dev-2b9d57", country="NG", email="brenner.finance@mail.test", phone="+49 152 54599371",
                     iban=CREW["V001"]["iban"])   # new device, address and phone; the Nordwind case's mule account
+# Looking back (since 10-dec). Before the story the week-1 crew tried stolen passwords from its own laptop on other
+# supplier accounts and left: at Hallberg on Bertoli's, and during week 1 at Weller on Lerche's, a supplier only the
+# story's look-back needs. One sign-in from a new device looks routine, so nothing happened then.
+LOOK_BACK = timedelta(days=42)                   # how far back the auditor searches, from the case's first signal
+VENDORS2_LOOK_BACK = {"V102": Vendor("V102", "Lerche Hydraulik GmbH", "DE", "lerche-hydraulik.example",
+                                     "accounts@lerche-hydraulik.example", "+49 231 5520410",
+                                     fictional_iban(random.Random(2028), "DE"), "Lerche Hydraulik GmbH", ["DE"],
+                                     ["dev-v102a"], 14, 18000, 30)}
+HISTORY = {BUYER: [Event("V004-H1", datetime(2026, 11, 3, 10, 14), "portal", "login", "V004",
+                         dict(device=CREW["V001"]["device"], country="XA", success=True))],
+           BUYER2: [Event("V102-H1", datetime(2026, 11, 19, 11, 40), "portal", "login", "V102",
+                          dict(device=CREW["V001"]["device"], country="XA", success=True))]}
 ACT_LANES = {"alone": "Weller on its own (its agents share Meko inside the company)",
              "consortium": "Weller in the consortium (plus what Hallberg confirmed and approved)"}
 
@@ -280,8 +292,8 @@ _DE2 = {"tue2": dict(story="The crew adapts after last week's block: Bergmann's 
                            "clerk's callback is planned for the afternoon.",
                      events=_bank_change("V002", MON2 + timedelta(days=1, hours=9, minutes=5),
                                          timedelta(hours=6, minutes=15), german=True)),
-        "mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.replace(", in German now,",
-                                                                                     ", in German again,")),
+        "mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.replace(
+            ", in German now,", ", in German again,").replace("which has never seen it", "which knows nothing of it yet")),
         "tue3": dict(story="The new address asks in German for payments to go to a new account, the change arrives "
                            "through the portal, and the clerk calls back in the afternoon. The account is the one "
                            "Hallberg confirmed in the Nordwind case, and the email reads like the one it confirmed in "
@@ -332,6 +344,7 @@ class Outcome:
     tone: str = "neutral"
     notes: list[str] = field(default_factory=list)
     learning: list[str] = field(default_factory=list)   # the auditor's run of Meko's self-learning loop
+    lookback: list[str] = field(default_factory=list)   # what looking back with a confirmed case found
     claude: list[str] = field(default_factory=list)     # Claude's plain account of the decision, checked
     pattern: list[str] = field(default_factory=list)    # the attack pattern in plain words, by the model, checked
     warning: list[str] = field(default_factory=list)    # the model's warning to the real supplier, checked
@@ -637,6 +650,12 @@ class Lane:
         tone = "bad" if "bad" in tones else "good" if "good" in tones else "neutral"
         return Outcome(chapter.key, steps, self._headline(chapter), tone)
 
+    def run_history(self, events: list[Event]) -> None:
+        """What the company's systems logged before the story: each channel agent writes what looks risky, as on any
+        day, and nothing else happens."""
+        for e in events:
+            self.agents[e.channel].on_event(e)
+
     def review(self, at_chapter: datetime) -> list[Step]:
         """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier."""
         flagged: dict[str, datetime] = {}
@@ -800,7 +819,8 @@ class Story:
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
-                 german_week2: bool | None = None, weekly_learning: bool | None = None):
+                 german_week2: bool | None = None, weekly_learning: bool | None = None,
+                 looks_back: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -814,7 +834,10 @@ class Story:
         datapack's listing. `german_week2`: week 2's bank-change email is in German, the crew adapting after week 1's
         block (since 10-dec); off in replays of runs recorded before, whose week 2 was in English. `weekly_learning`:
         the auditor runs Meko's self-learning loop after every confirmed case (weeks 1, 2 and 3; since 10-dec), not
-        only after week 1's; off in replays of runs recorded before."""
+        only after week 1's; off in replays of runs recorded before. `looks_back`: once a case is confirmed the auditor
+        looks back six weeks for what the attackers used, and Weller does the same with the consortium's fingerprints
+        when it joins (since 10-dec, with the history before the story it needs); off in replays of runs recorded
+        before."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -831,6 +854,10 @@ class Story:
         self.german_week2 = (getattr(store, "german_week2", False) if replaying else True) if german_week2 is None             else german_week2
         self.weekly_learning = ((getattr(store, "weekly_learning", False) if replaying else True)
                                 if weekly_learning is None else weekly_learning)
+        self.looks_back = (getattr(store, "looks_back", False) if replaying else True) if looks_back is None \
+            else looks_back
+        self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
+        self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
                          else CHAPTERS if self.german_week2 else CHAPTERS_BEFORE_10DEC)
@@ -853,6 +880,9 @@ class Story:
             meko.store.knowledge_upload(meko.mem.patterns_dp, doc.name, doc.read_bytes())
         if self.recall:
             self._judged_before(meko, BUYER)
+        if self.looks_back:
+            for lane in self.lanes.values():
+                lane.run_history(HISTORY[BUYER])
 
     @staticmethod
     def _judged_before(lane: Lane, company: str) -> None:
@@ -865,7 +895,7 @@ class Story:
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
-                    weekly_learning=self.weekly_learning)
+                    weekly_learning=self.weekly_learning, looks_back=self.looks_back)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -881,6 +911,8 @@ class Story:
         for mode, lane in (self.act if ch.act else self.lanes).items():
             if ch.kind == "events":
                 out[mode] = lane.run_events(ch)
+                if ch.key == "mon3" and mode == "consortium":
+                    out[mode].lookback = self.weller_look_back
             elif ch.kind == "payments":
                 out[mode] = lane.run_payments(ch)
             elif ch.kind == "network":
@@ -896,10 +928,12 @@ class Story:
                 out[mode] = Outcome(ch.key, [], "", learning=learning)
             else:
                 notes = self.explain(mode, "V001", ch.when) if ch.kind == "audit" else []
-                learning = []
+                learning, lookback = [], []
                 if notes and mode == "learning2":
                     notes.append(self._save_report(lane, "V001", notes))
                     learning = self.self_learning(lane, "V001")
+                    if self.looks_back:
+                        lookback = self.look_back(lane, "V001", ch.when + timedelta(minutes=30))
                 elif ch.kind == "summary" and mode == "learning2" and self.weekly_learning:
                     learning = self.self_learning(lane, "V002")     # week 2's confirmed case, Bergmann
                 claude = self._claude_explains(lane, "V001") if notes and lane.reader is not None else []
@@ -907,7 +941,7 @@ class Story:
                 warning, warn_to = (self._model_warns_supplier(lane, "V001") if notes and lane.reader is not None
                                     else ([], ""))
                 out[mode] = Outcome(ch.key, [], "", notes=notes, learning=learning, claude=claude, pattern=pattern,
-                                    warning=warning, warn_to=warn_to)
+                                    warning=warning, warn_to=warn_to, lookback=lookback)
         self.done.append((ch, out))
 
     @staticmethod
@@ -1039,17 +1073,22 @@ class Story:
         else:
             host = hallberg.store if isinstance(hallberg.store, LocalMeko) else LocalMeko()   # Hallberg's account
             member = LocalMeko()
-        joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=VENDORS2, recall=self.recall)
+        joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=self.vendors2, recall=self.recall)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
         joined.consortium_dp = self._publish(hallberg, BUYER, host)
         if hasattr(host, "invite"):         # the simulator; on Meko, a person invited Weller's account in the portal
             host.invite(joined.consortium_dp, member)
+        if self.looks_back:
+            joined.run_history(HISTORY[BUYER2])
         self._subscribe(joined)
-        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2, recall=self.recall)
+        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
         if self.recall:
             self._judged_before(alone, BUYER2)
+        if self.looks_back:
+            alone.run_history(HISTORY[BUYER2])
+            self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
         self.act = {"alone": alone, "consortium": joined}
 
     def _start_act_one_account(self) -> None:
@@ -1057,16 +1096,21 @@ class Story:
         consortium team runs in Hallberg's datapacks, where each run reads only its own memories (by run id), plus
         `weller-patterns` for its patterns and case files and the `consortium` datapack. It first receives what
         Hallberg shares, then reads the shared list back from the `consortium` datapack."""
-        joined = Lane("learning2", self.make_store(), f"{self.run_id}-weller-consortium", vendors=VENDORS2,
+        joined = Lane("learning2", self.make_store(), f"{self.run_id}-weller-consortium", vendors=self.vendors2,
                       patterns="weller-patterns", recall=self.recall)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
+        if self.looks_back:
+            joined.run_history(HISTORY[BUYER2])
         self.share(self.lanes["learning2"], BUYER, joined)
         joined.consortium = self._consortium_list(joined)
-        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=VENDORS2, recall=self.recall)
+        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
         if self.recall:
             self._judged_before(alone, BUYER2)
+        if self.looks_back:
+            alone.run_history(HISTORY[BUYER2])
+            self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
         self.act = {"alone": alone, "consortium": joined}
 
     @staticmethod
@@ -1458,6 +1502,89 @@ class Story:
         lane.learning[vendor_id] = dict(quality=q, before=before, after=after, outcome=v.get("outcome"),
                                         query=asked["query"], asked=asked["at"])
         return lines
+
+    def look_back(self, lane: Lane, vendor_id: str, at: datetime) -> list[str]:
+        """Looking back once a case is confirmed: the auditor searches Meko's memory of the six weeks before the attack
+        for each account, phone and device the attackers used. What it finds at another supplier goes to the analyst,
+        who calls that supplier on the number on file: a sign-in that looked routine then is a stolen password now. In
+        silos nobody can, because the portal's log and the confirmed case sit in different systems."""
+        mem, store = lane.mem, lane.store
+        conv = mem.conversation("auditor")
+        values = self.infrastructure(lane, vendor_id)["values"]
+        start = min((s.at for s in mem.written if s.vendor_id == vendor_id), default=at)
+        case = lane.vendors[vendor_id].name
+        lines = [f"The auditor agent searches Meko's memory of the six weeks before the attack for what the attackers "
+                 f"used in the {case} case: " + ", ".join(f"the {what} {_iban(value) if what == 'bank account' else value}"
+                                                       for what, value in values)]
+        found: dict[str, list[tuple[str, str, Signal]]] = {}
+        for what, value in values:
+            for h in store.memory_search(mem.signals_dp, conv, "auditor", f"{value}{mem._run_words()}", limit=20):
+                s = Signal.from_hit(h)
+                if (s is not None and mem._ours(h) and s.vendor_id != vendor_id and s.vendor_id in lane.vendors
+                        and start - LOOK_BACK <= s.at < start and value in h.text):
+                    found.setdefault(s.vendor_id, []).append((what, value, s))
+        if not found:
+            return lines + ["Nothing at another supplier in those six weeks."]
+        for vid, items in found.items():
+            what, value, s = items[0]
+            v = lane.vendors[vid]
+            lines.append(f"**Found at {v.name}:** {s.detail.rstrip('.')}, on {s.at:%a %d %b %H:%M}, "
+                         f"{(start - s.at).days} days before the attack. "
+                         + ("One sign-in from a new device looked routine then; next to the confirmed case it means "
+                            "the attackers hold that supplier's password too" if s.type.startswith("portal.") else
+                            "It looked harmless then; next to the confirmed case it is the same attackers"))
+            trace = self._freeze_found(lane, vid, at, [x[2] for x in items], case)
+            lines.append(f"The analyst calls {v.name} on the number on file: nobody there did it. Its portal password "
+                         f"is reset and **its bank details are frozen** until it confirms any change by phone "
+                         f"(decision trace {trace[:8]})")
+        return lines
+
+    def look_back_consortium(self, lane: Lane, at: datetime) -> list[str]:
+        """A member joins the consortium and looks back with what the others confirmed: its auditor fingerprints every
+        account, phone and device its own agents logged in Meko in the six weeks before, and compares them with the
+        consortium's fingerprints. Neither company sees the other's values."""
+        mem, store = lane.mem, lane.store
+        conv = mem.conversation("auditor")
+        lines = [f"{BUYER2} joins the consortium with the fingerprints of what its members confirmed, never the values. "
+                 f"Its auditor agent fingerprints every account, phone and device its own agents logged in Meko in the "
+                 f"six weeks before, and compares"]
+        found: dict[str, list[tuple[str, str, str, Signal]]] = {}
+        for h in store.memory_search(mem.signals_dp, conv, "auditor",
+                                     f"portal login new device bank account phone{mem._run_words()}", limit=50):
+            s = Signal.from_hit(h)
+            if s is None or not mem._ours(h) or not (at - LOOK_BACK <= s.at < at) or s.vendor_id not in lane.vendors:
+                continue
+            for what, value in found_in(h.text):
+                if (fp := fingerprint(what, value)) in lane.consortium:
+                    found.setdefault(s.vendor_id, []).append((what, value, fp, s))
+        if not found:
+            return lines + ["Nothing in its own logs matches."]
+        for vid, items in found.items():
+            what, value, fp, s = items[0]
+            c, v = lane.consortium[fp], lane.vendors[vid]
+            lines.append(f"**Found at {v.name}:** {s.detail.rstrip('.')}, on {s.at:%a %d %b %H:%M}. The {what}'s "
+                         f"fingerprint, {fp}, is one {c['company']} confirmed in the {c['case']} case on "
+                         f"{c['confirmed']:%d %b}: the same crew, {(at - s.at).days} days before this week's attack")
+            trace = self._freeze_found(lane, vid, at, [x[3] for x in items], c["case"])
+            lines.append(f"{BUYER2}'s analyst calls {v.name} on the number on file: nobody there did it. Its portal "
+                         f"password is reset and **its bank details are frozen** until it confirms any change by phone "
+                         f"(decision trace {trace[:8]})")
+        return lines
+
+    @staticmethod
+    def _freeze_found(lane: Lane, vendor_id: str, at: datetime, sigs: list[Signal], case: str) -> str:
+        """What looking back found, after the analyst's call: the supplier's bank details frozen until it confirms a
+        change by phone. The decision goes to Meko with the signals the search found; a freeze by the analyst is not
+        reviewed again as a new case."""
+        lane.mem.reads.append(("auditor", vendor_id, sigs))
+        since = len(lane.mem.reads) - 1
+        lane.mem.freezes.append(Action(at, "analyst", "freeze_vendor", vendor_id, 0, ["looking back"], case))
+        trace = lane._decision("auditor", vendor_id, at, "bank details frozen after looking back", 0,
+                               sorted({s.type for s in sigs}), f"freeze a supplier whose account the attackers of "
+                               f"the {case} case used, until it confirms any change by phone", "freeze", since)
+        if lane.ledger:
+            lane.ledger.frozen(vendor_id, at, trace)
+        return trace
 
     @staticmethod
     def _case_file(lane: Lane, vendor_id: str, shared: bool = False) -> str:

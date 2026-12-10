@@ -258,6 +258,13 @@ with story_tab:
                        "no false alarm, against 21 with 8 false alarms for keyword search (rounds 6 and 7, «Measured "
                        "results»).")
         if ch.kind in ("events", "payments"):
+            if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
+                with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller
+                    st.markdown(f"**{BUYER2} looks back with what the consortium shares**")
+                    for line in outcomes["consortium"].lookback:
+                        st.markdown(f"- {line}")
+                    st.caption("The consortium's fingerprints point Weller to what its own logs already hold. On its "
+                               "own, Weller has nothing to compare them with.")
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
                     st.markdown(f"**{LANE_LABEL[mode]}**")
@@ -300,6 +307,14 @@ with story_tab:
                         st.caption("Meko grades every open question an agent asks it and lists the weak ones. The "
                                    "fix is new context; the replay checks it. Next week's request will be asked the "
                                    "same way.")
+                if outcomes["learning2"].lookback:
+                    with st.container(border=True):
+                        st.markdown("**Looking back with what was just confirmed**")
+                        for line in outcomes["learning2"].lookback:
+                            st.markdown(f"- {line}")
+                        st.caption("Searching forward catches the attackers' next try; looking back finds what they "
+                                   "already did. In silos nobody can: the portal's log and the confirmed case sit in "
+                                   "different systems.")
                 if outcomes["learning2"].claude:
                     with st.container(border=True):
                         st.markdown(f"**{story.reader.label} explains it in plain words**")

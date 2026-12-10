@@ -30,6 +30,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
             assert any("Bank change blocked" in m.value for m in at.markdown)
     assert any("bank change blocked." in m.value for m in at.markdown)   # the auditor's explanation
     assert any("**mid → high**" in m.value for m in at.markdown)       # Meko's self-learning loop fixed a search
+    assert any("**Found at Bertoli Imballaggi S.r.l.:**" in m.value for m in at.markdown)   # looking back, week 1
     assert at.selectbox[0].label == "Open a decision's trace"
     _button(at, "Promote to collective memory").click()  # a person approves the pattern
     at.run()
@@ -45,6 +46,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     _button(at, "Next:").click()                         # week 3, Monday: another company in the consortium
     at.run()
     assert any("bank details frozen by an approved pattern (Mon 13:20)" in s.value for s in at.success)
+    assert any("**Found at Lerche Hydraulik GmbH:**" in m.value for m in at.markdown)  # Weller looks back by fingerprint
     for _ in range(2):                                   # Tuesday, then what the consortium shares
         _button(at, "Next:").click()
         at.run()
