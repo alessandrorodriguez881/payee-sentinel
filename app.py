@@ -251,7 +251,7 @@ with story_tab:
                        ":material/hub: Week 3 runs on the offline simulator of Meko in this mode, on two simulated "
                        "accounts: Hallberg's, which hosts the consortium's datapack, and Weller's, invited to it."
                        + shared)
-        if ch.key == "tue3":                        # the jury's question: why memory, and not a table that learns?
+        if ch.key == ("tue2" if story.german_week2 else "tue3"):   # why memory, and not a table that learns?
             st.caption(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
                        "matches only exact accounts, phones and names, so it misses every rewritten email. On real "
                        "Meko, scams rewritten in German or Spanish were recognised by meaning 31 times out of 32, with "

@@ -272,6 +272,24 @@ def _unnamed(ch: Chapter) -> Chapter:
 CHAPTERS_BEFORE_8DEC = CHAPTERS
 CHAPTERS = [_unnamed(ch) for ch in CHAPTERS_BEFORE_8DEC]
 
+# Since 10-dec the crew adapts after week 1: blocked in English, it writes week 2's request in German, the trick rounds
+# 6-7 measured (a known scam rewritten by a new crew in another language). A recording made before replays week 2 in
+# English.
+_DE2 = {"tue2": dict(story="The crew adapts after last week's block: Bergmann's new contact address asks in German now "
+                           "for payments to go to a new account, and the change arrives through the portal. The "
+                           "clerk's callback is planned for the afternoon.",
+                     events=_bank_change("V002", MON2 + timedelta(days=1, hours=9, minutes=5),
+                                         timedelta(hours=6, minutes=15), german=True)),
+        "mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.replace(", in German now,",
+                                                                                     ", in German again,")),
+        "tue3": dict(story="The new address asks in German for payments to go to a new account, the change arrives "
+                           "through the portal, and the clerk calls back in the afternoon. The account is the one "
+                           "Hallberg confirmed in the Nordwind case, and the email reads like the one it confirmed in "
+                           "the Bergmann case.")}
+assert ", in German again," in _DE2["mon3"]["story"]
+CHAPTERS_BEFORE_10DEC = CHAPTERS
+CHAPTERS = [_unnamed(replace(ch, **_DE2[ch.key])) if ch.key in _DE2 else ch for ch in CHAPTERS_BEFORE_10DEC]
+
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
 
@@ -781,7 +799,8 @@ class Story:
 
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
-                 unnamed_countries: bool | None = None, promoted_sharing: bool | None = None):
+                 unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
+                 german_week2: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -792,7 +811,8 @@ class Story:
         before 8-dec, when they were Nigeria and Russia. `promoted_sharing`: on two accounts, the consortium's host
         promotes every record a member writes into the shared datapack and the readers list the promoted memories
         (`_promote_shared`), as Meko's roles ask since 9-dec; off in replays of runs recorded before, which read the
-        datapack's listing."""
+        datapack's listing. `german_week2`: week 2's bank-change email is in German, the crew adapting after week 1's
+        block (since 10-dec); off in replays of runs recorded before, whose week 2 was in English."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -806,8 +826,10 @@ class Story:
                                   else unnamed_countries)
         self.promoted_sharing = ((store.promoted_sharing if replaying else True) if promoted_sharing is None
                                  else promoted_sharing)
+        self.german_week2 = (getattr(store, "german_week2", False) if replaying else True) if german_week2 is None             else german_week2
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
-                         else CHAPTERS if self.unnamed_countries else CHAPTERS_BEFORE_8DEC)
+                         else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
+                         else CHAPTERS if self.german_week2 else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall)}
         self.done: list[tuple[Chapter, dict[str, Outcome]]] = []
@@ -838,7 +860,7 @@ class Story:
         """What a recording of this run must say, so that its replay makes the same calls."""
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
-                    promoted_sharing=self.promoted_sharing)
+                    promoted_sharing=self.promoted_sharing, german_week2=self.german_week2)
 
     @property
     def next_chapter(self) -> Chapter | None:

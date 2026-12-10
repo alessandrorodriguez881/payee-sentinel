@@ -201,9 +201,10 @@ class Memory:
 
     def like_confirmed(self, agent: str, text: str) -> Hit | None:
         """The judged email nearest to `text` by meaning; returned only when it was a confirmed scam (the nearest
-        confirmed case decides, as in rounds 6-7)."""
+        confirmed case decides, as in rounds 6-7). A case with nothing in common (score 0: the offline simulator
+        matches by shared words, so an email in another language shares none) is not a nearest case."""
         hits = self.store.context_search(self.audit_dp, self.conversation(agent), agent, text, limit=10)["memory"]
-        cases = [h for h in hits if h.metadata.get("kind") == "case_email" and self._ours(h)]
+        cases = [h for h in hits if h.metadata.get("kind") == "case_email" and self._ours(h) and h.score > 0]
         return cases[0] if cases and cases[0].metadata.get("label") == "scam" else None
 
     def query(self, vendor_id: str) -> str:

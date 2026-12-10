@@ -129,6 +129,7 @@ class Replayer:
         self.signed = bool(data.get("signed"))               # week 3's shared records signed (from 5-dec)
         self.unnamed_countries = bool(data.get("unnamed_countries"))   # attackers' countries not named (from 8-dec)
         self.promoted_sharing = bool(data.get("promoted_sharing"))     # week 3's records travel by promotion (9-dec)
+        self.german_week2 = bool(data.get("german_week2"))             # week 2's email in German (from 10-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []

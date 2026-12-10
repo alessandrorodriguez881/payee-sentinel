@@ -73,6 +73,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     assert at.radio[0].value == "Replay of a recorded run"
+    from payee_sentinel.context.replay import latest_recording
+    german_week2 = bool(json.loads(latest_recording().read_text(encoding="utf-8")).get("german_week2"))
     assert any("Replay of a real Meko run recorded 2026-12-09" in c.value for c in at.caption)
     assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
@@ -114,7 +116,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert not at.exception
         if at.subheader[0].value == "Two weeks later":
             assert sorted(m.value for m in at.metric if m.label == "Sent to the attackers") == ["€0", "€85,250"]
-        if at.subheader[0].value == "Week 3, Tuesday · the same mule account":     # why memory and not a table
+        if at.subheader[0].value == {True: "Week 2, Tuesday · the same request",       # why memory and not a table
+                                     False: "Week 3, Tuesday · the same mule account"}[german_week2]:
             n = lambda lane, kind: s7[f"{lane}/de/{kind}"]["flagged"] + s7[f"{lane}/es/{kind}"]["flagged"]  # noqa: E731
             assert n("meko", "legitimate") == 0 and any(
                 f"recognised by meaning {n('meko', 'scam')} times out of 32, with no false alarm, against "
@@ -133,7 +136,6 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("In this replay the record is checked here" in s.value for s in at.success)
     assert any("dropped: a revocation in Hallberg Components GmbH's name" in c.value for c in at.caption)
     # «What Meko recorded»: Meko's own count of tokens, as its context searches returned it, and the model's tokens
-    from payee_sentinel.context.replay import latest_recording
     rec = json.loads(latest_recording().read_text(encoding="utf-8"))
     counts = [e["last_search"]["token_savings"] for e in rec["entries"]
               if (e.get("last_search") or {}).get("token_savings")]

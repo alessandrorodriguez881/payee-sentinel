@@ -601,3 +601,30 @@ def test_the_inbox_recalls_a_confirmed_scam_only_when_recall_is_on():
     mem = Memory(LocalMeko(), "learning2", VENDORS, recall=True)     # the nearest case was legitimate: no signal
     mem.remember_case("V001", at - timedelta(days=7), "legitimate", scam)
     assert "memory.like_confirmed_scam" not in {s.type for s in InboxAgent(mem).on_event(email("V002"))}
+
+
+def test_week_two_is_in_german_since_10_dec_and_older_recordings_replay_it_in_english():
+    """The crew adapts after week 1's block and writes week 2's request in German (since 10-dec), the trick rounds 6-7
+    measured. The Meko team still freezes Bergmann the moment the email arrives, by the pattern a person approved after
+    week 1, and nothing reaches the attackers. A run recorded before replays week 2 in English, call for call."""
+    from payee_sentinel.context.replay import RECORDINGS
+    from payee_sentinel.story import CHAPTERS_BEFORE_10DEC
+    s = Story(LocalMeko)
+    assert s.german_week2 and s.recording_flags()["german_week2"] and s.chapters is CHAPTERS
+    tue2 = next(ch for ch in s.chapters if ch.key == "tue2")
+    email, request = (next(e for e in tue2.events if e.kind == k) for k in ("email", "bank_change_request"))
+    assert email.data["subject"] == "Neue Bankverbindung" and request.data["country"] == "XB"   # no country named
+    assert "in German now" in tue2.story and "in German again" in next(c for c in CHAPTERS if c.key == "mon3").story
+    for ch in CHAPTERS:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    frozen = [d for d in s.lanes["learning2"].log if d["vendor_id"] == "V002" and d["outcome"] == "freeze"]
+    assert frozen and frozen[0]["at"] == email.ts
+    assert s.summary()["learning2"]["lost"] == 0 and s.summary()["siloed"]["lost"] == 85250
+    old = Replayer(RECORDINGS / "real-meko-2026-12-09-ebfa0e50.json")
+    assert not old.german_week2
+    replay = Story(lambda: old, run_id=old.run_id)
+    assert replay.chapters is CHAPTERS_BEFORE_10DEC and not replay.recording_flags()["german_week2"]
+    assert next(e for ch in replay.chapters if ch.key == "tue2" for e in ch.events
+                if e.kind == "email").data["subject"] == "Updated bank details"
