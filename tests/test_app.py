@@ -114,6 +114,11 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert not at.exception
         if at.subheader[0].value == "Two weeks later":
             assert sorted(m.value for m in at.metric if m.label == "Sent to the attackers") == ["€0", "€85,250"]
+        if at.subheader[0].value == "Week 3, Tuesday · the same mule account":     # why memory and not a table
+            n = lambda lane, kind: s7[f"{lane}/de/{kind}"]["flagged"] + s7[f"{lane}/es/{kind}"]["flagged"]  # noqa: E731
+            assert n("meko", "legitimate") == 0 and any(
+                f"recognised by meaning {n('meko', 'scam')} times out of 32, with no false alarm, against "
+                f"{n('keywords', 'scam')} with {n('keywords', 'legitimate')} false alarms" in c.value for c in at.caption)
     assert at.subheader[0].value == "What the consortium shares"
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     table = next(d.value for d in at.dataframe if "fingerprint" in d.value.columns)   # fingerprints, not values

@@ -251,6 +251,12 @@ with story_tab:
                        ":material/hub: Week 3 runs on the offline simulator of Meko in this mode, on two simulated "
                        "accounts: Hallberg's, which hosts the consortium's datapack, and Weller's, invited to it."
                        + shared)
+        if ch.key == "tue3":                        # the jury's question: why memory, and not a table that learns?
+            st.caption(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
+                       "matches only exact accounts, phones and names, so it misses every rewritten email. On real "
+                       "Meko, scams rewritten in German or Spanish were recognised by meaning 31 times out of 32, with "
+                       "no false alarm, against 21 with 8 false alarms for keyword search (rounds 6 and 7, «Measured "
+                       "results»).")
         if ch.kind in ("events", "payments"):
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
