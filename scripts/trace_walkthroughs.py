@@ -19,14 +19,17 @@ sys.path.insert(0, str(ROOT))
 from payee_sentinel.context import load_env  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, CHAPTERS, LANES, VENDORS, VENDORS2,  # noqa: E402
-                                   Story, _n)
+                                   VENDORS2_LOOK_BACK, Story, _n)
 
-ALL_VENDORS, ALL_LANES = {**VENDORS, **VENDORS2}, {**LANES, **ACT_LANES}
+ALL_VENDORS, ALL_LANES = {**VENDORS, **VENDORS2, **VENDORS2_LOOK_BACK}, {**LANES, **ACT_LANES}
 
 PICKS = [  # (lane, vendor, outcome, why this one)
     ("siloed", "V001", "allow", "The siloed vendor-master agent lets the attacker's bank change through."),
     ("siloed", "V001", "allow", "The siloed payments agent pays the attacker."),
     ("learning2", "V001", "block", "With Meko, the same agent, with the same rule, blocks the change."),
+    ("learning2", "V004", "freeze", "Looking back: once the Nordwind case is confirmed, the auditor searches Meko's "
+                                    "memory of the six weeks before the attack for what the attackers used, and finds "
+                                    "their laptop in another supplier's portal account."),
     ("learning2", "V002", "freeze", "Week 2: an approved pattern freezes Bergmann as soon as the bank-change email "
                                     "arrives, two minutes before the change request reaches the vendor master."),
     ("learning2", "V002", "block", "Week 2: the bank change is blocked, and Meko points to a similar earlier case."),
@@ -54,9 +57,11 @@ def walkthrough(n: int, lane_key: str, d: dict, why: str) -> list[str]:
             out.append(f"| {s.at:%a %d %b %H:%M} | {AGENT_NAMES[s.agent]} | `{s.type}` | +{s.weight} | "
                        f"{s.detail.replace('|', '/')} | `{s.memory_id[:8]}` |")
     others = sorted({AGENT_NAMES[s.agent] for s in d["signals"]} - {AGENT_NAMES[d["agent"]]})
+    own = any(s.agent == d["agent"] for s in d["signals"])
     out += ["", f"**Read in two minutes:** {AGENT_NAMES[d['agent']]} decided on {v.name} with "
-                f"{_n(len(d['signals']), 'signal')}" + (f", written by {', '.join(others)} and itself." if others
-                                                  else ", all its own: no other agent's signals reached it.")]
+                f"{_n(len(d['signals']), 'signal')}" + ((f", written by {', '.join(others)}"
+                                                    + (" and itself." if own else ".")) if others
+                                                   else ", all its own: no other agent's signals reached it.")]
     return out + [""]
 
 
@@ -115,16 +120,18 @@ def main() -> None:
                   f"{score['a']}). A week later the same question about Bergmann's request, with another "
                   f"account and device, " + (f"pointed to {later['related']} as a similar case: {later['link']}."
                                              if later.get("related") else "found no related case."), ""]
-    lines += week_three(story, n + (2 if first.get("after") else 1))
+    week3 = week_three(story, n + (2 if first.get("after") else 1), n)
+    lines += week3
     (ROOT / "docs" / "TRACES.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"docs/TRACES.md: {n} walkthroughs" + (" + the self-learning loop" if first.get("after") else "")
-          + " + week 3")
+          + f" + week 3 ({sum(1 for x in week3 if x.startswith('## '))} sections)")
 
 
-def week_three(story: Story, n: int) -> list[str]:
-    """Week 3: Weller's freeze, then the chain of traces back to the Hallberg decision it rests on."""
+def week_three(story: Story, n: int, hallberg_walkthroughs: int) -> list[str]:
+    """Week 3: Weller's freeze, then the chain of traces back to the Hallberg decision it rests on; and, in runs that
+    look back (since 11 Dec), what Weller found in its own past with the consortium's fingerprints."""
     joined, hallberg = story.act.get("consortium"), story.lanes["learning2"]
-    d = next((d for d in joined.log if d["outcome"] == "freeze"), None) if joined else None
+    d = next((d for d in joined.log if d["outcome"] == "freeze" and d["vendor_id"] == "V101"), None) if joined else None
     stop = next((x for x in hallberg.log if x["vendor_id"] == "V001" and x["outcome"] != "allow"), None)
     if d is None or stop is None or not joined.shared_patterns:
         return []
@@ -148,7 +155,14 @@ def week_three(story: Story, n: int) -> list[str]:
             ("Week 3 ran on the same Meko as weeks 1-2 here." if story.week3_on_meko else
              "Week 3 ran on the offline simulator here: the recording holds weeks 1-2 only (a run recorded with week 3 "
              "replays it on the same Meko).") + " Hallberg's side of the chain comes from the same run as "
-            "walkthroughs 1-5.", ""]
+            f"walkthroughs 1-{hallberg_walkthroughs}.", ""]
+    back = next((x for x in joined.log if x["agent"] == "auditor" and x["outcome"] == "freeze"), None)
+    if back:
+        out += walkthrough(n + 1, "consortium", back, "Looking back across companies: when Weller joins the consortium, "
+                                                      "its auditor fingerprints what its own agents logged in the six "
+                                                      "weeks before and finds one of the consortium's fingerprints, the "
+                                                      "attackers' laptop, in one of its suppliers' accounts. Neither "
+                                                      "company sees the other's values.")
     return out
 
 

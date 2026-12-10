@@ -416,7 +416,8 @@ class Lane:
 
     # ---------- helpers ----------
     def _decision(self, agent: str, vendor_id: str, at: datetime, what: str, risk: int, reasons: list[str],
-                  rule: str, outcome: str, since: int) -> str:
+                  rule: str, outcome: str, since: int, query: str | None = None,
+                  plan: list[str] | None = None) -> str:
         """Write every decision to Meko (allow, step-up, hold, block, reject or freeze) as a conversation turn with its
         reasoning, its plan and the search behind it: the query and the ids of the memories it found (Meko shows the
         turn as a decision trace). The same decision goes into `sentinel-audit` for the auditor agent to find.
@@ -436,7 +437,7 @@ class Lane:
                 basis += (f", plus {risk - found} for matching an approved attack pattern" if extra == ["pattern.match"]
                           else f", plus {risk - found} from {', '.join(extra)}")
         reasoning = f"{basis}; {rule}."
-        trace = dict(outcome=outcome, risk=risk, rule=rule, query=self.mem.query(vendor_id),
+        trace = dict(outcome=outcome, risk=risk, rule=rule, query=query or self.mem.query(vendor_id),
                      datapack="sentinel-signals", memory_ids=[s.memory_id for s in seen if s.memory_id],
                      signal_types=sorted({s.type for s in seen}))
         if agent == "vendor_master" and self.asked.get(vendor_id, {}).get("related"):
@@ -444,8 +445,8 @@ class Lane:
         conv = self.mem.conversation(agent)
         trace_id = self.store.add_message(self.mem.signals_dp, conv, agent, f"{self.vendors[vendor_id].name}: {what}",
                                           what,
-                                          reasoning=reasoning, plan=[f"search Meko for {vendor_id}'s signals",
-                                                                     "add up the weights", rule], metadata=trace)
+                                          reasoning=reasoning, plan=plan or [f"search Meko for {vendor_id}'s signals",
+                                                                             "add up the weights", rule], metadata=trace)
         self.mem.record_decision(agent, vendor_id, at, what, risk, rule, reasoning, outcome, trace["memory_ids"])
         self.log.append(dict(trace, agent=agent, vendor_id=vendor_id, at=at, what=what, reasoning=reasoning,
                              signals=seen, trace_id=trace_id))
@@ -1538,7 +1539,11 @@ class Story:
                          + ("One sign-in from a new device looked routine then; next to the confirmed case it means "
                             "the attackers hold that supplier's password too" if s.type.startswith("portal.") else
                             "It looked harmless then; next to the confirmed case it is the same attackers"))
-            trace = self._freeze_found(lane, vid, at, [x[2] for x in items], case)
+            searched = " · ".join(dict.fromkeys(f"{x[1]}{mem._run_words()}" for x in items))
+            trace = self._freeze_found(lane, vid, at, [x[2] for x in items], case, searched, [
+                f"search Meko's memory of the six weeks before the {case} attack for each account, phone and device "
+                f"the attackers used", "keep what another supplier's systems logged", "the analyst calls that supplier "
+                f"on the number on file"])
             lines.append(f"The analyst calls {v.name} on the number on file: nobody there did it. Its portal password "
                          f"is reset and **its bank details are frozen** until it confirms any change by phone "
                          f"(decision trace {trace[:8]})")
@@ -1554,8 +1559,8 @@ class Story:
                  f"Its auditor agent fingerprints every account, phone and device its own agents logged in Meko in the "
                  f"six weeks before, and compares"]
         found: dict[str, list[tuple[str, str, str, Signal]]] = {}
-        for h in store.memory_search(mem.signals_dp, conv, "auditor",
-                                     f"portal login new device bank account phone{mem._run_words()}", limit=50):
+        query = f"portal login new device bank account phone{mem._run_words()}"
+        for h in store.memory_search(mem.signals_dp, conv, "auditor", query, limit=50):
             s = Signal.from_hit(h)
             if s is None or not mem._ours(h) or not (at - LOOK_BACK <= s.at < at) or s.vendor_id not in lane.vendors:
                 continue
@@ -1570,14 +1575,18 @@ class Story:
             lines.append(f"**Found at {v.name}:** {s.detail.rstrip('.')}, on {s.at:%a %d %b %H:%M}. The {what}'s "
                          f"fingerprint, {fp}, is one {c['company']} confirmed in the {c['case']} case on "
                          f"{c['confirmed']:%d %b}: the same crew, {(at - s.at).days} days before this week's attack")
-            trace = self._freeze_found(lane, vid, at, [x[3] for x in items], c["case"])
+            trace = self._freeze_found(lane, vid, at, [x[3] for x in items], c["case"], query, [
+                "search Meko for the six weeks of logins, accounts and phones its own agents logged", "fingerprint "
+                "every account, phone and device in them", "compare with the consortium's fingerprints", "the analyst "
+                "calls that supplier on the number on file"])
             lines.append(f"{BUYER2}'s analyst calls {v.name} on the number on file: nobody there did it. Its portal "
                          f"password is reset and **its bank details are frozen** until it confirms any change by phone "
                          f"(decision trace {trace[:8]})")
         return lines
 
     @staticmethod
-    def _freeze_found(lane: Lane, vendor_id: str, at: datetime, sigs: list[Signal], case: str) -> str:
+    def _freeze_found(lane: Lane, vendor_id: str, at: datetime, sigs: list[Signal], case: str, query: str,
+                      plan: list[str]) -> str:
         """What looking back found, after the analyst's call: the supplier's bank details frozen until it confirms a
         change by phone. The decision goes to Meko with the signals the search found; a freeze by the analyst is not
         reviewed again as a new case."""
@@ -1586,7 +1595,9 @@ class Story:
         lane.mem.freezes.append(Action(at, "analyst", "freeze_vendor", vendor_id, 0, ["looking back"], case))
         trace = lane._decision("auditor", vendor_id, at, "bank details frozen after looking back", 0,
                                sorted({s.type for s in sigs}), f"freeze a supplier whose account the attackers of "
-                               f"the {case} case used, until it confirms any change by phone", "freeze", since)
+                               f"the {case} case used, until it confirms any change by phone", "freeze", since,
+                               query=query, plan=plan + [f"freeze a supplier whose account the attackers of the {case} "
+                                                         f"case used, until it confirms any change by phone"])
         if lane.ledger:
             lane.ledger.frozen(vendor_id, at, trace)
         return trace

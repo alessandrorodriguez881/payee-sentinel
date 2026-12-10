@@ -113,8 +113,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert not at.exception
     assert any("**low → high**" in m.value for m in at.markdown)       # what real Meko's self-learning loop did
     assert any("drafts a warning to the real supplier" in m.value for m in at.markdown)   # the model's, recorded
-    pattern = [m.value for m in at.markdown if "8464adeb" in m.value]                    # a memory the model cites,
-    assert pattern and not any(re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", v) for v in pattern)  # by its first 8 characters
+    assert any("writes the attack pattern for the other agents" in m.value for m in at.markdown)
+    # no memory id in full on screen: since 11 Dec the model keeps ids out of its sentences, and an id in an older
+    # recording's text shows by its first 8 characters
+    assert not any(re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", m.value) for m in at.markdown)
     assert _button(at, "Next:").disabled                 # in the recorded run a person promoted the pattern here
     _button(at, "Promote to collective memory").click()
     at.run()
