@@ -47,7 +47,7 @@ Three engines answer the agents, and the sidebar switches between them:
   into `recordings/` (do it once, on empty datapacks).
 
 ## A language model (optional)
-With a free Groq key (`GROQ_API_KEY`, model `openai/gpt-oss-20b`) or an Anthropic key (`ANTHROPIC_API_KEY`, Claude
+With a free Groq key (`GROQ_API_KEY`, model `openai/gpt-oss-120b`) or an Anthropic key (`ANTHROPIC_API_KEY`, Claude
 Opus 5.5), the model reads each email for the Meko lane's inbox agent, quoting the words behind every red flag, and
 explains the auditor's decision in plain words. Quotes not found in the email, flags whose reason adds an account,
 amount or date the email does not give, and sentences citing a memory or a number the trace does not hold, are dropped

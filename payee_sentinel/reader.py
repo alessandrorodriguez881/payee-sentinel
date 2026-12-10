@@ -35,7 +35,7 @@ MODEL = os.environ.get("PAYEE_SENTINEL_MODEL", "claude-opus-5-5")   # $4 in / $2
 FALLBACK_BETA = "server-side-fallback-2026-07-01"                   # on a refusal, the API retries on another model
 MAX_TOKENS = 4000                 # per answer, thinking included
 GROQ_URL = "https://api.groq.com/openai/v1/chat/completions"        # OpenAI-compatible; plain HTTP, no new package
-GROQ_MODEL = os.environ.get("PAYEE_SENTINEL_GROQ_MODEL", "openai/gpt-oss-20b")   # free tier; strict JSON schemas
+GROQ_MODEL = os.environ.get("PAYEE_SENTINEL_GROQ_MODEL", "openai/gpt-oss-120b")  # free tier; strict JSON schemas
 GROQ_RETRIES = 3                  # the free tier allows a few requests a minute: wait and try again on a 429
 KINDS = ("pressure", "payment_change", "contact_change", "impersonation", "inconsistency", "other")
 MIN_QUOTE = 12                    # characters: a shorter quote matches too easily to prove anything
@@ -93,6 +93,12 @@ supplier's account (only the facts given), what the team did about it, and ask t
 its mailbox and its portal account. Write no email address, phone number or bank account: the team sends this to the \
 supplier's contact on file from before the change, and that is set outside your text. With each sentence, list the \
 memory ids of the signals it relies on. Add no number, name or fact that is not in the facts given."""
+
+# Since 11 Dec 2026 the model is told to keep memory ids out of its sentences: in the text they are noise to the analyst
+# and to the supplier. A recording made before then asked with the earlier wording, and its replay still matches it.
+NO_IDS = " Write no memory id in the text itself: say what the signal shows, and put its id in memory_ids only."
+BEFORE_11DEC = {system + NO_IDS: system for system in (EXPLAIN_SYSTEM, PATTERN_SYSTEM, WARN_SYSTEM)}
+EXPLAIN_SYSTEM, PATTERN_SYSTEM, WARN_SYSTEM = (s + NO_IDS for s in (EXPLAIN_SYSTEM, PATTERN_SYSTEM, WARN_SYSTEM))
 
 # Contact details in a warning: an email address, a web domain, a bank account, or a run of digits as long as a
 # phone number (nine or more). Dates and times are taken out first, so "2026-11-30 13:20" is not a phone number.
@@ -372,7 +378,7 @@ class ReplayReader(Reader):
         if self.pos >= len(self.answers):
             return None, {}, "this answer is not in the recording"
         a = self.answers[self.pos]
-        if (a["name"], a["digest"]) != (name, _digest(system, user)):
+        if a["name"] != name or a["digest"] not in {_digest(system, user), _digest(BEFORE_11DEC.get(system, system), user)}:
             return None, {}, "this request is not the recorded one"
         self.pos += 1
         usage = a.get("usage") or {}
