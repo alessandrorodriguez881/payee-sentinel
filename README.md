@@ -157,7 +157,8 @@ All ten rounds, with their failed hypotheses and the corrections made after inde
   revocation in the app, with no new call to Meko.
 - **Checked against real attackers' logins.** On 87 real account takeovers (the RBA dataset), the device check the
   portal agent started with saw 43 %. The agent now also remembers where each supplier logs in from and sees 83 %,
-  at 0.2 % of legitimate logins; rounds 4 and 9, rerun with it, come out unchanged (round 10).
+  at 0.2 % of legitimate logins. Rerun with it on their own invented logins, rounds 4 and 9 make the same decisions,
+  one by one (round 10).
 - **Recall by meaning, measured where it matters.** On real Meko, Meko's search beats keyword search across languages
   and not within one (rounds 6-7); both results are reported.
 - **A self-learning loop that is checked, not assumed.** Meko grades the agent's question and replays it after the
