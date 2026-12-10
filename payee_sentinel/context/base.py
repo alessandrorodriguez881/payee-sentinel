@@ -33,8 +33,16 @@ class Call:
     found: int = 0                  # how many results a search returned
 
 
+def searched(call: Call, graded: dict) -> dict:
+    """One line of `context_searches`: who searched, when, what came back, and Meko's grade and `token_savings`
+    (None off Meko)."""
+    return dict(at=call.at, agent_id=call.agent_id, datapack=call.datapack, found=call.found,
+                tokens_sent=call.tokens_sent, quality=graded.get("quality"), token_savings=graded.get("token_savings"))
+
+
 class ContextStore(Protocol):
     calls: list[Call]
+    context_searches: list[dict]    # one line per context_search (`searched`)
 
     def ensure_datapack(self, name: str, description: str = "") -> str: ...
     def conversation_create(self, datapack_id: str, agent_id: str, title: str,

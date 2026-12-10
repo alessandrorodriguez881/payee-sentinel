@@ -19,7 +19,7 @@ import json
 from pathlib import Path
 from typing import Any
 
-from .base import Call, Hit, now_iso
+from .base import Call, Hit, now_iso, searched
 
 METHODS = ("ensure_datapack", "conversation_create", "add_message", "memory_add", "memory_search", "memory_list",
            "promoted_list", "context_search",
@@ -133,6 +133,7 @@ class Replayer:
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []
         self.last_search: dict = {}
+        self.context_searches: list[dict] = []
         self.datapacks: dict[str, str] = {}
 
     @property
@@ -148,6 +149,7 @@ class Replayer:
         twin = object.__new__(Replayer)
         twin.__dict__.update(self.__dict__)
         twin.account, twin.calls, twin.last_search, twin.datapacks = account, [], {}, {}
+        twin.context_searches = []
         return twin
 
     def __getattr__(self, name: str):
@@ -167,6 +169,8 @@ class Replayer:
             self.calls += [Call(**c) for c in e["calls"]]
             if e["last_search"] is not None:
                 self.last_search = e["last_search"]
+                if name == "context_search" and self.calls:
+                    self.context_searches.append(searched(self.calls[-1], self.last_search))
             result = _load(e["result"])
             if name == "ensure_datapack":
                 self.datapacks[key] = result

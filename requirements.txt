@@ -1,6 +1,6 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 9 Dec 2026, for that restart after the push of the 9 Dec recording.
+# 10 Dec 2026, for that restart after the push of Meko's token count per search (context_searches).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

@@ -132,6 +132,19 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert not at.exception
     assert any("In this replay the record is checked here" in s.value for s in at.success)
     assert any("dropped: a revocation in Hallberg Components GmbH's name" in c.value for c in at.caption)
+    # «What Meko recorded»: Meko's own count of tokens, as its context searches returned it, and the model's tokens
+    from payee_sentinel.context.replay import latest_recording
+    rec = json.loads(latest_recording().read_text(encoding="utf-8"))
+    counts = [e["last_search"]["token_savings"] for e in rec["entries"]
+              if (e.get("last_search") or {}).get("token_savings")]
+    weighed = sum(t.get("total_tokens") or 0 for t in counts)
+    sent = sum((t.get(b) or {}).get("tokens_sent") or 0 for t in counts for b in ("memory", "knowledge_base"))
+    used = sum(a["usage"]["input_tokens"] + a["usage"]["output_tokens"] for a in rec["llm"]["answers"])
+    tiles = {m.label: m.value for m in at.metric}
+    assert tiles["Context Meko counted"] == f"{weighed:,} tokens" and tiles["Sent back to the agents"] == f"{sent:,} tokens"
+    assert tiles["Model tokens, tracked in Meko"] == f"{used:,} tokens"
+    assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
+    assert len(next(d.value for d in at.dataframe if "sent_back" in d.value.columns)) == len(counts)
 
 
 def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):

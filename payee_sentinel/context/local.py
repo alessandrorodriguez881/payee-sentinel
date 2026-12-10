@@ -26,7 +26,7 @@ import re
 import time
 import uuid
 
-from .base import Call, Hit, approx_tokens, now_iso
+from .base import Call, Hit, approx_tokens, now_iso, searched
 
 FREE_DATAPACKS = 10
 BANDS = ("low", "mid", "high")
@@ -63,6 +63,7 @@ class LocalMeko:
         self.token_usage: list[dict] = []
         self.searches: list[dict] = []               # every context_search, graded like Meko's self-learning log
         self.last_search: dict = {}
+        self.context_searches: list[dict] = []       # this account's own, as on Meko (no token count here)
         self.shared: dict[str, tuple[LocalMeko, str]] = {}   # datapack id -> (the account that shared it, role)
         self.account_id = str(uuid.uuid4())                  # who wrote each memory
 
@@ -208,6 +209,7 @@ class LocalMeko:
         self.last_search = dict(quality=band, hint=HINTS[band])
         self._log(agent_id, "context_search", datapack_id, conversation_id, query, t0,
                   [h.text for b in out.values() for h in b])
+        self.context_searches.append(searched(self.calls[-1], self.last_search))
         return out
 
     # ---------- self-learning (Meko's to-do list of weak searches, and replays to check a fix) ----------

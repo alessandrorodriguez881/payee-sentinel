@@ -30,7 +30,7 @@ from typing import Any
 
 import httpx
 
-from .base import Call, Hit, approx_tokens, now_iso
+from .base import Call, Hit, approx_tokens, now_iso, searched
 
 MCP_URL = os.environ.get("MEKO_MCP_URL", "https://mcp.mekodata.ai/mcp")
 API_URL = os.environ.get("MEKO_API_URL", "https://api.mekodata.ai/api/v1")
@@ -99,6 +99,7 @@ class MekoClient:
         self._ready = False
         self._datapacks: dict[str, str] = {}
         self.last_search: dict = {}
+        self.context_searches: list[dict] = []        # every context_search: Meko's grade and its token count
 
     # ---------- transport ----------
     def _headers(self, json_body: bool = True) -> dict[str, str]:
@@ -265,6 +266,7 @@ class MekoClient:
                                                            agent_id=agent_id, query=query, limit=limit), query)
         self.last_search = (dict(quality=out.get("match_quality"), hint=out.get("agent_hint"),
                                  token_savings=out.get("token_savings")) if isinstance(out, dict) else {})
+        self.context_searches.append(searched(self.calls[-1], self.last_search))
         buckets = out.get("results", out) if isinstance(out, dict) else {}
         conv = buckets.get("conversation") or {}
         return {"memory": _hits(buckets.get("memory") or [], "memory"),

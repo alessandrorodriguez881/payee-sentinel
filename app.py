@@ -471,6 +471,48 @@ with meko_tab:
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
                    "in week 3, in its own datapacks and in the consortium's.")
+    # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked
+    accounts = [(BUYER, store)] + ([(BUYER2, weller_lane.store)] if weller_lane is not None and story.week3_on_meko
+                                   and weller_lane.store is not store else [])
+    counted = [(who, s) for who, src in accounts for s in getattr(src, "context_searches", []) if s["token_savings"]]
+    model_calls = [c for c in (story.reader.calls if story.reader else []) if c.get("input_tokens")]
+    if counted or model_calls:
+        st.markdown("**Tokens, by Meko's own count**")
+        sent_of = lambda t: sum((t.get(b) or {}).get("tokens_sent") or 0 for b in ("memory", "knowledge_base"))  # noqa: E731
+        weighed = sum(s["token_savings"].get("total_tokens") or 0 for _, s in counted)
+        sent = sum(sent_of(s["token_savings"]) for _, s in counted)
+        read, wrote = (sum(c[k] for c in model_calls) for k in ("input_tokens", "output_tokens"))
+        tiles = st.columns(3)
+        if counted:
+            tiles[0].metric("Context Meko counted", f"{weighed:,} tokens", border=True,
+                            help="The sum of `total_tokens` in the `token_savings` of every context_search")
+            tiles[1].metric("Sent back to the agents", f"{sent:,} tokens", border=True,
+                            help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
+        if model_calls:
+            tiles[2].metric("Model tokens, tracked in Meko", f"{read + wrote:,} tokens", border=True,
+                            help="Read plus written, each call sent to Meko with `track_token_usage`")
+        st.caption(
+            (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it counted for "
+             f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
+             f"context efficiency, against an unfiltered baseline. Here the agents of "
+             f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} times: Meko "
+             f"counted {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer for the agents to "
+             f"read. " if counted and weighed else "")
+            + (f"The model's {len(model_calls)} calls went to Meko too (`track_token_usage`), against the conversation "
+               f"of the agent that asked: {read:,} tokens read and {wrote:,} written by "
+               f"{model_calls[0].get('model', 'the model')}." if model_calls else ""))
+        st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
+                           agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]), match=s["quality"],
+                           weighed=s["token_savings"].get("total_tokens"), sent_back=sent_of(s["token_savings"]),
+                           results=s["found"], measured_here=s["tokens_sent"]) for who, s in counted],
+                     hide_index=True, alt="Meko's token count for every context search",
+                     column_config={"weighed": st.column_config.NumberColumn("counted (total_tokens)"),
+                                    "sent_back": st.column_config.NumberColumn("sent back (tokens_sent)"),
+                                    "measured_here": st.column_config.NumberColumn(
+                                        "what came back here", help="Characters ÷ 4 of the results the agent got")})
+    elif ss.engine == SIMULATOR:
+        st.caption("Meko's own count of tokens (`token_savings`, `track_token_usage`) comes with real Meko: pick "
+                   "«Replay of a recorded run» in the sidebar to see the one it gave.")
     log = meko_lane.log
     if log:
         st.markdown("**Every decision, with the search behind it**")
