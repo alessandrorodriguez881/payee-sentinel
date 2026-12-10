@@ -210,4 +210,5 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   The demo's key is invented and public, so its fingerprints prove the mechanism, not secrecy; a real consortium sets
   its own key (`CONSORTIUM_KEY`) and keeps it out of Meko. A member holding the key could still test a guess, such as
   a phone number, against a fingerprint.
-- Built with Claude Code, which wrote most of the code; the author directed the work and made the product decisions.
+- Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and
+  made the product decisions.
