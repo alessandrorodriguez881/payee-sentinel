@@ -4,7 +4,7 @@ Accounts-payable agents that share what they see through [Meko](https://mekodata
 supplier's account is stopped before the money leaves. Built for ContextCon: Remember Everything (theme 03,
 "Remember the Attacker").
 
-**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. On real Meko, a known scam that a new crew sends again in German or Spanish is recognised **31 times out of 32** from cases confirmed in English, with no false alarm. The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
+**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. In our test on real Meko, a known scam that a new crew sends again in German or Spanish is recognised **31 times out of 32** from cases confirmed in English, with no false alarm. Every record the companies share is signed, so a stolen Meko key cannot forge one (the demo's last step tries). The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
 
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
