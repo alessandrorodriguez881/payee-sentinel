@@ -333,6 +333,14 @@ with story_tab:
                         st.markdown(f"- {line}")
         elif ch.kind == "network":
             net = story.network()
+            if outcomes.get("consortium") is not None and outcomes["consortium"].learning:
+                with st.container(border=True):
+                    st.markdown(f"**Meko's self-learning loop at {BUYER2}, after Brenner's confirmed case**")
+                    for line in outcomes["consortium"].learning:
+                        st.markdown(f"- {line}")
+                    st.caption("Weller's auditor agent runs the loop in Weller's own datapacks: its question about the "
+                               "mule account, weak before Weller confirmed the case, is replayed with the case file "
+                               "added.")
             left, right = st.columns(2, gap="large")
             with left:
                 st.markdown(f"**{BUYER2}: the same attack, twice**")
@@ -440,6 +448,14 @@ with story_tab:
                                         f"{hours:.0f} hours before the payment run")
                     if mode == "learning2":
                         st.markdown(f"- Patterns promoted by a person: {s['promoted']}")
+            if outcomes["learning2"].learning:
+                with st.container(border=True):
+                    st.markdown("**Meko's self-learning loop, after Bergmann's confirmed case**")
+                    for line in outcomes["learning2"].learning:
+                        st.markdown(f"- {line}")
+                    st.caption("The same loop as after week 1, run again for week 2's case: every confirmed case "
+                               "adds the context its weak question lacked. The curve, case by case, is under «What "
+                               "Meko recorded».")
         if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
             st.button(f"Next: {nxt.title}", type="secondary" if waiting else "primary", key="next_main",
                       disabled=replaying and waiting, icon=":material/play_arrow:", on_click=start)
@@ -513,6 +529,23 @@ with meko_tab:
     elif ss.engine == SIMULATOR:
         st.caption("Meko's own count of tokens (`token_savings`, `track_token_usage`) comes with real Meko: pick "
                    "«Replay of a recorded run» in the sidebar to see the one it gave.")
+    curve = [(who, lane.vendors[vid].name, l) for who, lane in ((BUYER, meko_lane), (BUYER2, weller_lane))
+             if lane is not None for vid, l in lane.learning.items() if l.get("after")]
+    if curve:
+        st.markdown("**Meko's self-learning, case by case**")
+        st.caption("After each confirmed case the auditor agent adds the context the agent's weak question lacked, "
+                   "and Meko replays the question (`selflearning_verify`): its grade and best match, before and after."
+                   + ("" if replaying else " The offline simulator scores by shared words, so its best match can pass "
+                      "1; Meko's is between 0 and 1."))
+        top = max([1.0] + [l[k].get("best_score") or 0 for _, _, l in curve for k in ("before", "after")])
+        st.dataframe([dict(company=who.split()[0], case=name, asked=f"{l['asked']:%a %d %b %H:%M}",
+                           before=l["before"].get("band"), after=l["after"].get("band"),
+                           best_before=l["before"].get("best_score"), best_after=l["after"].get("best_score"))
+                      for who, name, l in curve], hide_index=True, alt="Meko's grade of each weak question, before "
+                     "and after the auditor added the missing context",
+                     column_config={k: st.column_config.ProgressColumn(k.replace("_", " "), min_value=0.0,
+                                                                       max_value=top, format="%.2f")
+                                    for k in ("best_before", "best_after")})
     log = meko_lane.log
     if log:
         st.markdown("**Every decision, with the search behind it**")

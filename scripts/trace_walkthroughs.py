@@ -97,8 +97,9 @@ def main() -> None:
         n += 1
         lines += walkthrough(n, lane_key, d, why)
     meko = story.lanes["learning2"]
-    if meko.learning.get("after"):
-        b, a = meko.learning["before"], meko.learning["after"]
+    first = meko.learning.get("V001", {})
+    if first.get("after"):
+        b, a = first["before"], first["after"]
         q = meko.asked["V001"]
         later = meko.asked.get("V002", {})
         score = {k: "none" if v.get("best_score") is None else f"{v['best_score']:.2f}" for k, v in (("b", b), ("a", a))}
@@ -114,9 +115,9 @@ def main() -> None:
                   f"{score['a']}). A week later the same question about Bergmann's request, with another "
                   f"account and device, " + (f"pointed to {later['related']} as a similar case: {later['link']}."
                                              if later.get("related") else "found no related case."), ""]
-    lines += week_three(story, n + (2 if meko.learning.get("after") else 1))
+    lines += week_three(story, n + (2 if first.get("after") else 1))
     (ROOT / "docs" / "TRACES.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
-    print(f"docs/TRACES.md: {n} walkthroughs" + (" + the self-learning loop" if meko.learning.get("after") else "")
+    print(f"docs/TRACES.md: {n} walkthroughs" + (" + the self-learning loop" if first.get("after") else "")
           + " + week 3")
 
 

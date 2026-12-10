@@ -146,6 +146,7 @@ class Memory:
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.signals_dp = store.ensure_datapack("sentinel-signals", "Raw risk signals from every channel agent")
         self.patterns_dp = store.ensure_datapack(patterns, "Confirmed attack patterns and playbooks")
+        self.patterns_name = patterns
         self.legit_dp = store.ensure_datapack("sentinel-legit", "Legitimate look-alikes confirmed by the analyst")
         self.audit_dp = store.ensure_datapack("sentinel-audit", "Audit reports and case files")
         self._conv: dict[str, str] = {}

@@ -166,8 +166,8 @@ def test_every_decision_is_traced_with_the_memories_behind_it(story):
 def test_self_learning_loop_fixes_the_weak_search_and_week_two_finds_a_similar_case(story):
     meko = story.lanes["learning2"]
     assert meko.asked["V001"]["related"] is None                # week 1: no earlier case to find
-    assert meko.learning["before"]["band"] != "high" and meko.learning["after"]["band"] == "high"
-    assert meko.learning["outcome"] == "improved"
+    assert meko.learning["V001"]["before"]["band"] != "high" and meko.learning["V001"]["after"]["band"] == "high"
+    assert meko.learning["V001"]["outcome"] == "improved"
     # week 2: another account and device, so only a similar case (a new account in the same country)
     assert (meko.asked["V002"]["related"], meko.asked["V002"]["link"]) == ("Nordwind Logistik GmbH",
                                                                           "a new account in Lithuania too")
@@ -628,3 +628,25 @@ def test_week_two_is_in_german_since_10_dec_and_older_recordings_replay_it_in_en
     assert replay.chapters is CHAPTERS_BEFORE_10DEC and not replay.recording_flags()["german_week2"]
     assert next(e for ch in replay.chapters if ch.key == "tue2" for e in ch.events
                 if e.kind == "email").data["subject"] == "Updated bank details"
+
+
+def test_the_auditor_runs_meko_self_learning_after_every_confirmed_case_since_10_dec():
+    """Weeks 1, 2 and 3: after each confirmed case the auditor adds the case file and Meko replays the agent's weak
+    question, in Hallberg's datapacks for Nordwind and Bergmann and in Weller's own for Brenner. A run recorded before
+    replays only week 1's loop."""
+    from payee_sentinel.context.replay import RECORDINGS
+    s = Story(LocalMeko)
+    assert s.weekly_learning and s.recording_flags()["weekly_learning"]
+    for ch in CHAPTERS:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    hallberg, weller = s.lanes["learning2"].learning, s.act["consortium"].learning
+    assert sorted(hallberg) == ["V001", "V002"] and sorted(weller) == ["V101"]
+    for case in (hallberg["V001"], hallberg["V002"], weller["V101"]):
+        assert case["before"]["band"] != "high" and case["after"]["band"] == "high" and case["outcome"] == "improved"
+    lines = {ch.key: out for ch, out in s.done}
+    assert "Bergmann Verpackung GmbH" in " ".join(lines["summary"]["learning2"].learning)
+    assert "Brenner Stahlbau GmbH" in " ".join(lines["network"]["consortium"].learning)
+    old = Replayer(RECORDINGS / "real-meko-2026-12-09-ebfa0e50.json")
+    assert not old.weekly_learning and not Story(lambda: old, run_id=old.run_id).weekly_learning

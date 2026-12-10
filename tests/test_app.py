@@ -41,6 +41,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     metrics = {m.label + str(i): m.value for i, m in enumerate(at.metric) if m.label == "Sent to the attackers"}
     assert sorted(metrics.values()) == ["€0", "€85,250"]
     assert any("Bergmann Verpackung GmbH: stopped Tue 24 Nov 09:05" in m.value for m in at.markdown)
+    assert any("after Bergmann's confirmed case" in m.value for m in at.markdown)   # the loop runs for week 2 too
     _button(at, "Next:").click()                         # week 3, Monday: another company in the consortium
     at.run()
     assert any("bank details frozen by an approved pattern (Mon 13:20)" in s.value for s in at.success)
@@ -49,6 +50,9 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         at.run()
         assert not at.exception
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
+    assert any("after Brenner's confirmed case" in m.value for m in at.markdown)     # and in Weller's own account
+    curve = next(d.value for d in at.dataframe if "best_after" in d.value.columns)  # one row per confirmed case
+    assert list(curve["company"]) == ["Hallberg", "Hallberg", "Weller"] and set(curve["after"]) == {"high"}
     assert _button(at, "End of the story").disabled
     assert any("records verified." in c.value for c in at.caption)                     # every shared record signed
     _button(at, "Forge a revocation").click()            # a crew holding Weller's stolen Meko key

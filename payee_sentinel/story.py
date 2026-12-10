@@ -392,7 +392,7 @@ class Lane:
         self.log: list[dict] = []                  # every decision, with the search and the memories behind it
         self.requests: dict[str, Event] = {}       # vendor -> its latest bank-change request
         self.asked: dict[str, dict] = {}           # vendor -> the vendor-master agent's question about earlier cases
-        self.learning: dict = {}                   # what the auditor's run of Meko's self-learning loop found
+        self.learning: dict[str, dict] = {}        # vendor -> what the auditor's run of Meko's self-learning loop found
         self.consortium: dict[str, dict] = {}      # week 3: fingerprint -> attacker infrastructure others confirmed
         self.in_consortium = False                 # week 3: Weller's consortium team
         self.flagged: set[tuple[str, str]] = set()
@@ -800,7 +800,7 @@ class Story:
     def __init__(self, make_store=LocalMeko, run_id: str | None = None, make_ledger=SqliteLedger, reader=None,
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
-                 german_week2: bool | None = None):
+                 german_week2: bool | None = None, weekly_learning: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -812,7 +812,9 @@ class Story:
         promotes every record a member writes into the shared datapack and the readers list the promoted memories
         (`_promote_shared`), as Meko's roles ask since 9-dec; off in replays of runs recorded before, which read the
         datapack's listing. `german_week2`: week 2's bank-change email is in German, the crew adapting after week 1's
-        block (since 10-dec); off in replays of runs recorded before, whose week 2 was in English."""
+        block (since 10-dec); off in replays of runs recorded before, whose week 2 was in English. `weekly_learning`:
+        the auditor runs Meko's self-learning loop after every confirmed case (weeks 1, 2 and 3; since 10-dec), not
+        only after week 1's; off in replays of runs recorded before."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -827,6 +829,8 @@ class Story:
         self.promoted_sharing = ((store.promoted_sharing if replaying else True) if promoted_sharing is None
                                  else promoted_sharing)
         self.german_week2 = (getattr(store, "german_week2", False) if replaying else True) if german_week2 is None             else german_week2
+        self.weekly_learning = ((getattr(store, "weekly_learning", False) if replaying else True)
+                                if weekly_learning is None else weekly_learning)
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
                          else CHAPTERS if self.german_week2 else CHAPTERS_BEFORE_10DEC)
@@ -860,7 +864,8 @@ class Story:
         """What a recording of this run must say, so that its replay makes the same calls."""
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
-                    promoted_sharing=self.promoted_sharing, german_week2=self.german_week2)
+                    promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
+                    weekly_learning=self.weekly_learning)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -887,13 +892,16 @@ class Story:
                     else:
                         self._share_list_into(lane, BUYER2, lane)
                     self._net = self._consortium_hits(lane)   # read once, here: a replay holds this read
-                out[mode] = Outcome(ch.key, [], "")
+                learning = self.self_learning(lane, "V101") if mode == "consortium" and self.weekly_learning else []
+                out[mode] = Outcome(ch.key, [], "", learning=learning)
             else:
                 notes = self.explain(mode, "V001", ch.when) if ch.kind == "audit" else []
                 learning = []
                 if notes and mode == "learning2":
                     notes.append(self._save_report(lane, "V001", notes))
                     learning = self.self_learning(lane, "V001")
+                elif ch.kind == "summary" and mode == "learning2" and self.weekly_learning:
+                    learning = self.self_learning(lane, "V002")     # week 2's confirmed case, Bergmann
                 claude = self._claude_explains(lane, "V001") if notes and lane.reader is not None else []
                 pattern = self._model_writes_pattern(lane, "V001") if notes and lane.reader is not None else []
                 warning, warn_to = (self._model_warns_supplier(lane, "V001") if notes and lane.reader is not None
@@ -1421,7 +1429,7 @@ class Story:
         status = store.selflearning_status(mem.patterns_dp, conv)
         q = status.get("quality") or {}
         n = q.get("searches") or 0
-        lines = [f"Meko's self-learning check of `sentinel-patterns`: {q.get('high') or 0} of {n} "
+        lines = [f"Meko's self-learning check of `{mem.patterns_name}`: {q.get('high') or 0} of {n} "
                  f"{'search' if n == 1 else 'searches'} today found a strong match"]
         asked = lane.asked.get(vendor_id)
         row = store.search_log(mem.patterns_dp, conv, asked["query"], since=asked["asked_at"]) if asked else None
@@ -1436,7 +1444,7 @@ class Story:
                      "a short card for the attacker's bank account and one for its device, in the words the agents "
                      "ask with, and the order of the attacker's steps")
         if not asked or row is None or band == "high":
-            lane.learning = dict(quality=q)
+            lane.learning[vendor_id] = dict(quality=q)
             reason = ("no question about this case was asked" if not asked else
                       "Meko's search log does not list the question yet" if row is None else
                       "the question already found a strong match")
@@ -1447,7 +1455,8 @@ class Story:
                  for k, v in (("before", before), ("after", after))}
         lines.append(f"Meko replays the question: **{before.get('band')} → {after.get('band')}** (best match "
                      f"{score['before']} → {score['after']})")
-        lane.learning = dict(quality=q, before=before, after=after, outcome=v.get("outcome"))
+        lane.learning[vendor_id] = dict(quality=q, before=before, after=after, outcome=v.get("outcome"),
+                                        query=asked["query"], asked=asked["at"])
         return lines
 
     @staticmethod
