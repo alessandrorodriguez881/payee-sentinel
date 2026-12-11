@@ -678,13 +678,13 @@ with results_tab:
     st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
                "Shared table": "319", "Meko": "319"},
               {"": "Money sent to attackers", "Silos, no best practices": "€7,490,207",
-               "Silos with best practices": "€710,177", "Shared table": "€12,535", "Meko": "€12,535"},
+               "Silos with best practices": "€710,176", "Shared table": "€12,535", "Meko": "€12,535"},
               {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
                "Shared table": "3.83", "Meko": "4.20"},
               {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
                "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
     st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
-               "hours earlier; money lost falls from €710,177 to €12,535, at about 4 frictions per six-week period.")
+               "hours earlier; money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period.")
     st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
                 "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
                 "a bank change, in the next companies (160 attacks):")
