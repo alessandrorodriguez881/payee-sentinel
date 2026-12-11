@@ -410,6 +410,119 @@ chains of four periods (320 attacks each).
 
 **Run once** on the offline simulator. If a hypothesis fails, the README says so.
 
+## Round 11: a crew that learns too (written 2026-12-11 at about 14:10 CET, before any code; the commit time is the time of writing)
+
+Rounds 1-10 plant every attack before the run, so the crew never sees what happened to its earlier attempts. A real crew
+does: a refusal by email, bank details that stay locked, money that does not arrive. It guesses why, changes something
+and keeps what works. Round 11 lets the crew learn, with chance and with human habits, and measures what still holds.
+
+**World.** Round 10's: the City of Madrid's supplier book, real login fingerprints (RBA), best practices in every lane
+(Verification of Payee; callbacks that follow the policy 70 % of the time) and the portal's memory of countries. New
+seeds: ten chains of four periods, 1101-1104, 1111-1114, ..., 1191-1194 (chain *k* = 0-9 uses 1100 + 10*k* + 1 to
+1100 + 10*k* + 4), never run before. The development chain 1-4 may be run to check the code; the confirmation chains are
+run once.
+
+**The static crew** is round 10's: the eight attacks of each period are planted before the run.
+
+**The adaptive crew** has the same budget and targets: eight attempts per period, each on the supplier and against the
+payment run that round 10's planted attack aims at (its *slot*), so a crew that fails moves on to another supplier.
+- *What it sees.* Only what a crew can see from outside, from the first thing that happens to each attempt, some hours
+  later, and only on weekdays between 08:00 and 22:00:
+  - its request refused within the hour because of the email (seen 1-6 hours later): `email`;
+  - its request refused because the supplier denied it on the callback (2-24 hours later): `callback`;
+  - its request put on hold after the callback was answered, by the vendor master's risk score (2-24 hours later):
+    `request`;
+  - the bank details frozen before it asked, or a hold on the supplier's real payment while it was preparing (seen when
+    it asks, 1-6 hours later): `early`;
+  - no money at the payment run, because the payment was held or double-checked (a day after the run): `payment`;
+  - money in its account (2-12 hours after the run): `paid`.
+
+  It never sees the signals, the scores or the rules.
+- *What it can change.* Nine things:
+  - how it gets in: an email from a look-alike domain; the supplier's real mailbox, with or without a look-alike
+    reply-to; the supplier's portal; or a phone change through the support line, then an email;
+  - the account: a mule abroad, a mule at home, or an account in the supplier's own name;
+  - the callback: nothing; a direct line in the email; the phone on file changed first; or, new in this round, a call to
+    the buyer's accounts-payable line with a cloned voice of the supplier's contact, announcing the change and asking
+    not to be called back;
+  - the login it shows at the portal: a new device or one of the supplier's own, from far away or from the supplier's
+    country;
+  - the tone (urgent or calm), the language (English or the supplier's) and whether it first asks for the list of open
+    invoices;
+  - the money: a large fake invoice, two smaller ones under twice the usual amount, or the supplier's real invoice;
+  - its patience: a quick preparation (as planted) or one spread over the week before the request.
+- *How it decides.* It settles each attempt when the planted attack's first step would come, or seven days before its
+  request if that is earlier. With nothing seen yet, the attempt is round 10's planted one, unchanged.
+  - After a failure it guesses the cause from what it saw: right with probability 0.7, otherwise another cause at
+    random. It changes what that cause points to (table below), each to another value at random, and with probability
+    0.3 one more thing at random.
+  - After a success it reuses the winning tactic with probability 0.7, changing one thing with probability 0.2;
+    otherwise it adapts from its latest failure.
+  - Accounts in a supplier's own name need stolen company papers: at most two per period.
+  - It keeps what it learned from one period to the next, as the company keeps its collective memory.
+- *Chance.* Each attempt draws its random numbers from a stream of its own (the world's seed, the attempt and the crew's
+  replicate), in a fixed order, so every lane gets the same numbers and the lanes differ only in what the crew sees.
+  Three replicates of the crew per world.
+
+| What it saw | What it changes |
+|---|---|
+| `email` | how it gets in (never the look-alike email again, and no look-alike reply-to); with probability 0.5 each, a calm tone and the supplier's language |
+| `callback` | the callback: the phone on file changed first, a direct line in the email, or the cloned voice |
+| `request` | the account (its own name if one is left, otherwise another mule); with probability 0.5, the login it shows |
+| `early` | the login it shows, no request for open invoices, its patience; with probability 0.5, how it gets in |
+| `payment` | the money (the real invoice or two smaller ones) and its patience |
+
+**The cloned voice, fixed now.** The support line logs the call (an inbound call from a number the crew controls,
+request `announce_bank_change`) and no rule reads it. When the clerk does not follow the policy, the callback is skipped
+with probability 0.5 instead of round 1's 0.2.
+
+**Languages.** The offline simulator matches words: the inbox agent's English rules for urgency and for requests for open
+invoices do not fire on Spanish text, while "IBAN" and a phone number do. Meko's recall by meaning (rounds 6-7, on real
+Meko) stays off here, as in rounds 1-5 and 8-10.
+
+**A red team from Meko's own memory (`redteam`, new in the product, fixed now).** When the analyst confirms an attack
+and the auditor writes its pattern (learning v2), the auditor also writes the crew's likeliest next moves, judged from
+how the case was stopped, as the crew above would judge it. These are up to two variants of the pattern, each without
+the signals that move removes:
+
+| How the case was stopped | First move, then second move |
+|---|---|
+| `email` | no sender tells (look-alike domain, free-mail sender, reply-to mismatch), no urgency, no request for open invoices; then the `early` move |
+| `callback` | no callback denied and no callback to an unverified number; then the `request` move |
+| `request` | no Verification of Payee mismatch, foreign IBAN or holder mismatch; then the `early` move |
+| `early` | no login tells (failed-login burst, new device, new country, a reset from a new device or country), and a contact change from a new device or country counted as a plain one; then the `email` move |
+| `payment`, or a loss found later | the `request` move, then the `email` move |
+
+A variant is written only if it keeps at least three signal types (fewer cannot match a pattern), no approved pattern
+already matches it, and no legitimate look-alike the analyst confirmed contains it. The analyst approves it as it
+approves patterns, and it is read from collective memory like any pattern, in the same window of about 20.
+
+**Lanes.** Round 10's three, with best practices: silos, the shared table and Meko (learning v2); plus Meko with the red
+team. Each lane faces the static crew and the three adaptive replicates on the same worlds: 160 chains of four periods.
+
+**Comparisons and intervals.** Paired: the same world faces every crew in every lane, and attempts are matched by slot.
+Intervals are 95 % bootstrap intervals over the ten chains (10,000 resamples, each chain resampled with its periods and
+replicates together, resampling seed 11), so they reflect ten worlds, not 120 periods.
+
+- **H34, the crew learns where nothing is shared.** Against silos with best practices, in periods 2-4, the adaptive crew
+  gets more money out than the static crew: the interval of the mean difference per period (adaptive minus static)
+  lies above 0.
+- **H35, shared memory still stops it.** Against Meko, the adaptive crew is stopped in at least 304 of its 320 attempts
+  (95 %, on average over the replicates). Over the 40 periods it gets out at most 10 % of the money it gets out of silos
+  with best practices, and no more than it gets out of the shared table.
+- **H36, adaptation takes back part of Meko's head start.** On the slots both Meko and the shared table stop before money
+  moves, in periods 2-4, Meko's lead in steps before the theft is smaller against the adaptive crew than against the
+  static crew: the interval of (the lead against the static crew minus the lead against the adaptive crew) lies above 0.
+- **H37, the red team wins part of it back, at a bearable price.** Against the adaptive crew, in periods 2-4, Meko with
+  the red team acts at least 0.2 steps earlier than Meko without it (mean steps before the theft, over the attempts each
+  lane stops before money moves), and its frictions per period (H6) are at most 0.5 higher.
+- **E11 (exploratory).** Where the crew converges against each lane (its choices period by period), the cloned voice's
+  outcomes, how often the crew guessed the cause right, its share of attempts that get money out per period, the money
+  per lane, the red team against the static crew, and the red team's variants written, approved, matched and pushed out
+  of the window.
+
+**Run once** on the offline simulator. If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
