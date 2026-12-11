@@ -18,6 +18,8 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+import heapq
+import itertools
 import random
 from dataclasses import asdict, dataclass, field, replace
 from datetime import datetime, timedelta
@@ -26,8 +28,8 @@ from pathlib import Path
 import statistics
 
 from . import agents
-from .agents import (LEARNING_MODES, LOOKBACK, MODES, Action, InboxAgent, Memory, PaymentAgent, PortalAgent, Signal,
-                     SupportAgent, VendorMasterAgent, observable)
+from .agents import (LEARNING_MODES, LOOKBACK, MODES, PATTERN_MIN_SHARED, Action, InboxAgent, Memory, PaymentAgent,
+                     PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, pattern_match, red_team_variants)
 from .context.base import approx_tokens
 from .context.local import LocalMeko
 from .scenario import (START, Event, World, generate, infrastructure, load_book, load_logins,
@@ -73,6 +75,16 @@ class RunResult:
     retrieval_tokens: list[int] = field(default_factory=list)
     stuffing_tokens: list[int] = field(default_factory=list)
     legit_portal_signals: dict = field(default_factory=dict)   # round 10: portal signals no attack caused, by type
+    crew: list[dict] = field(default_factory=list)             # round 11: the adaptive crew's attempts
+    redteam_checked: int = 0                                   # round 11: likely next moves the red team tested
+    redteam_covered: int = 0                                   # ... already matched by an approved pattern
+    redteam_legit: int = 0                                     # ... shown in full by a legitimate look-alike
+    redteam_small: int = 0                                     # ... left with fewer than three signal types
+    redteam_written: int = 0                                   # ... written and approved as variants
+    redteam_freezes: int = 0                                   # ... freezes they made on an attacked vendor
+    redteam_false_freezes: int = 0                             # ... and on a legitimate one
+    patterns_held: int = 0                                     # approved patterns in memory at the end
+    stopped_by: dict = field(default_factory=dict)             # round 11: case -> what the crew saw first
 
     @property
     def stopped(self) -> int:
@@ -91,12 +103,34 @@ def _target_run(world: World, request_ts: datetime) -> datetime:
     return next((r for r in world.payment_runs if r > request_ts), world.payment_runs[-1] + timedelta(weeks=1))
 
 
+def _asked_at(world: World, a) -> str:
+    """The attacker's first message asking for new bank details (email or portal)."""
+    return min(e.ts for e in world.events if e.attack_id == a.id and (
+        e.kind == "bank_change_request" or (e.channel == "inbox" and a.new_iban and
+                                            a.new_iban in str(e.data.get("body", ""))))).isoformat()
+
+
+def _seen(act: Action) -> str:
+    """What a crew sees of a refused or held request (round 11)."""
+    if act.kind == "reject_bank_change":
+        return "email" if act.reasons == ["phishing email"] else "callback"
+    return "early" if act.reasons == ["vendor frozen by pattern"] else "request"
+
+
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
-        known: set | SharedList | None = None, before_attack=None) -> RunResult:
+        known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
-    `before_attack(case)` just before each attack's first event."""
+    `before_attack(case)` just before each attack's first event.
+
+    Round 11: `crew` (`crew.Crew`) settles each attempt when its slot comes up, from what it has seen of its earlier
+    attempts, and sees what happens to each; `redteam` (learning v2) writes the crew's likeliest next moves after
+    each confirmed case as approved pattern variants."""
+    if crew is not None:                     # the crew changes the attacks: work on a copy of the world
+        world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
+                        policy_draw=dict(world.policy_draw))
+        crew.start_period(world)
     store = store or LocalMeko()
     mem = Memory(store, mode, world.vendors)
     portal, support, inbox = PortalAgent(mem), SupportAgent(mem), InboxAgent(mem)
@@ -113,10 +147,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         req = next(e for e in world.events if e.attack_id == a.id and e.kind == "bank_change_request")
         targets[a.id] = _target_run(world, req.ts)
         results[a.id].request_at = req.ts.isoformat()
-        results[a.id].asked_at = min(e.ts for e in world.events if e.attack_id == a.id and (
-            e.kind == "bank_change_request" or (e.channel == "inbox" and a.new_iban and
-                                                a.new_iban in str(e.data.get("body", ""))))).isoformat()
-    out = RunResult(world.seed, mode + ("+bp" if best_practices else ""), list(results.values()))
+        results[a.id].asked_at = _asked_at(world, a)
+    out = RunResult(world.seed, mode + ("+bp" if best_practices else "") + ("+redteam" if redteam else ""),
+                    list(results.values()))
+    stopped_by = out.stopped_by              # case -> what the crew saw first (round 11)
+    redteam_ids: set[str] = set()
 
     current = {v.id: v.iban for v in world.vendors.values()}
     changed_at: dict[str, datetime | None] = {v.id: None for v in world.vendors.values()}
@@ -126,13 +161,16 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     discoveries: list[tuple[datetime, str]] = []
     reviewed: set[str] = set()               # attack ids already confirmed by the analyst
 
-    def protect(case_id: str, at: datetime, stage: str, label: str) -> None:
+    def protect(case_id: str, at: datetime, stage: str, label: str, seen: str = "early") -> None:
         r = results[case_id]
         r.actions.append(f"{at:%Y-%m-%d %H:%M} {label}")
         if r.first_action_at is None:
             r.first_action_at = at.isoformat()
             r.hours_before_target = round(max(0.0, (targets[case_id] - at).total_seconds() / 3600), 1)
             r.steps_before = sum(at < t <= targets[case_id] for t in steps[case_id]) + (at < targets[case_id])
+            stopped_by.setdefault(case_id, seen)
+            if crew is not None:
+                crew.observe(case_id, at, stopped_by[case_id], datetime.fromisoformat(r.request_at))
         if not r.stopped:
             r.stopped, r.stage = True, stage
 
@@ -176,6 +214,33 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                                dict(kind="pattern", signal_types=types, learning_candidate=True, case=case_id))
         if mode in LEARNING_MODES:
             out.patterns_promoted += len(store.promote(mem.patterns_dp, ids))
+        if redteam and mode == "learning2":
+            red_team(vendor_id, case_id, types)
+
+    def red_team(vendor_id: str, case_id: str, types: list[str]) -> None:
+        """Round 11: the crew's likeliest next moves, judged from how this case was stopped, written as variants of
+        its pattern and approved like it (docs/HYPOTHESES.md)."""
+        how = stopped_by.get(case_id, "paid")
+        for move, variant in red_team_variants(types, how):
+            if set(variant) == set(types):
+                continue                               # the move changes nothing this case showed
+            out.redteam_checked += 1
+            if len(variant) < PATTERN_MIN_SHARED:
+                out.redteam_small += 1
+                continue
+            if pattern_match(set(variant), mem.patterns("auditor")) is not None:
+                out.redteam_covered += 1
+                continue                               # an approved pattern already catches it
+            if any(set(variant) <= set(lp.metadata["signal_types"]) for lp in mem.legit_patterns("auditor")):
+                out.redteam_legit += 1
+                continue                               # a legitimate look-alike shows all of it
+            text = (f"Red-team variant of the confirmed attack pattern on vendor {vendor_id}: a crew stopped by "
+                    f"{how} is likely to try next {agents.MOVE_TEXT[move]}. Signal types: [{', '.join(variant)}]")
+            ids = store.memory_add(mem.patterns_dp, mem.conversation("auditor"), "auditor", text,
+                                   dict(kind="pattern", signal_types=variant, learning_candidate=True,
+                                        case=case_id, redteam=move))
+            redteam_ids.update(store.promote(mem.patterns_dp, ids))
+            out.redteam_written += 1
 
     def learn_legit(vendor_id: str, at: datetime, what: str) -> None:
         """Learning v2: the analyst found a flagged case legitimate; the auditor writes it up and it is promoted."""
@@ -215,7 +280,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         for act in vm.actions[before_actions:]:
             case = attack_of.get(act.ref)
             if case:
-                protect(case, act.at, "early", f"{act.kind} (risk {act.risk}: {', '.join(act.reasons[:3])})")
+                protect(case, act.at, "early", f"{act.kind} (risk {act.risk}: {', '.join(act.reasons[:3])})",
+                        _seen(act))
                 confirm_attack(act.vendor_id, act.at, case)
             elif act.kind == "block_bank_change":
                 out.blocked_legit_changes += 1
@@ -229,9 +295,52 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         if e.vendor_id in vm.applied and vm.applied[e.vendor_id][1] == e.ts:
             current[e.vendor_id], changed_at[e.vendor_id] = vm.applied[e.vendor_id]
 
-    timeline = [(e.ts, 0, e) for e in world.events] + [(r, 1, r) for r in world.payment_runs]
+    # One queue in time order: events, then the payment run at the same minute, in the world's order. Round 11 adds
+    # the crew's settling moments (before anything else at that minute) and the events of the attempts it settles.
+    order = itertools.count()
+    queue = ([(e.ts, 0, next(order), e) for e in world.events]
+             + [(r, 1, next(order), r) for r in world.payment_runs])
+    slots = list(world.attacks)
+    if crew is not None:
+        queue += [(crew.settle_at(world, a), -1, next(order), k) for k, a in enumerate(slots)]
+    heapq.heapify(queue)
+    dropped: set[str] = set()                  # events of planted attacks the crew replaced
+
+    def settle(slot: int, at: datetime) -> None:
+        planted = slots[slot]
+        built = crew.settle(slot, planted, at)
+        if built is None:                      # nothing seen yet: the planted attack, unchanged
+            return
+        case, old = built.case, set(planted.event_ids)
+        dropped.update(old)
+        world.events[:] = sorted([e for e in world.events if e.id not in old] + built.events + built.extra,
+                                 key=lambda e: (e.ts, e.id))
+        world.attacks[slot] = case
+        world.vop.update(built.vop)
+        world.policy_draw.update(built.policy_draw)
+        for e in built.events + built.extra:
+            heapq.heappush(queue, (e.ts, 0, next(order), e))
+        for i in old:
+            attack_of.pop(i, None)
+        attack_of.update({e.id: case.id for e in built.events})
+        attack_ibans.pop(planted.new_iban, None)
+        attack_ibans[case.new_iban] = case
+        attack_vendors[case.vendor_id] = case
+        cases[case.id] = case
+        steps[case.id] = sorted(e.ts for e in built.events)
+        req = next(e for e in built.events if e.kind == "bank_change_request")
+        targets[case.id] = _target_run(world, req.ts)
+        r = results[case.id]
+        r.kind, r.request_at, r.asked_at = case.kind, req.ts.isoformat(), _asked_at(world, case)
+
     cases, started = {a.id: a for a in world.attacks}, set()
-    for ts, _, item in sorted(timeline, key=lambda x: (x[0], x[1])):
+    while queue:
+        ts, kind, _, item = heapq.heappop(queue)
+        if kind == -1:
+            settle(item, ts)
+            continue
+        if kind == 0 and item.id in dropped:
+            continue
         while discoveries and discoveries[0][0] <= ts:
             at, case_id = discoveries.pop(0)
             confirm_attack(results[case_id].vendor_id, at, case_id)
@@ -293,10 +402,15 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                     if case:
                         results[case.id].loss_eur += inv.data["amount"]
                         results[case.id].actions.append(f"{run_at:%Y-%m-%d} PAID {inv.data['amount']:,.2f} to attacker")
+                        stopped_by.setdefault(case.id, "paid")
+                        if crew is not None:
+                            crew.observe(case.id, run_at, stopped_by[case.id],
+                                         datetime.fromisoformat(results[case.id].request_at))
                         discoveries.append((run_at + DISCOVERY_DELAY, case.id))
                         discoveries.sort()
                 elif case:
-                    protect(case.id, run_at, "at_payment", f"{act.kind} (risk {act.risk}: {', '.join(act.reasons[:3])})")
+                    protect(case.id, run_at, "at_payment", f"{act.kind} (risk {act.risk}: {', '.join(act.reasons[:3])})",
+                            "payment")
                     confirm_attack(v.id, run_at, case.id)
                     current[v.id] = v.iban                     # the analyst restores the real account
                 elif active := under_attack(v.id, run_at):
@@ -328,9 +442,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                                     if x.attack_id == case.id and x.ts <= f.at)
             if case and not req_done:
                 protect(case.id, f.at, "early", f"freeze_vendor (pattern match, risk {f.risk})")
+                out.redteam_freezes += f.ref in redteam_ids
                 confirm_attack(f.vendor_id, f.at, case.id)
             elif not case:
                 out.false_freezes += 1                         # the analyst's call clears it
+                out.redteam_false_freezes += f.ref in redteam_ids
                 mem.freezes.remove(f)
                 learn_legit(f.vendor_id, f.at, "a freeze from a pattern match")
                 mem.resolve(f.vendor_id, f.at, "pattern match reviewed: the vendor's activity is legitimate.")
@@ -339,6 +455,10 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
             r.stopped, r.stage = False, "contained"
     out.meko_calls = dict(Counter(c.tool for c in store.calls))
     out.legit_portal_signals = dict(Counter(s.type for s in portal.emitted if s.evidence[0] not in attack_of))
+    out.patterns_held = sum(m["state"] == "promoted" and m["datapack"] == mem.patterns_dp for m in
+                            getattr(store, "memories", {}).values())
+    if crew is not None:
+        out.crew = [dict(row) for row in crew.log if row["period"] == crew.period]
     return out
 
 

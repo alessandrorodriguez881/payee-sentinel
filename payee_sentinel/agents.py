@@ -312,6 +312,38 @@ def pattern_match(types: set[str], patterns: list[Hit]) -> Hit | None:
     return None
 
 
+# Round 11, the red team from Meko's own memory (fixed on 11-dec before any code, docs/HYPOTHESES.md): after a confirmed
+# case, the crew's likeliest next moves, judged from how the case was stopped, as variants of its pattern.
+MOVE_DROPS = {
+    "email": {"email.lookalike_domain", "email.freemail_sender", "email.reply_to_mismatch", "email.urgency",
+              "email.open_items_request"},
+    "callback": {"bank.callback_denied", "bank.callback_to_unverified_number"},
+    "request": {"bank.vop_no_match", "bank.foreign_iban", "bank.holder_mismatch"},
+    "early": {"portal.failed_login_burst", "portal.new_device", "portal.new_device_foreign", "portal.new_country",
+              "portal.reset_new_device", "portal.reset_new_country"},
+}
+MOVE_TEXT = {
+    "email": "the supplier's real mailbox, calm, without asking for the open invoices",
+    "callback": "a callback it controls",
+    "request": "an account in the supplier's own name, at home",
+    "early": "a login that looks like the supplier's own",
+}
+REDTEAM_MOVES = {"email": ("email", "early"), "callback": ("callback", "request"), "request": ("request", "early"),
+                 "early": ("early", "email"), "payment": ("request", "email"), "paid": ("request", "email")}
+
+
+def red_team_variants(types, how: str) -> list[tuple[str, list[str]]]:
+    """The two variants of a confirmed pattern that a crew stopped by `how` is likeliest to show next."""
+    out = []
+    for move in REDTEAM_MOVES[how]:
+        v = set(types) - MOVE_DROPS[move]
+        if move == "early" and v & {"portal.contact_change_new_device", "portal.contact_change_new_country"}:
+            v -= {"portal.contact_change_new_device", "portal.contact_change_new_country"}
+            v.add("portal.contact_change")
+        out.append((move, sorted(v)))
+    return out
+
+
 def _domain(addr: str | None) -> str:
     return (addr or "").rpartition("@")[2].lower()
 
