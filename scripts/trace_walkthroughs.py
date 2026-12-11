@@ -119,12 +119,25 @@ def main() -> None:
                   f"(`selflearning_verify`): **{b['band']} → {a['band']}** (best match {score['b']} → "
                   f"{score['a']}). A week later the same question about Bergmann's request, with another "
                   f"account and device, " + (f"pointed to {later['related']} as a similar case: {later['link']}."
-                                             if later.get("related") else "found no related case."), ""]
+                                             if later.get("related") else "found no related case.")
+                  + loop_after_every_case(story), ""]
     week3 = week_three(story, n + (2 if first.get("after") else 1), n)
     lines += week3
     (ROOT / "docs" / "TRACES.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"docs/TRACES.md: {n} walkthroughs" + (" + the self-learning loop" if first.get("after") else "")
           + f" + week 3 ({sum(1 for x in week3 if x.startswith('## '))} sections)")
+
+
+def loop_after_every_case(story: Story) -> str:
+    """Runs since 11 Dec run the loop after every confirmed case: Bergmann's in week 2 and, at Weller, Brenner's."""
+    runs = [(f"the question about {ALL_VENDORS[vid].name}", lane.learning.get(vid, {}))
+            for lane, vid in ((story.lanes["learning2"], "V002"), (story.act.get("consortium"), "V101")) if lane]
+    said = [f"{who} went {x['before']['band']} → {x['after']['band']} (best match "
+            f"{'none' if x['before'].get('best_score') is None else format(x['before']['best_score'], '.2f')} → "
+            f"{x['after']['best_score']:.2f})" for who, x in runs if x.get("after")]
+    return (" The auditor runs the same loop after every case the analyst confirms: "
+            + "; at Weller, ".join(said) + "."
+            if said else "")
 
 
 def week_three(story: Story, n: int, hallberg_walkthroughs: int) -> list[str]:

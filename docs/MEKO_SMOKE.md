@@ -302,8 +302,33 @@ with countries the story does not name (XA, XB):
 | Calls and time | 214 calls, 59 of them by Weller's account, in under 2 minutes; `context_search` median 1.4 s (max 1.5 s) |
 | Recording | 214 entries, 759 KB, no keys and no personal data (who promoted each memory is dropped before anything is recorded) |
 
-`docs/TRACES.md` is generated from this recording, and the demo replays it by default (the newest real-Meko recording
-in `recordings/`).
+`docs/TRACES.md` was generated from this recording until 10 Dec, and the demo replayed it by default until then.
+
+### 10 Dec 2026, night: week 2 in German, looking back, the loop after every case, gpt-oss-120b
+
+Four changes to the story since 9 Dec, each behind a flag that the recording keeps, so that older recordings replay as
+they were (`german_week2`, `weekly_learning`, `looks_back`). The model is now told to keep memory ids out of its
+sentences; a replay of an older recording matches its requests with the earlier wording (`BEFORE_11DEC`,
+`payee_sentinel/reader.py`). On datapacks emptied minutes before in both accounts, one run of the whole story with the
+Groq key (`scripts/record_run.py --real`, run `0df69c53`, 23:19 UTC). It is the second take: the first, twelve minutes
+earlier, came out the same, but the traces of its two look-back freezes kept the generic query of a vendor's signals
+instead of the search that found them, so the code was changed, both accounts were emptied again and the run repeated.
+
+| | Result |
+|---|---|
+| Outcome | The same as offline and as on 9 Dec: siloed lane €85,250 to the attackers, Meko lane €0. Week 2's email to Bergmann, in German now, meets the approved pattern: Bergmann is frozen on Tuesday at 09:05 |
+| Looking back | Once the Nordwind case is confirmed, the auditor's search of the six weeks before finds the attackers' laptop (`dev-7f3a91`) signing in to Bertoli Imballaggi's portal account on 3 Nov, 12 days before the attack; the analyst's freeze is decision trace `469fa09b`. At Weller, joining the consortium, the fingerprint comparison finds the same laptop at Lerche Hydraulik on 19 Nov (`fp-b0ff08e362c3c44a`, decision trace `a5658a4d`) |
+| Self-learning loop | After every confirmed case, all `outcome: improved`: Nordwind's question low → high (best match 0.82), Bergmann's mid → high (0.71 → 0.82) and, in Weller's account, Brenner's low → high (0.48 → 0.84) |
+| Week 3 | The same times as on 9 Dec: Weller's consortium team freezes Brenner Mon 30 Nov 13:20, 21 hours before the attacker asks; on its own, Weller acts on Tuesday at 15:40 |
+| Signatures | All 12 records of this run verified; none was dropped |
+| Tokens | 7 `context_search` calls; Meko counted 61,000 tokens of context and sent back 12,800, 79 % fewer |
+| The model | gpt-oss-120b on Groq, 5 answers (4,313 tokens read, 2,239 written), each one's tokens sent to Meko; no memory id in any sentence, and its flags on the German email quote the German words exactly |
+| Meko's count for the day | In the first take, Weller's `selflearning_status` counted no search that day while Meko's search log already held the agent's question; the auditor now says so and looks the question up in the log |
+| Recording | 235 entries (69 by Weller's account), 941 KB, no keys and no personal data |
+
+`docs/TRACES.md` is generated from this recording (`scripts/trace_walkthroughs.py --replay`), with two new
+walkthroughs for the look-back freezes, and the demo replays it by default (the newest real-Meko recording in
+`recordings/`).
 
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
