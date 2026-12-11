@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 11 Dec 2026, for that restart after the push of the 10 Dec recording (week 2 in German, looking back,
-# gpt-oss-120b) and its ledger on Postgres in Meko.
+# 11 Dec 2026, evening, for that restart after the push of round 11 (the crew that learns: crew.py, evaluate.py,
+# agents.py, round11.py) and its table in «Measured results».
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
