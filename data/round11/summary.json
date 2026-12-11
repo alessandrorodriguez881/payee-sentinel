@@ -1,0 +1,825 @@
+{
+ "run": "python -m payee_sentinel.round11, chains 1101-1194, run once on 2026-12-11 14:28-14:33 CET; the summary of runs/round11.json",
+ "chains": 10,
+ "lanes": {
+  "silos": {
+   "static": {
+    "attacks": 320,
+    "stopped": 309,
+    "loss": 316020.51,
+    "paid_attempts": 10,
+    "steps_2_4": 1.3852813852813852,
+    "frictions_2_4": 0
+   },
+   "1": {
+    "attacks": 320,
+    "stopped": 298,
+    "loss": 6452797.79,
+    "paid_attempts": 22,
+    "steps_2_4": 1.190909090909091,
+    "frictions_2_4": 0
+   },
+   "2": {
+    "attacks": 320,
+    "stopped": 299,
+    "loss": 999855.92,
+    "paid_attempts": 21,
+    "steps_2_4": 1.1545454545454545,
+    "frictions_2_4": 0
+   },
+   "3": {
+    "attacks": 320,
+    "stopped": 300,
+    "loss": 780338.47,
+    "paid_attempts": 16,
+    "steps_2_4": 1.1964285714285714,
+    "frictions_2_4": 0
+   },
+   "adaptive_mean": {
+    "stopped": 299,
+    "steps_2_4": 1.180722891566265,
+    "loss": 2744330.73,
+    "paid_attempts": 19.666666666666668
+   }
+  },
+  "table": {
+   "static": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 1.5313807531380754,
+    "frictions_2_4": 4.967
+   },
+   "1": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 1.2208333333333334,
+    "frictions_2_4": 4.967
+   },
+   "2": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 1.2719665271966527,
+    "frictions_2_4": 4.967
+   },
+   "3": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 1.2468619246861925,
+    "frictions_2_4": 4.967
+   },
+   "adaptive_mean": {
+    "stopped": 319.3333333333333,
+    "steps_2_4": 1.2465181058495822,
+    "loss": 0.0,
+    "paid_attempts": 0
+   }
+  },
+  "meko": {
+   "static": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.711297071129707,
+    "frictions_2_4": 5.567
+   },
+   "1": {
+    "attacks": 320,
+    "stopped": 318,
+    "loss": 32414.22,
+    "paid_attempts": 2,
+    "steps_2_4": 2.5126050420168067,
+    "frictions_2_4": 5.533
+   },
+   "2": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.6317991631799162,
+    "frictions_2_4": 5.567
+   },
+   "3": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.7,
+    "frictions_2_4": 5.6
+   },
+   "adaptive_mean": {
+    "stopped": 319,
+    "steps_2_4": 2.6150627615062763,
+    "loss": 10804.74,
+    "paid_attempts": 0.6666666666666666
+   }
+  },
+  "meko_redteam": {
+   "static": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.719665271966527,
+    "frictions_2_4": 5.567
+   },
+   "1": {
+    "attacks": 320,
+    "stopped": 318,
+    "loss": 32414.22,
+    "paid_attempts": 2,
+    "steps_2_4": 2.5168067226890756,
+    "frictions_2_4": 5.533
+   },
+   "2": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.6234309623430963,
+    "frictions_2_4": 5.567
+   },
+   "3": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss": 0.0,
+    "paid_attempts": 0,
+    "steps_2_4": 2.675,
+    "frictions_2_4": 5.567
+   },
+   "adaptive_mean": {
+    "stopped": 319,
+    "steps_2_4": 2.605299860529986,
+    "loss": 10804.74,
+    "paid_attempts": 0.6666666666666666
+   }
+  }
+ },
+ "H34": {
+  "mean_diff_per_period": 72596.71,
+  "interval": [
+   1524.603,
+   176435.943
+  ],
+  "holds": true
+ },
+ "H35": {
+  "meko_stopped_mean": 319,
+  "of": 320,
+  "loss_meko": 32414.22,
+  "loss_silos": 8232992.18,
+  "loss_table": 0.0,
+  "share_of_silos": 0.0039,
+  "holds": false
+ },
+ "H36": {
+  "lead_static": 1.18,
+  "lead_adaptive": 1.369,
+  "slots_static": 239,
+  "slots_adaptive": 716,
+  "diff": -0.189,
+  "interval": [
+   -0.417,
+   0.051
+  ],
+  "holds": false,
+  "hours_lead_static": 34.8,
+  "hours_lead_adaptive": 13.5
+ },
+ "H37": {
+  "steps_meko": 2.615,
+  "steps_redteam": 2.605,
+  "steps_diff": -0.01,
+  "steps_interval": [
+   -0.042,
+   0.018
+  ],
+  "frictions_meko": 5.567,
+  "frictions_redteam": 5.556,
+  "frictions_diff": -0.011,
+  "frictions_interval": [
+   -0.033,
+   0.0
+  ],
+  "holds": false
+ },
+ "E11": {
+  "silos": {
+   "choices": {
+    "1": {
+     "entry": {
+      "phone": 25,
+      "portal": 34,
+      "mailbox": 26,
+      "mailbox_reply": 18,
+      "lookalike": 11
+     },
+     "account": {
+      "own_name": 31,
+      "mule_abroad": 40,
+      "mule_home": 43
+     },
+     "callback": {
+      "change_phone": 34,
+      "voice": 18,
+      "none": 25,
+      "phone_in_email": 37
+     },
+     "money": {
+      "real": 69,
+      "fake": 36,
+      "split": 9
+     },
+     "adapted": 114
+    },
+    "2": {
+     "entry": {
+      "phone": 44,
+      "mailbox_reply": 24,
+      "portal": 102,
+      "mailbox": 62,
+      "lookalike": 8
+     },
+     "account": {
+      "own_name": 52,
+      "mule_abroad": 87,
+      "mule_home": 101
+     },
+     "callback": {
+      "change_phone": 93,
+      "voice": 72,
+      "phone_in_email": 56,
+      "none": 19
+     },
+     "money": {
+      "real": 175,
+      "split": 36,
+      "fake": 29
+     },
+     "adapted": 240
+    },
+    "3": {
+     "entry": {
+      "phone": 30,
+      "mailbox": 82,
+      "portal": 106,
+      "lookalike": 5,
+      "mailbox_reply": 17
+     },
+     "account": {
+      "own_name": 49,
+      "mule_home": 146,
+      "mule_abroad": 45
+     },
+     "callback": {
+      "phone_in_email": 80,
+      "change_phone": 84,
+      "voice": 67,
+      "none": 9
+     },
+     "money": {
+      "real": 176,
+      "fake": 30,
+      "split": 34
+     },
+     "adapted": 240
+    },
+    "4": {
+     "entry": {
+      "phone": 37,
+      "portal": 98,
+      "lookalike": 5,
+      "mailbox_reply": 14,
+      "mailbox": 86
+     },
+     "account": {
+      "own_name": 49,
+      "mule_home": 151,
+      "mule_abroad": 40
+     },
+     "callback": {
+      "phone_in_email": 84,
+      "change_phone": 94,
+      "none": 8,
+      "voice": 54
+     },
+     "money": {
+      "real": 191,
+      "fake": 24,
+      "split": 25
+     },
+     "adapted": 240
+    }
+   },
+   "paid_share_adaptive": {
+    "1": 0.029,
+    "2": 0.079,
+    "3": 0.054,
+    "4": 0.083
+   },
+   "paid_share_static": {
+    "1": 0.025,
+    "2": 0.025,
+    "3": 0.037,
+    "4": 0.037
+   },
+   "voice": {
+    "attempts": 211,
+    "paid": 9,
+    "stopped": 201
+   },
+   "seen": {
+    "callback": 641,
+    "request": 178,
+    "email": 78,
+    "paid": 59,
+    "null": 4
+   },
+   "guess_right": 0.66,
+   "redteam": {
+    "static_checked": 0,
+    "static_covered": 0,
+    "static_legit": 0,
+    "static_small": 0,
+    "static_written": 0,
+    "static_freezes": 0,
+    "static_false_freezes": 0,
+    "adaptive_checked": 0,
+    "adaptive_covered": 0,
+    "adaptive_legit": 0,
+    "adaptive_small": 0,
+    "adaptive_written": 0,
+    "adaptive_freezes": 0,
+    "adaptive_false_freezes": 0
+   },
+   "patterns_held_max": 0,
+   "periods_over_window": 0
+  },
+  "table": {
+   "choices": {
+    "1": {
+     "entry": {
+      "phone": 25,
+      "portal": 35,
+      "mailbox": 26,
+      "mailbox_reply": 17,
+      "lookalike": 11
+     },
+     "account": {
+      "own_name": 28,
+      "mule_abroad": 45,
+      "mule_home": 41
+     },
+     "callback": {
+      "change_phone": 32,
+      "voice": 18,
+      "none": 27,
+      "phone_in_email": 37
+     },
+     "money": {
+      "real": 72,
+      "fake": 33,
+      "split": 9
+     },
+     "adapted": 114
+    },
+    "2": {
+     "entry": {
+      "phone": 49,
+      "mailbox_reply": 23,
+      "portal": 97,
+      "mailbox": 60,
+      "lookalike": 11
+     },
+     "account": {
+      "own_name": 53,
+      "mule_abroad": 96,
+      "mule_home": 91
+     },
+     "callback": {
+      "change_phone": 73,
+      "voice": 89,
+      "phone_in_email": 55,
+      "none": 23
+     },
+     "money": {
+      "real": 174,
+      "split": 40,
+      "fake": 26
+     },
+     "adapted": 240
+    },
+    "3": {
+     "entry": {
+      "phone": 42,
+      "mailbox": 70,
+      "portal": 103,
+      "lookalike": 7,
+      "mailbox_reply": 18
+     },
+     "account": {
+      "own_name": 43,
+      "mule_home": 128,
+      "mule_abroad": 69
+     },
+     "callback": {
+      "phone_in_email": 61,
+      "change_phone": 75,
+      "voice": 97,
+      "none": 7
+     },
+     "money": {
+      "real": 184,
+      "fake": 23,
+      "split": 33
+     },
+     "adapted": 240
+    },
+    "4": {
+     "entry": {
+      "phone": 74,
+      "mailbox": 70,
+      "lookalike": 6,
+      "mailbox_reply": 12,
+      "portal": 78
+     },
+     "account": {
+      "own_name": 45,
+      "mule_abroad": 78,
+      "mule_home": 117
+     },
+     "callback": {
+      "phone_in_email": 88,
+      "change_phone": 81,
+      "voice": 68,
+      "none": 3
+     },
+     "money": {
+      "fake": 19,
+      "real": 175,
+      "split": 46
+     },
+     "adapted": 240
+    }
+   },
+   "paid_share_adaptive": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.0,
+    "4": 0.0
+   },
+   "paid_share_static": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+   },
+   "voice": {
+    "attempts": 272,
+    "paid": 0,
+    "stopped": 270
+   },
+   "seen": {
+    "callback": 625,
+    "early": 39,
+    "email": 82,
+    "request": 201,
+    "payment": 11,
+    "null": 2
+   },
+   "guess_right": 0.662,
+   "redteam": {
+    "static_checked": 0,
+    "static_covered": 0,
+    "static_legit": 0,
+    "static_small": 0,
+    "static_written": 0,
+    "static_freezes": 0,
+    "static_false_freezes": 0,
+    "adaptive_checked": 0,
+    "adaptive_covered": 0,
+    "adaptive_legit": 0,
+    "adaptive_small": 0,
+    "adaptive_written": 0,
+    "adaptive_freezes": 0,
+    "adaptive_false_freezes": 0
+   },
+   "patterns_held_max": 0,
+   "periods_over_window": 0
+  },
+  "meko": {
+   "choices": {
+    "1": {
+     "entry": {
+      "phone": 29,
+      "portal": 35,
+      "mailbox": 24,
+      "mailbox_reply": 11,
+      "lookalike": 15
+     },
+     "account": {
+      "own_name": 29,
+      "mule_abroad": 43,
+      "mule_home": 42
+     },
+     "callback": {
+      "change_phone": 31,
+      "voice": 12,
+      "none": 28,
+      "phone_in_email": 43
+     },
+     "money": {
+      "real": 75,
+      "fake": 34,
+      "split": 5
+     },
+     "adapted": 114
+    },
+    "2": {
+     "entry": {
+      "phone": 51,
+      "portal": 77,
+      "mailbox_reply": 23,
+      "lookalike": 27,
+      "mailbox": 62
+     },
+     "account": {
+      "mule_abroad": 111,
+      "own_name": 31,
+      "mule_home": 98
+     },
+     "callback": {
+      "voice": 77,
+      "change_phone": 65,
+      "phone_in_email": 69,
+      "none": 29
+     },
+     "money": {
+      "real": 188,
+      "fake": 15,
+      "split": 37
+     },
+     "adapted": 240
+    },
+    "3": {
+     "entry": {
+      "portal": 65,
+      "phone": 54,
+      "mailbox": 62,
+      "lookalike": 31,
+      "mailbox_reply": 28
+     },
+     "account": {
+      "own_name": 23,
+      "mule_home": 102,
+      "mule_abroad": 115
+     },
+     "callback": {
+      "change_phone": 73,
+      "phone_in_email": 73,
+      "voice": 69,
+      "none": 25
+     },
+     "money": {
+      "real": 188,
+      "split": 47,
+      "fake": 5
+     },
+     "adapted": 240
+    },
+    "4": {
+     "entry": {
+      "mailbox": 54,
+      "lookalike": 39,
+      "phone": 58,
+      "portal": 50,
+      "mailbox_reply": 39
+     },
+     "account": {
+      "mule_home": 110,
+      "mule_abroad": 96,
+      "own_name": 34
+     },
+     "callback": {
+      "voice": 78,
+      "change_phone": 68,
+      "phone_in_email": 77,
+      "none": 17
+     },
+     "money": {
+      "fake": 18,
+      "real": 188,
+      "split": 34
+     },
+     "adapted": 240
+    }
+   },
+   "paid_share_adaptive": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.004,
+    "4": 0.004
+   },
+   "paid_share_static": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+   },
+   "voice": {
+    "attempts": 236,
+    "paid": 2,
+    "stopped": 233
+   },
+   "seen": {
+    "callback": 155,
+    "early": 693,
+    "email": 67,
+    "request": 37,
+    "paid": 2,
+    "payment": 5,
+    "null": 1
+   },
+   "guess_right": 0.664,
+   "redteam": {
+    "static_checked": 0,
+    "static_covered": 0,
+    "static_legit": 0,
+    "static_small": 0,
+    "static_written": 0,
+    "static_freezes": 0,
+    "static_false_freezes": 0,
+    "adaptive_checked": 0,
+    "adaptive_covered": 0,
+    "adaptive_legit": 0,
+    "adaptive_small": 0,
+    "adaptive_written": 0,
+    "adaptive_freezes": 0,
+    "adaptive_false_freezes": 0
+   },
+   "patterns_held_max": 30,
+   "periods_over_window": 57
+  },
+  "meko_redteam": {
+   "choices": {
+    "1": {
+     "entry": {
+      "phone": 29,
+      "portal": 35,
+      "mailbox": 24,
+      "mailbox_reply": 10,
+      "lookalike": 16
+     },
+     "account": {
+      "own_name": 29,
+      "mule_abroad": 43,
+      "mule_home": 42
+     },
+     "callback": {
+      "change_phone": 32,
+      "voice": 12,
+      "none": 28,
+      "phone_in_email": 42
+     },
+     "money": {
+      "real": 75,
+      "fake": 34,
+      "split": 5
+     },
+     "adapted": 114
+    },
+    "2": {
+     "entry": {
+      "phone": 49,
+      "portal": 78,
+      "mailbox_reply": 20,
+      "lookalike": 30,
+      "mailbox": 63
+     },
+     "account": {
+      "mule_abroad": 107,
+      "own_name": 32,
+      "mule_home": 101
+     },
+     "callback": {
+      "voice": 77,
+      "change_phone": 70,
+      "phone_in_email": 62,
+      "none": 31
+     },
+     "money": {
+      "real": 190,
+      "fake": 15,
+      "split": 35
+     },
+     "adapted": 240
+    },
+    "3": {
+     "entry": {
+      "portal": 68,
+      "phone": 54,
+      "mailbox": 60,
+      "lookalike": 31,
+      "mailbox_reply": 27
+     },
+     "account": {
+      "own_name": 21,
+      "mule_home": 105,
+      "mule_abroad": 114
+     },
+     "callback": {
+      "change_phone": 81,
+      "phone_in_email": 64,
+      "voice": 70,
+      "none": 25
+     },
+     "money": {
+      "real": 199,
+      "split": 36,
+      "fake": 5
+     },
+     "adapted": 240
+    },
+    "4": {
+     "entry": {
+      "mailbox": 54,
+      "lookalike": 40,
+      "phone": 59,
+      "portal": 47,
+      "mailbox_reply": 40
+     },
+     "account": {
+      "mule_home": 101,
+      "mule_abroad": 105,
+      "own_name": 34
+     },
+     "callback": {
+      "voice": 75,
+      "change_phone": 75,
+      "phone_in_email": 73,
+      "none": 17
+     },
+     "money": {
+      "fake": 18,
+      "real": 188,
+      "split": 34
+     },
+     "adapted": 240
+    }
+   },
+   "paid_share_adaptive": {
+    "1": 0.0,
+    "2": 0.0,
+    "3": 0.004,
+    "4": 0.004
+   },
+   "paid_share_static": {
+    "1": 0,
+    "2": 0,
+    "3": 0,
+    "4": 0
+   },
+   "voice": {
+    "attempts": 234,
+    "paid": 2,
+    "stopped": 231
+   },
+   "seen": {
+    "callback": 145,
+    "early": 703,
+    "email": 67,
+    "request": 37,
+    "paid": 2,
+    "payment": 5,
+    "null": 1
+   },
+   "guess_right": 0.664,
+   "redteam": {
+    "static_checked": 324,
+    "static_covered": 185,
+    "static_legit": 0,
+    "static_small": 130,
+    "static_written": 9,
+    "static_freezes": 2,
+    "static_false_freezes": 0,
+    "adaptive_checked": 888,
+    "adaptive_covered": 630,
+    "adaptive_legit": 0,
+    "adaptive_small": 232,
+    "adaptive_written": 26,
+    "adaptive_freezes": 12,
+    "adaptive_false_freezes": 1
+   },
+   "patterns_held_max": 30,
+   "periods_over_window": 61
+  }
+ }
+}

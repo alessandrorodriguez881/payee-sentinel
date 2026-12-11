@@ -29,6 +29,7 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 | The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
 | A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
 | Real attackers' logins, 87 account takeovers (round 10) | In a real login dataset (31 million logins, takeovers labelled by the service's incident team), 57 % of takeovers come on a device the account already used: a device check sees 43 %, remembering each supplier's login countries **83 %**, at a cost of 0.2 % of legitimate logins. In the simulator the memory gives Meko back about half of the head start real logins take away (**2.85** steps before the theft on portal attacks, against 2.29 without it and 3.47 with invented logins) | `docs/RESULTS.md`; `data/README.md` |
+| A crew that learns, 3 × 320 attacks (round 11) | A crew that changes its tactic after every stop (its way in, an account in the supplier's own name, a call in the supplier's cloned voice) gets **€72,597 more out per period** than the static crew from silos with best practices. Meko still stops 319 of 320, but lets €32,414 out over the three replicates, where the shared table lets out none: that hypothesis failed, and why is in the results | `docs/RESULTS.md`, round 11 |
 | The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3, 6, 9 and 10 Dec 2026) |
 | What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
@@ -36,7 +37,7 @@ it about a minute (a GitHub workflow opens it every hour to keep it awake).
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
 | The consortium under attack, 160 attacks (round 8) | With one member's Meko key stolen and nothing signed, forged revocations cut those early stops from 61 to **34** and €55,661 is lost; with every shared record signed (Ed25519, keys kept out of Meko): **61**, €0, and **0 of 373** forged records acted on | `docs/RESULTS.md` |
 
-Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised) and round 10 adds real login fingerprints (the RBA dataset, CC BY 4.0); rounds 6 and 7 ran on real Meko. Hypotheses were
+Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised) round 10 adds real login fingerprints (the RBA dataset, CC BY 4.0), and round 11 gives the attackers a crew that learns from what stopped it; rounds 6 and 7 ran on real Meko. Hypotheses were
 written before each run, and the ones that failed are reported too.
 
 ## Where each judging criterion is answered
@@ -44,7 +45,7 @@ written before each run, and the ones that failed are reported too.
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: `docs/MEKO_USAGE.md` |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
-| Technical execution (20 %) | [What is measured](#what-is-measured): ten rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
+| Technical execution (20 %) | [What is measured](#what-is-measured): eleven rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in `docs/TRACES.md` |
 
@@ -118,7 +119,7 @@ decision in plain words; code drops any quote not in the email and any number no
 carry no weight. All of it, word for word as it was here until 5 Dec: `docs/DEMO.md`.
 
 ## What is measured
-Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers, and round 10 with real login fingerprints as well; rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
+Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers, round 10 with real login fingerprints as well, and round 11 with a crew that learns; rounds 6-7 on real Meko. `docs/HYPOTHESES.md` was written
 before each run; `docs/RESULTS.md` has everything, including what failed. Round 1: 20 six-week periods, 60 vendors
 each, 160 planted attacks and 400 legitimate look-alike cases:
 
@@ -143,8 +144,9 @@ in silos, and €7,274 lost against €3.17M.
 | 8 | A crew steals one member's Meko key: it takes back, in that member's name, the cases whose accounts it reuses, and puts honest suppliers' accounts on the list. Then the same with every shared record signed | Unsigned, the consortium stops 34 of 160 attacks before the attacker asks (61 without the crew) and €55,661 is lost; signed, exactly as without the crew, with none of 373 forged records acted on |
 | 9 | Round 4 again on a real payer's supplier book: 60 of the City of Madrid's suppliers per period, with their real 2025 amounts and invoicing rhythm, under pseudonyms; the attacks stay invented | Meko stops 319 of 320 (silos with best practices, 309) and lets through €12,030 of the €18.9M the reference lane loses, at 4.33 frictions per period; it acts 2.76 steps before the theft, against 1.47 for a shared table |
 | 10 | Round 9 again with real login fingerprints: each portal attacker copies one of 87 real account takeovers (57 % on a device the account already used) and suppliers log in at real legitimate rates; the portal agent as built against one that remembers each supplier's login countries | As built, Meko acts 2.29 steps before the theft on portal attacks (round 9: 3.47); with the memory, 2.85, for 0.13 more frictions per period; 320 of 320 stopped, one of them by luck |
+| 11 | Round 10's world against a crew that learns from what stopped it (three replicates): it changes its way in, its account, its callback (a call in the supplier's cloned voice), its login and its language; and a red team that writes the crew's likely next moves from Meko's own patterns | Against silos it gets €72,597 more out per period than the static crew; Meko stops 319 of 320 but lets €32,414 out over the three replicates, the table none (fails); Meko's lead over the table grows in steps (1.18 to 1.37) and shrinks in hours (34.8 to 13.5); the red team adds nothing (fails) |
 
-All ten rounds, with their failed hypotheses and the corrections made after independent reviews, are in
+All eleven rounds, with their failed hypotheses and the corrections made after independent reviews, are in
 `docs/RESULTS.md`.
 
 ## What is different
@@ -171,6 +173,9 @@ All ten rounds, with their failed hypotheses and the corrections made after inde
   portal agent started with saw 43 %. The agent now also remembers where each supplier logs in from and sees 83 %,
   at 0.2 % of legitimate logins. Rerun with it on their own invented logins, rounds 4 and 9 make the same decisions,
   one by one (round 10).
+- **Tested against attackers who learn.** A crew that changes its tactic after every stop, down to an account in the
+  supplier's own name and a call in the supplier's cloned voice, gets €72,597 more per period out of silos with best
+  practices. Against Meko it got 2 of 960 attempts through, and both are explained signal by signal (round 11).
 - **Recall by meaning, measured where it matters.** On real Meko, Meko's search beats keyword search across languages
   and not within one (rounds 6-7); both results are reported.
 - **A self-learning loop that is checked, not assumed.** Meko grades the agent's question and replays it after the

@@ -59,6 +59,12 @@ UUID = re.compile(r"\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 
 
 @st.cache_data
+def round11() -> dict:
+    """Round 11 as it came out of its one run: data/round11/summary.json, the summary of runs/round11.json."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data
 def round7() -> tuple[dict, dict, dict]:
     """Round 7 as it came out of its one run on real Meko: the confirmed cases, the new emails and each lane's ranking."""
     data = Path(__file__).resolve().parent / "data"
@@ -685,6 +691,25 @@ with results_tab:
                "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
     st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
                "hours earlier; money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period.")
+    r11 = round11()
+    lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
+    both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731
+    st.markdown("**Against a crew that learns (round 11):** round 10's world, and a crew that sees what stopped each "
+                "attempt and changes its way in, its account (down to one in the supplier's own name), its callback (a "
+                "call in the supplier's cloned voice), its login and its language. Static crew / crew that learns, the "
+                "mean of three replicates.")
+    st.table([{"": "Attacks stopped (of 320)", **{c: both(k, "stopped", lambda x: f"{round(x, 1):g}") for k, c in lanes11}},
+              {"": "Money sent to attackers", **{c: both(k, "loss", lambda x: f"€{x:,.0f}") for k, c in lanes11}},
+              {"": "Steps before the theft (periods 2-4)", **{c: both(k, "steps_2_4", lambda x: f"{x:.2f}")
+                                                             for k, c in lanes11}}])
+    h34, h35, h36 = r11["H34"], r11["H35"], r11["H36"]
+    st.caption(f"Against silos with best practices the crew that learns gets €{h34['mean_diff_per_period']:,.0f} more "
+               f"out per period. Meko still stops {h35['meko_stopped_mean']} of {h35['of']}, but 2 of its 960 attempts got "
+               f"€{h35['loss_meko']:,.0f} out where the shared table let none out, so that hypothesis failed; its lead "
+               f"over the table grew in steps ({h36['lead_static']:.2f} to {h36['lead_adaptive']:.2f}) and shrank in "
+               f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
+               "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
+               "docs/RESULTS.md.")
     st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
                 "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
                 "a bank change, in the next companies (160 attacks):")

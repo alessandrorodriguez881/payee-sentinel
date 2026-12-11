@@ -98,6 +98,15 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert meaning.loc["In German or Spanish: scams recognised (of 32)", col] == str(f("de/scam") + f("es/scam"))
         assert meaning.loc["In German or Spanish: legitimate changes flagged (of 32)", col] == str(
             f("de/legitimate") + f("es/legitimate"))
+    # ... and round 11 as its one run came out (data/round11/summary.json)
+    s11 = json.loads((ROOT / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))["lanes"]
+    learns = next(t.value for t in at.table if "" in t.value.columns
+                  and "Steps before the theft (periods 2-4)" in set(t.value[""])).set_index("")
+    assert learns.loc["Attacks stopped (of 320)", "Meko"] == "319 / 319" == (
+        f"{s11['meko']['static']['stopped']} / {s11['meko']['adaptive_mean']['stopped']}")
+    assert learns.loc["Money sent to attackers", "Shared table"] == "€0 / €0"
+    assert learns.loc["Money sent to attackers", "Meko"] == f"€0 / €{s11['meko']['adaptive_mean']['loss']:,.0f}"
+    assert learns.loc["Steps before the theft (periods 2-4)", "Meko"] == "2.71 / 2.62"
     pick = next(s for s in at.selectbox if s.label == "A new email")          # the round 7 explorer
     assert pick.value == "S1-de1" and len(pick.options) == 96
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
