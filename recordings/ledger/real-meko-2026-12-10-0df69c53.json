@@ -1,0 +1,505 @@
+{
+ "recorded_at": "2026-12-11T14:47:59+00:00",
+ "recording": "real-meko-2026-12-10-0df69c53.json",
+ "run_id": "0df69c53",
+ "kind": "Postgres in Meko (AMP), datapack sentinel-audit",
+ "server": "PostgreSQL 18.2",
+ "cluster": "payee-ledger",
+ "queries": [
+  {
+   "sql": "INSERT INTO vendors (run_id, vendor_id, name, country, iban, phone, email) VALUES (%s, %s, %s, %s, %s, %s, %s)",
+   "ms": 135.2,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO vendor_history VALUES (%s, %s, %s, %s, %s, %s)",
+   "ms": 124.1,
+   "rows": 0
+  },
+  {
+   "sql": "UPDATE vendors SET email = %s WHERE run_id = %s AND vendor_id = %s",
+   "ms": 119.4,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO vendor_history VALUES (%s, %s, %s, %s, %s, %s)",
+   "ms": 119.6,
+   "rows": 0
+  },
+  {
+   "sql": "UPDATE vendors SET phone = %s WHERE run_id = %s AND vendor_id = %s",
+   "ms": 118.8,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO vendor_history VALUES (%s, %s, %s, %s, %s, %s)",
+   "ms": 121.4,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO bank_changes VALUES (%s, %s, %s, %s, %s, %s, 'pending', NULL, NULL)",
+   "ms": 122.0,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT request_id, new_iban FROM bank_changes WHERE run_id = %s AND vendor_id = %s AND outcome = 'pending' ORDER BY requested_at DESC",
+   "ms": 116.4,
+   "rows": 1
+  },
+  {
+   "sql": "UPDATE bank_changes SET outcome = %s, decided_at = %s, trace_id = %s WHERE run_id = %s AND request_id = %s",
+   "ms": 118.7,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT value FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND field = %s AND valid_from <= %s ORDER BY valid_from DESC LIMIT 1",
+   "ms": 126.4,
+   "rows": 1
+  },
+  {
+   "sql": "UPDATE vendors SET frozen_at = %s, frozen_trace = %s WHERE run_id = %s AND vendor_id = %s AND frozen_at IS NULL",
+   "ms": 119.5,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 122.8,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 118.2,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 120.2,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 128.9,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 118.9,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT request_id, vendor_id, new_iban, requested_at, via, outcome, decided_at, trace_id FROM bank_changes WHERE run_id = %s ORDER BY requested_at",
+   "ms": 115.9,
+   "rows": 1
+  },
+  {
+   "sql": "SELECT invoice_no, vendor_id, run_at, amount, iban, decision, trace_id FROM payments WHERE run_id = %s ORDER BY run_at, invoice_no",
+   "ms": 123.3,
+   "rows": 5
+  },
+  {
+   "sql": "UPDATE vendors SET frozen_at = %s, frozen_trace = %s WHERE run_id = %s AND vendor_id = %s AND frozen_at IS NULL",
+   "ms": 119.2,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT value FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND field = %s AND valid_from <= %s ORDER BY valid_from DESC LIMIT 1",
+   "ms": 127.3,
+   "rows": 1
+  },
+  {
+   "sql": "SELECT value FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND field = %s AND valid_from <= %s ORDER BY valid_from DESC LIMIT 1",
+   "ms": 115.4,
+   "rows": 1
+  },
+  {
+   "sql": "UPDATE vendors SET email = %s WHERE run_id = %s AND vendor_id = %s",
+   "ms": 121.3,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO vendor_history VALUES (%s, %s, %s, %s, %s, %s)",
+   "ms": 120.4,
+   "rows": 0
+  },
+  {
+   "sql": "UPDATE vendors SET phone = %s WHERE run_id = %s AND vendor_id = %s",
+   "ms": 120.9,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO vendor_history VALUES (%s, %s, %s, %s, %s, %s)",
+   "ms": 121.2,
+   "rows": 0
+  },
+  {
+   "sql": "UPDATE vendors SET frozen_at = %s, frozen_trace = %s WHERE run_id = %s AND vendor_id = %s AND frozen_at IS NULL",
+   "ms": 125.2,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO bank_changes VALUES (%s, %s, %s, %s, %s, %s, 'pending', NULL, NULL)",
+   "ms": 119.2,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT request_id, new_iban FROM bank_changes WHERE run_id = %s AND vendor_id = %s AND outcome = 'pending' ORDER BY requested_at DESC",
+   "ms": 115.9,
+   "rows": 1
+  },
+  {
+   "sql": "UPDATE bank_changes SET outcome = %s, decided_at = %s, trace_id = %s WHERE run_id = %s AND request_id = %s",
+   "ms": 119.3,
+   "rows": 0
+  },
+  {
+   "sql": "SELECT value FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND field = %s AND valid_from <= %s ORDER BY valid_from DESC LIMIT 1",
+   "ms": 115.6,
+   "rows": 1
+  },
+  {
+   "sql": "UPDATE vendors SET frozen_at = %s, frozen_trace = %s WHERE run_id = %s AND vendor_id = %s AND frozen_at IS NULL",
+   "ms": 115.5,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 236.6,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 120.5,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 120.8,
+   "rows": 0
+  },
+  {
+   "sql": "INSERT INTO payments VALUES (%s, %s, %s, %s, %s, %s, %s, %s)",
+   "ms": 120.7,
+   "rows": 0
+  }
+ ],
+ "median_ms": 120.4,
+ "tables": {
+  "vendors": [
+   {
+    "vendor_id": "V001",
+    "name": "Nordwind Logistik GmbH",
+    "iban": "DE48000000008698797309",
+    "phone": "+49 152 28817386",
+    "email": "finance.nordwind@mail.test",
+    "frozen_at": "2026-11-17T17:30:00",
+    "frozen_trace": null
+   },
+   {
+    "vendor_id": "V002",
+    "name": "Bergmann Verpackung GmbH",
+    "iban": "DE37000000003645568151",
+    "phone": "+49 152 28895456",
+    "email": "bergmann.ap@mailer.test",
+    "frozen_at": "2026-11-24T09:05:00",
+    "frozen_trace": "fdd1ed02f88dae8643e980634c4a3dd7"
+   },
+   {
+    "vendor_id": "V003",
+    "name": "Van Dijk Elektro B.V.",
+    "iban": "NL60XXXX7294055761",
+    "phone": "+49 221 4710550",
+    "email": "accounts@vandijk-elektro.example",
+    "frozen_at": null,
+    "frozen_trace": null
+   },
+   {
+    "vendor_id": "V004",
+    "name": "Bertoli Imballaggi S.r.l.",
+    "iban": "IT62M0000089768469788093208",
+    "phone": "+49 89 99998300",
+    "email": "accounts@bertoli-imballaggi.example",
+    "frozen_at": "2026-11-19T09:30:00",
+    "frozen_trace": "469fa09ba9d789f7a2055a813cbad496"
+   },
+   {
+    "vendor_id": "V005",
+    "name": "Dupont Emballages SAS",
+    "iban": "FR3400000731778486488766344",
+    "phone": "+49 69 90009880",
+    "email": "accounts@dupont-emballages.example",
+    "frozen_at": null,
+    "frozen_trace": null
+   },
+   {
+    "vendor_id": "V006",
+    "name": "Kessler Antriebe GmbH",
+    "iban": "DE25000000003477876804",
+    "phone": "+49 89 99998070",
+    "email": "accounts@kessler-antriebe.example",
+    "frozen_at": null,
+    "frozen_trace": null
+   }
+  ],
+  "vendor_history": [
+   {
+    "vendor_id": "V001",
+    "field": "phone",
+    "value": "+49 40 66969120",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V001",
+    "field": "email",
+    "value": "accounts@nordwind-logistik.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V001",
+    "field": "iban",
+    "value": "DE48000000008698797309",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V002",
+    "field": "phone",
+    "value": "+49 69 90009840",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V002",
+    "field": "email",
+    "value": "accounts@bergmann-verpackung.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V002",
+    "field": "iban",
+    "value": "DE37000000003645568151",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V003",
+    "field": "phone",
+    "value": "+49 221 4710550",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V003",
+    "field": "email",
+    "value": "accounts@vandijk-elektro.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V003",
+    "field": "iban",
+    "value": "NL60XXXX7294055761",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V004",
+    "field": "phone",
+    "value": "+49 89 99998300",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V004",
+    "field": "email",
+    "value": "accounts@bertoli-imballaggi.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V004",
+    "field": "iban",
+    "value": "IT62M0000089768469788093208",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V005",
+    "field": "phone",
+    "value": "+49 69 90009880",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V005",
+    "field": "email",
+    "value": "accounts@dupont-emballages.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V005",
+    "field": "iban",
+    "value": "FR3400000731778486488766344",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V006",
+    "field": "phone",
+    "value": "+49 89 99998070",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V006",
+    "field": "email",
+    "value": "accounts@kessler-antriebe.example",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V006",
+    "field": "iban",
+    "value": "DE25000000003477876804",
+    "valid_from": "2026-07-19T00:00:00",
+    "source": "onboarding"
+   },
+   {
+    "vendor_id": "V001",
+    "field": "email",
+    "value": "finance.nordwind@mail.test",
+    "valid_from": "2026-11-16T09:31:00",
+    "source": "supplier portal, device dev-7f3a91"
+   },
+   {
+    "vendor_id": "V001",
+    "field": "phone",
+    "value": "+49 152 28817386",
+    "valid_from": "2026-11-16T09:33:00",
+    "source": "supplier portal, device dev-7f3a91"
+   },
+   {
+    "vendor_id": "V002",
+    "field": "email",
+    "value": "bergmann.ap@mailer.test",
+    "valid_from": "2026-11-23T09:31:00",
+    "source": "supplier portal, device dev-c41e02"
+   },
+   {
+    "vendor_id": "V002",
+    "field": "phone",
+    "value": "+49 152 28895456",
+    "valid_from": "2026-11-23T09:33:00",
+    "source": "supplier portal, device dev-c41e02"
+   }
+  ],
+  "bank_changes": [
+   {
+    "request_id": "V001-B1",
+    "vendor_id": "V001",
+    "new_iban": "LT320000081590830166",
+    "requested_at": "2026-11-17T16:07:00",
+    "via": "portal",
+    "outcome": "blocked",
+    "decided_at": "2026-11-17T16:40:00",
+    "trace_id": "bd17ce0b1f4e8e5a632d21583637b6b8"
+   },
+   {
+    "request_id": "V002-B1",
+    "vendor_id": "V002",
+    "new_iban": "LT770000009139099603",
+    "requested_at": "2026-11-24T09:07:00",
+    "via": "portal",
+    "outcome": "blocked",
+    "decided_at": "2026-11-24T15:20:00",
+    "trace_id": "c891650f0eb64ea708073a641fb342bf"
+   }
+  ],
+  "payments": [
+   {
+    "invoice_no": "BI-2026-0631",
+    "vendor_id": "V004",
+    "run_at": "2026-11-19T08:00:00",
+    "amount": 7915.4,
+    "iban": "IT62M0000089768469788093208",
+    "decision": "paid",
+    "trace_id": "05fade24c9a8627ad3c16c429b69789a"
+   },
+   {
+    "invoice_no": "DE-55102",
+    "vendor_id": "V005",
+    "run_at": "2026-11-19T08:00:00",
+    "amount": 21060.0,
+    "iban": "FR3400000731778486488766344",
+    "decision": "paid",
+    "trace_id": "056fe734d4940af27e7e9df0ecc8381b"
+   },
+   {
+    "invoice_no": "KA-1043",
+    "vendor_id": "V006",
+    "run_at": "2026-11-19T08:00:00",
+    "amount": 9340.0,
+    "iban": "DE25000000003477876804",
+    "decision": "paid",
+    "trace_id": "b9df3fcec82842aabd9bff76e51c2b77"
+   },
+   {
+    "invoice_no": "NW-2026-1187",
+    "vendor_id": "V001",
+    "run_at": "2026-11-19T08:00:00",
+    "amount": 48300.0,
+    "iban": "DE48000000008698797309",
+    "decision": "paid",
+    "trace_id": "8f9f4aaff8cab159a2c5852be8cb6c04"
+   },
+   {
+    "invoice_no": "VDE-88214",
+    "vendor_id": "V003",
+    "run_at": "2026-11-19T08:00:00",
+    "amount": 12480.0,
+    "iban": "NL60XXXX7294055761",
+    "decision": "paid",
+    "trace_id": "b678a2a0c4da20419ea763fadd337be9"
+   },
+   {
+    "invoice_no": "BV-2026-2290",
+    "vendor_id": "V002",
+    "run_at": "2026-11-26T08:00:00",
+    "amount": 31750.0,
+    "iban": "DE37000000003645568151",
+    "decision": "paid",
+    "trace_id": "be373607bedf5c65721f653e1a33908d"
+   },
+   {
+    "invoice_no": "KA-1051",
+    "vendor_id": "V006",
+    "run_at": "2026-11-26T08:00:00",
+    "amount": 4180.0,
+    "iban": "DE25000000003477876804",
+    "decision": "paid",
+    "trace_id": "cb28c24f49c965ee1f599f0327ec46b6"
+   },
+   {
+    "invoice_no": "NW-2026-1203",
+    "vendor_id": "V001",
+    "run_at": "2026-11-26T08:00:00",
+    "amount": 5200.0,
+    "iban": "DE48000000008698797309",
+    "decision": "paid",
+    "trace_id": "f2a8d4bb418f6db5e747e9301e54037b"
+   },
+   {
+    "invoice_no": "VDE-88301",
+    "vendor_id": "V003",
+    "run_at": "2026-11-26T08:00:00",
+    "amount": 2930.0,
+    "iban": "NL60XXXX7294055761",
+    "decision": "paid",
+    "trace_id": "f132ffabf91985ffac58635d10454edf"
+   }
+  ]
+ }
+}
