@@ -1,6 +1,6 @@
 # Results
 
-Ten rounds. Rounds 1-5 and 8-10 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Eleven rounds. Rounds 1-5 and 8-11 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -384,6 +384,90 @@ before the theft):
   other steps and the suppliers' behaviour beyond logging in are as in round 9, and the legitimate rates come from users
   of a sign-on service, not from suppliers on a payment portal.
 
+## Round 11: a crew that learns too (run on 2026-12-11, 14:28-14:33 CET)
+
+Pre-registered at 14:10 (`1857f44`), before any code; the code (`78c07d7`) was committed at 14:27, before the run,
+after rounds 1-10 rerun on development seeds came out the same, decision by decision. Round 10's world is kept (the
+real payer's book, the real login fingerprints, the portal agent with its memory of countries) on new seeds: ten
+chains of four periods, 1101-1194 (`python -m payee_sentinel.round11`). Four lanes: silos with best practices, the
+shared table, Meko (learning v2) and Meko with a red team. Each lane meets the static crew of rounds 1-10 and, apart,
+three replicates of a crew that learns (`payee_sentinel/crew.py`; the design in `docs/HYPOTHESES.md`, round 11).
+
+The crew that learns keeps each planted attack's slot and request day and settles how to run it a week before the
+request, or when the planted attack would have started, if that is sooner. A few working hours after each attempt it sees what stopped it: an email rejected as phishing, a
+callback, a block at the request, something earlier, a hold at the payment run, or nothing (it got paid). It guesses
+the cause, right 70 % of the time, and changes what that cause points at: the way in (a look-alike email, a reply from
+the supplier's own mailbox, that mailbox, the supplier portal, a phone call), the account (a mule abroad or at home, or
+one in the supplier's own name, at most two a period), the callback (none, a number in the email, a changed phone on
+file, or a call in the supplier's cloned voice announcing the change), the login, the tone, the language (English,
+Spanish or German), the reconnaissance, the money (a fake invoice, a split one, or the real one) and the pace. After a
+win it reuses the winning tactic 70 % of the time. Every lane draws the same random numbers for the same attempt. The
+red team: whenever Meko approves a new pattern, the auditor writes the crew's likely next moves as variants of it, kept
+only if they keep three signal types, no approved pattern matches them already, and no legitimate look-alike shows
+them in full.
+
+| Static crew / crew that learns (mean of 3 replicates) | Silos with best practices | Shared table | Meko | Meko with the red team |
+|---|---|---|---|---|
+| Attacks stopped of 320 (all periods) | 309 / 299 | 319 / 319.3 | 319 / 319 | 319 / 319 |
+| Money sent to attackers (all periods) | €316,021 / €2,744,331 | €0 / €0 | €0 / €10,805 | €0 / €10,805 |
+| Attempts that got money out (all periods) | 10 / 19.7 | 0 / 0 | 0 / 0.7 | 0 / 0.7 |
+| Steps before the theft, periods 2-4 | 1.39 / 1.18 | 1.53 / 1.25 | **2.71 / 2.62** | 2.72 / 2.61 |
+| Frictions per period, periods 2-4 | 0 / 0 | 4.97 / 4.97 | 5.57 / 5.57 | 5.57 / 5.56 |
+
+Against silos, replicate 1 took €6.45M on its own; replicates 2 and 3 took €1.00M and €0.78M.
+
+- **H34 holds.** Against silos with best practices, the crew that learns gets €72,597 more out per period than the
+  static crew (periods 2-4; 95 % interval €1,525 to €176,436, cluster bootstrap over the ten chains, 10,000
+  resamples). Its share of attempts that get money out goes from 2.5, 3.7 and 3.7 % in periods 2-4 to 7.9, 5.4 and
+  8.3 %.
+- **H35 fails, on its third condition.** Meko stops 319 of 320 on average (the bar was 304) and lets out 0.39 % of
+  what silos lose (€32,414 of €8,232,992 over the three replicates; the bar was 10 %), but the shared table lets out
+  nothing, and the third condition was no more than the table.
+- **H36 fails.** On the attacks both lanes stop in periods 2-4, Meko's lead over the shared table grows instead of
+  shrinking: 1.18 steps against the static crew (239 attacks), 1.37 against the crew that learns (716, over the three
+  replicates); the interval of the first lead minus the second is -0.42 to 0.05. The steps count the attacker's own
+  events still to come, so a crew that adds its own (the voice call, the reconnaissance) makes each early stop worth
+  more steps. In hours the lead shrinks, from 34.8 h to 13.5 h.
+- **H37 fails.** The red team changes Meko's steps by -0.01 (interval -0.04 to 0.02) and its frictions by -0.01 per
+  period (-0.03 to 0.00). Of the 888 likely next moves it tested against the crew that learns, an approved pattern
+  already matched 630 (a pattern matches once 60 % of its signal types are present, so a variant that drops one or two
+  types is usually still caught by its parent), 232 kept fewer than three signal types and 26 were written; those made
+  12 freezes on attacked suppliers and 1 on a legitimate one. Against the static crew: 324 tested, 185 already
+  matched, 130 too small, 9 written, 2 freezes.
+
+**The two attempts that got money out of Meko** were one crew's (replicate 1, chain 1131-1134), in periods 3 and 4,
+with the same tactic: in through the supplier portal, an account in the supplier's own name (the bank's name check
+matches), a call in the supplier's cloned voice announcing the change (the clerk then skips the callback half the
+time), a login from the supplier's usual country on a known device, the real invoice and no hurry. The first came
+after a block at the request; the second reused the winner unchanged. Meko saw three signals of weight 1: the contact
+email changed in the portal and, at the payment run, a recent bank change and a first payment to a new account. That
+is risk 1 at the request and 3 at the run, below the block (6) and the hold, and nothing shared to match: the account
+was new and in the supplier's name, and the login came from a device the account already knew. The analyst confirmed both cases days later.
+
+At those two slots the shared table's crew was on other paths (a new device far away, blocked at the request; a mule
+at home, rejected), because each lane meets its own crew and the crews' histories part after their first stop. So the
+two against none compares different attempts, not the same attempt stopped by one lane and missed by the other.
+Across periods 2-4 the portal, own-name, usual-login combination came to silos 21 times (5 paid), to the table 22
+times (none paid) and to Meko 13 times (2 paid, 8 rejected, 2 held at the payment run, 1 with nothing seen); with the cloned
+voice, 7, 10 and 7 times. A run in which every lane meets the same sequence of tactics would separate the two; it was
+not run.
+
+**E11 (exploratory).**
+- What each lane taught the crew: its attempts against Meko were mostly stopped before their request (693 of the
+  first protective actions it saw, against 39 for the table and none for silos); against the table and silos it
+  mostly saw callbacks (625 and 641). It guessed the cause right 66 % of the time (the design's chance is 70 %).
+- The cloned voice: 211 attempts against silos, 9 paid; 272 against the table, none paid; 236 against Meko, 2 paid
+  (the two above).
+- By period 4 the crew against Meko spread its ways in (mailbox 54, phone 58, portal 50, look-alike 39, reply 39) and
+  kept mostly to mules (206 of 240 accounts).
+- Meko held at most 30 approved patterns; in 57 of its 160 periods it held more than 20, the window a pattern search
+  returns (61 with the red team).
+
+How the code reads the design, decided before the run and kept: a pattern freeze set off by the request's own signals
+counts as "something earlier"; a free-mail sender counts as a look-alike for the email move; the cloned voice gives the
+clerk a 0.5 chance to skip the callback on the portal too; after only wins, an attempt not reused as it was changes
+one thing.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
@@ -405,6 +489,7 @@ slip in the text (correction 5).
 | 8 (companies 2-3) | alone 1.96 · consortium 3.24 · poisoned 2.33 · signed 3.24 |
 | 9 (periods 2-4, real book) | silos, no best practices 1.58 · silos with best practices 1.31 · shared table 1.47 · **Meko 2.76** |
 | 10 (periods 2-4, real book and real logins; as built / with the memory of countries) | silos as in round 9 · shared table 1.39 / 1.45 · **Meko 2.34 / 2.54** |
+| 11 (periods 2-4, round 10's world; static crew / crew that learns, mean of 3) | silos with best practices 1.39 / 1.18 · shared table 1.53 / 1.25 · **Meko 2.71 / 2.62** · Meko with the red team 2.72 / 2.61 |
 
 Each mean is over the attacks that lane stopped, so a lane that stops few attacks, mostly those with early signs, is
 averaged over an easier set: silos look earlier than the shared table only because they stop half as many. Compared
