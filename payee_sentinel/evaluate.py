@@ -17,7 +17,7 @@ is also written up, as a legitimate look-alike in `sentinel-legit`, and promoted
 from __future__ import annotations
 
 import argparse
-from collections import Counter
+from collections import Counter, defaultdict
 import heapq
 import itertools
 import random
@@ -76,6 +76,7 @@ class RunResult:
     stuffing_tokens: list[int] = field(default_factory=list)
     legit_portal_signals: dict = field(default_factory=dict)   # round 10: portal signals no attack caused, by type
     crew: list[dict] = field(default_factory=list)             # round 11: the adaptive crew's attempts
+    investigator: list[dict] = field(default_factory=list)     # round 12: one line per doubtful payment it read
     redteam_checked: int = 0                                   # round 11: likely next moves the red team tested
     redteam_covered: int = 0                                   # ... already matched by an approved pattern
     redteam_legit: int = 0                                     # ... shown in full by a legitimate look-alike
@@ -118,7 +119,8 @@ def _seen(act: Action) -> str:
 
 
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
-        known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False) -> RunResult:
+        known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
+        investigator=None) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -126,7 +128,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
 
     Round 11: `crew` (`crew.Crew`) settles each attempt when its slot comes up, from what it has seen of its earlier
     attempts, and sees what happens to each; `redteam` (learning v2) writes the crew's likeliest next moves after
-    each confirmed case as approved pattern variants."""
+    each confirmed case as approved pattern variants.
+
+    Round 12: `investigator` (`investigator.Investigator`) reads each doubtful payment after the rules have released
+    it, and may turn the release into a hold for a person. It reads the buyer's records as each lane saw them (the
+    callback the clerk made, Verification of Payee) and Meko's `context_search`."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
@@ -135,6 +141,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     mem = Memory(store, mode, world.vendors)
     portal, support, inbox = PortalAgent(mem), SupportAgent(mem), InboxAgent(mem)
     vm, pay = VendorMasterAgent(mem), PaymentAgent(mem)
+    seen = defaultdict(list)                 # round 12: the buyer's records of each vendor, as this lane saw them
+    asked_before = len(investigator.log) if investigator is not None else 0
     by_channel = {"portal": portal, "support": support, "inbox": inbox}
 
     attack_of = {e.id: e.attack_id for e in world.events if e.attack_id}
@@ -351,6 +359,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 started.add(e.attack_id)
                 before_attack(cases[e.attack_id])
             if e.channel in by_channel:
+                seen[e.vendor_id].append(e)
                 sigs = by_channel[e.channel].on_event(e)
                 check_known(e, by_channel[e.channel])
                 if e.channel == "inbox" and sigs:
@@ -364,6 +373,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                     # the clerk follows the policy: the number on file 60 days earlier reaches the real vendor
                     e = replace(e, data={**e.data, "phone": world.vendors[e.vendor_id].phone, "phone_source": "policy",
                                          "result": "denied" if e.attack_id else "confirmed"})
+                seen[e.vendor_id].append(e)
                 if e.kind == "bank_change_request" and e.data["via"] == "email" and \
                         e.ts - phishing.get(e.vendor_id, datetime.min) <= timedelta(hours=1):
                     vm.rejected.add(e.id)
@@ -381,6 +391,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                                                              "nearly matches the vendor's.")
                 apply_vm_outcome(e, before)
             elif e.channel == "invoices" and datetime.fromisoformat(e.data["due"]) >= START:
+                seen[e.vendor_id].append(e)
                 pending.append(e)
         else:
             run_at = item
@@ -392,6 +403,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 before = len(store.calls)
                 act = pay.decide(run_at, v, inv, iban, changed_at[v.id], paid_ibans)
                 searches = [c for c in store.calls[before:] if c.tool in RETRIEVALS]
+                if investigator is not None and investigator.doubtful(pay.last_risk[0], act, changed_at[v.id], run_at):
+                    act = investigator.step(run_at, v, inv, iban, pay.last_risk, seen[v.id], store, mem,
+                                            world.vop if best_practices else {}, seed=world.seed)
+                    investigator.log[-1]["attacker"] = iban in attack_ibans     # for the measurement only
+                    investigator.log[-1]["amount"] = inv.data["amount"]
                 out.retrieval_tokens.append(sum(c.tokens_sent for c in searches))
                 history = [asdict(x) for x in world.events_of(v.id) if run_at - LOOKBACK <= x.ts <= run_at]
                 out.stuffing_tokens.append(approx_tokens(json.dumps(history, default=str)))
@@ -459,6 +475,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                             getattr(store, "memories", {}).values())
     if crew is not None:
         out.crew = [dict(row) for row in crew.log if row["period"] == crew.period]
+    if investigator is not None:
+        out.investigator = investigator.log[asked_before:]
     return out
 
 
@@ -511,11 +529,12 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 
 
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
-              book: list[dict] | None = None, logins: dict | None = None) -> list[RunResult]:
+              book: list[dict] | None = None, logins: dict | None = None, investigator=None) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3)."""
     store, out = LocalMeko(), []
     for seed in seeds:
-        out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance))
+        out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
+                       investigator=investigator))
         store = carry_learning(store)
     return out
 
