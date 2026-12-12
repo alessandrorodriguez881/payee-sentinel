@@ -155,9 +155,12 @@ class LocalMeko:
                                 "collective" if m["state"] == "promoted" else "memory"))
         return sorted(hits, key=lambda h: -h.score)
 
-    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10) -> list[Hit]:
+    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None) -> list[Hit]:
+        """`run_id`, as on real Meko: only the memories written in that conversation."""
         t0 = time.perf_counter()
-        hits = self._at(datapack_id)._memory_hits(datapack_id, query, by=self.account_id)[:limit]
+        owner = self._at(datapack_id)
+        hits = [h for h in owner._memory_hits(datapack_id, query, by=self.account_id)
+                if run_id is None or owner.memories[h.id]["conversation_id"] == run_id][:limit]
         self._log(agent_id, "memory_search", datapack_id, conversation_id, query, t0, [h.text for h in hits])
         return hits
 

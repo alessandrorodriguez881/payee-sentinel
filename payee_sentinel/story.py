@@ -387,10 +387,12 @@ class Lane:
     """One team of agents with its own memory store and its own view of the money."""
 
     def __init__(self, mode: str, store, run_id: str | None = None, ledger: Ledger | None = None,
-                 vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns", recall: bool = False):
+                 vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns", recall: bool = False,
+                 run_filter: bool = False):
         self.mode, self.store, self.ledger = mode, store, ledger    # the ledger: the Meko lane's system of record
         self.vendors = vendors or VENDORS
-        self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns, recall=recall)
+        self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns, recall=recall,
+                                run_filter=run_filter)
         self.agents = {"portal": PortalAgent(self.mem), "support": SupportAgent(self.mem),
                        "inbox": InboxAgent(self.mem)}
         self.vm, self.pay = VendorMasterAgent(self.mem), PaymentAgent(self.mem)
@@ -821,7 +823,7 @@ class Story:
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
-                 looks_back: bool | None = None):
+                 looks_back: bool | None = None, run_filter: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -838,7 +840,9 @@ class Story:
         only after week 1's; off in replays of runs recorded before. `looks_back`: once a case is confirmed the auditor
         looks back six weeks for what the attackers used, and Weller does the same with the consortium's fingerprints
         when it joins (since 10-dec, with the history before the story it needs); off in replays of runs recorded
-        before."""
+        before. `run_filter`: each run writes the memories it searches again in one conversation and reads them back
+        through Meko's run filter, so earlier runs in the same datapacks cannot crowd them out (since 12-dec); off in
+        replays of runs recorded before."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -857,13 +861,16 @@ class Story:
                                 if weekly_learning is None else weekly_learning)
         self.looks_back = (getattr(store, "looks_back", False) if replaying else True) if looks_back is None \
             else looks_back
+        self.run_filter = (getattr(store, "run_filter", False) if replaying else True) if run_filter is None \
+            else run_filter
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
                          else CHAPTERS if self.german_week2 else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
-                      "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall)}
+                      "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall,
+                                        run_filter=self.run_filter)}
         self.done: list[tuple[Chapter, dict[str, Outcome]]] = []
         self.act: dict[str, Lane] = {}                 # week 3: Weller on its own and in the consortium
         self._net: tuple[list[dict], set] | None = None   # the consortium as read at the network chapter
@@ -896,7 +903,7 @@ class Story:
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
-                    weekly_learning=self.weekly_learning, looks_back=self.looks_back)
+                    weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -1074,7 +1081,8 @@ class Story:
         else:
             host = hallberg.store if isinstance(hallberg.store, LocalMeko) else LocalMeko()   # Hallberg's account
             member = LocalMeko()
-        joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=self.vendors2, recall=self.recall)
+        joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=self.vendors2,
+                      recall=self.recall, run_filter=self.run_filter)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
@@ -1098,7 +1106,7 @@ class Story:
         `weller-patterns` for its patterns and case files and the `consortium` datapack. It first receives what
         Hallberg shares, then reads the shared list back from the `consortium` datapack."""
         joined = Lane("learning2", self.make_store(), f"{self.run_id}-weller-consortium", vendors=self.vendors2,
-                      patterns="weller-patterns", recall=self.recall)
+                      patterns="weller-patterns", recall=self.recall, run_filter=self.run_filter)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
@@ -1524,7 +1532,8 @@ class Story:
                                                        for what, value in values)]
         found: dict[str, list[tuple[str, str, Signal]]] = {}
         for what, value in values:
-            for h in store.memory_search(mem.signals_dp, conv, "auditor", f"{value}{mem._run_words()}", limit=20):
+            for h in store.memory_search(mem.signals_dp, conv, "auditor", f"{value}{mem._run_words()}", limit=20,
+                                         **mem._only_ours()):
                 s = Signal.from_hit(h)
                 if (s is not None and mem._ours(h) and s.vendor_id != vendor_id and s.vendor_id in lane.vendors
                         and start - LOOK_BACK <= s.at < start and value in h.text):
@@ -1560,7 +1569,7 @@ class Story:
                  f"six weeks before, and compares"]
         found: dict[str, list[tuple[str, str, str, Signal]]] = {}
         query = f"portal login new device bank account phone{mem._run_words()}"
-        for h in store.memory_search(mem.signals_dp, conv, "auditor", query, limit=50):
+        for h in store.memory_search(mem.signals_dp, conv, "auditor", query, limit=50, **mem._only_ours()):
             s = Signal.from_hit(h)
             if s is None or not mem._ours(h) or not (at - LOOK_BACK <= s.at < at) or s.vendor_id not in lane.vendors:
                 continue

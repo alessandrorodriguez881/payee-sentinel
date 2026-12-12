@@ -204,9 +204,12 @@ class MekoClient:
             metadata=json.dumps(metadata) if metadata is not None else None), text[:120])
         return [str(i.get("id")) for i in _items(out) if i.get("id")]
 
-    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10) -> list[Hit]:
+    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None) -> list[Hit]:
+        """`run_id`: Meko returns only the memories written in that conversation (`memory_add`'s `conversation_id`;
+        `conversation_id` here only nests the trace). Checked live on 12 Dec (docs/MEKO_SMOKE.md)."""
         out = self._tool(agent_id, "memory_search", dict(datapack_id=datapack_id, conversation_id=conversation_id,
-                                                          agent_id=agent_id, query=query, limit=limit), query)
+                                                          agent_id=agent_id, query=query, limit=limit, run_id=run_id),
+                         query)
         if isinstance(out, dict) and (out.get("error") or isinstance(out.get("detail"), str)):
             raise MekoError(f"memory_search failed: {out}")
         return _hits(out, "memory")
