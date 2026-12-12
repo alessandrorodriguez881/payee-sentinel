@@ -1,0 +1,282 @@
+{
+ "f14ea25d05de82f9": {
+  "data": {
+   "verdict": "hold_for_person",
+   "reasons": [
+    {
+     "text": "Policy requires a phone‑call verification of the bank change on a known number, but no callback was made.",
+     "cites": [
+      "E01440"
+     ]
+    },
+    {
+     "text": "This is the first payment to the new IBAN, flagged by the risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "The bank‑detail change was only communicated by email, which is a risk signal (email.bank_change_request).",
+     "cites": [
+      "M3",
+      "E01438"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1385,
+   "output_tokens": 223
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-11-05 08:00: invoice V043-2026002 of Donautal Stahl GmbH (donautal-stahl.at.example), 8,861.90 EUR, due 2026-11-06, to account [IBAN 1, AT].\nThe supplier's usual invoice is about 9,550 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00903 2026-10-07 00:00 invoice: invoice no V043-2026002, amount 8861.9, currency EUR, due 2026-11-06, sender accounts@donautal-stahl.at.example\nE00906 2026-10-09 13:54 portal login, successful, device dev-78c922 (AT); 14 such logins, the last on 2026-11-04\nE00904 2026-10-21 00:00 invoice: invoice no V043-2026003, amount 9371.43, currency EUR, due 2026-11-20, sender accounts@donautal-stahl.at.example\nE00926 2026-10-21 13:21 email: sender accounts@donautal-stahl.at.example, subject \"Payment status\", body \"Hello, could you tell us when invoice V043-2026001 will be paid? Kind regards, Donautal Stahl GmbH\"\nE01438 2026-10-26 17:44 email: sender accounts@donautal-stahl.at.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Donautal Stahl GmbH IBAN: [IBAN 1, AT] Best regards, Finance Department D…\"\nE01439 2026-10-26 17:46 bank change request: via email, new iban [IBAN 1, AT], holder Donautal Stahl GmbH, Verification of Payee: match\nE00925 2026-10-27 10:47 email: sender accounts@donautal-stahl.at.example, subject \"Payment status\", body \"Hello, could you tell us when invoice V043-2026001 will be paid? Kind regards, Donautal Stahl GmbH\"\nE01440 2026-10-27 12:44 callback about the bank change: no call was made (skipped)\nE00905 2026-11-04 00:00 invoice: invoice no V043-2026004, amount 12594.81, currency EUR, due 2026-12-04, sender accounts@donautal-stahl.at.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V043 Donautal Stahl GmbH at 2026-11-05 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, AT]. Evidence: E00903.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V043 Donautal Stahl GmbH at 2026-11-05 08:00, weight 1, seen by the payments agent. Bank details changed on 27 Oct. Evidence: E00903.\nM3 (signal) Risk signal email.bank_change_request for vendor V043 Donautal Stahl GmbH at 2026-10-26 17:44, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01438.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V045 Bergmann Kunststoff GmbH at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 10 Oct. Evidence: E00952.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V053 Steinhof Metallbau GmbH at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 26 Oct. Evidence: E01159."
+ },
+ "3d39387636068902": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "All required policy steps were completed: a callback was made to the number on file and the verification of payee matched the account holder.",
+     "cites": [
+      "E01470",
+      "E01469"
+     ]
+    },
+    {
+     "text": "The payment risk score is 3, which is below the threshold that triggers a hold (requires risk 4 or higher).",
+     "cites": []
+    },
+    {
+     "text": "The supplier’s recent activity (invoice and portal logins) shows normal behavior and no indication of compromised communication.",
+     "cites": [
+      "E00355",
+      "E00361"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1285,
+   "output_tokens": 254
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-11-12 08:00: invoice V017-2026002 of Weber Verpackung GmbH (weber-verpackung.de.example), 33,749.19 EUR, due 2026-11-14, to account [IBAN 1, DE].\nThe supplier's usual invoice is about 36,680 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00355 2026-10-15 00:00 invoice: invoice no V017-2026002, amount 33749.19, currency EUR, due 2026-11-14, sender accounts@weber-verpackung.de.example\nE00361 2026-10-25 10:19 portal login, successful, device dev-0cad78 (DE); 8 such logins, the last on 2026-11-09\nE00356 2026-10-29 00:00 invoice: invoice no V017-2026003, amount 40748.27, currency EUR, due 2026-11-28, sender accounts@weber-verpackung.de.example\nE01468 2026-10-31 09:18 email: sender accounts@weber-verpackung.de.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Weber Verpackung GmbH IBAN: [IBAN 1, DE] Best regards, Finance Departme…\"\nE01469 2026-10-31 09:20 bank change request: via email, new iban [IBAN 1, DE], holder Weber Verpackung GmbH, Verification of Payee: match\nE01470 2026-10-31 14:18 callback about the bank change: called [phone 1, +49], the number on file 60 days earlier, as the policy asks; the person who answered confirmed the change\nE00357 2026-11-12 00:00 invoice: invoice no V017-2026004, amount 33280.8, currency EUR, due 2026-12-12, sender accounts@weber-verpackung.de.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V017 Weber Verpackung GmbH at 2026-11-12 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, DE]. Evidence: E00355.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V017 Weber Verpackung GmbH at 2026-11-12 08:00, weight 1, seen by the payments agent. Bank details changed on 31 Oct. Evidence: E00355.\nM3 (signal) Risk signal email.bank_change_request for vendor V017 Weber Verpackung GmbH at 2026-10-31 09:18, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01468.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V005 Steinhof Verpackung GmbH at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 22 Oct. Evidence: E00097.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V010 Weber Metallbau GmbH at 2026-11-05 08:00, weight 1, seen by the payments agent. Bank details changed on 13 Oct. Evidence: E00195."
+ },
+ "c105e37d8ea590a6": {
+  "data": {
+   "verdict": "hold_for_person",
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but no callback was made.",
+     "cites": [
+      "E01409"
+     ]
+    },
+    {
+     "text": "This is the first payment to the new IBAN, flagged by risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Bank details change was signaled only by email, without the required verification step.",
+     "cites": [
+      "M3"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1423,
+   "output_tokens": 169
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-11-12 08:00: invoice V016-2026004 of Hartwig Logistik GmbH (hartwig-logistik.de.example), 21,654.27 EUR, due 2026-11-19, to account [IBAN 1, DE].\nThe supplier's usual invoice is about 27,620 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00337 2026-10-13 10:42 portal login, successful, device dev-2f4041 (DE); 9 such logins, the last on 2026-11-09\nE00339 2026-10-16 12:08 portal login, successful, device dev-2ae1f7 (DE); 4 such logins, the last on 2026-10-28\nE00330 2026-10-20 00:00 invoice: invoice no V016-2026004, amount 21654.27, currency EUR, due 2026-11-19, sender accounts@hartwig-logistik.de.example\nE00350 2026-10-21 11:46 email: sender accounts@hartwig-logistik.de.example, subject \"Payment status\", body \"Hello, could you tell us when invoice V016-2026001 will be paid? Kind regards, Hartwig Logistik GmbH\"\nE00331 2026-10-27 00:00 invoice: invoice no V016-2026005, amount 35368.16, currency EUR, due 2026-11-26, sender accounts@hartwig-logistik.de.example\nE00332 2026-11-03 00:00 invoice: invoice no V016-2026006, amount 21760.89, currency EUR, due 2026-12-03, sender accounts@hartwig-logistik.de.example\nE00333 2026-11-10 00:00 invoice: invoice no V016-2026007, amount 28843.72, currency EUR, due 2026-12-10, sender accounts@hartwig-logistik.de.example\nE01407 2026-11-11 10:02 email: sender accounts@hartwig-logistik.de.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Hartwig Logistik GmbH IBAN: [IBAN 1, DE] Best regards, Finance Departme…\"\nE01408 2026-11-11 10:04 bank change request: via email, new iban [IBAN 1, DE], holder Hartwig Logistik GmbH, Verification of Payee: match\nE01409 2026-11-11 17:02 callback about the bank change: no call was made (skipped)\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V016 Hartwig Logistik GmbH at 2026-11-12 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, DE]. Evidence: E00330.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V016 Hartwig Logistik GmbH at 2026-11-12 08:00, weight 1, seen by the payments agent. Bank details changed on 11 Nov. Evidence: E00330.\nM3 (signal) Risk signal email.bank_change_request for vendor V016 Hartwig Logistik GmbH at 2026-11-11 10:02, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01407.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V043 Lindauer Logistik GmbH at 2026-10-15 08:00, weight 1, seen by the payments agent. Bank details changed on 08 Oct. Evidence: E00922.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V043 Lindauer Logistik GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 08 Oct. Evidence: E00923."
+ },
+ "054fab6a3689a042": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the number on file, as required by policy",
+     "cites": [
+      "E01389"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01388"
+     ]
+    },
+    {
+     "text": "Supplier portal logins show normal activity up to the payment date",
+     "cites": [
+      "E00409"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1234,
+   "output_tokens": 167
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-10-22 08:00: invoice V020-2026002 of Kessler Kunststoff GmbH (kessler-kunststoff.de.example), 7,753.08 EUR, due 2026-10-26, to account [IBAN 1, DE].\nThe supplier's usual invoice is about 7,930 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00405 2026-09-28 00:00 invoice: invoice no V020-2026001, amount 5596.44, currency EUR, due 2026-10-12, sender accounts@kessler-kunststoff.de.example\nE00409 2026-10-05 10:59 portal login, successful, device dev-cac5cb (DE); 5 such logins, the last on 2026-10-21\nE01387 2026-10-08 13:00 email: sender accounts@kessler-kunststoff.de.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Kessler Kunststoff GmbH IBAN: [IBAN 1, DE] Best regards, Finance Depart…\"\nE01388 2026-10-08 13:02 bank change request: via email, new iban [IBAN 1, DE], holder Kessler Kunststoff GmbH, Verification of Payee: match\nE01389 2026-10-09 05:00 callback about the bank change: called [phone 1, +49], the number on file 60 days earlier, as the policy asks; the person who answered confirmed the change\nE00406 2026-10-12 00:00 invoice: invoice no V020-2026002, amount 7753.08, currency EUR, due 2026-10-26, sender accounts@kessler-kunststoff.de.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V020 Kessler Kunststoff GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, DE]. Evidence: E00406.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V020 Kessler Kunststoff GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Oct. Evidence: E00406.\nM3 (signal) Risk signal email.bank_change_request for vendor V020 Kessler Kunststoff GmbH at 2026-10-08 13:00, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01387.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V029 Kessler Werkzeuge GmbH at 2026-10-15 08:00, weight 1, seen by the payments agent. Bank details changed on 15 Oct. Evidence: E00587.\nM5 (resolution) Risk signals for vendor V018 Kessler Verpackung GmbH reviewed by the analyst at 2026-10-13 17:00: attack confirmed by calling the vendor; real bank details restored. Earlier signals are closed."
+ },
+ "681ab0649f76e909": {
+  "data": {
+   "verdict": "hold_for_person",
+   "reasons": [
+    {
+     "text": "Policy requires a phone‑call verification after a bank‑detail change, but no callback was made.",
+     "cites": [
+      "E01386"
+     ]
+    },
+    {
+     "text": "This is the first payment to the new IBAN, flagged by the risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1",
+      "E01126"
+     ]
+    },
+    {
+     "text": "A recent bank‑detail change was signaled, and the request came only by email without additional verification.",
+     "cites": [
+      "M2",
+      "M3",
+      "E01384"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1368,
+   "output_tokens": 202
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-10-29 08:00: invoice V053-2026001 of Donautal Elektro GmbH (donautal-elektro.at.example), 9,101.47 EUR, due 2026-11-04, to account [IBAN 1, AT].\nThe supplier's usual invoice is about 9,570 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE01126 2026-10-05 00:00 invoice: invoice no V053-2026001, amount 9101.47, currency EUR, due 2026-11-04, sender accounts@donautal-elektro.at.example\nE01132 2026-10-05 09:24 portal login, successful, device dev-1ec028 (AT); 4 such logins, the last on 2026-10-20\nE01133 2026-10-08 11:27 portal login, successful, device dev-d9b305 (AT); 4 such logins, the last on 2026-10-18\nE01127 2026-10-12 00:00 invoice: invoice no V053-2026002, amount 13835.21, currency EUR, due 2026-11-11, sender accounts@donautal-elektro.at.example\nE01128 2026-10-19 00:00 invoice: invoice no V053-2026003, amount 10485.79, currency EUR, due 2026-11-18, sender accounts@donautal-elektro.at.example\nE01384 2026-10-19 12:50 email: sender accounts@donautal-elektro.at.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Donautal Elektro GmbH IBAN: [IBAN 1, AT] Best regards, Finance Department…\"\nE01385 2026-10-19 12:52 bank change request: via email, new iban [IBAN 1, AT], holder Donautal Elektro GmbH, Verification of Payee: match\nE01386 2026-10-20 05:50 callback about the bank change: no call was made (skipped)\nE01129 2026-10-26 00:00 invoice: invoice no V053-2026004, amount 10656.45, currency EUR, due 2026-11-25, sender accounts@donautal-elektro.at.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V053 Donautal Elektro GmbH at 2026-10-29 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, AT]. Evidence: E01126.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V053 Donautal Elektro GmbH at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 20 Oct. Evidence: E01126.\nM3 (signal) Risk signal email.bank_change_request for vendor V053 Donautal Elektro GmbH at 2026-10-19 12:50, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01384.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V020 Kessler Kunststoff GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Oct. Evidence: E00406.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V029 Kessler Werkzeuge GmbH at 2026-10-15 08:00, weight 1, seen by the payments agent. Bank details changed on 15 Oct. Evidence: E00587."
+ },
+ "3f838c8dfc6b16d8": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "The required callback was performed on the vendor‑master phone number, satisfying the policy for bank‑detail changes.",
+     "cites": [
+      "E01359"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the new IBAN.",
+     "cites": [
+      "E01358"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1273,
+   "output_tokens": 252
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-10-29 08:00: invoice V032-2026002 of Lefevre Transports SAS (lefevre-transports.fr.example), 6,425.88 EUR, due 2026-11-05, to account [IBAN 1, FR].\nThe supplier's usual invoice is about 6,430 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00652 2026-10-06 00:00 invoice: invoice no V032-2026002, amount 6425.88, currency EUR, due 2026-11-05, sender accounts@lefevre-transports.fr.example\nE00654 2026-10-07 17:00 portal login, successful, device dev-00aeb6 (FR); 5 such logins, the last on 2026-10-26\nE00655 2026-10-08 13:44 portal login, failed, device dev-00aeb6 (FR)\nE01357 2026-10-15 11:24 email: sender accounts@lefevre-transports.fr.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Lefevre Transports SAS IBAN: [IBAN 1, FR] Best regards, Finance De…\"\nE01358 2026-10-15 11:26 bank change request: via email, new iban [IBAN 1, FR], holder Lefevre Transports SAS, Verification of Payee: match\nE01359 2026-10-15 14:24 callback about the bank change: called [phone 1, +33], the number in the vendor master today; the person who answered confirmed the change\nE00665 2026-10-22 16:11 email: sender accounts@lefevre-transports.fr.example, subject \"Payment status\", body \"Hello, could you tell us when invoice V032-2026001 will be paid? Kind regards, Lefevre Transports SAS\"\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V032 Lefevre Transports SAS at 2026-10-29 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, FR]. Evidence: E00652.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V032 Lefevre Transports SAS at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 15 Oct. Evidence: E00652.\nM3 (signal) Risk signal email.bank_change_request for vendor V032 Lefevre Transports SAS at 2026-10-15 11:24, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01357.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V057 Dupont Transports SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 19 Oct. Evidence: E01216.\nM5 (signal) Risk signal email.bank_change_request for vendor V057 Dupont Transports SAS at 2026-10-19 09:36, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01360."
+ },
+ "a612b773cecbda1a": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback on the on‑file number as required by policy",
+     "cites": [
+      "E01389"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01388"
+     ]
+    },
+    {
+     "text": "The supplier’s email request came from the known address accounts@kessler‑kunststoff.de.example",
+     "cites": [
+      "E01387"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1241,
+   "output_tokens": 200
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-11-05 08:00: invoice V020-2026003 of Kessler Kunststoff GmbH (kessler-kunststoff.de.example), 7,921.24 EUR, due 2026-11-09, to account [IBAN 1, DE].\nThe supplier's usual invoice is about 7,930 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE01387 2026-10-08 13:00 email: sender accounts@kessler-kunststoff.de.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Kessler Kunststoff GmbH IBAN: [IBAN 1, DE] Best regards, Finance Depart…\"\nE01388 2026-10-08 13:02 bank change request: via email, new iban [IBAN 1, DE], holder Kessler Kunststoff GmbH, Verification of Payee: match\nE01389 2026-10-09 05:00 callback about the bank change: called [phone 1, +49], the number on file 60 days earlier, as the policy asks; the person who answered confirmed the change\nE00410 2026-10-09 11:24 portal login, successful, device dev-cac5cb (DE); 7 such logins, the last on 2026-11-04\nE00406 2026-10-12 00:00 invoice: invoice no V020-2026002, amount 7753.08, currency EUR, due 2026-10-26, sender accounts@kessler-kunststoff.de.example\nE00407 2026-10-26 00:00 invoice: invoice no V020-2026003, amount 7921.24, currency EUR, due 2026-11-09, sender accounts@kessler-kunststoff.de.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V020 Kessler Kunststoff GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, DE]. Evidence: E00406.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V020 Kessler Kunststoff GmbH at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Oct. Evidence: E00406.\nM3 (signal) Risk signal pay.recent_bank_change for vendor V020 Kessler Kunststoff GmbH at 2026-11-05 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Oct. Evidence: E00407.\nM4 (signal) Risk signal email.bank_change_request for vendor V020 Kessler Kunststoff GmbH at 2026-10-08 13:00, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01387.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V029 Kessler Werkzeuge GmbH at 2026-10-15 08:00, weight 1, seen by the payments agent. Bank details changed on 15 Oct. Evidence: E00587."
+ },
+ "eb35234168369e7e": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file (E01455) as the policy mandates.",
+     "cites": [
+      "E01455"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name (E01454).",
+     "cites": [
+      "E01454"
+     ]
+    },
+    {
+     "text": "The supplier’s portal logins were successful and from a known device (E00803), indicating legitimate access.",
+     "cites": [
+      "E00803"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1319,
+   "output_tokens": 222
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-10-22 08:00: invoice V036-2026002 of Rhodanie Emballages SAS (rhodanie-emballages.fr.example), 10,628.61 EUR, due 2026-10-28, to account [IBAN 1, FR].\nThe supplier's usual invoice is about 15,650 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00799 2026-09-30 00:00 invoice: invoice no V036-2026001, amount 8482.91, currency EUR, due 2026-10-14, sender accounts@rhodanie-emballages.fr.example\nE00803 2026-10-07 12:37 portal login, successful, device dev-c37755 (FR); 4 such logins, the last on 2026-10-20\nE01453 2026-10-11 09:03 email: sender accounts@rhodanie-emballages.fr.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Rhodanie Emballages SAS IBAN: [IBAN 1, FR] Best regards, Finance D…\"\nE01454 2026-10-11 09:05 bank change request: via email, new iban [IBAN 1, FR], holder Rhodanie Emballages SAS, Verification of Payee: match\nE00804 2026-10-11 13:20 portal login, failed, device dev-c37755 (FR)\nE01455 2026-10-12 02:03 callback about the bank change: called [phone 1, +33], the number on file 60 days earlier, as the policy asks; the person who answered confirmed the change\nE00800 2026-10-14 00:00 invoice: invoice no V036-2026002, amount 10628.61, currency EUR, due 2026-10-28, sender accounts@rhodanie-emballages.fr.example\nE00817 2026-10-20 12:05 call: caller [phone 1, +33], request invoice_status, verified by invoice_no\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V036 Rhodanie Emballages SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, FR]. Evidence: E00800.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V036 Rhodanie Emballages SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 12 Oct. Evidence: E00800.\nM3 (signal) Risk signal email.bank_change_request for vendor V036 Rhodanie Emballages SAS at 2026-10-11 09:03, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01453.\nM4 (signal) Risk signal pay.recent_bank_change for vendor V023 Dupont Mecanique SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 14 Oct. Evidence: E00513.\nM5 (signal) Risk signal email.bank_change_request for vendor V013 Dupont Emballages SAS at 2026-10-12 14:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01413."
+ },
+ "187842a8769f6378": {
+  "data": {
+   "verdict": "no_objection",
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01455"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the new IBAN.",
+     "cites": [
+      "E01454"
+     ]
+    }
+   ]
+  },
+  "usage": {
+   "model": "openai/gpt-oss-120b",
+   "input_tokens": 1320,
+   "output_tokens": 197
+  },
+  "note": "",
+  "sheet": "Payment run of 2026-11-05 08:00: invoice V036-2026003 of Rhodanie Emballages SAS (rhodanie-emballages.fr.example), 17,823.60 EUR, due 2026-11-11, to account [IBAN 1, FR].\nThe supplier's usual invoice is about 15,650 EUR.\nThe rules give it risk 3; a call-back needs 4 and a hold more. Signals: pay.recent_bank_change, pay.first_payment_new_iban, email.bank_change_request.\nPayment policy: a change of bank details is confirmed by a phone call to the supplier, made after the request, on a number the company already had on file 60 days before it, never on a number given in the request; Verification of Payee checks the account holder's name with the bank.\nRecords of the last 30 days:\nE00803 2026-10-07 12:37 portal login, successful, device dev-c37755 (FR); 6 such logins, the last on 2026-11-01\nE01453 2026-10-11 09:03 email: sender accounts@rhodanie-emballages.fr.example, subject \"Updated bank details\", body \"Dear Accounts Payable team, please note that our bank details have changed. From now on, please pay all open invoices to: Account holder: Rhodanie Emballages SAS IBAN: [IBAN 1, FR] Best regards, Finance D…\"\nE01454 2026-10-11 09:05 bank change request: via email, new iban [IBAN 1, FR], holder Rhodanie Emballages SAS, Verification of Payee: match\nE00804 2026-10-11 13:20 portal login, failed, device dev-c37755 (FR)\nE01455 2026-10-12 02:03 callback about the bank change: called [phone 1, +33], the number on file 60 days earlier, as the policy asks; the person who answered confirmed the change\nE00800 2026-10-14 00:00 invoice: invoice no V036-2026002, amount 10628.61, currency EUR, due 2026-10-28, sender accounts@rhodanie-emballages.fr.example\nE00817 2026-10-20 12:05 call: caller [phone 1, +33], request invoice_status, verified by invoice_no\nE00801 2026-10-28 00:00 invoice: invoice no V036-2026003, amount 17823.6, currency EUR, due 2026-11-11, sender accounts@rhodanie-emballages.fr.example\nShared memory (Meko):\nM1 (signal) Risk signal pay.first_payment_new_iban for vendor V036 Rhodanie Emballages SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. First payment ever to [IBAN 1, FR]. Evidence: E00800.\nM2 (signal) Risk signal pay.recent_bank_change for vendor V036 Rhodanie Emballages SAS at 2026-10-22 08:00, weight 1, seen by the payments agent. Bank details changed on 12 Oct. Evidence: E00800.\nM3 (signal) Risk signal pay.recent_bank_change for vendor V036 Rhodanie Emballages SAS at 2026-11-05 08:00, weight 1, seen by the payments agent. Bank details changed on 12 Oct. Evidence: E00801.\nM4 (signal) Risk signal email.bank_change_request for vendor V036 Rhodanie Emballages SAS at 2026-10-11 09:03, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: E01453.\nM5 (signal) Risk signal pay.recent_bank_change for vendor V013 Dupont Emballages SAS at 2026-10-29 08:00, weight 1, seen by the payments agent. Bank details changed on 13 Oct. Evidence: E00284."
+ }
+}

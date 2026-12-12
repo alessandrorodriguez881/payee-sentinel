@@ -7,9 +7,9 @@
 
 Each part runs Meko's lane (learning v2, best practices) twice on the same worlds: the rules alone, then the rules with
 the investigator (gpt-oss-120b on Groq, `GROQ_API_KEY`). The model's answers are saved in
-`results/round12_answers_<part>.json` as they come, with the case sheet each one answered, so a run that Groq's daily limit
+`data/round12/answers_<part>.json` as they come, with the case sheet each one answered, so a run that Groq's daily limit
 cuts resumes where it stopped, and anyone can replay the round with no key (a missing answer stops the run instead of
-counting it). The summary goes to `results/round12_<part>.json`.
+counting it). The summary goes to `data/round12/<part>.json`.
 """
 from __future__ import annotations
 
@@ -99,7 +99,7 @@ def main() -> None:
     book = load_book(ROOT / book_path) if book_path else None
     load_env()                                   # reads .env; prints no key
     key = os.environ.get("GROQ_API_KEY", "")
-    answers = SavedAnswers(ROOT / "results" / f"round12_answers_{args.part}.json",
+    answers = SavedAnswers(ROOT / "data" / "round12" / f"answers_{args.part}.json",
                            None if args.replay or not key else GroqReader())
     investigator = Investigator(answers)
     rows, cases = [], []
@@ -126,7 +126,7 @@ def main() -> None:
                    legit_holds_per_period=round(total["held_legit"] / n, 3),
                    calls_per_period=round(total["asked"] / n, 3),
                    tokens_per_period=round((total["input_tokens"] + total["output_tokens"]) / n, 1))
-    out = ROOT / "results" / f"round12_{args.part}.json"
+    out = ROOT / "data" / "round12" / f"{args.part}.json"
     out.write_bytes(json.dumps(dict(summary=summary, periods=rows, cases=cases), indent=1, default=str,
                                ensure_ascii=False).encode("utf-8"))
     print(json.dumps(summary, indent=1))
