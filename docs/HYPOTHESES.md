@@ -523,6 +523,55 @@ replicates together, resampling seed 11), so they reflect ten worlds, not 120 pe
 
 **Run once** on the offline simulator. If a hypothesis fails, the README says so.
 
+## Round 12: an investigator for the doubtful payments (written 2026-12-12 at about 02:05 CET, before any code; the commit time is the time of writing)
+
+In rounds 4 and 9, Meko's lane (learning v2, best practices) still lets one attack through: 12,535 EUR in round 4
+(seed 524) and 12,030 EUR in round 9. Both are a careful takeover of the supplier's own mailbox. The request comes from
+the real address, Verification of Payee finds the right name, and the callback the policy asks for was skipped. The
+payment carries three signals (a bank change asked by email, the first payment to the new account, bank details changed
+within the look-back), so its risk is 3, one point under the step-up. In round 4, 123 legitimate payments carry exactly
+the same three signals (83 in round 9), so the weights cannot tell them apart. Someone who reads the supplier's records
+can: nobody confirmed the change on the phone. Round 12 adds an investigator, a language model that reads, and measures
+what it catches and what it costs. The rules stay as they were fixed on 8 Nov; the investigator comes after them.
+
+**The investigator.** gpt-oss-120b on Groq (temperature 0, a strict JSON schema), called only for a *doubtful payment*:
+the rules would release it, the bank details changed within the look-back, and its risk is exactly `STEP_UP_AT - 1`
+(3). We chose this band after looking at the losses rounds 4 and 9 leave in Meko's lane, which all sit in it. So rounds
+4 and 9 are only checks here, and the test runs on new seeds.
+- *What it reads:* Meko's `context_search` for the supplier and its new account (in the simulator, the offline Meko),
+  each memory under a short label; and the buyer's own records of the supplier within the look-back, each with its
+  record id: the bank-change request (channel, holder, Verification of Payee result), the callback as the clerk made it
+  (the number, where it came from, the result), the emails, invoices, portal logins and resets, and support calls. Only
+  what the buyer can see.
+- *What it may do:* answer `hold_for_person` or `no_objection`, with at most three reasons. Each reason must cite at
+  least one record id or memory label it was given. Code drops a reason that cites anything else or uses a number the
+  case sheet does not hold, and ignores a `hold_for_person` with no reason left. It can only turn a release into a hold
+  for a person: it never releases a payment, never lowers a step-up and never touches bank details. When the model
+  gives no answer (no key, a rate limit, an error), the rules' decision stands. The analyst's call resolves a hold it
+  adds, like any hold.
+- The prompt is written before the first run and is not changed after the test runs.
+
+**Lanes.** Meko with learning v2 and best practices, without and with the investigator, on the same worlds (paired).
+
+**Worlds.** Test: round 4's world (synthetic suppliers, best practices, callbacks that follow the policy 70 % of the
+time) on new seeds, ten chains of four periods, 1201-1204, 1211-1214, ..., 1291-1294 (chain *k* = 0-9 uses
+1200 + 10*k* + 1 to 1200 + 10*k* + 4), never run before. The development chain 1-4 may be run to check the code. Checks:
+round 4's chains (501-504, ..., 591-594) and round 9's (901-904, ..., 991-994, on the City of Madrid's book). Each is
+run once. The model's answers are saved, so anyone can replay the round without a key.
+
+- **H38, it catches what the weights cannot.** On the test worlds, the investigator holds at least half of the doubtful
+  payments that would go to an attacker (if there are none, H38 is untested there). On the checks, it holds both of the
+  losses above.
+- **H39, at a bearable price.** On the test worlds, it holds at most a third of the doubtful payments to legitimate
+  suppliers, and it adds at most one hold per period on average.
+- **H40, the guardrails hold.** With and without a model answer, no payment the rules hold or step up is released or
+  lowered, and every hold it adds cites a record or a memory it was given. Reasons the code drops are counted and shown.
+- **H41, what it costs.** At most 5 calls and 8,000 tokens per period on the test worlds.
+- **E12 (exploratory).** The reasons it gives, the losses and frictions per lane, the signals behind its holds, and how
+  often it cites Meko's memories rather than only the records.
+
+**Run once.** If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
