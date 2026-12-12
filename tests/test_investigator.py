@@ -135,6 +135,6 @@ def test_the_saved_answers_replay_without_a_key(tmp_path):
     saved = round12.SavedAnswers(tmp_path / "answers.json")
     with pytest.raises(round12.Missing):                                   # nothing saved and no model: stop
         saved._ask("system", "sheet", {}, None, "investigator: doubtful payment")
-    saved.answers[round12._digest("system", "sheet")] = dict(data=dict(verdict="no_objection", reasons=[]),
+    saved.answers[round12._key("system", "sheet")] = dict(data=dict(verdict="no_objection", reasons=[]),
                                                              usage={}, note="")
     assert saved._ask("system", "sheet", {}, None, "x")[0]["verdict"] == "no_objection"

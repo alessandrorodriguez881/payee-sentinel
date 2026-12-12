@@ -16,6 +16,7 @@ from __future__ import annotations
 import argparse
 import json
 import os
+import re
 from pathlib import Path
 import sys
 import time
@@ -40,6 +41,16 @@ PATIENCE = 20                     # waits of a minute on a rate limit before the
 RETRY_ON = ("rate limit", "could not be reached", "error (5")   # passing failures: ask the same question again
 
 
+PATTERN_ID = re.compile(r"(approved attack pattern )[0-9a-f]{8}")
+
+
+def _key(system: str, user: str) -> str:
+    """The key of a saved answer. A memory that says which approved pattern matched quotes the pattern's id, which is
+    random (a uuid) and changes from run to run, so it is left out of the key; the model saw it, and the saved case
+    sheet keeps it."""
+    return _digest(system, PATTERN_ID.sub(r"\1<id>", user))
+
+
 class Missing(Exception):
     """An answer the round needs and does not have: the run stops, so no period is counted without it."""
 
@@ -53,7 +64,7 @@ class SavedAnswers:
         self.answers = json.loads(path.read_text(encoding="utf-8")) if path.exists() else {}
 
     def _ask(self, system, user, schema, conversation_id, name):
-        key = _digest(system, user)
+        key = _key(system, user)
         if key in self.answers:
             a = self.answers[key]
             return a["data"], a["usage"], a["note"]
@@ -120,7 +131,8 @@ def main() -> None:
     n = len(rows)
     total = {k: round(sum(r[k] for r in rows), 2) for k in rows[0] if k != "seed"}
     asked_legit = total["asked"] - total["asked_attacker"]
-    summary = dict(part=args.part, periods=n, model=answers.reader.model if answers.reader else "saved answers", totals=total,
+    summary = dict(part=args.part, periods=n, model=answers.reader.model if answers.reader else next(
+                       (a["usage"]["model"] for a in answers.answers.values() if a["usage"].get("model")), ""), totals=total,
                    share_attacker_held=(round(total["held_attacker"] / total["asked_attacker"], 3)
                                         if total["asked_attacker"] else None),
                    share_legit_held=round(total["held_legit"] / asked_legit, 3) if asked_legit else None,
