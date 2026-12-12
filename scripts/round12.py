@@ -37,6 +37,7 @@ PARTS = {
 }
 PAUSE = 12.0                      # seconds between new questions: about 5 a minute, under Groq's 8,000 tokens a minute
 PATIENCE = 20                     # waits of a minute on a rate limit before the run stops (and resumes later)
+RETRY_ON = ("rate limit", "could not be reached", "error (5")   # passing failures: ask the same question again
 
 
 class Missing(Exception):
@@ -61,7 +62,7 @@ class SavedAnswers:
         for _ in range(PATIENCE):
             time.sleep(PAUSE if self.new else 0)
             data, usage, note = self.reader._ask(system, user, schema, conversation_id, name)
-            if data is not None or "rate limit" not in note:
+            if data is not None or not any(s in note for s in RETRY_ON):
                 break
             time.sleep(60)
         if data is None:
