@@ -523,7 +523,7 @@ replicates together, resampling seed 11), so they reflect ten worlds, not 120 pe
 
 **Run once** on the offline simulator. If a hypothesis fails, the README says so.
 
-## Round 12: an investigator for the doubtful payments (written 2026-12-12 at about 02:05 CET, before any code; the commit time is the time of writing)
+## Round 12: an investigator for the doubtful payments (written 2026-12-12 at about 01:50 CET, before any code; the commit time is the time of writing)
 
 In rounds 4 and 9, Meko's lane (learning v2, best practices) still lets one attack through: 12,535 EUR in round 4
 (seed 524) and 12,030 EUR in round 9. Both are a careful takeover of the supplier's own mailbox. The request comes from
