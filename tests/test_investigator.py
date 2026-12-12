@@ -138,3 +138,29 @@ def test_the_saved_answers_replay_without_a_key(tmp_path):
     saved.answers[round12._key("system", "sheet")] = dict(data=dict(verdict="no_objection", reasons=[]),
                                                              usage={}, note="")
     assert saved._ask("system", "sheet", {}, None, "x")[0]["verdict"] == "no_objection"
+
+
+def test_what_is_published_hides_the_simulators_random_contacts():
+    """The simulator's IBANs, phones and domains are random, so they could belong to someone: the saved sheets and
+    answers number each IBAN and phone and end each domain in `.example`; `.test` addresses are reserved already."""
+    import random
+    from payee_sentinel.scenario import _lookalike, _make_vendors, _phone, make_iban
+    spec = importlib.util.spec_from_file_location("round12", ROOT / "scripts" / "round12.py")
+    round12 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(round12)
+    rng = random.Random(12)
+    for v in _make_vendors(rng, 12).values():
+        mule, other = make_iban(rng, "LT"), _phone(rng, v.phone.split()[0])
+        fake = _lookalike(rng, v.domain)
+        text = (f"invoice of {v.name} ({v.domain}) to {v.iban}, sender {v.email}; new iban {mule}, reply to "
+                f"accounts" + f"@{fake}, call {other}, not {v.phone}; again {v.iban} and {other}; finance.x@mail.test")
+        names = {}
+        out = round12.public(text, names)
+        assert not [x for x in (v.iban, mule, other, v.phone) if x in out], out
+        assert out.count(f"[IBAN 1, {v.country}]") == 2 and "[IBAN 2, LT]" in out and out.count("[phone 1, ") == 2
+        assert f"({v.domain}.example)" in out and f"{v.email}.example;" in out and f"@{fake}.example," in out
+        assert "finance.x@mail.test" in out and round12.public(out) == out
+        assert round12.public(f"pay to {mule}", names) == "pay to [IBAN 2, LT]"       # an answer shares the sheet's numbers
+    for f in (ROOT / "data" / "round12").glob("*.json"):
+        text = f.read_text(encoding="utf-8")
+        assert round12.public(text) == text, f.name                                 # nothing left to hide

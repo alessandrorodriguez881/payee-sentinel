@@ -40,7 +40,7 @@ written before each run, and the ones that failed are reported too.
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: `docs/MEKO_USAGE.md` |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
-| Technical execution (20 %) | [What is measured](#what-is-measured): eleven rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
+| Technical execution (20 %) | [What is measured](#what-is-measured): twelve rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in `docs/TRACES.md` |
 
@@ -141,7 +141,7 @@ in silos, and €7,274 lost against €3.17M.
 | 10 | Round 9 again with real login fingerprints: each portal attacker copies one of 87 real account takeovers (57 % on a device the account already used) and suppliers log in at real legitimate rates; the portal agent as built against one that remembers each supplier's login countries | As built, Meko acts 2.29 steps before the theft on portal attacks (round 9: 3.47); with the memory, 2.85, for 0.13 more frictions per period; 320 of 320 stopped, one of them by luck |
 | 11 | Round 10's world against a crew that learns from what stopped it (three replicates): it changes its way in, its account, its callback (a call in the supplier's cloned voice), its login and its language; and a red team that writes the crew's likely next moves from Meko's own patterns | Against silos it gets €72,597 more out per period than the static crew; Meko stops 319 of 320 but lets €32,414 out over the three replicates, the table none (fails); Meko's lead over the table grows in steps (1.18 to 1.37) and shrinks in hours (34.8 to 13.5); the red team adds nothing (fails) |
 
-All eleven rounds, with their failed hypotheses and the corrections made after independent reviews, are in
+All twelve rounds, with their failed hypotheses and the corrections made after independent reviews, are in
 `docs/RESULTS.md`.
 
 ## What is different

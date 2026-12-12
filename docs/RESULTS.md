@@ -1,6 +1,6 @@
 # Results
 
-Eleven rounds. Rounds 1-5 and 8-11 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twelve rounds. Rounds 1-5 and 8-12 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments); rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -467,6 +467,44 @@ How the code reads the design, decided before the run and kept: a pattern freeze
 counts as "something earlier"; a free-mail sender counts as a look-alike for the email move; the cloned voice gives the
 clerk a 0.5 chance to skip the callback on the portal too; after only wins, an attempt not reused as it was changes
 one thing.
+
+## Round 12: an investigator for the doubtful payments (test run on 2026-12-12, 16:38-17:14 CET)
+
+Pre-registered at 01:52 (`e86fe16`), before any code. The investigator (`payee_sentinel/investigator.py`) is
+gpt-oss-120b on Groq, called after the rules and only for a *doubtful payment*: released by the rules, one point under
+the step-up, to bank details changed within the look-back. It reads Meko's `context_search` for the supplier and the
+buyer's own records of it, and can only turn the release into a hold for a person, with reasons that cite those
+records or memories. Its prompt was set on the development chain 1-4, where it first misread a callback code (now
+written in words), and was not changed after. The test is round 4's world on new seeds, ten chains of four periods,
+1201-1294, Meko's lane (learning v2, best practices) without and with the investigator
+(`python scripts/round12.py --part test`). Groq could not be reached at the 22nd answer; the run resumed from the
+saved answers, so no period was counted twice or without an answer. The 116 answers, each with the case sheet it
+answered, are in `data/round12/answers_test.json`, and `--replay` reproduces the result byte for byte with no key. In
+that file the simulator's random IBANs and phones are numbered («[IBAN 1, AT]») and its domains end in `.example`,
+since a random one could belong to someone; the key of each answer is taken from the sheet as the model read it.
+
+| 40 periods, 320 attacks | Rules alone | Rules + investigator |
+|---|---|---|
+| Attacks stopped | 319 | **320** |
+| Money lost | EUR 27,215 | **EUR 0** |
+| Holds on legitimate payments | 30 | 58 |
+| Doubtful payments read / held | - | 116 / 29 (1 to an attacker, 28 legitimate) |
+| Calls and tokens per period | - | 2.9 and 4,531 |
+
+- **H38, it catches what the weights cannot: holds on the test worlds; the checks are not run yet.** One doubtful
+  payment went to an attacker (seed 1271: a careful takeover of the supplier's mailbox, a polite request from the real
+  address, the callback skipped), and it was held: "the callback was skipped" (citing the callback record). One case
+  is a very small sample. The checks on rounds 4 and 9 wait for Groq's daily token limit.
+- **H39, at a bearable price: holds.** It held 28 of 115 doubtful payments to legitimate suppliers (24 %, at most a
+  third allowed) and added 0.7 holds per period (at most one allowed). Each costs the analyst one call.
+- **H40, the guardrails hold.** It was asked only about releases; no answer was missing; every one of its 29 holds
+  cites a record or memory it was given. Code dropped 6 reasons: 5 that cited nothing (all in answers that raised no
+  objection) and 1 that cited "Payment policy", which is not a record.
+- **H41, what it costs: holds.** 2.9 calls and 4,531 tokens per period (at most 5 and 8,000).
+- **E12.** By what the callback record shows: when the clerk called the number on file 60 days earlier, it held 7 of
+  88, mostly on weak grounds ("first payment to a new IBAN", true of every doubtful payment); when the clerk called
+  the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
+  least one Meko memory.
 
 ## Steps before the theft, every round (added 2026-12-05)
 

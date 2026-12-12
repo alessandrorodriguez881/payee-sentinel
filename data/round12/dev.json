@@ -2,7 +2,7 @@
  "summary": {
   "part": "dev",
   "periods": 4,
-  "model": "saved answers",
+  "model": "openai/gpt-oss-120b",
   "totals": {
    "attacks": 32,
    "loss_rules": 0.0,

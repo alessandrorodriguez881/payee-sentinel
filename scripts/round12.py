@@ -7,9 +7,14 @@
 
 Each part runs Meko's lane (learning v2, best practices) twice on the same worlds: the rules alone, then the rules with
 the investigator (gpt-oss-120b on Groq, `GROQ_API_KEY`). The model's answers are saved in
-`data/round12/answers_<part>.json` as they come, with the case sheet each one answered, so a run that Groq's daily limit
-cuts resumes where it stopped, and anyone can replay the round with no key (a missing answer stops the run instead of
-counting it). The summary goes to `data/round12/<part>.json`.
+`data/round12/answers_<part>.json` as they come, with a copy of the case sheet each one answered, so a run that Groq's
+daily limit cuts resumes where it stopped, and anyone can replay the round with no key (a missing answer stops the run
+instead of counting it). The summary goes to `data/round12/<part>.json`.
+
+The simulator's IBANs, phones and web domains are random, so any of them could belong to someone; they exist only while
+it runs (`scenario.py`). What is saved here is published, so `public()` numbers each IBAN and phone («[IBAN 1, AT]»)
+and ends each domain in `.example` (RFC 2606), in the sheets and in the model's answers. The key of an answer is taken
+from the sheet as asked, so `--replay` rebuilds the exact text the model read.
 """
 from __future__ import annotations
 
@@ -51,6 +56,38 @@ def _key(system: str, user: str) -> str:
     return _digest(system, PATTERN_ID.sub(r"\1<id>", user))
 
 
+# The simulator's random IBANs (valid check digits), phones (`scenario._phone`) and domains (a supplier's, or a lookalike
+# of it), in its sheets and in what the model writes about them; `.test` addresses are reserved already.
+IBAN = re.compile(r"\b([A-Z]{2})\d{2}[A-Z0-9]{11,30}\b")
+PHONE = re.compile(r"(\+\d{1,3}) \d{3} \d{7}\b")
+HOST = re.compile(r"(?<![\w.\-\u2010\u2011])((?:[a-z0-9](?:[a-z0-9\-\u2010\u2011]*[a-z0-9])?\.)+(?:de|at|nl|fr|it|es|pl|com))"
+                  r"(?![\w\-]|\.example)")
+
+
+def public(text: str, names: dict[str, str] | None = None) -> str:
+    """`text` as it is published: each IBAN and phone numbered in order of appearance, with its country («[IBAN 1, AT]»,
+    «[phone 1, +43]»), and each domain, in an address or alone, ending in `.example`. Texts that share `names` share the
+    numbers (a sheet and the answer to it). Applying it twice changes nothing."""
+    names = {} if names is None else names
+
+    def number(kind: str, m: re.Match) -> str:
+        n = sum(v.startswith(f"[{kind} ") for v in names.values()) + 1
+        return names.setdefault(m.group(0), f"[{kind} {n}, {m.group(1)}]")
+
+    text = IBAN.sub(lambda m: number("IBAN", m), text)
+    text = PHONE.sub(lambda m: number("phone", m), text)
+    return HOST.sub(lambda m: m.group(1) + ".example", text)
+
+
+def _public_answer(data, names: dict[str, str]):
+    """The model's answer with `public()` applied to each text in it, for a reason may quote an address."""
+    if isinstance(data, dict):
+        return {k: _public_answer(v, names) for k, v in data.items()}
+    if isinstance(data, list):
+        return [_public_answer(v, names) for v in data]
+    return public(data, names) if isinstance(data, str) else data
+
+
 class Missing(Exception):
     """An answer the round needs and does not have: the run stops, so no period is counted without it."""
 
@@ -78,7 +115,10 @@ class SavedAnswers:
             time.sleep(60)
         if data is None:
             raise Missing(note or "no answer")
-        self.answers[key] = dict(data=data, usage=usage, note=note, sheet=user)
+        names: dict[str, str] = {}
+        sheet = public(user, names)
+        data = _public_answer(data, names)    # as saved, so that a replay gives the run the same answer it gave live
+        self.answers[key] = dict(data=data, usage=usage, note=note, sheet=sheet)
         self.path.parent.mkdir(parents=True, exist_ok=True)
         self.path.write_bytes(json.dumps(self.answers, indent=1, ensure_ascii=False).encode("utf-8"))
         self.new += 1

@@ -59,6 +59,12 @@ UUID = re.compile(r"\b([0-9a-f]{8})-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]
 
 
 @st.cache_data
+def round12() -> dict:
+    """Round 12's test as it came out of its one run: data/round12/test.json (the summary, the periods and each doubtful
+    payment the investigator read)."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round12" / "test.json").read_text(encoding="utf-8"))
+
+
 def round11() -> dict:
     """Round 11 as it came out of its one run: data/round11/summary.json, the summary of runs/round11.json."""
     return json.loads((Path(__file__).resolve().parent / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))
@@ -710,6 +716,23 @@ with results_tab:
                f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
                "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
                "docs/RESULTS.md.")
+    r12 = round12()
+    t12 = r12["summary"]["totals"]
+    st.markdown("**An investigator for the doubtful payments (round 12):** gpt-oss-120b on Groq reads the payments the "
+                "rules release one point under a call-back, after a recent bank change: what Meko holds on the supplier "
+                "(`context_search`) and the company's own records. It can only ask a person to look, never release a "
+                "payment. 40 new periods, Meko's lane with best practices:")
+    st.table([{"": "Attacks stopped (of 320)", "Rules alone": str(t12["stopped_rules"]),
+               "Rules + investigator": str(t12["stopped_investigator"])},
+              {"": "Money sent to attackers", "Rules alone": f"€{t12['loss_rules']:,.0f}",
+               "Rules + investigator": f"€{t12['loss_investigator']:,.0f}"},
+              {"": "Holds on legitimate payments", "Rules alone": str(t12["fp_holds_rules"]),
+               "Rules + investigator": str(t12["fp_holds_investigator"])}])
+    caught = next(c for c in r12["cases"] if c["attacker"] and c["held"])
+    st.caption(f"It read {t12['asked']} doubtful payments and held {t12['held_attacker'] + t12['held_legit']}: the one "
+               f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
+               f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
+               "so the round replays with no key. Details in docs/RESULTS.md.")
     st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
                 "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
                 "a bank change, in the next companies (160 attacks):")
