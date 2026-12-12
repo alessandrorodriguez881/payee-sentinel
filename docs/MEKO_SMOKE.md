@@ -330,6 +330,26 @@ instead of the search that found them, so the code was changed, both accounts we
 walkthroughs for the look-back freezes, and the demo replays it by default (the newest real-Meko recording in
 `recordings/`).
 
+## The run filter: earlier runs no longer crowd a run out (2026-12-12, 01:20-01:33 CET)
+On 9 Nov a pass on datapacks holding twelve earlier runs missed its own signals (above). Meko's `memory_search` takes
+`run_id`, which restricts the search to the memories written in one conversation (its `tools/list`, read on 12 Dec:
+`memory_add` tags each memory with its `conversation_id`). Since 12 Dec a run writes the memories it searches again
+(signals, the analyst's resolutions, decisions, judged emails) in one conversation of its own and passes it as
+`run_id` (`Memory.run_conversation`, `payee_sentinel/agents.py`). `context_search` has no such filter, so the inbox
+agent asks again through the filtered `memory_search` when it sees earlier runs' copies of a judged email. It sits
+behind a recording flag, `run_filter`, off in every recording made before, and those replay as they did.
+
+| Probe, in `sentinel-smoke` | Result |
+|---|---|
+| Two conversations, one memory each with the same words, searched 3 s later | Without `run_id`, both came back; with `run_id` = A, only A's; with B, only B's |
+| Sixty near-identical copies written in one conversation, then one new copy, with fewer of the query's words, in another; `limit` 5 | Without `run_id`, the five results were earlier copies (score 0.43) and the new one was missing; with the new conversation as `run_id`, the new copy came back (0.76). Meko filters before it ranks |
+
+| Live pass, run `ff2ce559` | Result |
+|---|---|
+| The datapacks before it | `sentinel-signals` held 38 memories from one earlier run in Hallberg's account and 17 in Weller's; nothing was emptied |
+| Outcome | As in the run recorded on 10 Dec: silos lose €85,250 and Meko nothing; the same three vendors are frozen (V001, V002 and V004); Weller's vendor is frozen on 30 Nov at 13:20, before the attacker asks on 1 Dec at 10:05, and Weller's look-back finds the laptop at Lerche Hydraulik. Meko graded two of the four graded questions high where the 10 Dec run had them low and mid; our reading, not confirmed by Meko: the earlier run's case files were already in the knowledge base |
+| Recording | `recordings/run_filter/real-meko-2026-12-12-ff2ce559.json`, 235 entries (69 by Weller's account), with `run_filter` on. It is kept apart from the recordings the demo picks from, so the demo still replays the 10 Dec run, whose ledger ran on Postgres in Meko |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month. The large evaluation stays on the simulator; real Meko

@@ -65,9 +65,12 @@ python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
 
 ## Honest notes
-- Real Meko reaches the offline outcome on empty datapacks. Once earlier runs fill the datapacks, their
-  near-identical memories outrank a new run's and the Meko lane misses its own signals (`docs/MEKO_SMOKE.md`); that
-  is why the demo replays one clean recorded run.
+- Earlier runs used to crowd a new one out: on 9 Nov, with twelve runs' near-identical memories in the datapacks, the
+  Meko lane missed its own signals. Since 12 Dec each run writes what it searches again in one conversation and reads
+  it back through Meko's run filter (`memory_search` with `run_id`). On real Meko, a new memory among sixty earlier
+  copies comes back with the filter and not without it, and a live pass on datapacks that already held the memories of an earlier run ended
+  as the recorded run does: €85,250 lost in silos, none with Meko, and Weller's vendor frozen 21 hours before the attacker asks (`docs/MEKO_SMOKE.md`). The demo still opens on the run recorded on 10 Dec,
+  so it needs no key and shows the same thing every time.
 - Rounds 6 and 7, the ones on real Meko, are small: 16 confirmed cases and 160 new emails, all written for the test
   (the new ones by another model).
 - The siloed results assume the vendor master keeps only the *current* contact values: who changed a phone number,

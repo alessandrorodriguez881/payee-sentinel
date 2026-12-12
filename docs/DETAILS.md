@@ -1,7 +1,7 @@
 # Payee Sentinel in detail
 
 The [README](../README.md) is the short version. This page keeps the rest of what the README said until 12 Dec
-2026, word for word: the key numbers in full, where each judging criterion is answered, how Meko is used, why it
+2026, word for word (only the note on full datapacks is the one of 12 Dec): the key numbers in full, where each judging criterion is answered, how Meko is used, why it
 matters, the demo's story, every round, what is different and all the honest notes. How to run it is in the README.
 
 **In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. In our test on real Meko, a known scam that a new crew sends again in German or Spanish is recognised **31 times out of 32** from cases confirmed in English, with no false alarm. Every record the companies share in memory is signed, so a stolen Meko key cannot forge one (the demo's last step tries). The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
@@ -200,9 +200,12 @@ All eleven rounds, with their failed hypotheses and the corrections made after i
   extracts facts with an LLM. Results from each are reported separately. Rounds 6 and 7 measure that difference on
   real Meko: within one language it does not show, across languages it does. They are small: 16 confirmed cases and
   160 new emails, all written for the test (the new ones by another model).
-- Real Meko reaches the offline outcome on empty datapacks. Once earlier runs fill the datapacks, their near-identical
-  memories outrank a new run's and the Meko lane misses its own signals (`docs/MEKO_SMOKE.md`); that is why the demo
-  replays one clean recorded run.
+- Earlier runs used to crowd a new one out: on 9 Nov, with twelve runs' near-identical memories in the datapacks, the
+  Meko lane missed its own signals. Since 12 Dec each run writes what it searches again in one conversation and reads
+  it back through Meko's run filter (`memory_search` with `run_id`). On real Meko, a new memory among sixty earlier
+  copies comes back with the filter and not without it, and a live pass on datapacks that already held the memories of an earlier run ended
+  as the recorded run does: €85,250 lost in silos, none with Meko, and Weller's vendor frozen 21 hours before the attacker asks (`docs/MEKO_SMOKE.md`). The demo still opens on the run recorded on 10 Dec,
+  so it needs no key and shows the same thing every time.
 - The Meko MCP client follows the reference client in
   [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0).
 - Week 3 is one illustrative case, not the measurement. Its crew also asks for the open invoices on Monday, and that

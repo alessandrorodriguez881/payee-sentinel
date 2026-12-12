@@ -105,3 +105,27 @@ def test_a_judged_email_is_still_recognised_when_earlier_runs_judged_the_same_on
         found[run_filter] = mem.like_confirmed("inbox", scam)
     assert found[False] is None
     assert found[True] is not None and found[True].metadata["run"] == "new-True"
+
+
+def test_the_live_pass_of_12_dec_replays_and_ends_as_the_clean_run_of_10_dec():
+    """Recorded on real Meko with the run filter, on datapacks that already held an earlier run's memories."""
+    from payee_sentinel.ledger import SqliteLedger
+    from payee_sentinel.reader import ReplayReader
+    from payee_sentinel.story import CHAPTERS
+
+    def play(path):
+        replay = Replayer(path)
+        story = Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger,
+                      reader=ReplayReader.from_recording(path))
+        for ch in CHAPTERS:
+            story.advance()
+            if ch.key == "audit":
+                story.promote("V001")
+        assert replay.tape["pos"] == len(replay.tape["entries"])          # every recorded call, in order
+        net, s = story.network(), story.summary()
+        return replay.run_filter, s["siloed"]["lost"], s["learning2"]["lost"], net["consortium"], net["asked"]
+
+    new = play(RECORDINGS / "run_filter" / "real-meko-2026-12-12-ff2ce559.json")
+    old = play(RECORDINGS / "real-meko-2026-12-10-0df69c53.json")
+    assert new[0] and not old[0]
+    assert new[1:] == old[1:] and new[1] == 85250 and new[2] == 0
