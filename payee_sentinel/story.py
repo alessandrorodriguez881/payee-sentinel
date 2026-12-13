@@ -88,7 +88,7 @@ CREW["V101"] = dict(device="dev-2b9d57", country="NG", email="brenner.finance@ma
 # story's look-back needs. One sign-in from a new device looks routine, so nothing happened then.
 LOOK_BACK = timedelta(days=42)                   # how far back the auditor searches, from the case's first signal
 VENDORS2_LOOK_BACK = {"V102": Vendor("V102", "Lerche Hydraulik GmbH", "DE", "lerche-hydraulik.example",
-                                     "accounts@lerche-hydraulik.example", "+49 231 5520410",
+                                     "accounts@lerche-hydraulik.example", "+49 221 4710750",
                                      fictional_iban(random.Random(2028), "DE"), "Lerche Hydraulik GmbH", ["DE"],
                                      ["dev-v102a"], 14, 18000, 30)}
 HISTORY = {BUYER: [Event("V004-H1", datetime(2026, 11, 3, 10, 14), "portal", "login", "V004",

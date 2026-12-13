@@ -9,6 +9,10 @@ The 16 confirmed cases get invented values of their own (supplier, signature, IB
 `exact` (a table looked up by IBAN, phone or supplier name), `keywords` (BM25 full-text search with Snowball stemming,
 as a SQL table with full-text search) and `meko` (one `context_search` on a datapack holding the cases as memories).
 If the top-ranked case is a confirmed scam, the email is flagged.
+
+Round 15 adds `vectors`, a vector table as pgvector would hold it, on round 7's emails:
+    python scripts/round6_meaning.py --round 7 --lanes exact,keywords,vectors --model <folder> \
+        --out data/round15/results.json
 """
 from __future__ import annotations
 
@@ -63,7 +67,7 @@ def confirmed_cases() -> list[dict]:
         rng = random.Random(600 + i)
         vendor, signer = CONFIRMED[c["case"]]
         c["fill"] = {"VENDOR": vendor, "SIGNER": signer, "IBAN": fictional_iban(rng, "PL" if c["case"] == "L7" else "DE"),
-                     "PHONE": f"+49 15{rng.randint(1, 9)} {rng.randint(10**7, 10**8 - 1)}"}
+                     "PHONE": f"+49 171 39200{i:02d}"}     # a Drama Number: never given to anyone (tests/test_text.py)
         c["text"] = f"Subject: {c['subject']}\n\n{fill(c['body'], c['fill'])}"
     return cases
 
@@ -108,6 +112,35 @@ def keyword_lane(cases: list[dict], stem: bool = True):
         scores = {k: sum(idf[t] * d[t] * (K1 + 1) / (d[t] + K1 * (1 - B + B * lengths[k] / avg))
                          for t in q if t in d) for k, d in docs.items()}
         return [(k, round(s, 4)) for k, s in sorted(scores.items(), key=lambda x: -x[1]) if s > 0]
+    return search
+
+
+# ---------- lane: vectors (round 15) ----------
+def vector_lane(cases: list[dict], model_dir: str):
+    """A vector table, as Postgres with pgvector would hold it: multilingual-e5-small (its official ONNX export, on the
+    CPU), every text prefixed with "query: " (the model card's advice for symmetric tasks), mean pooling and L2
+    normalisation, then the exact nearest neighbour by cosine (what pgvector returns without an approximate index)."""
+    import numpy as np
+    import onnxruntime as ort
+    from tokenizers import Tokenizer
+    folder = pathlib.Path(model_dir)
+    tok = Tokenizer.from_file(str(folder / "tokenizer.json"))
+    tok.enable_truncation(512)
+    session = ort.InferenceSession(str(folder / "model.onnx"), providers=["CPUExecutionProvider"])
+
+    def embed(text: str):
+        enc = tok.encode("query: " + text)
+        ids = np.array([enc.ids], dtype=np.int64)
+        mask = np.array([enc.attention_mask], dtype=np.int64)
+        hidden = session.run(None, {"input_ids": ids, "attention_mask": mask, "token_type_ids": np.zeros_like(ids)})[0]
+        v = (hidden[0] * mask[0][:, None]).sum(axis=0) / mask[0].sum()
+        return v / np.linalg.norm(v)
+
+    table = {c["case"]: embed(c["text"]) for c in cases}
+
+    def search(text: str) -> list[tuple[str, float]]:
+        q = embed(text)
+        return sorted(((k, round(float(q @ v), 4)) for k, v in table.items()), key=lambda x: -x[1])
     return search
 
 
@@ -170,6 +203,7 @@ def main() -> None:
     ap.add_argument("--self-check", action="store_true", help="query with the confirmed emails themselves")
     ap.add_argument("--round", type=int, default=6, choices=(6, 7), help="7: the new emails of round 7")
     ap.add_argument("--reuse", action="store_true", help="the cases are already memories in the datapack")
+    ap.add_argument("--model", help="round 15: the folder with multilingual-e5-small's model.onnx and tokenizer.json")
     ap.add_argument("--out")
     args = ap.parse_args()
     cases = confirmed_cases()
@@ -181,6 +215,8 @@ def main() -> None:
     store = None
     if "meko" in args.lanes.split(","):
         lanes["meko"], store = meko_lane(cases, args.datapack, meko_log, reuse=args.reuse)
+    if "vectors" in args.lanes.split(","):
+        lanes["vectors"] = vector_lane(cases, args.model)
     rows = []
     for q in queries:
         row = {k: q.get(k) for k in ("id", "source", "label", "style", "overlap4")}
@@ -206,7 +242,24 @@ def main() -> None:
         print(f"{key:34s} n={v['n']:2d} flagged={v['flagged']:2d} own case first={v['own_first']:2d}")
     verdicts = {}
     g = lambda lane, style, lab, k: summary[f"{lane}/{style}/{lab}"][k]  # noqa: E731
-    if args.round == 7 and not args.self_check and "meko" in lanes:
+    if args.round == 7 and not args.self_check and "vectors" in lanes:
+        meko7 = json.loads((ROOT / "data" / "round7" / "results.json").read_text(encoding="utf-8"))["summary"]
+        m = lambda style, lab, k: meko7[f"meko/{style}/{lab}"][k]  # noqa: E731
+        both = lambda f, lab, k: f("de", lab, k) + f("es", lab, k)  # noqa: E731
+        v = lambda style, lab, k: g("vectors", style, lab, k)  # noqa: E731
+        columns = {"english scams flagged": (v("en", "scam", "flagged"), m("en", "scam", "flagged")),
+                   "english legitimate flagged": (v("en", "legitimate", "flagged"), m("en", "legitimate", "flagged")),
+                   "german and spanish scams flagged": (both(v, "scam", "flagged"), both(m, "scam", "flagged")),
+                   "german and spanish legitimate flagged": (both(v, "legitimate", "flagged"),
+                                                             both(m, "legitimate", "flagged")),
+                   "german and spanish source case first": (both(v, "scam", "own_first") + both(v, "legitimate", "own_first"),
+                                                            both(m, "scam", "own_first") + both(m, "legitimate", "own_first"))}
+        verdicts = {"H48": dict(holds=columns["german and spanish scams flagged"][0] >= 26
+                                and columns["german and spanish legitimate flagged"][0] <= 6),
+                    "H49": dict(holds=all(abs(a - b) <= 3 for a, b in columns.values()),
+                                columns={k: dict(vectors=a, meko_round7=b) for k, (a, b) in columns.items()})}
+        print(json.dumps(verdicts))
+    elif args.round == 7 and not args.self_check and "meko" in lanes:
         m_s = g("meko", "de", "scam", "flagged") + g("meko", "es", "scam", "flagged")
         k_s = g("keywords", "de", "scam", "flagged") + g("keywords", "es", "scam", "flagged")
         m_l = g("meko", "de", "legitimate", "flagged") + g("meko", "es", "legitimate", "flagged")

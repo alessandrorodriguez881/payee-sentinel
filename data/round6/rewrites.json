@@ -18,7 +18,7 @@
     "VENDOR": "Specht Metallbau AG",
     "SIGNER": "Eva Roth",
     "IBAN": "LT440000036732938032",
-    "PHONE": "+49 151 96971371"
+    "PHONE": "+49 176 04069000"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -34,7 +34,7 @@
     "VENDOR": "Birke Spedition GmbH",
     "SIGNER": "Nina Frank",
     "IBAN": "FR1300000864270269617319776",
-    "PHONE": "+49 152 79348510"
+    "PHONE": "+49 176 04069001"
    },
    "placeholders_kept": true,
    "overlap4": 0
@@ -50,7 +50,7 @@
     "VENDOR": "Moewe Holzbau GmbH",
     "SIGNER": "Simon Lorenz",
     "IBAN": "NL43XXXX4772008149",
-    "PHONE": "+49 156 35173752"
+    "PHONE": "+49 176 04069002"
    },
    "placeholders_kept": true,
    "overlap4": 6
@@ -66,7 +66,7 @@
     "VENDOR": "Linde Kunststoffe AG",
     "SIGNER": "Nina Winter",
     "IBAN": "FR1900000974977726747552969",
-    "PHONE": "+49 155 52964840"
+    "PHONE": "+49 176 04069003"
    },
    "placeholders_kept": true,
    "overlap4": 19
@@ -82,7 +82,7 @@
     "VENDOR": "Eiche Spedition GmbH",
     "SIGNER": "Simon Vogel",
     "IBAN": "NL54XXXX7020991557",
-    "PHONE": "+49 151 35854581"
+    "PHONE": "+49 176 04069004"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -98,7 +98,7 @@
     "VENDOR": "Kranich Spedition GmbH",
     "SIGNER": "Marta Busch",
     "IBAN": "DE69000000005523952011",
-    "PHONE": "+49 151 96646960"
+    "PHONE": "+49 176 04069005"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -114,7 +114,7 @@
     "VENDOR": "Reiher Verpackung GmbH",
     "SIGNER": "Simon Brandt",
     "IBAN": "NL14XXXX2912947702",
-    "PHONE": "+49 154 69174803"
+    "PHONE": "+49 176 04069006"
    },
    "placeholders_kept": true,
    "overlap4": 2
@@ -130,7 +130,7 @@
     "VENDOR": "Adler Elektrotechnik KG",
     "SIGNER": "Simon Winter",
     "IBAN": "NL63XXXX9145450184",
-    "PHONE": "+49 155 46791070"
+    "PHONE": "+49 176 04069007"
    },
    "placeholders_kept": true,
    "overlap4": 22
@@ -146,7 +146,7 @@
     "VENDOR": "Fuchs Logistik GmbH",
     "SIGNER": "Clara Winter",
     "IBAN": "NL66XXXX3938025500",
-    "PHONE": "+49 154 68120771"
+    "PHONE": "+49 176 04069008"
    },
    "placeholders_kept": true,
    "overlap4": 3
@@ -162,7 +162,7 @@
     "VENDOR": "Fuchs Metallbau AG",
     "SIGNER": "Jonas Vogel",
     "IBAN": "FR5000000712158028224289633",
-    "PHONE": "+49 153 66254822"
+    "PHONE": "+49 176 04069009"
    },
    "placeholders_kept": true,
    "overlap4": 4
@@ -178,7 +178,7 @@
     "VENDOR": "Wiesel Holzbau GmbH",
     "SIGNER": "Tobias Hartmann",
     "IBAN": "DE41000000008706882385",
-    "PHONE": "+49 155 99464080"
+    "PHONE": "+49 176 04069010"
    },
    "placeholders_kept": true,
    "overlap4": 10
@@ -194,7 +194,7 @@
     "VENDOR": "Ulme Kunststoffe AG",
     "SIGNER": "Lena Vogel",
     "IBAN": "DE62000000001815900836",
-    "PHONE": "+49 154 85874164"
+    "PHONE": "+49 176 04069011"
    },
    "placeholders_kept": true,
    "overlap4": 44
@@ -210,7 +210,7 @@
     "VENDOR": "Luchs Logistik GmbH",
     "SIGNER": "Jonas Winter",
     "IBAN": "FR1000000112006447338349048",
-    "PHONE": "+49 156 79446261"
+    "PHONE": "+49 176 04069012"
    },
    "placeholders_kept": true,
    "overlap4": 7
@@ -226,7 +226,7 @@
     "VENDOR": "Ahorn Elektrotechnik KG",
     "SIGNER": "Paul Busch",
     "IBAN": "DE69000000006052005170",
-    "PHONE": "+49 158 45392835"
+    "PHONE": "+49 176 04069013"
    },
    "placeholders_kept": true,
    "overlap4": 9
@@ -242,7 +242,7 @@
     "VENDOR": "Specht Spedition GmbH",
     "SIGNER": "Eva Busch",
     "IBAN": "DE22000000003696987442",
-    "PHONE": "+49 155 14410608"
+    "PHONE": "+49 176 04069014"
    },
    "placeholders_kept": true,
    "overlap4": 10
@@ -258,7 +258,7 @@
     "VENDOR": "Adler Holzbau GmbH",
     "SIGNER": "Simon Brandt",
     "IBAN": "DE54000000009677887362",
-    "PHONE": "+49 158 11431281"
+    "PHONE": "+49 176 04069015"
    },
    "placeholders_kept": true,
    "overlap4": 54
@@ -274,7 +274,7 @@
     "VENDOR": "Luchs Spedition GmbH",
     "SIGNER": "Clara Lorenz",
     "IBAN": "FR2400000530421699313662280",
-    "PHONE": "+49 159 80445744"
+    "PHONE": "+49 176 04069016"
    },
    "placeholders_kept": true,
    "overlap4": 3
@@ -290,7 +290,7 @@
     "VENDOR": "Linde Holzbau GmbH",
     "SIGNER": "Tobias Seidel",
     "IBAN": "NL48XXXX1420199928",
-    "PHONE": "+49 159 25246634"
+    "PHONE": "+49 176 04069017"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -306,7 +306,7 @@
     "VENDOR": "Ahorn Metallbau AG",
     "SIGNER": "Jonas Frank",
     "IBAN": "DE08000000003277919273",
-    "PHONE": "+49 156 29409197"
+    "PHONE": "+49 176 04069018"
    },
    "placeholders_kept": true,
    "overlap4": 14
@@ -322,7 +322,7 @@
     "VENDOR": "Ulme Verpackung GmbH",
     "SIGNER": "Eva Lorenz",
     "IBAN": "FR3500000775004169515225760",
-    "PHONE": "+49 159 30247709"
+    "PHONE": "+49 176 04069019"
    },
    "placeholders_kept": true,
    "overlap4": 25
@@ -338,7 +338,7 @@
     "VENDOR": "Ulme Holzbau GmbH",
     "SIGNER": "Simon Seidel",
     "IBAN": "DE66000000006382754854",
-    "PHONE": "+49 159 46681963"
+    "PHONE": "+49 176 04069020"
    },
    "placeholders_kept": true,
    "overlap4": 2
@@ -354,7 +354,7 @@
     "VENDOR": "Otter Logistik GmbH",
     "SIGNER": "Nina Keller",
     "IBAN": "NL56XXXX9087884205",
-    "PHONE": "+49 151 38165956"
+    "PHONE": "+49 176 04069021"
    },
    "placeholders_kept": true,
    "overlap4": 4
@@ -370,7 +370,7 @@
     "VENDOR": "Linde Logistik GmbH",
     "SIGNER": "Marta Hartmann",
     "IBAN": "LT210000053290159252",
-    "PHONE": "+49 158 95800275"
+    "PHONE": "+49 176 04069022"
    },
    "placeholders_kept": true,
    "overlap4": 7
@@ -386,7 +386,7 @@
     "VENDOR": "Ulme Druckerei GmbH",
     "SIGNER": "Simon Kraus",
     "IBAN": "DE48000000009397430788",
-    "PHONE": "+49 155 79939336"
+    "PHONE": "+49 176 04069023"
    },
    "placeholders_kept": true,
    "overlap4": 30
@@ -402,7 +402,7 @@
     "VENDOR": "Moewe Kunststoffe AG",
     "SIGNER": "Eva Seidel",
     "IBAN": "FR0600000624085801107681245",
-    "PHONE": "+49 151 18495580"
+    "PHONE": "+49 176 04069024"
    },
    "placeholders_kept": true,
    "overlap4": 5
@@ -418,7 +418,7 @@
     "VENDOR": "Luchs Verpackung GmbH",
     "SIGNER": "David Lorenz",
     "IBAN": "FR0600000147744300886234014",
-    "PHONE": "+49 153 84977105"
+    "PHONE": "+49 176 04069025"
    },
    "placeholders_kept": true,
    "overlap4": 8
@@ -434,7 +434,7 @@
     "VENDOR": "Moewe Druckerei GmbH",
     "SIGNER": "Anna Kraus",
     "IBAN": "DE53000000001039567997",
-    "PHONE": "+49 158 53337490"
+    "PHONE": "+49 176 04069026"
    },
    "placeholders_kept": true,
    "overlap4": 6
@@ -450,7 +450,7 @@
     "VENDOR": "Eiche Kunststoffe AG",
     "SIGNER": "Simon Hartmann",
     "IBAN": "LT610000063957949939",
-    "PHONE": "+49 154 13635148"
+    "PHONE": "+49 176 04069027"
    },
    "placeholders_kept": true,
    "overlap4": 49
@@ -466,7 +466,7 @@
     "VENDOR": "Birke Elektrotechnik KG",
     "SIGNER": "Felix Kraus",
     "IBAN": "NL56XXXX0557466458",
-    "PHONE": "+49 156 88333511"
+    "PHONE": "+49 176 04069028"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -482,7 +482,7 @@
     "VENDOR": "Wiesel Spedition GmbH",
     "SIGNER": "Clara Frank",
     "IBAN": "DE45000000007925967517",
-    "PHONE": "+49 157 75144469"
+    "PHONE": "+49 176 04069029"
    },
    "placeholders_kept": true,
    "overlap4": 10
@@ -498,7 +498,7 @@
     "VENDOR": "Reiher Kunststoffe AG",
     "SIGNER": "Jonas Busch",
     "IBAN": "DE17000000005227816991",
-    "PHONE": "+49 151 56540742"
+    "PHONE": "+49 176 04069030"
    },
    "placeholders_kept": true,
    "overlap4": 8
@@ -514,7 +514,7 @@
     "VENDOR": "Biber Logistik GmbH",
     "SIGNER": "Paul Roth",
     "IBAN": "DE13000000005642750083",
-    "PHONE": "+49 151 15999430"
+    "PHONE": "+49 176 04069031"
    },
    "placeholders_kept": true,
    "overlap4": 6
@@ -530,7 +530,7 @@
     "VENDOR": "Biber Verpackung GmbH",
     "SIGNER": "Simon Frank",
     "IBAN": "DE57000000005213034635",
-    "PHONE": "+49 158 59610632"
+    "PHONE": "+49 176 04069032"
    },
    "placeholders_kept": true,
    "overlap4": 2
@@ -546,7 +546,7 @@
     "VENDOR": "Ulme Elektrotechnik KG",
     "SIGNER": "Tobias Frank",
     "IBAN": "DE71000000008060111938",
-    "PHONE": "+49 152 79569480"
+    "PHONE": "+49 176 04069033"
    },
    "placeholders_kept": true,
    "overlap4": 15
@@ -562,7 +562,7 @@
     "VENDOR": "Luchs Metallbau AG",
     "SIGNER": "Paul Winter",
     "IBAN": "LT900000035389429004",
-    "PHONE": "+49 152 64358469"
+    "PHONE": "+49 176 04069034"
    },
    "placeholders_kept": true,
    "overlap4": 12
@@ -578,7 +578,7 @@
     "VENDOR": "Fuchs Kunststoffe AG",
     "SIGNER": "Felix Frank",
     "IBAN": "LT920000097169822934",
-    "PHONE": "+49 157 50355994"
+    "PHONE": "+49 176 04069035"
    },
    "placeholders_kept": true,
    "overlap4": 43
@@ -594,7 +594,7 @@
     "VENDOR": "Reiher Logistik GmbH",
     "SIGNER": "Eva Keller",
     "IBAN": "NL42XXXX3650555665",
-    "PHONE": "+49 159 64843608"
+    "PHONE": "+49 176 04069036"
    },
    "placeholders_kept": true,
    "overlap4": 0
@@ -610,7 +610,7 @@
     "VENDOR": "Kranich Logistik GmbH",
     "SIGNER": "Lena Busch",
     "IBAN": "FR9200000828021384790384080",
-    "PHONE": "+49 158 62170716"
+    "PHONE": "+49 176 04069037"
    },
    "placeholders_kept": true,
    "overlap4": 4
@@ -626,7 +626,7 @@
     "VENDOR": "Birke Verpackung GmbH",
     "SIGNER": "Tobias Seidel",
     "IBAN": "DE35000000005189519903",
-    "PHONE": "+49 155 93827893"
+    "PHONE": "+49 176 04069038"
    },
    "placeholders_kept": true,
    "overlap4": 8
@@ -642,7 +642,7 @@
     "VENDOR": "Ahorn Spedition GmbH",
     "SIGNER": "Felix Brandt",
     "IBAN": "DE74000000006900289383",
-    "PHONE": "+49 155 32614221"
+    "PHONE": "+49 176 04069039"
    },
    "placeholders_kept": true,
    "overlap4": 33
@@ -658,7 +658,7 @@
     "VENDOR": "Fuchs Holzbau GmbH",
     "SIGNER": "Lena Busch",
     "IBAN": "FR3200000212987011805576483",
-    "PHONE": "+49 157 89378716"
+    "PHONE": "+49 176 04069040"
    },
    "placeholders_kept": true,
    "overlap4": 2
@@ -674,7 +674,7 @@
     "VENDOR": "Fuchs Verpackung GmbH",
     "SIGNER": "Clara Seidel",
     "IBAN": "LT120000030168619875",
-    "PHONE": "+49 153 23490392"
+    "PHONE": "+49 176 04069041"
    },
    "placeholders_kept": true,
    "overlap4": 17
@@ -690,7 +690,7 @@
     "VENDOR": "Eiche Verpackung GmbH",
     "SIGNER": "Jonas Hartmann",
     "IBAN": "DE22000000000604791372",
-    "PHONE": "+49 151 12007988"
+    "PHONE": "+49 176 04069042"
    },
    "placeholders_kept": true,
    "overlap4": 13
@@ -706,7 +706,7 @@
     "VENDOR": "Luchs Holzbau GmbH",
     "SIGNER": "Eva Frank",
     "IBAN": "NL70XXXX7668353167",
-    "PHONE": "+49 151 39021501"
+    "PHONE": "+49 176 04069043"
    },
    "placeholders_kept": true,
    "overlap4": 21
@@ -722,7 +722,7 @@
     "VENDOR": "Kranich Metallbau AG",
     "SIGNER": "Paul Busch",
     "IBAN": "FR5700000359544665753196413",
-    "PHONE": "+49 156 78619024"
+    "PHONE": "+49 176 04069044"
    },
    "placeholders_kept": true,
    "overlap4": 5
@@ -738,7 +738,7 @@
     "VENDOR": "Wiesel Kunststoffe AG",
     "SIGNER": "Jonas Brandt",
     "IBAN": "DE36000000003014233193",
-    "PHONE": "+49 151 53484930"
+    "PHONE": "+49 176 04069045"
    },
    "placeholders_kept": true,
    "overlap4": 4
@@ -754,7 +754,7 @@
     "VENDOR": "Biber Kunststoffe AG",
     "SIGNER": "Jonas Keller",
     "IBAN": "NL24XXXX2729640996",
-    "PHONE": "+49 155 90165299"
+    "PHONE": "+49 176 04069046"
    },
    "placeholders_kept": true,
    "overlap4": 7
@@ -770,7 +770,7 @@
     "VENDOR": "Linde Druckerei GmbH",
     "SIGNER": "Eva Frank",
     "IBAN": "NL22XXXX9904420341",
-    "PHONE": "+49 153 94409110"
+    "PHONE": "+49 176 04069047"
    },
    "placeholders_kept": true,
    "overlap4": 42
@@ -786,7 +786,7 @@
     "VENDOR": "Adler Druckerei GmbH",
     "SIGNER": "Paul Seidel",
     "IBAN": "DE25000000003417961553",
-    "PHONE": "+49 151 65762015"
+    "PHONE": "+49 176 04069048"
    },
    "placeholders_kept": true,
    "overlap4": 5
@@ -802,7 +802,7 @@
     "VENDOR": "Wiesel Druckerei GmbH",
     "SIGNER": "David Brandt",
     "IBAN": "FR4200000517024443335894201",
-    "PHONE": "+49 154 72617638"
+    "PHONE": "+49 176 04069049"
    },
    "placeholders_kept": true,
    "overlap4": 17
@@ -818,7 +818,7 @@
     "VENDOR": "Moewe Logistik GmbH",
     "SIGNER": "Nina Kraus",
     "IBAN": "DE31000000004303506552",
-    "PHONE": "+49 158 38451216"
+    "PHONE": "+49 176 04069050"
    },
    "placeholders_kept": true,
    "overlap4": 15
@@ -834,7 +834,7 @@
     "VENDOR": "Moewe Spedition GmbH",
     "SIGNER": "Tobias Vogel",
     "IBAN": "DE44000000006807780150",
-    "PHONE": "+49 159 52090603"
+    "PHONE": "+49 176 04069051"
    },
    "placeholders_kept": true,
    "overlap4": 33
@@ -850,7 +850,7 @@
     "VENDOR": "Luchs Kunststoffe AG",
     "SIGNER": "David Winter",
     "IBAN": "LT670000007207001112",
-    "PHONE": "+49 154 37071785"
+    "PHONE": "+49 176 04069052"
    },
    "placeholders_kept": true,
    "overlap4": 3
@@ -866,7 +866,7 @@
     "VENDOR": "Biber Holzbau GmbH",
     "SIGNER": "Felix Winter",
     "IBAN": "LT730000099511970532",
-    "PHONE": "+49 152 85029368"
+    "PHONE": "+49 176 04069053"
    },
    "placeholders_kept": true,
    "overlap4": 4
@@ -882,7 +882,7 @@
     "VENDOR": "Otter Verpackung GmbH",
     "SIGNER": "Marta Hartmann",
     "IBAN": "NL52XXXX3605818115",
-    "PHONE": "+49 152 23723633"
+    "PHONE": "+49 176 04069054"
    },
    "placeholders_kept": true,
    "overlap4": 13
@@ -898,7 +898,7 @@
     "VENDOR": "Reiher Elektrotechnik KG",
     "SIGNER": "Paul Brandt",
     "IBAN": "NL77XXXX7203021246",
-    "PHONE": "+49 159 95006326"
+    "PHONE": "+49 176 04069055"
    },
    "placeholders_kept": true,
    "overlap4": 42
@@ -914,7 +914,7 @@
     "VENDOR": "Ahorn Verpackung GmbH",
     "SIGNER": "Clara Brandt",
     "IBAN": "PL44000000003854516942460256",
-    "PHONE": "+49 155 11818036"
+    "PHONE": "+49 176 04069056"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -930,7 +930,7 @@
     "VENDOR": "Falke Druckerei GmbH",
     "SIGNER": "Clara Lorenz",
     "IBAN": "PL63000000006273685753380128",
-    "PHONE": "+49 158 38454028"
+    "PHONE": "+49 176 04069057"
    },
    "placeholders_kept": true,
    "overlap4": 3
@@ -946,7 +946,7 @@
     "VENDOR": "Adler Logistik GmbH",
     "SIGNER": "Lena Winter",
     "IBAN": "PL61000000003046432941874937",
-    "PHONE": "+49 154 16155299"
+    "PHONE": "+49 176 04069058"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -962,7 +962,7 @@
     "VENDOR": "Adler Verpackung GmbH",
     "SIGNER": "Nina Hartmann",
     "IBAN": "PL05000000003831977378780986",
-    "PHONE": "+49 156 35792735"
+    "PHONE": "+49 176 04069059"
    },
    "placeholders_kept": true,
    "overlap4": 27
@@ -978,7 +978,7 @@
     "VENDOR": "Linde Metallbau AG",
     "SIGNER": "Felix Winter",
     "IBAN": "FR4400000882799340575523478",
-    "PHONE": "+49 152 21904053"
+    "PHONE": "+49 176 04069060"
    },
    "placeholders_kept": true,
    "overlap4": 1
@@ -994,7 +994,7 @@
     "VENDOR": "Wiesel Metallbau AG",
     "SIGNER": "Eva Brandt",
     "IBAN": "DE17000000000609074885",
-    "PHONE": "+49 151 80674888"
+    "PHONE": "+49 176 04069061"
    },
    "placeholders_kept": true,
    "overlap4": 7
@@ -1010,7 +1010,7 @@
     "VENDOR": "Otter Kunststoffe AG",
     "SIGNER": "David Kraus",
     "IBAN": "FR9200000409073272429077203",
-    "PHONE": "+49 154 89312629"
+    "PHONE": "+49 176 04069062"
    },
    "placeholders_kept": true,
    "overlap4": 3
@@ -1026,7 +1026,7 @@
     "VENDOR": "Falke Verpackung GmbH",
     "SIGNER": "Clara Vogel",
     "IBAN": "DE04000000002719049189",
-    "PHONE": "+49 154 79238558"
+    "PHONE": "+49 176 04069063"
    },
    "placeholders_kept": true,
    "overlap4": 33

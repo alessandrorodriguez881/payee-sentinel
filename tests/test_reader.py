@@ -406,7 +406,7 @@ def test_the_model_drafts_a_warning_to_the_real_supplier_never_with_contact_deta
         if "warning from a company's accounts-payable team" in body["messages"][0]["content"]:
             return _reply({"sentences": [
                 dict(text="Our agents saw logins to your portal account from a new device.", memory_ids=[]),
-                dict(text="Please call us back on +49 30 5550 1234.", memory_ids=[]),
+                dict(text="Please call us back on +49 30 23125 679.", memory_ids=[]),
                 dict(text="Write to billing@nordwind-pay.example to confirm.", memory_ids=[]),
                 dict(text="Please check who can get into your mailbox and your portal account.", memory_ids=[])]})
         return _groq_jobs(request)
@@ -460,7 +460,7 @@ def test_no_warning_written_means_no_address_shown():
 
 def test_contact_details_are_found_but_dates_times_and_amounts_are_not():
     from payee_sentinel.reader import contact_details
-    for text in ["Call +49 30 1234 5678.", "Write to ap@nordwind-pay.example.", "Visit nordwind-pay.example now.",
+    for text in ["Call +49 30 23125 678.", "Write to ap@nordwind-pay.example.", "Visit nordwind-pay.example now.",
                  "Pay DE57 0000 0000 0532 0130 00.", "An email came from mail.test."]:
         assert contact_details(text), text
     for text in ["On 2026-11-30 13:20 we froze it.", "Six failed logins, risk 0.92.", "We paid EUR 48,300 on Thursday.",

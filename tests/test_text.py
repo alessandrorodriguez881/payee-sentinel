@@ -64,11 +64,26 @@ def _drama_number(phone: str) -> bool:
 def test_the_story_phones_and_ibans_cannot_reach_anyone():
     """Every phone in the story is a Drama Number; every IBAN has valid check digits around a bank code no bank has."""
     from payee_sentinel.scenario import NO_BANK, iban_is_valid
-    from payee_sentinel.story import CREW, VENDORS, VENDORS2
-    vendors = [*VENDORS.values(), *VENDORS2.values()]
+    from payee_sentinel.story import CREW, VENDORS, VENDORS2, VENDORS2_LOOK_BACK
+    vendors = [*VENDORS.values(), *VENDORS2.values(), *VENDORS2_LOOK_BACK.values()]
     phones = [v.phone for v in vendors] + [c["phone"] for c in CREW.values()]
     assert [p for p in phones if not _drama_number(p)] == []
     for iban in [v.iban for v in vendors] + [c["iban"] for c in CREW.values()]:
         a, b, fill = NO_BANK[iban[:2]]
         assert iban_is_valid(iban) and iban[4 + a:4 + b] == fill * (b - a), iban
+
+
+def test_no_phone_in_the_repo_can_reach_anyone():
+    """Every German phone number written in the repo (data, code, tests, docs) is a Drama Number; a number from another
+    country appears only where the simulator's random ones are published, numbered instead (round 12)."""
+    phone = re.compile(r"\+\d{1,3}(?: \d{2,8}){1,4}(?![\d{])")       # not a block that code completes (`{i:02d}`)
+    found = {}
+    for p in _text_files():
+        if p.name == "test_text.py":                          # the Drama blocks themselves
+            continue
+        for m in phone.finditer(p.read_text(encoding="utf-8")):
+            number = m.group(0).strip()
+            if len(re.sub(r"\D", "", number)) >= 9 and not (number.startswith("+49") and _drama_number(number)):
+                found.setdefault(str(p.relative_to(ROOT)), set()).add(number)
+    assert not found, found
 

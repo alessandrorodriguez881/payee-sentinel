@@ -506,6 +506,41 @@ since a random one could belong to someone; the key of each answer is taken from
   the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
   least one Meko memory.
 
+## Round 15: a vector table against Meko, on round 7's emails (run on 2026-12-13, 18:01 CET)
+
+Pre-registered at about 18:00 (`be3e8be`), together with rounds 13 and 14, before any code. First a self-check (each
+confirmed case finds itself: 16 of 16), then one run of `scripts/round6_meaning.py --round 7 --lanes
+exact,keywords,vectors` (8 seconds on the CPU). The vector lane is `intfloat/multilingual-e5-small` (MIT), its
+official ONNX export run with onnxruntime. Every text is prefixed with "query: ", then mean pooling and L2
+normalisation; the search is an exact nearest neighbour by cosine over the 16 cases, which is what Postgres with
+pgvector returns without an approximate index. The exact and keyword lanes reproduce round 7 exactly.
+
+| Lane | English: scams flagged (of 16) | English: legitimate flagged (of 16) | German and Spanish: scams flagged (of 32) | German and Spanish: legitimate flagged (of 32) | German and Spanish: source case first (of 64) |
+|---|---|---|---|---|---|
+| Keyword search (BM25, round 7) | 16 | 0 | 21 | 8 | 34 |
+| **Vector table** (multilingual-e5-small, exact cosine) | 16 | 0 | 30 | 1 | 59 |
+| Meko (`context_search` on real Meko, round 7) | 16 | 0 | **31** | **0** | **63** |
+
+- **H48 holds.** A plain vector table flags 30 of the 32 German and Spanish scams (the bar was 26) and 1 of the 32
+  legitimate changes (the bar was 6).
+- **H49 fails, narrowly.** The vector table is within 1 of Meko in every column of flags, but it puts the source case
+  first for 59 of the 64 emails, against Meko's 63 (the bar was a difference of 3). Recognising the trick by its
+  meaning, across languages, is mostly what a vector index gives. Meko ranks the source case first more often, and
+  what it adds beyond that lies elsewhere: one context for every agent, the run filter, and the learning loop (rounds
+  3-5, 8 and 11).
+- **E15 (exploratory).**
+  - Its two missed scams are both German versions of the careful attacker's calm notice. Their nearest case is a
+    legitimate one (L1, 0.895 and 0.901), with the source case second or third. Meko missed one of the two.
+  - Its false flag is the German version of a legitimate request to close a second account: the nearest case was a
+    scam (S8, 0.900 against 0.899 for a legitimate case).
+  - Its similarities are compressed. Between the first and second case, the median margin is 0.014 and the smallest
+    is 0.0005, so several decisions turn on the third decimal.
+- **Note on the published emails.** On 13 Dec, after this run, the invented phone numbers in rounds 6 and 7's emails
+  and cases were replaced by Drama Numbers (the German regulator's numbers for films, never given to anyone). The
+  earlier numbers were random German mobile numbers, which could have reached a real person. Run again on the new
+  numbers, the exact, keyword and vector lanes give the same flags and the same first case for every email (a vector
+  score moves by 0.0075 at most). Meko's round 7 figures were measured on the earlier text.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
