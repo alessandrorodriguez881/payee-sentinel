@@ -378,6 +378,9 @@ def test_meko_client_speaks_mcp_and_parses_search_results():
     assert client.memory_add("dp", "c1", "inbox", "signal text", {"kind": "signal"}) == ["m2"]
     [p] = client.collective("dp", "c1", "payments")
     assert (p.id, p.text, p.source) == ("p1", "Signal types: [a, b, c]", "collective")
+    logged = client.calls[-1]                         # the audit view counts what the read brought back
+    assert (logged.tool, logged.summary, logged.found) == ("memory_get_all", "collective memory", 1)
+    assert logged.tokens_sent > 0
     with pytest.raises(MekoError, match="conversation_id"):
         client.knowledge_search("dp", "c1", "payments", "policy")
 
@@ -520,10 +523,10 @@ def test_on_two_accounts_a_member_lists_only_its_own_memories_and_reads_what_the
     assert hallberg.promote(dp, mine) == mine                    # the owner may promote any member's memory
 
 
-def test_meko_client_reads_every_page_of_the_collective_memory():
+def test_meko_client_reads_every_page_of_the_collective_memory_without_the_window():
     """The agents read the approved patterns with `collective`. Meko local's `memory_get_all` answers the first 20
-    whatever page is asked for; on 13 Dec the client still read only those (round 13). When Meko says there are more,
-    the client now reads them all from the REST listing, page by page."""
+    whatever page is asked for. Without the 20-memory window (round 13's check), when Meko says there are more, the
+    client reads them all from the REST listing, page by page."""
     rows = [{"id": f"p{i}", "data": f"Signal types: [a{i}, b{i}]", "promoted_to_kb_at": "2026-12-13"} for i in range(130)]
     asked = []
 
@@ -545,11 +548,37 @@ def test_meko_client_reads_every_page_of_the_collective_memory():
         return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
             "content": [{"type": "text", "text": json.dumps(payload)}]}})
 
-    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler), collective_window=None)
     hits = client.collective("dp", "c1", "payments")
     assert asked == [("mcp", 1, 100), ("rest", 1, 100), ("rest", 2, 100)]
     assert len(hits) == 130 and len({h.id for h in hits}) == 130 and hits[-1].text == "Signal types: [a129, b129]"
     assert [c.tool for c in client.calls] == ["memory_get_all"] and client.calls[0].found == 130
+
+
+def test_meko_client_reads_the_newest_20_by_default_as_the_simulator_does():
+    """By default the agents see the first page of the collective memory, the newest 20, as on the offline simulator
+    (`LocalMeko.collective`, the 20-memory window of round 3): one MCP call, no page asked for, no REST listing."""
+    rows = [{"id": f"p{i}", "data": f"Signal types: [a{i}]"} for i in range(30)]
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET":
+            asked.append("rest")
+            return httpx.Response(500)
+        body = json.loads(request.content)
+        if body.get("method") == "initialize":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if "id" not in body:
+            return httpx.Response(202)
+        asked.append(("mcp", sorted(body["params"]["arguments"])))
+        payload = {"promoted_memories": rows, "total": 30, "page": 1, "page_size": 30, "total_pages": 1}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
+            "content": [{"type": "text", "text": json.dumps(payload)}]}})
+
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    assert [h.id for h in client.collective("dp", "c1", "payments")] == [f"p{i}" for i in range(20)]
+    assert asked == [("mcp", ["agent_id", "conversation_id", "datapack_id", "promoted"])]
+    assert client.calls[-1].found == 20
 
 
 def test_meko_client_keeps_the_first_page_where_the_rest_listing_is_missing():
@@ -568,7 +597,7 @@ def test_meko_client_keeps_the_first_page_where_the_rest_listing_is_missing():
         return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
             "content": [{"type": "text", "text": json.dumps(payload)}]}})
 
-    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler), collective_window=None)
     assert [h.id for h in client.collective("dp", "c1", "payments")] == [f"p{i}" for i in range(20)]
 
 

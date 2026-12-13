@@ -1,9 +1,9 @@
 {
- "began": "2026-12-13 21:38",
- "ended": "2026-12-13 22:03",
+ "began": "2026-12-13 20:29",
+ "ended": "2026-12-13 20:54",
  "part": "round9",
  "engine": "Meko local 1.20261210.0 (github.com/yugabyte/meko), in Ubuntu on WSL 2",
- "datapack_prefix": "r13-round9-1797194324",
+ "datapack_prefix": "r13-round9-1797190153",
  "case_files": true,
  "rows": {
   "meko_local": {
@@ -19,10 +19,7 @@
      "kind": "careful_mailbox",
      "stage": "contained"
     }
-   ],
-   "most_patterns_held": 26,
-   "most_lookalikes_held": 21,
-   "periods_holding_over_20": 13
+   ]
   },
   "simulator": {
    "attacks": 320,
@@ -37,10 +34,7 @@
      "kind": "careful_mailbox",
      "stage": "contained"
     }
-   ],
-   "most_patterns_held": 25,
-   "most_lookalikes_held": 19,
-   "periods_holding_over_20": 10
+   ]
   }
  },
  "verdicts": {
@@ -75,19 +69,19 @@
    "frictions_meko_local": 4
   }
  ],
- "calls_per_period": 682.3,
+ "calls_per_period": 682.1,
  "calls_by_tool": {
   "GET /datapacks": 100,
   "POST /datapacks": 100,
   "conversation_create": 2514,
-  "memory_add": 6573,
-  "memory_get_all": 8617,
-  "memory_search": 8977,
-  "POST /promote-memories": 410
+  "memory_add": 6568,
+  "memory_get_all": 8616,
+  "memory_search": 8978,
+  "POST /promote-memories": 407
  },
  "call_ms": {
-  "median": 50.3,
-  "p95": 79.2,
-  "max": 205.5
+  "median": 52.0,
+  "p95": 78.6,
+  "max": 188.0
  }
 }

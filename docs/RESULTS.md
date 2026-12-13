@@ -506,7 +506,7 @@ since a random one could belong to someone; the key of each answer is taken from
   the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
   least one Meko memory.
 
-## Round 13: Meko's lane on real Meko, rounds 4 and 9 again (run on 2026-12-13, 21:09-21:38 and 21:38-22:03 CET)
+## Round 13: Meko's lane on real Meko, rounds 4 and 9 again (run on 2026-12-13, 19:01-19:29 and 20:29-20:54 CET)
 
 Pre-registered at about 18:00 (`be3e8be`), together with rounds 14 and 15, before any code. Rounds 4 and 9 measured
 Meko's lane on our offline simulator, because Meko Cloud's Free plan gives an account 1,000 memory searches for its
@@ -527,58 +527,55 @@ but its `run_id` returns only the memories saved in one conversation. So each su
 conversation of its own in each datapack. Every agent writes that supplier's signals, the analyst's resolutions and the
 decisions into it, and every read passes it as `run_id` (`agents.py`, `Memory.case_file`). On the simulator this
 changes nothing (`tests/test_round13.py`; rounds 4 and 9 give the published figures again). On Meko local, the
-development chain then stopped all 32. Only after that were the test chains run. Both development files are from before the fix described next.
+development chain then stopped all 32. Only after that were the test chains run.
 
-**What the first test run missed.** The first test run (round 4 at 19:01-19:29, round 9 at 20:29-20:54) read only
-the first page of each chain's approved patterns and look-alikes. On Meko local, `memory_get_all(promoted=True)`
-answers 20 memories and ignores its `page` parameter, and our client asked for nothing more, so a chain that had
-approved more than 20 saw only the newest 20, where the simulator gave it all of them. Chains do get there: in the
-corrected run they held up to 27 patterns (round 4) and 21 look-alikes (round 9), and 12 chain-periods of round 4 and
-13 of round 9 ended holding more than 20. The client now reads the rest from the REST listing that Meko local's web
-page uses (`GET /promoted-memories`, which does page), and keeps the first page where that listing is missing
-(`context/meko.py`, `MekoClient.collective`; two tests in `tests/test_core.py`). The simulator is not affected. Both
-rounds were then run again from the beginning, and the table shows that run. The fix changed no figure that repeats:
-the first run gave the same attacks stopped, money and hours, with 4.23 frictions in round 4 and 4.37 in round 9; its
-2 periods of round 4 that differed from the simulator gave the simulator's figures when run again on their own with
-the same client, and its 3 periods of round 9 are the ones that differ below. Its files are kept
-(`data/round13/*_before_paging_fix.json`).
+**The 20-memory window.** As on the simulator (round 3), the agents read the newest 20 patterns and look-alikes a
+person approved: the first page of `memory_get_all(promoted=True)`. Meko local's MCP server always answers with that
+page; it ignores `page`. Chains do go past 20 (on the simulator, round 9's chains reach 25 approved patterns), so the
+check at the end of E13 runs both rounds again with Meko local's agents reading every approved memory.
 
 | Round | Meko's lane on | Attacks stopped (of 320) | Money sent to attackers (40 periods) | Frictions per period, periods 2-4 | Hours before the target run, periods 2-4 |
 |---|---|---|---|---|---|
 | 4 | the simulator (published) | 319 | €12,535 | 4.20 | 136.7 |
-| 4 | **Meko local** | **319** | €12,535 | 4.20 | 136.7 |
+| 4 | **Meko local** | **319** | €12,535 | 4.23 | 136.7 |
 | 9 | the simulator (published) | 319 | €12,030 | 4.33 | 135.2 |
 | 9 | **Meko local** | **319** | €12,030 | 4.37 | 135.1 |
 
 - **H42 holds.** On Meko local, Meko's lane stops 319 of the 320 attacks in both rounds (the bar was 317). It lets
   through the same money as on the simulator, €12,535 and €12,030: in each round, the one attack that gets through is
   the same careful-mailbox attack, caught only after its payment.
-- **H43 holds.** Frictions per period in periods 2-4: 4.20 against 4.20 in round 4, and 4.37 against 4.33 in round 9
+- **H43 holds.** Frictions per period in periods 2-4: 4.23 against 4.20 in round 4, and 4.37 against 4.33 in round 9
   (the bar was a difference of 0.5).
 - **H44 holds.** Hours before the target run in periods 2-4: 136.7 against 136.7, and 135.1 against 135.2 (the bar
   was 80 %).
 - **E13 (exploratory).**
-  - **Where the two engines differ.** In round 4, no period differs: Meko local makes the simulator's decisions in all
-    40 (`data/round13/round4.json`). In round 9, 3 of the 40 periods differ, each by one friction, and they differ in
-    the same way when run again on their own (`data/round13/round9_explained.json`). In seed 942, Meko local freezes
-    two legitimate suppliers on a pattern match (V018 and V056), where the simulator blocks one real change of V056's
-    (+1); in seed 982, only the simulator freezes V044 (−1); in seed 984, only Meko local freezes V008 (+1). No attack
-    ends differently. The two engines end these periods with slightly different sets of approved patterns and
-    look-alikes (in 942, 14 patterns against 13, 11 of them the same), and the cause is not traced. Ruled out: Meko
-    merging memories (each write and each promotion adds a new one), a memory not found right after it is written (30
-    of 30 were found), lost metadata, the order in which the collective memory is listed, a signal written twice (risk
-    counts each kind once), and the 100-memory limit of a case-file read (the biggest case file in these periods holds
-    15).
-  - Meko's calls: 791 per period in round 4 and 682 in round 9. Per period, that is 277 and 224 memory searches, 269
+  - **Where the two engines differ.** No attack ends differently. In round 4, 2 of the 40 periods differ by one
+    friction each (seeds 532 and 561); run again on their own, both give the simulator's figures, so these two do not
+    repeat (`data/round13/round4_explained.json`). In round 9, 3 periods differ by one friction each, and they differ
+    in the same way when run again on their own (`data/round13/round9_explained.json`). In seed 942, Meko local
+    freezes two legitimate suppliers on a pattern match (V018 and V056), where the simulator blocks one real change of
+    V056's (+1); in seed 982, only the simulator freezes V044 (−1); in seed 984, only Meko local freezes V008 (+1).
+    The two engines end these periods with slightly different sets of approved patterns and look-alikes (in 942, 14
+    patterns against 13, 11 of them the same), and the cause is not traced. Ruled out: Meko merging memories (each
+    write and each promotion adds a new one), a memory not found right after it is written (30 of 30 were found),
+    lost metadata, the order in which the collective memory is listed, a signal written twice (risk counts each kind
+    once), the 100-memory limit of a case-file read (the biggest case file in these periods holds 15), and the
+    20-memory window (next point).
+  - **Without the window (a check, after the run).** Meko local's client can read every approved memory: past the
+    first page, from the REST listing that Meko local's web page uses (`GET /promoted-memories`, which does page;
+    `MekoClient(collective_window=None)`). Both rounds were run again from the beginning that way (21:09-22:03,
+    `python scripts/round13.py --part round4 --every-approved-memory`), against the simulator with its window. Round
+    4 then makes the simulator's decisions in all 40 periods (319, €12,535, 4.20 frictions, 136.7 hours). Round 9
+    gives the same figures as with the window (319, €12,030, 4.37, 135.1), and the same 3 periods differ in the same
+    way. So the window does not explain round 9's three periods (`data/round13/*_every_approved_memory.json`).
+  - Meko's calls: 790 per period in round 4 and 682 in round 9. Per period, that is 277 and 224 memory searches, 268
     and 215 reads of the collective memory, 164 writes, 66 and 63 new conversations (mostly case files) and 10
-    promotions. A read of the collective memory counts once, also when it takes a second request for the memories
-    after the first 20. The median call took 52 and 50 ms, the 95th percentile 85 and 79 ms, the slowest 287 and 206
-    ms. Each round took about half an hour (29 and 25 minutes).
+    promotions. The median call took 51 and 52 ms, the 95th percentile 69 and 79 ms, the slowest 173 and 188 ms. Each
+    round took about half an hour (28 and 25 minutes).
   - This round ran on Meko local, not Meko Cloud, and Cloud may rank differently.
-  - In the first run, the first attempt at round 9 (19:29) stopped during chain 9: the laptop went into standby at
-    19:48, and it wrote no results. Its 8 finished chains stopped 32, 32, 32, 32, 32, 32, 31 and 32 attacks, as in
-    both full runs (`data/round13/round9_attempt1_interrupted.json`). That run was started again from the beginning
-    at 20:29.
+  - The first attempt at round 9 (19:29) stopped during chain 9: the laptop went into standby at 19:48, and it wrote
+    no results. Its 8 finished chains stopped 32, 32, 32, 32, 32, 32, 31 and 32 attacks, as in the full run
+    (`data/round13/round9_attempt1_interrupted.json`). The run was started again from the beginning at 20:29.
 - **So** what rounds 4 and 9 measured on the simulator holds on Meko's own engine, once each supplier's memories are
   read through a case file, not through a search ranked by meaning.
 
@@ -753,11 +750,8 @@ thresholds and the world generator were not changed by any correction.
 5. **2026-12-05, 11:37: a rounding slip, found when round 4 was rerun to add the steps.** The money silos with best
    practices sent to attackers in round 4 was written €710,177; the run's total is €710,176.19, in the original run
    file and in the rerun. Fixed here and in the README. Nothing else changed.
-6. **2026-12-13, ~21:05: round 13 read only 20 approved memories per chain, found while explaining its
-   differences.** On Meko local, `memory_get_all(promoted=True)` answers 20 memories and ignores `page`, and the
-   client read only that answer, so a chain with more than 20 approved patterns or look-alikes saw only the newest 20.
-   The client now reads the rest from Meko's REST listing (round 13 above), and both rounds were run again; the first
-   run is kept (`data/round13/*_before_paging_fix.json`). Round 4's frictions went from 4.23 to 4.20, but the two
-   periods behind that difference had already given the simulator's figures when run again with the old client;
-   round 9 did not change. No other figure is affected: rounds 6 and 7 do not read approved memories, and the demo's
-   recordings on Meko Cloud never read more than 20 through this call.
+6. **2026-12-13, ~22:40: round 13's write-up, corrected about 20 minutes after it was published.** The version
+   pushed at about 22:19 called the 20-memory window a bug in our client, said the simulator gave the agents every approved
+   memory, and showed the run without the window as round 13's result. The simulator reads the newest 20 as well
+   (round 3), so the run with the window is the like-for-like one, the one the registered code made; the section now
+   shows it, and the run without the window as a check. The client reads the newest 20 again by default.

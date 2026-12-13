@@ -1,16 +1,16 @@
 {
- "began": "2026-12-13 19:01",
- "ended": "2026-12-13 19:29",
+ "began": "2026-12-13 21:09",
+ "ended": "2026-12-13 21:38",
  "part": "round4",
  "engine": "Meko local 1.20261210.0 (github.com/yugabyte/meko), in Ubuntu on WSL 2",
- "datapack_prefix": "r13-round4-1797184872",
+ "datapack_prefix": "r13-round4-1797192547",
  "case_files": true,
  "rows": {
   "meko_local": {
    "attacks": 320,
    "stopped": 319,
    "money": 12535.22,
-   "frictions_per_period_2_4": 4.23,
+   "frictions_per_period_2_4": 4.2,
    "hours_before_target_2_4": 136.7,
    "missed": [
     {
@@ -19,7 +19,10 @@
      "kind": "careful_mailbox",
      "stage": "contained"
     }
-   ]
+   ],
+   "most_patterns_held": 27,
+   "most_lookalikes_held": 19,
+   "periods_holding_over_20": 12
   },
   "simulator": {
    "attacks": 320,
@@ -34,7 +37,10 @@
      "kind": "careful_mailbox",
      "stage": "contained"
     }
-   ]
+   ],
+   "most_patterns_held": 27,
+   "most_lookalikes_held": 19,
+   "periods_holding_over_20": 12
   }
  },
  "verdicts": {
@@ -45,38 +51,27 @@
   },
   "H43": {
    "holds": true,
-   "frictions": 4.23
+   "frictions": 4.2
   },
   "H44": {
    "holds": true,
    "hours": 136.7
   }
  },
- "differences": [
-  {
-   "seed": 532,
-   "frictions_simulator": 3,
-   "frictions_meko_local": 4
-  },
-  {
-   "seed": 561,
-   "frictions_simulator": 4,
-   "frictions_meko_local": 5
-  }
- ],
- "calls_per_period": 790.1,
+ "differences": [],
+ "calls_per_period": 790.7,
  "calls_by_tool": {
   "GET /datapacks": 100,
   "POST /datapacks": 100,
   "conversation_create": 2640,
-  "memory_add": 6554,
-  "memory_get_all": 10711,
-  "memory_search": 11090,
-  "POST /promote-memories": 411
+  "memory_add": 6539,
+  "memory_get_all": 10766,
+  "memory_search": 11088,
+  "POST /promote-memories": 396
  },
  "call_ms": {
-  "median": 50.8,
-  "p95": 69.4,
-  "max": 172.8
+  "median": 52.0,
+  "p95": 85.0,
+  "max": 286.8
  }
 }

@@ -1,5 +1,33 @@
 {
- "ran": "2026-12-13 22:03",
+ "ran": "2026-12-13 20:57",
  "part": "round4",
- "periods": []
+ "periods": [
+  {
+   "seed": 532,
+   "chain_up_to_it": [
+    531,
+    532
+   ],
+   "frictions": {
+    "simulator": 3,
+    "meko_local": 3
+   },
+   "only_on_meko_local": [],
+   "only_on_simulator": [],
+   "attacks": []
+  },
+  {
+   "seed": 561,
+   "chain_up_to_it": [
+    561
+   ],
+   "frictions": {
+    "simulator": 4,
+    "meko_local": 4
+   },
+   "only_on_meko_local": [],
+   "only_on_simulator": [],
+   "attacks": []
+  }
+ ]
 }
