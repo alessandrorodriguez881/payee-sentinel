@@ -79,6 +79,7 @@ class RunResult:
     investigator: list[dict] = field(default_factory=list)     # round 12: one line per doubtful payment it read
     dialed: list[dict] = field(default_factory=list)           # round 14: each callback that follows the policy
     ledger_queries: int = 0                                    # round 14: SQL queries the ledger ran
+    frictions_log: list[dict] = field(default_factory=list)    # round 13: each friction, its vendor and its reasons
     redteam_checked: int = 0                                   # round 11: likely next moves the red team tested
     redteam_covered: int = 0                                   # ... already matched by an approved pattern
     redteam_legit: int = 0                                     # ... shown in full by a legitimate look-alike
@@ -307,6 +308,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 confirm_attack(act.vendor_id, act.at, case)
             elif act.kind == "block_bank_change":
                 out.blocked_legit_changes += 1
+                out.frictions_log.append(dict(kind="blocked_change", vendor=act.vendor_id, at=act.at.isoformat(),
+                                              risk=act.risk, reasons=list(act.reasons)))
                 req = next(x for x in world.events if x.id == act.ref)
                 current[act.vendor_id] = req.data["new_iban"]          # the analyst clears it after a call
                 changed_at[act.vendor_id] = act.at + timedelta(days=1)
@@ -480,6 +483,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 else:
                     if act.kind == "hold":
                         out.fp_holds += 1
+                        out.frictions_log.append(dict(kind="hold", vendor=v.id, at=run_at.isoformat(), risk=act.risk,
+                                                      reasons=list(act.reasons)))
                     else:
                         out.fp_step_ups += 1
                     paid_ibans.add(iban)                       # released after the analyst's call
@@ -496,6 +501,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 confirm_attack(f.vendor_id, f.at, case.id)
             elif not case:
                 out.false_freezes += 1                         # the analyst's call clears it
+                out.frictions_log.append(dict(kind="freeze", vendor=f.vendor_id, at=f.at.isoformat(), risk=f.risk,
+                                              reasons=list(f.reasons)))
                 out.redteam_false_freezes += f.ref in redteam_ids
                 mem.freezes.remove(f)
                 learn_legit(f.vendor_id, f.at, "a freeze from a pattern match")

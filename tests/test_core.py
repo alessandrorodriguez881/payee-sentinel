@@ -520,6 +520,58 @@ def test_on_two_accounts_a_member_lists_only_its_own_memories_and_reads_what_the
     assert hallberg.promote(dp, mine) == mine                    # the owner may promote any member's memory
 
 
+def test_meko_client_reads_every_page_of_the_collective_memory():
+    """The agents read the approved patterns with `collective`. Meko local's `memory_get_all` answers the first 20
+    whatever page is asked for; on 13 Dec the client still read only those (round 13). When Meko says there are more,
+    the client now reads them all from the REST listing, page by page."""
+    rows = [{"id": f"p{i}", "data": f"Signal types: [a{i}, b{i}]", "promoted_to_kb_at": "2026-12-13"} for i in range(130)]
+    asked = []
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/promoted-memories"):
+            page, size = int(request.url.params["page"]), int(request.url.params["page_size"])
+            asked.append(("rest", page, size))
+            return httpx.Response(200, json={"data": {"promoted_memories": rows[(page - 1) * size:page * size],
+                                                      "total": 130, "page": page, "page_size": size, "total_pages": 2}})
+        body = json.loads(request.content)
+        if body.get("method") == "initialize":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if "id" not in body:
+            return httpx.Response(202)
+        args = body["params"]["arguments"]
+        assert body["params"]["name"] == "memory_get_all" and args["promoted"] is True
+        asked.append(("mcp", args["page"], args["page_size"]))
+        payload = {"promoted_memories": rows[:20], "total": 130, "page": 1, "page_size": 20, "total_pages": 7}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
+            "content": [{"type": "text", "text": json.dumps(payload)}]}})
+
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    hits = client.collective("dp", "c1", "payments")
+    assert asked == [("mcp", 1, 100), ("rest", 1, 100), ("rest", 2, 100)]
+    assert len(hits) == 130 and len({h.id for h in hits}) == 130 and hits[-1].text == "Signal types: [a129, b129]"
+    assert [c.tool for c in client.calls] == ["memory_get_all"] and client.calls[0].found == 130
+
+
+def test_meko_client_keeps_the_first_page_where_the_rest_listing_is_missing():
+    """The REST listing was checked on Meko local only: where it answers 404, `collective` keeps what MCP gave."""
+    rows = [{"id": f"p{i}", "data": f"Signal types: [a{i}]"} for i in range(20)]
+
+    def handler(request: httpx.Request) -> httpx.Response:
+        if request.method == "GET" and request.url.path.endswith("/promoted-memories"):
+            return httpx.Response(404, json={"detail": "not found"})
+        body = json.loads(request.content)
+        if body.get("method") == "initialize":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if "id" not in body:
+            return httpx.Response(202)
+        payload = {"promoted_memories": rows, "total": 25, "page": 1, "page_size": 20, "total_pages": 2}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {
+            "content": [{"type": "text", "text": json.dumps(payload)}]}})
+
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    assert [h.id for h in client.collective("dp", "c1", "payments")] == [f"p{i}" for i in range(20)]
+
+
 def test_meko_client_lists_every_page_of_promoted_memories():
     """`memory_get_all(promoted=True)` answers one page at a time (at most 100 rows); the client reads them all and
     keeps who promoted each memory out of what it returns."""

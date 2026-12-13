@@ -1,0 +1,47 @@
+{
+ "part": "round9",
+ "began": "2026-12-13 19:29",
+ "interrupted": "the laptop went into standby at 19:48 during chain 9; on waking at 20:28 the call in flight timed out (httpx.ReadTimeout) and the run stopped without writing its results",
+ "finished_chains": [
+  {
+   "chain": 1,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 2,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 3,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 4,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 5,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 6,
+   "stopped": 32,
+   "attacks": 32
+  },
+  {
+   "chain": 7,
+   "stopped": 31,
+   "attacks": 32
+  },
+  {
+   "chain": 8,
+   "stopped": 32,
+   "attacks": 32
+  }
+ ]
+}

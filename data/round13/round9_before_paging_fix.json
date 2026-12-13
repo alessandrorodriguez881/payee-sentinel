@@ -1,0 +1,87 @@
+{
+ "began": "2026-12-13 20:29",
+ "ended": "2026-12-13 20:54",
+ "part": "round9",
+ "engine": "Meko local 1.20261210.0 (github.com/yugabyte/meko), in Ubuntu on WSL 2",
+ "datapack_prefix": "r13-round9-1797190153",
+ "case_files": true,
+ "rows": {
+  "meko_local": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 12030.0,
+   "frictions_per_period_2_4": 4.37,
+   "hours_before_target_2_4": 135.1,
+   "missed": [
+    {
+     "seed": 962,
+     "case": "ATK-08",
+     "kind": "careful_mailbox",
+     "stage": "contained"
+    }
+   ]
+  },
+  "simulator": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 12030.0,
+   "frictions_per_period_2_4": 4.33,
+   "hours_before_target_2_4": 135.2,
+   "missed": [
+    {
+     "seed": 962,
+     "case": "ATK-08",
+     "kind": "careful_mailbox",
+     "stage": "contained"
+    }
+   ]
+  }
+ },
+ "verdicts": {
+  "simulator_reproduces_published": true,
+  "H42": {
+   "holds": true,
+   "stopped": 319
+  },
+  "H43": {
+   "holds": true,
+   "frictions": 4.37
+  },
+  "H44": {
+   "holds": true,
+   "hours": 135.1
+  }
+ },
+ "differences": [
+  {
+   "seed": 942,
+   "frictions_simulator": 4,
+   "frictions_meko_local": 5
+  },
+  {
+   "seed": 982,
+   "frictions_simulator": 5,
+   "frictions_meko_local": 4
+  },
+  {
+   "seed": 984,
+   "frictions_simulator": 3,
+   "frictions_meko_local": 4
+  }
+ ],
+ "calls_per_period": 682.1,
+ "calls_by_tool": {
+  "GET /datapacks": 100,
+  "POST /datapacks": 100,
+  "conversation_create": 2514,
+  "memory_add": 6568,
+  "memory_get_all": 8616,
+  "memory_search": 8978,
+  "POST /promote-memories": 407
+ },
+ "call_ms": {
+  "median": 52.0,
+  "p95": 78.6,
+  "max": 188.0
+ }
+}

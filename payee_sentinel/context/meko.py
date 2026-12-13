@@ -280,13 +280,38 @@ class MekoClient:
                 "conversation": _hits(conv.get("hits", []) if isinstance(conv, dict) else conv, "conversation")}
 
     def collective(self, datapack_id, conversation_id, agent_id) -> list[Hit]:
-        """Promoted memories. They no longer appear in `memory_search` and lose their metadata, so callers read what
-        they need from the text."""
-        out = self._tool(agent_id, "memory_get_all", dict(datapack_id=datapack_id, conversation_id=conversation_id,
-                                                           agent_id=agent_id, promoted=True), "collective memory")
-        items = out.get("promoted_memories", []) if isinstance(out, dict) else []
-        return [Hit(str(i.get("id")), str(i.get("data", "")), 1.0, {"promoted_at": i.get("promoted_to_kb_at")},
-                    "collective") for i in items]
+        """Promoted memories, all of them. They no longer appear in `memory_search` and lose their metadata, so callers
+        read what they need from the text. Meko answers 20 per page; Meko local's `memory_get_all` ignores `page`, so
+        when it says there are more (`total`), the rest come from the REST listing its web UI uses, which pages. Until
+        13 Dec the client read only the first page, which cut a chain's approved patterns to 20 on Meko local
+        (docs/RESULTS.md, round 13)."""
+        t0, before = time.perf_counter(), len(self.calls)
+        body = self._tool(agent_id, "memory_get_all", dict(datapack_id=datapack_id, conversation_id=conversation_id,
+                                                            agent_id=agent_id, promoted=True, page=1, page_size=100),
+                          "collective memory")
+        items = body.get("promoted_memories", []) if isinstance(body, dict) else []
+        total = int(body.get("total") or len(items)) if isinstance(body, dict) else len(items)
+        if len(items) < total:
+            listed, page = [], 1
+            try:                                       # checked on Meko local only: elsewhere, keep the first page
+                while True:
+                    rest = self._rest("GET", f"/promoted-memories?datapack_id={datapack_id}&page={page}&page_size=100")
+                    rows = rest.get("promoted_memories", []) if isinstance(rest, dict) else []
+                    listed += rows
+                    if not rows or page >= int(rest.get("total_pages") or 1):
+                        break
+                    page += 1
+                items = listed if len(listed) >= len(items) else items
+            except (MekoError, httpx.HTTPError):
+                pass
+        out = [Hit(str(i.get("id")), str(i.get("data", "")), 1.0, {"promoted_at": i.get("promoted_to_kb_at")},
+                   "collective") for i in items]
+        if len(self.calls) - before > 1:              # one entry in the audit view, as for an MCP tool
+            del self.calls[before:]
+            self.calls.append(Call(now_iso(), agent_id, "memory_get_all", datapack_id, conversation_id,
+                                   "collective memory", round((time.perf_counter() - t0) * 1000, 1),
+                                   approx_tokens(" ".join(h.text for h in out)), len(out)))
+        return out
 
     # ---------- learnings and promotion ----------
     def list_learnings(self, datapack_id) -> list[Hit]:

@@ -5,11 +5,14 @@
         python scripts/round13.py --part round4  # round 4's chains 501-504, ..., 591-594
     ...     python scripts/round13.py --part round9  # round 9's chains 901-904, ..., 991-994, on Madrid's book
     ...     python scripts/round13.py --part dev     # the development chain 1-4, to check the code
+    ...     python scripts/round13.py --part round4 --explain  # E13: the periods that differed, run again with each
+                                                               # friction's supplier and reasons
 
 Each chain runs on Meko local (`evaluate.run_chain_on`, each supplier's memories in a case file of its own, read with
 Meko's `run_id`: `agents.Memory.case_file`) and on the simulator (`evaluate.run_chain`), on the same worlds; the
 simulator's run must give the published figures again. `data/round13/dev_before_case_files.json` is the development
-chain before the case files. Out: `data/round13/<part>.json`, with every
+chain before the case files; `*_before_paging_fix.json`, the first run of rounds 4 and 9, whose client read only the
+first 20 approved patterns and look-alikes (`MekoClient.collective`). Out: `data/round13/<part>.json`, with every
 decision that differs between the two and Meko's calls per period with their times. The token is never written.
 """
 from __future__ import annotations
@@ -50,7 +53,14 @@ def row(chains: list[list]) -> dict:
                 frictions_per_period_2_4=round(statistics.mean(frictions(r) for r in later), 2),
                 hours_before_target_2_4=round(statistics.mean(a.hours_before_target or 0 for a in stopped_later), 1),
                 missed=[dict(seed=r.seed, case=a.id, kind=a.kind, stage=a.stage) for r in rs for a in r.attacks
-                        if not a.stopped])
+                        if not a.stopped],
+                # approved patterns and look-alikes a chain holds at the end of each period (Meko local's
+                # `memory_get_all` gives 20; `MekoClient.collective` reads the rest since 13 Dec)
+                most_patterns_held=max(sum(r.patterns_promoted for r in chain) for chain in chains),
+                most_lookalikes_held=max(sum(r.legit_promoted for r in chain) for chain in chains),
+                periods_holding_over_20=sum(sum(r.patterns_promoted for r in chain[:k + 1]) > 20
+                                            or sum(r.legit_promoted for r in chain[:k + 1]) > 20
+                                            for chain in chains for k in range(len(chain))))
 
 
 def differences(sim: list[list], real: list[list]) -> list[dict]:
@@ -66,13 +76,42 @@ def differences(sim: list[list], real: list[list]) -> list[dict]:
     return out
 
 
+def explain(part: str, store, book) -> None:
+    """E13: each period that differed between Meko local and the simulator, run again on both with its chain up to
+    it, keeping every friction's supplier and reasons and every attack that ended differently."""
+    done = json.loads((ROOT / "data" / "round13" / f"{part}.json").read_text(encoding="utf-8"))
+    chains, out = PARTS[part][0], []
+    for seed in sorted({x["seed"] for x in done["differences"]}):
+        chain = next(c for c in chains if seed in c)
+        prefix = chain[:chain.index(seed) + 1]
+        real = run_chain_on(store, prefix, "learning2", True, 0.7, book=book, case_files=True,
+                            tag=f"r13x-{part}-{seed}-{int(time.time())}")[-1]
+        sim = run_chain(prefix, "learning2", True, 0.7, book=book)[-1]
+        a = {(f["kind"], f["vendor"], f["at"]): f for f in sim.frictions_log}
+        b = {(f["kind"], f["vendor"], f["at"]): f for f in real.frictions_log}
+        out.append(dict(seed=seed, chain_up_to_it=prefix, frictions=dict(simulator=len(a), meko_local=len(b)),
+                        only_on_meko_local=[b[k] for k in sorted(b.keys() - a.keys())],
+                        only_on_simulator=[a[k] for k in sorted(a.keys() - b.keys())],
+                        attacks=[dict(case=x.id, kind=x.kind, simulator=x.stage, meko_local=y.stage,
+                                      simulator_first=x.actions[:1], meko_local_first=y.actions[:1])
+                                 for x, y in zip(sim.attacks, real.attacks)
+                                 if (x.stage, x.loss_eur) != (y.stage, y.loss_eur)]))
+        print(json.dumps(out[-1], default=str)[:1500], flush=True)
+    path = ROOT / "data" / "round13" / f"{part}_explained.json"
+    path.write_bytes(json.dumps(dict(ran=time.strftime("%Y-%m-%d %H:%M"), part=part, periods=out), indent=1,
+                                default=str).encode("utf-8"))
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--part", choices=PARTS, default="dev")
+    ap.add_argument("--explain", action="store_true", help="E13: run the periods that differed again, with reasons")
     args = ap.parse_args()
     assert meko.LOCAL, "point MEKO_MCP_URL and MEKO_API_URL at Meko local first"
     chains, book_path = PARTS[args.part]
     book = load_book(ROOT / book_path) if book_path else None
+    if args.explain:
+        return explain(args.part, meko.MekoClient(timeout=120.0), book)
     began = time.strftime("%Y-%m-%d %H:%M")
     store, tag, log = meko.MekoClient(timeout=120.0), f"r13-{args.part}-{int(time.time())}", []
     real = []

@@ -1,0 +1,111 @@
+{
+ "ran": "2026-12-13 22:08",
+ "part": "round9",
+ "periods": [
+  {
+   "seed": 942,
+   "chain_up_to_it": [
+    941,
+    942
+   ],
+   "frictions": {
+    "simulator": 4,
+    "meko_local": 5
+   },
+   "only_on_meko_local": [
+    {
+     "kind": "freeze",
+     "vendor": "V018",
+     "at": "2026-10-18T09:14:00",
+     "risk": 8,
+     "reasons": [
+      "pattern.match",
+      "support.contact_change_weak_check",
+      "contact.phone_changed",
+      "email.bank_change_request"
+     ]
+    },
+    {
+     "kind": "freeze",
+     "vendor": "V056",
+     "at": "2026-11-11T14:48:00",
+     "risk": 7,
+     "reasons": [
+      "pattern.match",
+      "email.urgency",
+      "email.bank_change_request",
+      "email.new_phone_in_body"
+     ]
+    }
+   ],
+   "only_on_simulator": [
+    {
+     "kind": "blocked_change",
+     "vendor": "V056",
+     "at": "2026-11-12T10:48:00",
+     "risk": 0,
+     "reasons": [
+      "vendor frozen by pattern"
+     ]
+    }
+   ],
+   "attacks": []
+  },
+  {
+   "seed": 982,
+   "chain_up_to_it": [
+    981,
+    982
+   ],
+   "frictions": {
+    "simulator": 5,
+    "meko_local": 4
+   },
+   "only_on_meko_local": [],
+   "only_on_simulator": [
+    {
+     "kind": "freeze",
+     "vendor": "V044",
+     "at": "2026-10-24T09:55:00",
+     "risk": 8,
+     "reasons": [
+      "pattern.match",
+      "bank.holder_mismatch",
+      "email.urgency",
+      "email.bank_change_request"
+     ]
+    }
+   ],
+   "attacks": []
+  },
+  {
+   "seed": 984,
+   "chain_up_to_it": [
+    981,
+    982,
+    983,
+    984
+   ],
+   "frictions": {
+    "simulator": 3,
+    "meko_local": 4
+   },
+   "only_on_meko_local": [
+    {
+     "kind": "freeze",
+     "vendor": "V008",
+     "at": "2026-11-10T17:59:00",
+     "risk": 8,
+     "reasons": [
+      "pattern.match",
+      "bank.foreign_iban",
+      "email.urgency",
+      "email.bank_change_request"
+     ]
+    }
+   ],
+   "only_on_simulator": [],
+   "attacks": []
+  }
+ ]
+}
