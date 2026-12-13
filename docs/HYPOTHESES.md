@@ -572,6 +572,102 @@ run once. The model's answers are saved, so anyone can replay the round without 
 
 **Run once.** If a hypothesis fails, the README says so.
 
+## Round 13: Meko's lane on real Meko, rounds 4 and 9 again (written 2026-12-13 at about 18:00 CET, before any code; the commit time is the time of writing)
+
+Rounds 4 and 9 measured Meko's lane on our offline simulator of Meko, because Meko Cloud's Free plan gives each account
+a one-time allowance (1,000 memory searches for the life of the account) and one round needs about 10,900. Meko also
+ships as a server that runs on one's own computer (github.com/yugabyte/meko, Apache-2.0), with the same MCP server and
+REST API. It runs on Linux, so here it runs in Ubuntu on WSL 2, version 1.20261210.0. Its searches go through Meko's
+own engine (embeddings and ranking), not through the simulator's word overlap. Round 13 runs Meko's lane of rounds 4
+and 9 again on it, with nothing else changed.
+
+**Setup.** The project's own client (`context/meko.py`) talks to the local server. Each period writes its signals,
+decisions and cases into datapacks of its own, as the simulator starts each period empty. Each chain keeps the attack
+patterns and the legitimate look-alikes a person approved in two datapacks that last the whole chain, as round 3
+carries the collective memory from one period to the next. The rules, weights, worlds and seeds are those of rounds 4
+and 9: round 4's chains 501-504, ..., 591-594, and round 9's chains 901-904, ..., 991-994 on the City of Madrid's book.
+Best practices apply, with callbacks that follow the policy 70 % of the time. Only Meko's lane (learning v2) runs
+again. The silos and the shared table do not use Meko, so their published figures stand. Each round is run once.
+
+- **H42, the result carries over to real Meko.** In each round, Meko's lane stops at least 317 of the 320 attacks (on
+  the simulator it stopped 319 in both).
+- **H43, at the same price.** Its frictions per period in periods 2-4 stay within 0.5 of the simulator's (4.20 in
+  round 4, 4.33 in round 9).
+- **H44, still early.** For the attacks it stops in periods 2-4, it acts at least 80 % as many hours before the target
+  run as on the simulator (136.7 hours in round 4, 135.2 in round 9).
+- **E13 (exploratory).** The money sent to attackers, Meko's calls per period and their times, and every decision that
+  differs from the simulator's, with its reason (for example, a signal that a search did not return, or a pattern
+  that was not found). Meko local may not rank exactly as Meko Cloud does; the write-up says which one ran.
+
+**Run once.** If a hypothesis fails, the README says so.
+
+## Round 14: the ledger decides whom the call-back reaches (written 2026-12-13 at about 18:00 CET, before any code; the commit time is the time of writing)
+
+In rounds 4 to 12, a clerk who follows the payment policy dials "the number on file 60 days earlier", and the code
+takes that number straight from the simulator's real supplier. No company has that. It has its vendor master, and a
+vendor master that keeps only today's values (most do) holds the thief's number once the thief has changed it, through
+the supplier portal or the support line. The ledger keeps the vendor master together with its history (`ledger.py`:
+on real Meko it is a Postgres database inside the `sentinel-audit` datapack; offline, the same SQL runs on SQLite).
+So "the number on file 60 days earlier" is a single "as of" query. In round 14 that query, not the simulator, chooses
+the number the clerk dials, and the round measures what the history is worth compared with a vendor master that has
+none.
+
+**What changes.** When the clerk follows the policy (70 % of the time, as in round 4), the number dialed comes from the
+ledger, in one of three ways:
+- *history*: `value_as_of(supplier, "phone", request - 60 days)`, the number the ledger held 60 days before the
+  bank-change request;
+- *today*: the number the vendor master holds now, the only one a vendor master without history can give;
+- *oracle*: the supplier's real number from the simulator, as in rounds 4 to 12 (kept for the old results).
+
+The ledger starts with every supplier's contact details on file since 120 days before the period. It records every
+change the period makes to them: contact changes in the supplier portal, and phone or email changes asked through the
+support line, whether an attacker or a real supplier makes them. Whoever owns the number answers. The attacker confirms
+the change; the real supplier denies it (an attack) or confirms it (a real change). Everything else is round 4's world
+and rules, unchanged.
+
+**Lanes.** Round 4's lanes with best practices (silos, shared table, and Meko with learning v2), each with all three
+ways of dialing, on the same worlds.
+
+**Worlds.** New seeds, never run before: ten chains of four periods, 1301-1304, ..., 1391-1394. The development chain
+1-4 may be run to check the code. The test worlds were counted before any lane ran (they are only generated, not run).
+Of the 320 attacks, 116 change the phone on file before their callback, and in 86 of them the clerk follows the policy
+(39 phone_social, 21 portal_takeover, 26 slow_burn). Real suppliers change their phone 80 times.
+
+- **H45, the query gives the policy's number.** With *history*, every lane's results (attacks stopped, money sent to
+  attackers, frictions) equal those with *oracle* in each of the 40 periods.
+- **H46, without history the policy dials the thief.** With *today*, the clerk reaches the attacker in all 86 of the
+  policy callbacks above (counted), and silos with best practices stop at least 5 fewer attacks than with *history*.
+  The shared table and Meko stop at most 2 fewer. In a shared lane, the vendor-master agent sees the phone change that
+  the portal or support agent wrote down, and a callback to a recently changed number is a signal
+  (`bank.callback_to_recently_changed_phone`).
+- **H47, on Postgres in Meko.** Run once more with the ledger on Postgres in Meko (AMP), Meko's lane with *history*
+  gives the same results as on SQLite, and every query is logged with its time.
+- **E14 (exploratory).** The money per lane and way of dialing, the attack kinds that get through with *today*, and
+  the queries per period.
+
+**Run once.** If a hypothesis fails, the README says so.
+
+## Round 15: a vector table against Meko, on round 7's emails (written 2026-12-13 at about 18:00 CET, before any code; the commit time is the time of writing)
+
+Round 7's best figure is Meko's recall by meaning: 31 of the 32 German and Spanish versions of scams. Would any vector
+table, Postgres with pgvector for example, do as well? Round 15 adds that lane to round 7 and changes nothing else:
+the same 16 confirmed cases, the same 96 emails (`data/round7/rewrites.json`) and the same rule (the nearest confirmed
+case decides, and the email is flagged when that case is a scam).
+
+**The lane.** `intfloat/multilingual-e5-small` (MIT; its official ONNX export, run with onnxruntime on the CPU). Each
+text gets the prefix "query: ", as its model card asks for symmetric tasks, then mean pooling and L2 normalisation.
+The search is an exact nearest neighbour by cosine over the 16 cases, which is what pgvector returns without an
+approximate index. There is one embedding per text, with no tuning and no threshold.
+
+- **H48, a vector table also recognises the trick across languages.** It flags at least 26 of the 32 German and
+  Spanish scams and at most 6 of the 32 legitimate changes (round 7's bars).
+- **H49, how it compares with Meko.** We expect it within 3 of Meko in each column of round 7's table. If it is, the
+  README says so: recall by meaning is what a vector index gives, and what Meko adds lies elsewhere (one context for
+  every agent, the run filter, the learning loop).
+- **E15 (exploratory).** Its misses, the similarity margins, and where it ranks the source case.
+
+**Run once.** If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
