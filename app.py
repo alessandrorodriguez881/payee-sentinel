@@ -138,9 +138,9 @@ with st.sidebar:
     if len(ENGINES) > 1:
         engine = st.radio("Context engine", ENGINES, index=ENGINES.index(ss.engine),
                           help="Offline simulator: the same rules, no key. Replay: the answers real Meko gave in one "
-                               "recorded run, in the same order and with their timings. Real Meko, live: reliable "
-                               "only on empty datapacks; after earlier runs, their near-identical memories outrank a "
-                               "new run's (docs/MEKO_SMOKE.md).")
+                               "recorded run, in the same order and with their timings. Real Meko, live (with a key): "
+                               "each run reads its own memories back through Meko's run filter, so earlier runs do "
+                               "not crowd it out (docs/MEKO_SMOKE.md).")
     st.caption((f":material/replay: Replay of a {meko_lane.store.engine} run recorded "
                 f"{meko_lane.store.recorded_at[:10]}" if replaying else
                 ":material/cloud: Real Meko, mcp.mekodata.ai" if ss.engine == LIVE else
@@ -505,11 +505,12 @@ with meko_tab:
     counts[1].metric("Searches", sum(c.tool in ("memory_search", "memory_list", "memory_get_all", "context_search",
                                                 "knowledgebase_search", "selflearning_verify") for c in calls),
                      border=True)
-    counts[2].metric("Decisions with reasoning", sum(c.tool == "conversation_add_message" for c in calls),
-                     border=True)
+    # short labels: at 1,024 px st.metric cuts anything longer than "Memories written"
+    counts[2].metric("Decision traces", sum(c.tool == "conversation_add_message" for c in calls), border=True,
+                     help="Every decision saved in Meko with its reasoning, the allows included")
     # what a person approved here; the consortium's copy of an approved pattern into the next company is not counted
-    counts[3].metric("Promotions by a person", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
-                     border=True)
+    counts[3].metric("Promoted by hand", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
+                     border=True, help="Patterns a person promoted to Meko's collective memory")
     weller_lane = story.act.get("consortium")
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "

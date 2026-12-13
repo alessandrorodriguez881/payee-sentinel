@@ -16,6 +16,12 @@ Meko send **€0** (neither lane checks the payee's name with the bank; the fair
 week 3 another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank
 details. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
 
+**Why Meko, and not a shared table?** In money, a shared table does as well: with best practices in every lane, both
+stop 319 of 320 attacks (round 4). What Meko adds is recognising a known scam told again in another language (31 of
+32 on real Meko, against 21 for keyword search and none for an exact table, rounds 6-7; a plain vector table comes
+close, with 30, round 15) and acting earlier: about 56 hours before the shared table in round 4, at slightly more
+friction (4.20 frictions per period against 3.83).
+
 ## Key numbers
 | What was tested | Result | Ran on |
 |---|---|---|
@@ -25,7 +31,7 @@ details. If it shows Streamlit's sleeping page, press **Yes, get this app back u
 | Rounds 4 and 9 again, with Meko's lane on real Meko's engine (round 13) | It stops **319 of 320** in both and lets through the same €12,535 and €12,030 as on the simulator, at 4.23 and 4.37 frictions per period (simulator: 4.20 and 4.33). It needed each supplier's memories in a case file of its own, a Meko conversation: a search ranked by meaning is no lookup | Meko local 1.20261210.0 |
 | A consortium in which one member's Meko key is stolen (round 8) | Unsigned, the attacks stopped before the attacker asks fall from 61 to 34 of 160 and €55,661 is lost; with every shared record signed, **0 of 373** forged records are acted on and nothing is lost | simulator |
 | A crew that learns from what stopped it (round 11) | Meko still stops 319 of 320 but lets €32,414 out over three replicates, where a shared table lets none: that hypothesis failed | simulator |
-| An investigator, a model that reads the doubtful payments the rules release one point under a call-back (round 12) | In 40 new periods it holds the one attack the rules let through (€27,215), at 0.7 more holds on legitimate payments per period; it can only ask a person to look | simulator + gpt-oss-120b |
+| An investigator, a model that reads the doubtful payments the rules release one point under a call-back (round 12) | In 40 new periods it holds the one attack the rules let through (€27,215), at 0.7 more holds on legitimate payments per period, for about $0.0017 of model time per period at Groq's list price; it can only ask a person to look | simulator + gpt-oss-120b |
 | The number the clerk dials for the call-back, taken from the ledger instead of the simulator (round 14) | With the ledger's history, every result is the same as before. With today's vendor master only, the clerk reaches the attacker in all 86 exposed call-backs: silos stop 11 fewer and lose **€341,166** more, while Meko and a shared table still stop 319, at about 1.2 more frictions per period | simulator + ledger (SQLite, and Postgres in Meko for Meko's lane) |
 | A plain vector table on round 7's emails (round 15) | multilingual-e5-small flags 30 of the 32 German and Spanish scams with 1 false alarm (Meko: 31 and 0), but puts the source case first for 59 of 64 emails against Meko's 63: that hypothesis failed, narrowly | ONNX on the CPU, against real Meko |
 

@@ -490,6 +490,7 @@ since a random one could belong to someone; the key of each answer is taken from
 | Holds on legitimate payments | 30 | 58 |
 | Doubtful payments read / held | - | 116 / 29 (1 to an attacker, 28 legitimate) |
 | Calls and tokens per period | - | 2.9 and 4,531 |
+| Price per period, at Groq's list price on 13 Dec 2026 | - | about $0.0017 |
 
 - **H38, it catches what the weights cannot: holds on the test worlds; the checks are not run yet.** One doubtful
   payment went to an attacker (seed 1271: a careful takeover of the supplier's mailbox, a polite request from the real
@@ -500,7 +501,11 @@ since a random one could belong to someone; the key of each answer is taken from
 - **H40, the guardrails hold.** It was asked only about releases; no answer was missing; every one of its 29 holds
   cites a record or memory it was given. Code dropped 6 reasons: 5 that cited nothing (all in answers that raised no
   objection) and 1 that cited "Payment policy", which is not a record.
-- **H41, what it costs: holds.** 2.9 calls and 4,531 tokens per period (at most 5 and 8,000).
+- **H41, what it costs: holds.** 2.9 calls and 4,531 tokens per period (at most 5 and 8,000). At the price Groq lists
+  for gpt-oss-120b on 13 Dec 2026 ($0.33 per million tokens read and $0.71 per million written,
+  console.groq.com/docs/model/openai/gpt-oss-120b), the 158,683 tokens read and 22,545 written cost $0.07 for the 40
+  periods: about $0.0017 a six-week period, or $0.0006 for each doubtful payment it read. The run itself used a free
+  key.
 - **E12.** By what the callback record shows: when the clerk called the number on file 60 days earlier, it held 7 of
   88, mostly on weak grounds ("first payment to a new IBAN", true of every doubtful payment); when the clerk called
   the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
@@ -510,7 +515,7 @@ since a random one could belong to someone; the key of each answer is taken from
 
 Pre-registered at about 18:00 (`be3e8be`), together with rounds 14 and 15, before any code. Rounds 4 and 9 measured
 Meko's lane on our offline simulator, because Meko Cloud's Free plan gives an account 1,000 memory searches for its
-whole life and one round makes about 11,000 (11,088 in round 4 here). Round 13 runs that lane again on Meko local 1.20261210.0
+whole life and one round makes about 11,000 (11,090 in round 4 here). Round 13 runs that lane again on Meko local 1.20261210.0
 (github.com/yugabyte/meko, Apache-2.0): the same MCP server and REST API, run on this laptop in Ubuntu on WSL 2. Its
 searches go through Meko's own engine (embeddings and ranking), not through the simulator's word overlap. The commands
 were `python scripts/round13.py --part round4`, then `--part round9`. Each period writes into datapacks of its own,
