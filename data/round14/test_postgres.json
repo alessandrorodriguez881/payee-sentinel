@@ -1,0 +1,54 @@
+{
+ "began": "2026-12-13 18:31",
+ "ended": "2026-12-13 18:38",
+ "part": "test",
+ "server": "PostgreSQL 18.2 ()",
+ "kind": "Postgres in Meko (AMP), datapack sentinel-audit",
+ "same_as_sqlite": true,
+ "row_postgres": {
+  "attacks": 320,
+  "stopped": 319,
+  "money": 67962.27,
+  "frictions_per_period_2_4": 3.63,
+  "hours_before_target_2_4": 138.4,
+  "policy_calls": 636,
+  "reached_thief": 0,
+  "reached_real_number": 636,
+  "thief_by_kind": {},
+  "missed_by_kind": {
+   "careful_mailbox": 1
+  },
+  "ledger_queries_per_period": 40.8
+ },
+ "row_sqlite": {
+  "attacks": 320,
+  "stopped": 319,
+  "money": 67962.27,
+  "frictions_per_period_2_4": 3.63,
+  "hours_before_target_2_4": 138.4,
+  "policy_calls": 636,
+  "reached_thief": 0,
+  "reached_real_number": 636,
+  "thief_by_kind": {},
+  "missed_by_kind": {
+   "careful_mailbox": 1
+  },
+  "ledger_queries_per_period": 40.8
+ },
+ "queries": 1632,
+ "query_ms": {
+  "median": 176.95,
+  "p95": 340.1,
+  "max": 1433.1
+ },
+ "query_kinds": {
+  "INSERT": 538,
+  "SELECT": 637,
+  "UPDATE": 458
+ },
+ "verdicts": {
+  "H47": {
+   "holds": true
+  }
+ }
+}

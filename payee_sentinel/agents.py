@@ -141,19 +141,25 @@ class Memory:
     """What the agents share through Meko, seen through the mode of the run."""
 
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
-                 patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False):
+                 patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
+                 datapacks: dict[str, str] | None = None, case_files: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
         self.recall = recall    # round 6: recognise a bank-change email by its meaning; off in rounds 1-5
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.run_filter = run_filter and run_id is not None     # see `run_conversation` (since 12-dec)
         self._run_conv: str | None = None
-        self.signals_dp = store.ensure_datapack("sentinel-signals", "Raw risk signals from every channel agent")
-        self.patterns_dp = store.ensure_datapack(patterns, "Confirmed attack patterns and playbooks")
-        self.patterns_name = patterns
-        self.legit_dp = store.ensure_datapack("sentinel-legit", "Legitimate look-alikes confirmed by the analyst")
-        self.audit_dp = store.ensure_datapack("sentinel-audit", "Audit reports and case files")
+        # `datapacks` renames them (round 13: each period on real Meko writes into datapacks of its own)
+        names = {**dict(signals="sentinel-signals", patterns=patterns, legit="sentinel-legit", audit="sentinel-audit"),
+                 **(datapacks or {})}
+        self.signals_dp = store.ensure_datapack(names["signals"], "Raw risk signals from every channel agent")
+        self.patterns_dp = store.ensure_datapack(names["patterns"], "Confirmed attack patterns and playbooks")
+        self.patterns_name = names["patterns"]
+        self.legit_dp = store.ensure_datapack(names["legit"], "Legitimate look-alikes confirmed by the analyst")
+        self.audit_dp = store.ensure_datapack(names["audit"], "Audit reports and case files")
         self._conv: dict[str, str] = {}
+        self.case_files = case_files          # see `case_file`
+        self._case_conv: dict[tuple[str, str], str] = {}
         self.freezes: list[Action] = []   # vendors whose bank details a pattern match froze
         self.written: list[Signal] = []   # what this run wrote and read, for the demo screen
         self.reads: list[tuple[str, str, list[Signal]]] = []
@@ -182,6 +188,21 @@ class Memory:
         run's own memories at the top of the ranking (the metadata filter alone works only on what comes back)."""
         return f" Run {self.run_id}." if self.run_id else ""
 
+    def case_file(self, datapack_id: str, vendor_id: str) -> str | None:
+        """With `case_files` (round 13, real Meko), each supplier has a conversation of its own in each datapack, its
+        case file. Every agent writes that supplier's signals, the analyst's resolutions and the decisions into it, and
+        the reads pass it to Meko as `run_id`, so they get exactly that supplier's memories. On real Meko a search is
+        ranked by meaning, so "risk signals for vendor V042" is no lookup: on the development chain the first 30
+        results held 2 of V042's signals (docs/RESULTS.md, round 13). The offline simulator ranks by shared words, which
+        puts the supplier's own memories first, so there the case files change nothing (tests/test_round13.py)."""
+        if not self.case_files:
+            return None
+        key = (datapack_id, vendor_id)
+        if key not in self._case_conv:
+            self._case_conv[key] = self.store.conversation_create(datapack_id, "sentinel",
+                                                                  f"case file of vendor {vendor_id}")
+        return self._case_conv[key]
+
     def run_conversation(self) -> str | None:
         """With `run_filter`, the memories this run reads back by search (its signals, the analyst's resolutions, its
         decisions and the emails a person judged) are written in one conversation, and those searches pass it to Meko
@@ -204,7 +225,8 @@ class Memory:
         return {"run_id": conv} if conv else {}
 
     def write(self, sig: Signal) -> None:
-        self.store.memory_add(self.signals_dp, self._writes_in(sig.agent), sig.agent,
+        self.store.memory_add(self.signals_dp, self.case_file(self.signals_dp, sig.vendor_id) or
+                              self._writes_in(sig.agent), sig.agent,
                               sig.text(self.vendors[sig.vendor_id]) + self._run_words(), self._tag(sig.metadata()))
         self.written.append(sig)
 
@@ -212,7 +234,8 @@ class Memory:
         """A person reviewed the vendor (attack confirmed or activity found legitimate). Signals up to now are
         closed: they stay in memory for the audit, but no longer count towards new decisions."""
         v = self.vendors[vendor_id]
-        self.store.memory_add(self.signals_dp, self._writes_in("analyst"), "analyst",
+        self.store.memory_add(self.signals_dp, self.case_file(self.signals_dp, vendor_id) or self._writes_in("analyst"),
+                              "analyst",
                               f"Risk signals for vendor {vendor_id} {v.name} reviewed by the analyst at "
                               f"{at:%Y-%m-%d %H:%M}: {verdict} Earlier signals are closed." + self._run_words(),
                               self._tag(dict(kind="resolution", vendor_id=vendor_id, at=at.isoformat(),
@@ -244,6 +267,10 @@ class Memory:
         return f"risk signals for vendor {vendor_id} {v.name}" + (f" run {self.run_id}" if self.run_id else "")
 
     def _vendor_hits(self, agent: str, vendor_id: str) -> list[Hit]:
+        case = self.case_file(self.signals_dp, vendor_id)
+        if case:
+            return self.store.memory_search(self.signals_dp, self.conversation(agent), agent, self.query(vendor_id),
+                                            limit=100, run_id=case)
         limit = 50 if self.run_id else 30     # demo runs share datapacks with earlier rehearsals
         return [h for h in self.store.memory_search(self.signals_dp, self.conversation(agent), agent,
                                                     self.query(vendor_id), limit=limit, **self._only_ours())
@@ -260,7 +287,7 @@ class Memory:
         """Keep the decision itself as a memory in `sentinel-audit`, so an auditor can find it later, with the ids
         of the signal memories it was based on."""
         v = self.vendors[vendor_id]
-        self.store.memory_add(self.audit_dp, self._writes_in(agent), agent,
+        self.store.memory_add(self.audit_dp, self.case_file(self.audit_dp, vendor_id) or self._writes_in(agent), agent,
                               f"Decision on vendor {vendor_id} {v.name} by the {agent} agent at {at:%Y-%m-%d %H:%M}: "
                               f"{what}. Risk {risk}; rule: {rule}. {reasoning}" + self._run_words(),
                               self._tag(dict(kind="decision", vendor_id=vendor_id, at=at.isoformat(), agent=agent,
@@ -270,8 +297,9 @@ class Memory:
     def decisions(self, agent: str, vendor_id: str) -> list[dict]:
         v = self.vendors[vendor_id]
         query = f"decision on vendor {vendor_id} {v.name}" + (f" run {self.run_id}" if self.run_id else "")
-        hits = self.store.memory_search(self.audit_dp, self.conversation(agent), agent, query, limit=20,
-                                        **self._only_ours())
+        case = self.case_file(self.audit_dp, vendor_id)
+        hits = self.store.memory_search(self.audit_dp, self.conversation(agent), agent, query, limit=100 if case else 20,
+                                        **({"run_id": case} if case else self._only_ours()))
         found = [h.metadata for h in hits if self._ours(h) and h.metadata.get("kind") == "decision"
                  and h.metadata.get("vendor_id") == vendor_id]
         return sorted(found, key=lambda d: d["at"])

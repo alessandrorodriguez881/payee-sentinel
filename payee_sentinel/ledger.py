@@ -103,6 +103,12 @@ class Ledger:
                       "valid_from <= %s ORDER BY valid_from DESC LIMIT 1", (self.run_id, vendor_id, field, at.isoformat()))
         return rows[0][0] if rows else None
 
+    def value_now(self, vendor_id: str, field: str) -> str | None:
+        """What the vendor master holds for a field now: all that a vendor master without history can answer."""
+        assert field in FIELDS
+        rows = self.q(f"SELECT {field} FROM vendors WHERE run_id = %s AND vendor_id = %s", (self.run_id, vendor_id))
+        return rows[0][0] if rows else None
+
     def table(self, name: str) -> list[dict]:
         cols = {"vendors": "vendor_id, name, iban, phone, email, frozen_at, frozen_trace",
                 "vendor_history": "vendor_id, field, value, valid_from, source",
@@ -141,6 +147,10 @@ class PgLedger(Ledger):
             dbname=e.get("MEKO_PG_DATABASE", "postgres"), sslmode="require", connect_timeout=10, autocommit=True)
         self._db = self._connect()
         super().__init__(run_id)
+
+    def close(self) -> None:
+        """A run on many periods opens one ledger per period: each closes its connection when its period ends."""
+        self._db.close()
 
     def _execute(self, sql, params, many=False):
         import psycopg

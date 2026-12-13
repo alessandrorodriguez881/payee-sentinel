@@ -1,0 +1,177 @@
+{
+ "began": "2026-12-13 18:11",
+ "ended": "2026-12-13 18:15",
+ "part": "test",
+ "rows": {
+  "siloed+bp/oracle": {
+   "attacks": 320,
+   "stopped": 308,
+   "money": 599524.14,
+   "frictions_per_period_2_4": 0,
+   "hours_before_target_2_4": 69.0,
+   "policy_calls": 0,
+   "reached_thief": 0,
+   "reached_real_number": 0,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 11,
+    "portal_takeover": 1
+   },
+   "ledger_queries_per_period": 0
+  },
+  "siloed+bp/history": {
+   "attacks": 320,
+   "stopped": 308,
+   "money": 599524.14,
+   "frictions_per_period_2_4": 0,
+   "hours_before_target_2_4": 69.0,
+   "policy_calls": 636,
+   "reached_thief": 0,
+   "reached_real_number": 636,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 11,
+    "portal_takeover": 1
+   },
+   "ledger_queries_per_period": 40.8
+  },
+  "siloed+bp/today": {
+   "attacks": 320,
+   "stopped": 297,
+   "money": 940690.1,
+   "frictions_per_period_2_4": 0,
+   "hours_before_target_2_4": 69.3,
+   "policy_calls": 636,
+   "reached_thief": 86,
+   "reached_real_number": 493,
+   "thief_by_kind": {
+    "portal_takeover": 21,
+    "phone_social": 39,
+    "slow_burn": 26
+   },
+   "missed_by_kind": {
+    "careful_mailbox": 11,
+    "phone_social": 4,
+    "portal_takeover": 3,
+    "slow_burn": 5
+   },
+   "ledger_queries_per_period": 40.8
+  },
+  "shared+bp/oracle": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 3.4,
+   "hours_before_target_2_4": 92.2,
+   "policy_calls": 0,
+   "reached_thief": 0,
+   "reached_real_number": 0,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 0
+  },
+  "shared+bp/history": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 3.4,
+   "hours_before_target_2_4": 92.2,
+   "policy_calls": 636,
+   "reached_thief": 0,
+   "reached_real_number": 636,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 40.8
+  },
+  "shared+bp/today": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 4.63,
+   "hours_before_target_2_4": 92.2,
+   "policy_calls": 636,
+   "reached_thief": 86,
+   "reached_real_number": 493,
+   "thief_by_kind": {
+    "portal_takeover": 21,
+    "phone_social": 39,
+    "slow_burn": 26
+   },
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 40.8
+  },
+  "learning2+bp/oracle": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 3.63,
+   "hours_before_target_2_4": 138.4,
+   "policy_calls": 0,
+   "reached_thief": 0,
+   "reached_real_number": 0,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 0
+  },
+  "learning2+bp/history": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 3.63,
+   "hours_before_target_2_4": 138.4,
+   "policy_calls": 636,
+   "reached_thief": 0,
+   "reached_real_number": 636,
+   "thief_by_kind": {},
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 40.8
+  },
+  "learning2+bp/today": {
+   "attacks": 320,
+   "stopped": 319,
+   "money": 67962.27,
+   "frictions_per_period_2_4": 4.8,
+   "hours_before_target_2_4": 138.4,
+   "policy_calls": 636,
+   "reached_thief": 86,
+   "reached_real_number": 493,
+   "thief_by_kind": {
+    "portal_takeover": 21,
+    "phone_social": 39,
+    "slow_burn": 26
+   },
+   "missed_by_kind": {
+    "careful_mailbox": 1
+   },
+   "ledger_queries_per_period": 40.8
+  }
+ },
+ "verdicts": {
+  "H45": {
+   "holds": true
+  },
+  "H46": {
+   "holds": true,
+   "reached_thief": {
+    "siloed": 86,
+    "shared": 86,
+    "learning2": 86
+   },
+   "fewer_stopped_with_today": {
+    "siloed": 11,
+    "shared": 0,
+    "learning2": 0
+   }
+  }
+ }
+}

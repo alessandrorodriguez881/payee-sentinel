@@ -35,6 +35,9 @@ from .base import Call, Hit, approx_tokens, now_iso, searched
 MCP_URL = os.environ.get("MEKO_MCP_URL", "https://mcp.mekodata.ai/mcp")
 API_URL = os.environ.get("MEKO_API_URL", "https://api.mekodata.ai/api/v1")
 USER_AGENT = "payee-sentinel/0.1"
+# Meko local (github.com/yugabyte/meko, on Linux or an Apple-silicon Mac) serves the same MCP server and REST API on
+# this computer; its `meko token` is a plain token, not a Meko Cloud key.
+LOCAL = MCP_URL.startswith(("http://127.0.0.1", "http://localhost"))
 
 
 class MekoError(RuntimeError):
@@ -90,8 +93,8 @@ class MekoClient:
     def __init__(self, api_key: str | None = None, timeout: float = 60.0,
                  transport: httpx.BaseTransport | None = None) -> None:
         self.api_key = api_key or os.environ.get("MEKO_API_KEY", "")
-        if not self.api_key.startswith("mko_tkn_"):
-            raise MekoError("MEKO_API_KEY missing or not a Meko key (it starts with mko_tkn_)")
+        if not (self.api_key.startswith("mko_tkn_") or (LOCAL and self.api_key)):
+            raise MekoError("MEKO_API_KEY missing or not a Meko key (it starts with mko_tkn_; Meko local: `meko token`)")
         self.calls: list[Call] = []
         self._http = httpx.Client(timeout=timeout, transport=transport)
         self._session: str | None = None

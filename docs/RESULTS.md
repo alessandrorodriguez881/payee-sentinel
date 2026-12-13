@@ -506,6 +506,58 @@ since a random one could belong to someone; the key of each answer is taken from
   the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
   least one Meko memory.
 
+## Round 14: the ledger decides whom the call-back reaches (test run on 2026-12-13, 18:11-18:15 CET)
+
+Pre-registered at about 18:00 (`be3e8be`), together with rounds 13 and 15, before any code. In rounds 4 to 12, the
+clerk who follows the payment policy dials "the number on file 60 days earlier", and the code took that number from the
+simulator's real supplier, which no company has. In round 14 the ledger chooses it (`ledger.py`, here on SQLite, the
+same SQL as on Postgres in Meko). It holds the vendor master and its history, and it records every contact change made
+in the supplier portal or through the support line, whoever makes it. The clerk dials in one of three ways:
+- *history*: the phone the ledger held 60 days before the bank-change request (one "as of" query);
+- *today*: the phone the vendor master holds now, all that a vendor master without history can give;
+- *oracle*: the simulator's real number, as in rounds 4 to 12.
+
+The development chain 1-4 was run first to check the code. Then came one run of `python scripts/round14.py --part
+test`: ten new chains of four periods (seeds 1301-1394, 320 attacks) and round 4's three lanes, each dialing in all
+three ways (under 5 minutes). Before the run, the worlds were counted: 116 of the 320 attacks change the phone on file
+before their callback, and in 86 of them the clerk follows the policy.
+
+| Lane | Way of dialing | Attacks stopped (of 320) | Money sent to attackers (40 periods) | Frictions per period, periods 2-4 | Policy callbacks that reached the attacker |
+|---|---|---|---|---|---|
+| Silos with best practices | oracle or history | 308 | €599,524 | 0 | 0 |
+| Silos with best practices | **today** | **297** | **€940,690** | 0 | **86** |
+| Shared table | oracle or history | 319 | €67,962 | 3.40 | 0 |
+| Shared table | today | 319 | €67,962 | 4.63 | 86 |
+| Meko | oracle or history | 319 | €67,962 | 3.63 | 0 |
+| Meko | today | 319 | €67,962 | 4.80 | 86 |
+
+- **H45 holds.** With *history*, every lane gives exactly what it gives with *oracle*, in each of the 40 periods: the
+  same stages, money and frictions. All 636 policy callbacks reach the real supplier. So the number that rounds 4 to 12
+  took from the simulator is one query on a ledger with history.
+- **H46 holds.** With *today*, the clerk reaches the attacker in all 86 policy callbacks counted before the run (39
+  phone_social, 21 portal_takeover, 26 slow_burn), in every lane. Silos stop 11 fewer attacks (297 against 308; the
+  bar was 5) and send €341,166 more to attackers. The shared table and Meko stop the same 319 (the bar allowed 2
+  fewer).
+- **E14 (exploratory).**
+  - The 11 attacks that silos lose with *today* are 5 slow burns, 4 phone_social attacks and 2 portal takeovers.
+  - Why the shared lanes hold. In the shared table, 41 of the 86 are first stopped by a block of the bank change that
+    names `bank.callback_to_recently_changed_phone`: the vendor-master agent sees the phone change that the portal or
+    support agent wrote down, so the attacker's yes on that number does not clear the change. In Meko's lane, 63 of
+    the 86 are frozen by an approved pattern before any callback, and 6 more are blocked by that signal.
+  - The price is frictions. With *today*, a real supplier who changed their phone is called on the new number, the
+    same signal fires, and some of their real bank changes are blocked: in Meko's lane, 3.67 blocked real changes per
+    period against 2.30 (all frictions: 4.80 against 3.63); in the shared table, 4.63 frictions against 3.40. Silos
+    never see the phone change, so they have no frictions either way.
+  - The ledger runs 40.8 queries per period. The way of dialing does not change the hours before the target run
+    (Meko 138.4, shared table 92.2, silos 69.0 and 69.3).
+- **So** a vendor master without history costs a company with silos €341,166 over these 40 periods. Where the agents
+  share one context, they cover the gap, and the history saves about 1.2 frictions per period.
+- **H47 holds.** Run once more with the ledger on Postgres in Meko (AMP, PostgreSQL 18.2; `python scripts/round14.py
+  --part test --postgres`, 18:31-18:38), Meko's lane with *history* gives the same results as on SQLite in each of the
+  40 periods. All 1,632 queries are logged with their time (`data/round14/test_postgres.json`): 538 inserts, 458
+  updates and 637 selects, with a median of 177 ms, a 95th percentile of 340 ms and a slowest of 1.4 s, over the
+  internet.
+
 ## Round 15: a vector table against Meko, on round 7's emails (run on 2026-12-13, 18:01 CET)
 
 Pre-registered at about 18:00 (`be3e8be`), together with rounds 13 and 14, before any code. First a self-check (each

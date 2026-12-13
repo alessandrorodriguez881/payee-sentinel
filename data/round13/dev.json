@@ -1,0 +1,49 @@
+{
+ "began": "2026-12-13 18:29",
+ "ended": "2026-12-13 18:32",
+ "part": "dev",
+ "engine": "Meko local 1.20261210.0 (github.com/yugabyte/meko), in Ubuntu on WSL 2",
+ "datapack_prefix": "r13-dev-1797182971",
+ "case_files": true,
+ "rows": {
+  "meko_local": {
+   "attacks": 32,
+   "stopped": 32,
+   "money": 0.0,
+   "frictions_per_period_2_4": 4.33,
+   "hours_before_target_2_4": 143.0,
+   "missed": []
+  },
+  "simulator": {
+   "attacks": 32,
+   "stopped": 32,
+   "money": 0.0,
+   "frictions_per_period_2_4": 4,
+   "hours_before_target_2_4": 143.4,
+   "missed": []
+  }
+ },
+ "verdicts": {},
+ "differences": [
+  {
+   "seed": 3,
+   "frictions_simulator": 4,
+   "frictions_meko_local": 5
+  }
+ ],
+ "calls_per_period": 789.8,
+ "calls_by_tool": {
+  "GET /datapacks": 10,
+  "POST /datapacks": 10,
+  "conversation_create": 264,
+  "memory_add": 670,
+  "memory_get_all": 1048,
+  "memory_search": 1111,
+  "POST /promote-memories": 46
+ },
+ "call_ms": {
+  "median": 56.5,
+  "p95": 85.2,
+  "max": 220.0
+ }
+}

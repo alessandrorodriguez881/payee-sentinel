@@ -77,6 +77,8 @@ class RunResult:
     legit_portal_signals: dict = field(default_factory=dict)   # round 10: portal signals no attack caused, by type
     crew: list[dict] = field(default_factory=list)             # round 11: the adaptive crew's attempts
     investigator: list[dict] = field(default_factory=list)     # round 12: one line per doubtful payment it read
+    dialed: list[dict] = field(default_factory=list)           # round 14: each callback that follows the policy
+    ledger_queries: int = 0                                    # round 14: SQL queries the ledger ran
     redteam_checked: int = 0                                   # round 11: likely next moves the red team tested
     redteam_covered: int = 0                                   # ... already matched by an approved pattern
     redteam_legit: int = 0                                     # ... shown in full by a legitimate look-alike
@@ -120,7 +122,8 @@ def _seen(act: Action) -> str:
 
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
-        investigator=None) -> RunResult:
+        investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
+        case_files: bool = False) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -132,13 +135,24 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
 
     Round 12: `investigator` (`investigator.Investigator`) reads each doubtful payment after the rules have released
     it, and may turn the release into a hold for a person. It reads the buyer's records as each lane saw them (the
-    callback the clerk made, Verification of Payee) and Meko's `context_search`."""
+    callback the clerk made, Verification of Payee) and Meko's `context_search`.
+
+    Round 14: `dial` says where the clerk who follows the policy takes the number: `oracle`, the real vendor's number
+    from the simulator (rounds 4-12); `history`, the ledger's "as of" query, 60 days before the bank-change request;
+    `today`, what the vendor master holds now. The ledger (`ledger`, else SQLite) records every contact change the
+    period makes, in the portal or through the support line; whoever owns the number answers."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
         crew.start_period(world)
     store = store or LocalMeko()
-    mem = Memory(store, mode, world.vendors)
+    mem = Memory(store, mode, world.vendors, datapacks=datapacks, case_files=case_files)
+    assert dial in ("oracle", "history", "today")
+    if dial != "oracle":
+        from .ledger import SqliteLedger
+        ledger = ledger or SqliteLedger(f"{mode}-{world.seed}")
+        ledger.setup(world.vendors, since=START - timedelta(days=120))
+    requested: dict[str, datetime] = {}      # round 14: vendor -> its latest bank-change request
     portal, support, inbox = PortalAgent(mem), SupportAgent(mem), InboxAgent(mem)
     vm, pay = VendorMasterAgent(mem), PaymentAgent(mem)
     seen = defaultdict(list)                 # round 12: the buyer's records of each vendor, as this lane saw them
@@ -355,6 +369,14 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         n_freezes = len(mem.freezes)
         if isinstance(item, Event):
             e = item
+            if dial != "oracle":                 # round 14: the vendor master's own record of contact changes
+                field_ = (e.data.get("field") if e.kind == "contact_change" else
+                          {"update_phone": "phone", "update_email": "email"}.get(e.data.get("request"))
+                          if e.kind == "call" else None)
+                if field_ in ("phone", "email") and e.data.get("new"):
+                    ledger.contact_changed(e.vendor_id, field_, e.data["new"], e.ts, f"{e.channel} {e.id}")
+                if e.kind == "bank_change_request":
+                    requested[e.vendor_id] = e.ts
             if before_attack and e.attack_id in cases and e.attack_id not in started:
                 started.add(e.attack_id)
                 before_attack(cases[e.attack_id])
@@ -370,9 +392,21 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
             elif e.channel == "vendor_master":
                 before = len(vm.actions)
                 if best_practices and e.kind == "callback" and world.policy_draw.get(e.id, 1.0) < compliance:
-                    # the clerk follows the policy: the number on file 60 days earlier reaches the real vendor
-                    e = replace(e, data={**e.data, "phone": world.vendors[e.vendor_id].phone, "phone_source": "policy",
-                                         "result": "denied" if e.attack_id else "confirmed"})
+                    if dial == "oracle":
+                        # the clerk follows the policy: the number on file 60 days earlier reaches the real vendor
+                        e = replace(e, data={**e.data, "phone": world.vendors[e.vendor_id].phone,
+                                             "phone_source": "policy", "result": "denied" if e.attack_id else "confirmed"})
+                    else:                        # round 14: the ledger gives the number; whoever owns it answers
+                        then = requested.get(e.vendor_id, e.ts) - timedelta(days=60)
+                        phone = (ledger.value_as_of(e.vendor_id, "phone", then) if dial == "history"
+                                 else ledger.value_now(e.vendor_id, "phone"))
+                        thief = e.attack_id in cases and phone == cases[e.attack_id].controlled_phone
+                        e = replace(e, data={**e.data, "phone": phone,
+                                             "phone_source": "policy" if dial == "history" else "master",
+                                             "result": "confirmed" if thief or not e.attack_id else "denied"})
+                        out.dialed.append(dict(event=e.id, vendor=e.vendor_id, attack=e.attack_id,
+                                               kind=cases[e.attack_id].kind if e.attack_id in cases else None,
+                                               real=phone == world.vendors[e.vendor_id].phone, thief=thief))
                 seen[e.vendor_id].append(e)
                 if e.kind == "bank_change_request" and e.data["via"] == "email" and \
                         e.ts - phishing.get(e.vendor_id, datetime.min) <= timedelta(hours=1):
@@ -470,6 +504,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         if r.loss_eur > 0 and r.stopped:    # caught only after money had left: contained, not stopped (HYPOTHESES.md)
             r.stopped, r.stage = False, "contained"
     out.meko_calls = dict(Counter(c.tool for c in store.calls))
+    out.ledger_queries = len(ledger.queries) if ledger is not None else 0
     out.legit_portal_signals = dict(Counter(s.type for s in portal.emitted if s.evidence[0] not in attack_of))
     out.patterns_held = sum(m["state"] == "promoted" and m["datapack"] == mem.patterns_dp for m in
                             getattr(store, "memories", {}).values())
@@ -529,13 +564,35 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 
 
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
-              book: list[dict] | None = None, logins: dict | None = None, investigator=None) -> list[RunResult]:
-    """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3)."""
+              book: list[dict] | None = None, logins: dict | None = None, investigator=None, dial: str = "oracle",
+              make_ledger=None) -> list[RunResult]:
+    """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3).
+    Round 14: `make_ledger(run_id)` gives each period its ledger (else SQLite in memory)."""
     store, out = LocalMeko(), []
     for seed in seeds:
+        ledger = make_ledger(f"r14-{mode}-{dial}-{seed}") if make_ledger and dial != "oracle" else None
         out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
-                       investigator=investigator))
+                       investigator=investigator, dial=dial, ledger=ledger))
         store = carry_learning(store)
+    return out
+
+
+def run_chain_on(store, seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
+                 book: list[dict] | None = None, logins: dict | None = None, tag: str = "chain",
+                 log: list | None = None, case_files: bool = False) -> list[RunResult]:
+    """Round 13: a chain on a store that keeps everything, such as real Meko. Each period writes its signals,
+    decisions and cases into datapacks of its own (the simulator starts each period empty), and the chain keeps the
+    patterns and look-alikes a person approved in two datapacks for the whole chain, as `carry_learning` does.
+    `case_files`: each supplier's memories in a conversation of their own, read with Meko's `run_id` (`Memory.case_file`)."""
+    out = []
+    for k, seed in enumerate(seeds, start=1):
+        names = dict(signals=f"{tag}-p{k}-signals", audit=f"{tag}-p{k}-audit", patterns=f"{tag}-patterns",
+                     legit=f"{tag}-legit")
+        store.calls.clear()
+        out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
+                       datapacks=names, case_files=case_files))
+        if log is not None:                  # each period's calls, with their times
+            log.append(list(store.calls))
     return out
 
 
