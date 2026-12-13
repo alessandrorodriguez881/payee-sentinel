@@ -750,7 +750,7 @@ thresholds and the world generator were not changed by any correction.
 5. **2026-12-05, 11:37: a rounding slip, found when round 4 was rerun to add the steps.** The money silos with best
    practices sent to attackers in round 4 was written €710,177; the run's total is €710,176.19, in the original run
    file and in the rerun. Fixed here and in the README. Nothing else changed.
-6. **2026-12-13, ~22:40: round 13's write-up, corrected about 20 minutes after it was published.** The version
+6. **2026-12-13, 22:33: round 13's write-up, corrected about 15 minutes after it was published.** The version
    pushed at about 22:19 called the 20-memory window a bug in our client, said the simulator gave the agents every approved
    memory, and showed the run without the window as round 13's result. The simulator reads the newest 20 as well
    (round 3), so the run with the window is the like-for-like one, the one the registered code made; the section now
