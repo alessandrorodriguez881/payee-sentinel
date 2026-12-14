@@ -68,6 +68,7 @@ def test_a_change_log_that_does_not_explain_the_vendor_master_is_reported(tmp_pa
 
 def test_the_command_writes_the_report_and_the_decisions(tmp_path, capsys):
     assert pilot.main([str(EXAMPLE), "--out", str(tmp_path)]) == 0
+    assert len(list((tmp_path / "bank").glob("pain001_*.xml"))) == len(pilot.runs(pilot.run_shadow(EXAMPLE)))
     md = (tmp_path / "pilot_report.md").read_text(encoding="utf-8")
     assert "**hold**: invoice" in md and "Lindqvist Kunststoff GmbH" in md and "EUR 42,180.00" in md
     rows = list(csv.DictReader((tmp_path / "pilot_decisions.csv").open(encoding="utf-8")))
@@ -88,3 +89,71 @@ def test_the_example_data_cannot_reach_anyone():
     assert phones and [p for p in phones if not _drama_number(p)] == []
     hosts = {m.split("@")[1] for m in re.findall(r"[\w.+-]+@[\w.-]+", text)}
     assert hosts and all(h.endswith((".example", ".test")) for h in hosts)
+
+
+def _bank(xml: str):
+    import xml.etree.ElementTree as ET
+    ns = {"p": "urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"}
+    root = ET.fromstring(xml)
+    txs = root.findall(".//p:CdtTrfTxInf", ns)
+    return root, ns, txs
+
+
+def test_the_bank_file_leaves_out_the_held_payment(report):
+    hold = next(d for d in report.decisions if d.decision == "hold")
+    xml = pilot.bank_file(report, hold.run_at)
+    root, ns, txs = _bank(xml)
+    ids = [t.find("p:PmtId/p:EndToEndId", ns).text for t in txs]
+    released = [d for d in report.decisions if d.run_at == hold.run_at and d.decision == "release"]
+    assert hold.invoice_no not in ids and hold.iban not in xml and sorted(ids) == sorted(d.invoice_no for d in released)
+    assert root.find(".//p:GrpHdr/p:NbOfTxs", ns).text == str(len(released))
+    assert root.find(".//p:GrpHdr/p:CtrlSum", ns).text == f"{sum(d.amount for d in released):.2f}"
+    assert [h.invoice_no for h in pilot.held_back(report, hold.run_at)] == [hold.invoice_no]
+
+
+def test_a_payment_waiting_for_its_callback_is_not_in_the_bank_file_either(report):
+    check = next(d for d in report.decisions if d.decision == "call back first")
+    _, ns, txs = _bank(pilot.bank_file(report, check.run_at))
+    assert check.invoice_no not in [t.find("p:PmtId/p:EndToEndId", ns).text for t in txs]
+
+
+def test_the_bank_file_speaks_sepa(report):
+    root, ns, txs = _bank(pilot.bank_file(report, debtor_iban="DE33 0000 0000 1987 5576 02"))
+    assert root.find(".//p:PmtInf/p:PmtMtd", ns).text == "TRF" and root.find(".//p:SvcLvl/p:Cd", ns).text == "SEPA"
+    assert root.find(".//p:DbtrAcct/p:Id/p:IBAN", ns).text == "DE33000000001987557602"
+    names = [t.find("p:Cdtr/p:Nm", ns).text for t in txs]
+    assert names and all(set(n) <= pilot.SEPA_CHARS for n in names)
+    assert pilot.sepa_text("Altmann Präzisionsteile GmbH") == "Altmann Prazisionsteile GmbH"
+    assert pilot.sepa_text("Petit Électronique SARL") == "Petit Electronique SARL"
+
+
+def test_uploaded_files_give_the_same_run_as_the_folder(report):
+    files = pilot.example_files()
+    as_text = {k: v.decode("utf-8") for k, v in files.items()}
+    import io
+    rep = pilot.run_shadow_files(io.BytesIO(files["vendors.csv"]), as_text["changes.csv"], files["payments.csv"],
+                                 callbacks=io.BytesIO(files["callbacks.csv"]))
+    assert [(d.invoice_no, d.decision, d.risk) for d in rep.decisions] == [
+        (d.invoice_no, d.decision, d.risk) for d in report.decisions]
+
+
+def test_semicolons_and_decimal_commas_as_european_spreadsheets_save_them(report):
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    lines = files["payments.csv"].splitlines()
+    rows = list(csv.reader(lines))
+    euro = "\n".join(";".join(r[:3] + [r[3].replace(".", ",")] + r[4:]) if i else ";".join(r)
+                     for i, r in enumerate(rows)) + "\n"
+    rep = pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"], euro, files["callbacks.csv"])
+    assert [(d.invoice_no, d.amount, d.decision) for d in rep.decisions] == [
+        (d.invoice_no, d.amount, d.decision) for d in report.decisions]
+    assert pilot.to_amount("1.234,56") == pilot.to_amount("1,234.56") == 1234.56
+
+
+def test_a_bad_date_or_amount_says_which(tmp_path):
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    with pytest.raises(ValueError, match="not a date"):
+        pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"].replace("2026-10-06 10:12", "06/10/2026"),
+                               files["payments.csv"])
+    with pytest.raises(ValueError, match="not an amount"):
+        pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"],
+                               files["payments.csv"].replace(",42180.00,", ",42 180 EUR,"))

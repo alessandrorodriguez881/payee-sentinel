@@ -5,8 +5,10 @@ and the payments of the last months as CSV files into one folder, then run
 
     python -m payee_sentinel.pilot data/pilot_example            # or your own folder; --out writes the report
 
-and read which payments the agents would have released, sent to a call-back first, or held, and why. Nothing leaves
-the machine: no Meko, no model, no network. The weights and thresholds are the agents' own (`agents.WEIGHTS`,
+and read which payments the agents would have released, sent to a call-back first, or held, and why. With `--out` it
+also writes, for each payment run, the SEPA file for the bank (pain.001) with only the released payments: a held
+payment is blocked, not just scored, because it is not in the file. Nothing leaves the machine: no Meko, no model, no
+network. A demo can run the same on uploaded files (`run_shadow_files`). The weights and thresholds are the agents' own (`agents.WEIGHTS`,
 `HOLD_AT`, `STEP_UP_AT`, `BLOCK_BANK_CHANGE_AT`, `LOOKBACK`), and the vendor history goes into the agents' ledger
 (`ledger.SqliteLedger`), so the call-back number is the one on file 60 days before each payment run, as the policy says.
 
@@ -26,6 +28,10 @@ from __future__ import annotations
 
 import argparse
 import csv
+import io
+import random
+import unicodedata
+import xml.etree.ElementTree as ET
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta
 from pathlib import Path
@@ -34,6 +40,7 @@ from types import SimpleNamespace
 
 from .agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, LOOKBACK, STEP_UP_AT, WEIGHTS
 from .ledger import FIELDS, SqliteLedger
+from .scenario import fictional_iban
 
 COLUMNS = {
     "vendors.csv": ("vendor_id", "name", "country", "iban", "phone", "email"),
@@ -41,29 +48,62 @@ COLUMNS = {
     "payments.csv": ("invoice_no", "vendor_id", "run_at", "amount", "iban"),
     "callbacks.csv": ("vendor_id", "at", "number", "result"),
 }
+EXAMPLE = Path(__file__).resolve().parents[1] / "data" / "pilot_example"
+EXAMPLE_DEBTOR_IBAN = fictional_iban(random.Random(1214), "DE")    # the example payer's: a bank code no bank has
 CALLBACK_AS_OF = timedelta(days=60)     # the policy: call the number that was on file 60 days before
 DECISIONS = ("hold", "call back first", "release")
 
 
+def rows_from(name: str, content, where: str | None = None) -> list[dict]:
+    """The rows of one export (text, bytes or an open file, such as an upload), every required column checked.
+
+    Commas, semicolons or tabs between columns, as spreadsheets in different countries save them; a missing column
+    names the file and the column."""
+    if hasattr(content, "read"):
+        content = content.read()
+    if isinstance(content, bytes):
+        content = content.decode("utf-8-sig")
+    text = content.lstrip("﻿")
+    first = text.splitlines()[0] if text.strip() else ""
+    delimiter = max(",;\t", key=first.count) if first else ","
+    rows = [{(k or "").strip(): (v or "").strip() for k, v in row.items() if k is not None}
+            for row in csv.DictReader(io.StringIO(text), delimiter=delimiter)]
+    header = [h.strip() for h in next(csv.reader([first], delimiter=delimiter))] if first else []
+    missing = [c for c in COLUMNS[name] if c not in header]
+    if missing:
+        raise ValueError(f"{where or name}: missing column(s) {', '.join(missing)}")
+    return rows
+
+
 def read(folder: Path, name: str, optional: bool = False) -> list[dict]:
-    """The rows of one export, with every required column checked; a missing column names the file and the column."""
+    """The rows of one export in a folder (see `rows_from`)."""
     path = folder / name
     if not path.exists():
         if optional:
             return []
         raise FileNotFoundError(f"{path}: missing (needed: {', '.join(COLUMNS[name])})")
-    with path.open(encoding="utf-8-sig", newline="") as f:
-        rows = [{(k or "").strip(): (v or "").strip() for k, v in row.items()} for row in csv.DictReader(f)]
-        header = rows[0].keys() if rows else set()
-    missing = [c for c in COLUMNS[name] if rows and c not in header]
-    if missing:
-        raise ValueError(f"{path}: missing column(s) {', '.join(missing)}")
-    return rows
+    return rows_from(name, path.read_bytes(), str(path))
 
 
 def when(text: str) -> datetime:
     """ISO dates or date-times, as most ERPs export them (`2026-10-07` or `2026-10-07 14:05`)."""
-    return datetime.fromisoformat(text.replace("T", " ").strip())
+    try:
+        return datetime.fromisoformat(text.replace("T", " ").strip())
+    except ValueError:
+        raise ValueError(f"not a date (expected 2026-10-07 or 2026-10-07 14:05): {text!r}") from None
+
+
+def to_amount(text: str) -> float:
+    """1234.56, 1234,56, 1,234.56 or 1.234,56: the last separator is the decimal one."""
+    s = text.replace(" ", "").replace(" ", "")
+    if "," in s and "." in s:
+        s = s.replace(".", "").replace(",", ".") if s.rfind(",") > s.rfind(".") else s.replace(",", "")
+    elif "," in s:
+        s = s.replace(",", ".")
+    try:
+        return float(s)
+    except ValueError:
+        raise ValueError(f"not an amount: {text!r}") from None
 
 
 def squash(s: str) -> str:
@@ -122,11 +162,32 @@ def risk_of(signals: list[Signal]) -> tuple[int, list[str]]:
 
 
 def run_shadow(folder: Path | str) -> Report:
+    """The shadow run on a folder of exports (`vendors.csv`, `changes.csv`, `payments.csv`, optional `callbacks.csv`)."""
     folder = Path(folder)
-    vendors = {r["vendor_id"]: r for r in read(folder, "vendors.csv")}
-    changes = sorted(read(folder, "changes.csv"), key=lambda r: when(r["changed_at"]))
-    payments = sorted(read(folder, "payments.csv"), key=lambda r: (when(r["run_at"]), r["invoice_no"]))
-    callbacks = sorted(read(folder, "callbacks.csv", optional=True), key=lambda r: when(r["at"]))
+    return run_rows(read(folder, "vendors.csv"), read(folder, "changes.csv"), read(folder, "payments.csv"),
+                    read(folder, "callbacks.csv", optional=True))
+
+
+def run_shadow_files(vendors, changes, payments, callbacks=None) -> Report:
+    """The same run on the exports' contents: text, bytes or open files, such as files uploaded to the demo.
+
+    Raises ValueError, with a message to show as it is, when a column, a date or an amount cannot be read."""
+    return run_rows(rows_from("vendors.csv", vendors), rows_from("changes.csv", changes),
+                    rows_from("payments.csv", payments),
+                    rows_from("callbacks.csv", callbacks) if callbacks is not None else [])
+
+
+def example_files() -> dict[str, bytes]:
+    """The invented example's four exports, by file name (for a demo that offers to try it)."""
+    return {p.name: p.read_bytes() for p in sorted(EXAMPLE.glob("*.csv"))}
+
+
+def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: list[dict],
+             callback_rows: list[dict]) -> Report:
+    vendors = {r["vendor_id"]: r for r in vendor_rows}
+    changes = sorted(change_rows, key=lambda r: when(r["changed_at"]))
+    payments = sorted(payment_rows, key=lambda r: (when(r["run_at"]), r["invoice_no"]))
+    callbacks = sorted(callback_rows, key=lambda r: when(r["at"]))
     warnings = []
     for r in changes + payments + callbacks:
         if r["vendor_id"] not in vendors:
@@ -205,7 +266,7 @@ def run_shadow(folder: Path | str) -> Report:
     decisions, paid = [], {vid: {squash(start[vid]["iban"])} for vid in vendors}
     amounts: dict[str, list[float]] = {vid: [] for vid in vendors}
     for p in payments:
-        vid, run, iban, amount = p["vendor_id"], when(p["run_at"]), p["iban"], float(p["amount"])
+        vid, run, iban, amount = p["vendor_id"], when(p["run_at"]), p["iban"], to_amount(p["amount"])
         v, own = vendors[vid], []
         bank_changes = [when(c["changed_at"]) for c in changes
                         if c["vendor_id"] == vid and c["field"] == "iban" and when(c["changed_at"]) <= run]
@@ -271,9 +332,96 @@ def to_markdown(rep: Report) -> str:
     return "\n".join(lines) + "\n"
 
 
-def write(rep: Report, out: Path) -> None:
+def runs(rep: Report) -> list[datetime]:
+    return sorted({d.run_at for d in rep.decisions})
+
+
+def held_back(rep: Report, run_at: datetime | None = None) -> list[Decision]:
+    """The payments of a run (the latest by default) that stay out of the bank file: held, or waiting for a call-back."""
+    run_at = run_at or max(runs(rep))
+    return [d for d in rep.decisions if d.run_at == run_at and d.decision != "release"]
+
+
+def decisions_table(rep: Report) -> list[dict]:
+    """One row per payment, for a table on screen."""
+    return [dict(run=f"{d.run_at:%Y-%m-%d}", invoice=d.invoice_no, vendor=d.vendor, amount=round(d.amount, 2),
+                 iban=d.iban, decision=d.decision, risk=d.risk, reasons=", ".join(d.reasons),
+                 call_back=d.callback_number or "") for d in rep.decisions]
+
+
+SEPA_CHARS = set("abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789/-?:().,'+ ")
+
+
+def sepa_text(s: str, limit: int = 70) -> str:
+    """Names in the Latin characters every SEPA bank accepts (ß becomes ss, é becomes e), cut to the field's length."""
+    s = unicodedata.normalize("NFKD", s.replace("ß", "ss").replace("Æ", "AE").replace("æ", "ae").replace("Ø", "O")
+                              .replace("ø", "o").replace("&", "+"))
+    return "".join(c for c in s if c in SEPA_CHARS)[:limit].strip()
+
+
+def bank_file(rep: Report, run_at: datetime | None = None, debtor_name: str = "Hallberg Components GmbH",
+              debtor_iban: str = "") -> str:
+    """The SEPA credit-transfer file (ISO 20022 pain.001.001.03) for one payment run, the latest by default, with only
+    the payments the agents released. A held payment, or one waiting for its call-back, is not in it: it cannot reach
+    the bank by mistake. `debtor_iban` is the paying company's account (the example's has a bank code no bank has)."""
+    run_at = run_at or max(runs(rep))
+    paid = [d for d in rep.decisions if d.run_at == run_at and d.decision == "release"]
+    total = f"{sum(round(d.amount, 2) for d in paid):.2f}"
+    ns = "urn:iso:std:iso:20022:tech:xsd:pain.001.001.03"
+    el = lambda parent, tag, text=None, **attrs: _el(parent, tag, text, attrs)  # noqa: E731
+    doc = ET.Element("Document", xmlns=ns)
+    root = el(doc, "CstmrCdtTrfInitn")
+    hdr = el(root, "GrpHdr")
+    el(hdr, "MsgId", f"PS-{run_at:%Y%m%d-%H%M}")
+    el(hdr, "CreDtTm", f"{run_at:%Y-%m-%dT%H:%M:%S}")
+    el(hdr, "NbOfTxs", str(len(paid)))
+    el(hdr, "CtrlSum", total)
+    el(el(hdr, "InitgPty"), "Nm", sepa_text(debtor_name))
+    pmt = el(root, "PmtInf")
+    el(pmt, "PmtInfId", f"RUN-{run_at:%Y%m%d}")
+    el(pmt, "PmtMtd", "TRF")
+    el(pmt, "NbOfTxs", str(len(paid)))
+    el(pmt, "CtrlSum", total)
+    el(el(el(pmt, "PmtTpInf"), "SvcLvl"), "Cd", "SEPA")
+    el(pmt, "ReqdExctnDt", f"{run_at:%Y-%m-%d}")
+    el(el(pmt, "Dbtr"), "Nm", sepa_text(debtor_name))
+    el(el(el(pmt, "DbtrAcct"), "Id"), "IBAN", squash(debtor_iban or EXAMPLE_DEBTOR_IBAN))
+    el(el(el(el(pmt, "DbtrAgt"), "FinInstnId"), "Othr"), "Id", "NOTPROVIDED")
+    el(pmt, "ChrgBr", "SLEV")
+    for d in paid:
+        tx = el(pmt, "CdtTrfTxInf")
+        el(el(tx, "PmtId"), "EndToEndId", sepa_text(d.invoice_no, 35))
+        el(el(tx, "Amt"), "InstdAmt", f"{d.amount:.2f}", Ccy="EUR")
+        el(el(tx, "Cdtr"), "Nm", sepa_text(d.vendor))
+        el(el(el(tx, "CdtrAcct"), "Id"), "IBAN", squash(d.iban))
+        el(el(tx, "RmtInf"), "Ustrd", sepa_text(f"Invoice {d.invoice_no}", 140))
+    ET.indent(doc)
+    return '<?xml version="1.0" encoding="UTF-8"?>\n' + ET.tostring(doc, encoding="unicode") + "\n"
+
+
+def _el(parent, tag, text, attrs):
+    e = ET.SubElement(parent, tag, attrs)
+    if text is not None:
+        e.text = text
+    return e
+
+
+def write(rep: Report, out: Path, debtor_name: str = "Hallberg Components GmbH", debtor_iban: str = "") -> None:
+    """The report, one row per payment, and for each payment run the bank file without the payments held back."""
     out.mkdir(parents=True, exist_ok=True)
     (out / "pilot_report.md").write_text(to_markdown(rep), encoding="utf-8", newline="\n")
+    (out / "bank").mkdir(exist_ok=True)
+    for run in runs(rep):
+        (out / "bank" / f"pain001_{run:%Y-%m-%d}.xml").write_text(bank_file(rep, run, debtor_name, debtor_iban),
+                                                                  encoding="utf-8", newline="\n")
+    with (out / "held_back.csv").open("w", encoding="utf-8", newline="") as f:
+        w = csv.writer(f, lineterminator="\n")
+        w.writerow(["run_at", "invoice_no", "vendor_id", "amount", "iban", "decision", "risk", "reasons",
+                    "callback_number"])
+        for run in runs(rep):
+            for d in held_back(rep, run):
+                w.writerow([d.run_at.isoformat(sep=" "), d.invoice_no, d.vendor_id, f"{d.amount:.2f}", d.iban,
+                            d.decision, d.risk, " ".join(d.reasons), d.callback_number or ""])
     with (out / "pilot_decisions.csv").open("w", encoding="utf-8", newline="") as f:
         w = csv.writer(f, lineterminator="\n")
         w.writerow(["invoice_no", "vendor_id", "run_at", "amount", "iban", "decision", "risk", "reasons",
@@ -286,12 +434,16 @@ def write(rep: Report, out: Path) -> None:
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description="Shadow run of the payment agents' rules on ERP exports (offline).")
     ap.add_argument("folder", type=Path, help="folder with vendors.csv, changes.csv, payments.csv [, callbacks.csv]")
-    ap.add_argument("--out", type=Path, help="write pilot_report.md and pilot_decisions.csv here")
+    ap.add_argument("--out", type=Path, help="write pilot_report.md, pilot_decisions.csv, held_back.csv and, per "
+                                              "payment run, bank/pain001_<date>.xml here")
+    ap.add_argument("--debtor-name", default="Hallberg Components GmbH", help="the paying company, for the bank files")
+    ap.add_argument("--debtor-iban", default="", help="its account (default: the example's, which no bank has)")
     args = ap.parse_args(argv)
     rep = run_shadow(args.folder)
     if args.out:
-        write(rep, args.out)
-        print(f"wrote {args.out / 'pilot_report.md'} and {args.out / 'pilot_decisions.csv'}")
+        write(rep, args.out, args.debtor_name, args.debtor_iban)
+        print(f"wrote the report, the decisions and {len(runs(rep))} bank files (without the payments held back) "
+              f"to {args.out}")
     else:
         print(to_markdown(rep), end="")
     return 0

@@ -16,7 +16,9 @@ Meko and no network. It shows:
 - which payments the agents would have held, and which they would have released only after a call-back to the
   number on file 60 days before the run, as the policy says;
 - which bank changes the vendor-master agent would have blocked;
-- where the change log does not explain today's vendor master.
+- where the change log does not explain today's vendor master;
+- for each payment run, the SEPA file for the bank (pain.001), with only the payments the agents released. A held
+  payment is not in it, so it cannot reach the bank by mistake. `held_back.csv` lists what stayed out, and why.
 
 The rules, weights and thresholds are the agents' own (`payee_sentinel/agents.py`). The vendor history goes into the
 agents' ledger (`payee_sentinel/ledger.py`), so the number to call comes from an "as of" query, not from today's
