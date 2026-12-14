@@ -137,3 +137,28 @@ def test_the_ledger_answers_the_case_records_on_sqlite():
     assert lines == [f"L1 phone number on file on 2026-09-27, 60 days before this run: {VENDORS['V003'].phone} "
                      f"(on file since 2026-07-19, onboarding)", "L2 no earlier payment in the ledger"]
     assert [q.rows for q in queries] == [1, 0, 0] and queries == ledger.queries[-3:]
+
+
+def test_the_run_recorded_on_hosted_meko_on_14_dec_replays_with_its_reading():
+    """Kept apart from the recordings the demo opens on (`recordings/investigator/`): its week-1 search was already
+    strong, so it does not show the self-learning loop's low → high that the 10 Dec run shows."""
+    import json
+    from payee_sentinel.reader import ReplayReader
+    path = ROOT / "recordings" / "investigator" / "real-meko-2026-12-14-8b5db54b.json"
+    replay = Replayer(path)
+    assert replay.investigator and replay.run_filter
+    story = Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger,
+                  reader=ReplayReader.from_recording(path))
+    for ch in list(story.chapters):
+        story.advance()
+        if ch.key == "audit":
+            story.promote("V001")
+    assert replay.tape["pos"] == len(replay.tape["entries"])
+    assert story.summary()["siloed"]["lost"] == 85250 and story.summary()["learning2"]["lost"] == 0
+    d = _van_dijk(story)
+    assert d["outcome"] == "allow" and d["investigator"]["verdict"] == "no_objection"
+    assert d["investigator"]["model"] == "openai/gpt-oss-120b" and len(d["ledger"]) == 3
+    assert any("L1" in r["cites"] for r in d["investigator"]["reasons"])      # it cites the ledger's phone number
+    amp = json.loads((path.parent / "ledger" / path.name).read_text(encoding="utf-8"))
+    assert amp["live_run_on_postgres"] and amp["server"].startswith("PostgreSQL")
+    assert [(q.sql, q.rows) for q in story.ledger.queries] == [(q["sql"], q["rows"]) for q in amp["queries"]]
