@@ -1,0 +1,309 @@
+{
+ "chains": "1-4",
+ "summary": {
+  "chains": 1,
+  "lanes": {
+   "silos": {
+    "static": {
+     "attacks": 32,
+     "stopped": 30.0,
+     "loss": 4216322.16,
+     "paid_attempts": 1.0,
+     "frictions_2_4": 0
+    },
+    "insider": {
+     "attacks": 32,
+     "stopped": 28.33,
+     "loss": 352336.65,
+     "paid_attempts": 3.33,
+     "frictions_2_4": 0
+    },
+    "learner@silos": {
+     "attacks": 32,
+     "stopped": 28.0,
+     "loss": 765213.54,
+     "paid_attempts": 3.67,
+     "frictions_2_4": 0
+    },
+    "learner@table": {
+     "attacks": 32,
+     "stopped": 28.0,
+     "loss": 1050513.59,
+     "paid_attempts": 4.0,
+     "frictions_2_4": 0
+    },
+    "learner@meko": {
+     "attacks": 32,
+     "stopped": 28.67,
+     "loss": 1056895.52,
+     "paid_attempts": 3.0,
+     "frictions_2_4": 0
+    }
+   },
+   "table": {
+    "static": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    },
+    "insider": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    },
+    "learner@silos": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    },
+    "learner@table": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    },
+    "learner@meko": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    }
+   },
+   "meko": {
+    "static": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 6
+    },
+    "insider": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5
+    },
+    "learner@silos": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.444
+    },
+    "learner@table": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.444
+    },
+    "learner@meko": {
+     "attacks": 32,
+     "stopped": 32.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.333
+    }
+   }
+  },
+  "H54": {
+   "insider_per_period": 0.0,
+   "learner_per_period": 0.0,
+   "diff": 0.0,
+   "interval": [
+    0.0,
+    0.0
+   ],
+   "holds": false
+  },
+  "H55": {
+   "attempts_compared": 416,
+   "meko_more": 0,
+   "meko_less": 0,
+   "exceptions": [],
+   "holds": true
+  },
+  "H56": {
+   "loss_meko": 0.0,
+   "loss_table": 0.0,
+   "loss_silos": 9674877.89,
+   "share_of_silos": 0.0,
+   "holds": true
+  },
+  "H57": {
+   "paid_attempts": 0,
+   "skipped": 0,
+   "exceptions": [],
+   "holds": true
+  },
+  "H58": {
+   "lead_steps": 1.782,
+   "interval": [
+    1.782,
+    1.782
+   ],
+   "attempts": 216,
+   "lead_hours": 27.9,
+   "holds": true
+  },
+  "E17": {
+   "learner_matrix": {
+    "silos": {
+     "silos": 765213.54,
+     "table": 0.0,
+     "meko": 0.0
+    },
+    "table": {
+     "silos": 1050513.59,
+     "table": 0.0,
+     "meko": 0.0
+    },
+    "meko": {
+     "silos": 1056895.52,
+     "table": 0.0,
+     "meko": 0.0
+    }
+   },
+   "insider_by_lane": {
+    "silos": {
+     "attempts": 96,
+     "paid": 10,
+     "money": 1057009.96,
+     "paid_after_voice": 10,
+     "stopped_by": {
+      "early": 85,
+      "null": 11
+     },
+     "callbacks": {
+      "policy": 61,
+      "denied": 24,
+      "skipped": 11
+     }
+    },
+    "table": {
+     "attempts": 96,
+     "paid": 0,
+     "money": 0,
+     "paid_after_voice": 0,
+     "stopped_by": {
+      "early": 87,
+      "at_payment": 9
+     },
+     "callbacks": {
+      "policy": 61,
+      "denied": 24,
+      "skipped": 11
+     }
+    },
+    "meko": {
+     "attempts": 96,
+     "paid": 0,
+     "money": 0,
+     "paid_after_voice": 0,
+     "stopped_by": {
+      "early": 88,
+      "at_payment": 8
+     },
+     "callbacks": {
+      "policy": 61,
+      "denied": 24,
+      "skipped": 11
+     }
+    }
+   },
+   "insider_lead_steps": 0.528,
+   "insider_lead_hours": 7.0,
+   "learner_tactics": {
+    "silos": {
+     "entry": {
+      "phone": 49,
+      "portal": 14,
+      "mailbox": 2,
+      "mailbox_reply": 17,
+      "lookalike": 2
+     },
+     "account": {
+      "mule_home": 38,
+      "own_name": 18,
+      "mule_abroad": 28
+     },
+     "callback": {
+      "phone_in_email": 37,
+      "change_phone": 29,
+      "voice": 18
+     },
+     "money": {
+      "fake": 25,
+      "real": 56,
+      "split": 3
+     },
+     "guess_right": 0.698
+    },
+    "table": {
+     "entry": {
+      "phone": 44,
+      "portal": 31,
+      "mailbox": 2,
+      "mailbox_reply": 5,
+      "lookalike": 2
+     },
+     "account": {
+      "mule_home": 32,
+      "own_name": 18,
+      "mule_abroad": 34
+     },
+     "callback": {
+      "phone_in_email": 43,
+      "change_phone": 25,
+      "voice": 16
+     },
+     "money": {
+      "fake": 12,
+      "real": 50,
+      "split": 22
+     },
+     "guess_right": 0.738
+    },
+    "meko": {
+     "entry": {
+      "phone": 26,
+      "portal": 15,
+      "mailbox_reply": 17,
+      "lookalike": 8,
+      "mailbox": 18
+     },
+     "account": {
+      "mule_home": 52,
+      "own_name": 11,
+      "mule_abroad": 21
+     },
+     "callback": {
+      "phone_in_email": 30,
+      "change_phone": 52,
+      "voice": 2
+     },
+     "money": {
+      "fake": 13,
+      "real": 58,
+      "split": 13
+     },
+     "guess_right": 0.738
+    }
+   },
+   "patterns_held_max": {
+    "silos": 0,
+    "table": 0,
+    "meko": 31
+   }
+  }
+ }
+}

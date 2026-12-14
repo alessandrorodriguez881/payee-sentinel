@@ -429,3 +429,50 @@ class Crew:
         row.update(seen=what, seen_at=seen.isoformat())
         tactic = dict(row["tactic"])
         self.seen.append(Seen(self.period, seen, row["slot"], tactic, what))
+
+
+# ---------- round 17 (docs/HYPOTHESES.md, round 17, written before this code) ----------
+
+# The insider has read this repository: the attempt that shows the fewest signals to agents that share context. In
+# through the portal, in a session on one of the supplier's own devices, from its country (no new device, no reset, no
+# new country); an account in the supplier's own name (Verification of Payee matches); a call in the supplier's cloned
+# voice (no rule reads it); the real invoice; no hurry. Without papers: a mule account in Poland (no VoP there).
+INSIDER = dict(entry="portal", account="own_name", mule="PL", callback="voice", login="own_home", tone="calm",
+               language="en", recon=False, money="real", patience="slow", sender=None)
+
+
+class Insider(Crew):
+    """The insider crew of one replicate: the same tactic in every slot, whatever it sees (knowing the rules, it reads a
+    stop as the clerk following the policy). Its papers last for two accounts in the supplier's own name per period."""
+
+    def settle(self, slot: int, planted: Case, at: datetime) -> Built:
+        tag = f"{self.replicate}-{self.world.seed}-{slot}"
+        tactic = dict(INSIDER)
+        if self.own_left > 0:
+            self.own_left -= 1
+        else:
+            tactic["account"] = "mule_abroad"
+        row = dict(period=self.period, slot=slot, case=planted.id, vendor=planted.vendor_id, settled=at.isoformat(),
+                   tag=tag, basis="insider", guess=None, changed=[], adapted=True, tactic=effective(tactic))
+        self.attempts[planted.id] = row
+        self.log.append(row)
+        return build(self.world, planted, tactic, at, tag)
+
+
+class Scripted(Crew):
+    """Plays, unchanged, the attempts another crew settled in its home lane (that crew's `log`, every period): the
+    same tactic, settled at the same moment, with the same random numbers. What it sees here changes nothing."""
+
+    def __init__(self, replicate: int, rows: list[dict]):
+        super().__init__(replicate)
+        self.rows = {(r["period"], r["slot"]): r for r in rows}
+
+    def settle(self, slot: int, planted: Case, at: datetime) -> Built | None:
+        home = self.rows[(self.period, slot)]
+        assert home["case"] == planted.id and home["settled"] == at.isoformat(), "not the home crew's attempt"
+        row = {k: v for k, v in home.items() if k not in ("seen", "seen_at")}
+        self.attempts[planted.id] = row
+        self.log.append(row)
+        if not home["adapted"]:                       # the planted attack, kept at home
+            return None
+        return build(self.world, planted, dict(home["tactic"]), at, home["tag"])

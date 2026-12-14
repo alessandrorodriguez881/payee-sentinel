@@ -789,7 +789,12 @@ the cloned voice, skips the call (50 %), about 15 % of the attempts on an accoun
 case leaves one signal type to learn from, and a pattern needs two to be written and three to match, so Meko learns
 nothing from it. Its attempts on a mule account in Poland show a foreign account too, and in a lane that shares
 context they reach a call-back or a hold at the payment run. We expect the insider to get about as much out of Meko as
-out of the shared table.
+out of the shared table. *Corrected at about 16:37 CET, after the development chain and before the ten chains
+were run.* The supplier's real invoice that falls due at the target run is more than twice the usual amount about a
+third of the time; then the payment run adds `pay.amount_unusual`, reaches 4 and calls the supplier back. On the
+development chain, the insider's three attempts whose call-back was skipped were all stopped that way in both lanes
+that share context. So we expect about 10 % of its attempts on an account in the supplier's own name to get money
+out of those lanes, not 15 %.
 
 **Measures.** As in round 11: attacks stopped; money sent to the crew; attempts that got money out; steps before the
 theft on the attempts that two lanes both stop before money moves; frictions per period. New: how the call-back of each
