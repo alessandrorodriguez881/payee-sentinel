@@ -14,7 +14,9 @@ that memory first, so the change is stopped before the payment run releases the 
 on real Meko on 10 Dec 2026: agents in silos send **€85,250** to the attackers and the same agents sharing memory in
 Meko send **€0** (neither lane checks the payee's name with the bank; the fair comparison is round 4, below), and in
 week 3 another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank
-details. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
+details. A second recording, of 14 Dec, sits next to it in the sidebar: in week 2 an investigator model reads a
+doubtful payment, and the payment's decision trace keeps its verdict, the memories it read in Meko and the SQL the
+ledger ran on Postgres in Meko. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
 
 **Why Meko, and not a shared table?** With best practices in every lane, a shared table stops as many attacks as Meko
 (319 of 320, round 4); the one both miss is a careful thief in the supplier's real mailbox. Meko recognises a known
@@ -65,7 +67,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run |
-| Technical execution (20 %) | Fifteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Technical execution (20 %) | Sixteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) |
 
@@ -86,7 +88,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   it back through Meko's run filter (`memory_search` with `run_id`). On real Meko, a new memory among sixty earlier
   copies comes back with the filter and not without it, and a live pass on datapacks that already held the memories of an earlier run ended
   as the recorded run does: €85,250 lost in silos, none with Meko, and Weller's vendor frozen 21 hours before the attacker asks (`docs/MEKO_SMOKE.md`). The demo still opens on the run recorded on 10 Dec,
-  so it needs no key and shows the same thing every time.
+  so it needs no key and shows the same thing every time. In the run recorded on 14 Dec, with the investigator, Meko
+  found week 1's case at once, because the knowledge base, which the run filter does not reach, held earlier runs' case
+  files; so its self-learning loop had nothing to fix, and it sits next to the 10 Dec run rather than replacing it.
 - Rounds 6 and 7, the ones on real Meko, are small: 16 confirmed cases and 160 new emails, all written for the test
   (the new ones by another model).
 - The siloed results assume the vendor master keeps only the *current* contact values: who changed a phone number,

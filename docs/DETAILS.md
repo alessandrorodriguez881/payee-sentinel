@@ -114,7 +114,9 @@ what was missing. The run recorded on 10 Dec holds all three weeks, week 3 on tw
 record signed.
 
 Three engines answer the agents: the replay of that recorded run (the default), an offline simulator of Meko, and real
-Meko live with a key. With an optional model key (Groq or Anthropic), a model reads each email and explains each
+Meko live with a key. Next to the default replay, a run recorded on 14 Dec sends week 2's doubtful payment to an
+investigator model, whose verdict, memories read and ledger SQL stay in the payment's decision trace
+(`docs/MEKO_SMOKE.md`). With an optional model key (Groq or Anthropic), a model reads each email and explains each
 decision in plain words; code drops any quote not in the email and any number not in the trace, and the model's flags
 carry no weight. All of it, word for word as it was here until 5 Dec: `docs/DEMO.md`.
 

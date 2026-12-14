@@ -350,9 +350,28 @@ behind a recording flag, `run_filter`, off in every recording made before, and t
 | Outcome | As in the run recorded on 10 Dec: silos lose €85,250 and Meko nothing; the same three vendors are frozen (V001, V002 and V004); Weller's vendor is frozen on 30 Nov at 13:20, before the attacker asks on 1 Dec at 10:05, and Weller's look-back finds the laptop at Lerche Hydraulik. Meko graded two of the four graded questions high where the 10 Dec run had them low and mid; our reading, not confirmed by Meko: the earlier run's case files were already in the knowledge base |
 | Recording | `recordings/run_filter/real-meko-2026-12-12-ff2ce559.json`, 235 entries (69 by Weller's account), with `run_filter` on. It is kept apart from the recordings the demo picks from, so the demo still replays the 10 Dec run, whose ledger ran on Postgres in Meko |
 
+## The investigator in the story, recorded (2026-12-14, 14:31-14:33 CET)
+Since 14 Dec, week 2 has a real bank change: on Monday Van Dijk Elektro moves its account, as it announced in October,
+and the clerk confirms it by calling the number on file. On Thursday its first payment to the new account is one the
+rules release one point under the call-back, so it goes first to the investigator, round 12's model
+(`payee_sentinel/investigator.py`). The investigator reads what Meko remembers about the vendor and what the ledger
+returns for this payment (`Ledger.case_records`: the phone on file 60 days earlier, the bank-change requests and the
+earlier payments), and it can only ask a person to look. The payment's decision trace keeps its verdict, its reasons
+with what each cites, the ids of the memories it read and the ledger's SQL with its rows. A recording flag,
+`investigator`, is off in every recording made before, and those replay as they did.
+
+| Live pass, run `8b5db54b` | Result |
+|---|---|
+| Set-up | Both Meko accounts, the run filter on, the ledger on Postgres in Meko (AMP), gpt-oss-120b on Groq. Nothing was emptied: the datapacks held the earlier runs |
+| The investigator | No objection, with three reasons, each citing what it read. The first cites the call-back and the ledger's phone number. The second says the request and the call-back came through the portal on the same device, but the call-back was a phone call. The third says "Risk score is 3, below the threshold (4) that would trigger a hold", but at 4 the rules ask for a call-back and a hold needs 7. The app shows the model's words as they came; the model can only ask a person to look, and the payment, the vendor's own, went out as the rules decided. 1,305 tokens in, 269 out |
+| The ledger | 43 queries on PostgreSQL 18.2, median 114 ms. The investigator's three are in the payment's trace |
+| Outcome | As in the runs of 10 and 12 Dec: silos lose €85,250 and Meko nothing; the same three vendors are frozen (V001, V002 and V004); Weller's vendor is frozen on 30 Nov at 13:20, before the attacker asks on 1 Dec at 10:05, and Weller's look-back finds the laptop at Lerche Hydraulik |
+| Why the demo does not open on it | Meko graded the vendor-master agent's week-1 question high at once (best match 0.82), so the self-learning loop had nothing to replay. The knowledge base, which the run filter does not reach, already held earlier runs' case files: the question's top results were cards on the same attacker's account (0.999). This run's own case file comes later, and the story's invented accounts are the same in every run. The demo opens on the 10 Dec run, which shows low → high, and offers this one next to it, with that said in its caption |
+| Recording | `recordings/investigator/real-meko-2026-12-14-8b5db54b.json`, 249 entries (69 by Weller's account), and what its ledger did on Postgres in `recordings/investigator/ledger/`. It spent 43 memory searches, 10 context searches and 1 knowledge-base search |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
-  and a dent in the Free plan's 10,000 retrievals a month. The large evaluation stays on the simulator; real Meko
+  and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko
   runs the demo story (73 s) and, later, a measured sample, with one search per vendor and payment run.
 - Repeated demo runs write into the same datapacks, so an independent code review asked whether earlier rehearsals
   crowd a run's own memories out of the search results. On the simulator they did from the sixth rehearsal on (the
