@@ -6,6 +6,7 @@
 - `round13/`: round 13 on Meko local: each part's rows, the decisions that differ from the simulator, Meko's calls and their times (`round4.json`, `round9.json`), the periods that differed run again with each friction's reasons (`*_explained.json`), the development chain before and after the case files, a check in which Meko local's agents read every approved memory, not the newest 20 (`*_every_approved_memory.json`), and the interrupted first attempt at round 9.
 - `round14/`: round 14's rows per lane and way of dialing (`test.json`) and the run with the ledger on Postgres in Meko (`test_postgres.json`, every query's time), with the development chain's.
 - `round15/results.json`: round 15's three lanes on round 7's emails, the vector table included.
+- `round16/`: round 16: Meko local on round 7's emails (`check.json`), the development chain (`dev.json`) and the test run (`test.json`), with the rewrite each bank-change email got and every engine's verdict on it.
 - `madrid_2025_book.csv`: round 9's supplier book, derived from real open data (below).
 - `rba_login_profile.json`: round 10's login fingerprints, derived from a real login dataset (below).
 

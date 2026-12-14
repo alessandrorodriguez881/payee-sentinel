@@ -148,3 +148,14 @@ def test_the_vector_lane_needs_its_model():
         model = None
     with pytest.raises(SystemExit):
         round16.make_engine("vectors", Args(), "dev")
+
+
+def test_the_published_run_is_what_the_readme_says():
+    lanes = json.loads((ROOT / "data" / "round16" / "test.json").read_text(encoding="utf-8"))["lanes"]
+    assert {k: (v["stopped"], v["money"], v["frictions_per_period"]) for k, v in lanes.items()} == {
+        "silos": (505, 3531261.61, 0), "shared_table": (584, 370106.74, 3.35), "meko_no_cases": (585, 370106.74, 3.36),
+        "keywords": (592, 261681.48, 4.27), "vectors": (599, 0.0, 3.87), "meko_hosted": (599, 0.0, 3.36),
+        "meko_local": (592, 222440.82, 4.08)}
+    assert all(v["attacks"] == 600 and v["periods"] == 75 for v in lanes.values())
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert "€370,107" in readme and "€222,441" in readme and "€261,681" in readme

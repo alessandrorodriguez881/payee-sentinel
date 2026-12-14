@@ -16,11 +16,14 @@ Meko send **€0** (neither lane checks the payee's name with the bank; the fair
 week 3 another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank
 details. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
 
-**Why Meko, and not a shared table?** In money, a shared table does as well: with best practices in every lane, both
-stop 319 of 320 attacks (round 4). What Meko adds is recognising a known scam told again in another language (31 of
-32 on real Meko, against 21 for keyword search and none for an exact table, rounds 6-7; a plain vector table comes
-close, with 30, round 15) and acting earlier: about 56 hours before the shared table in round 4, at slightly more
-friction (4.20 frictions per period against 3.83).
+**Why Meko, and not a shared table?** With best practices in every lane, a shared table stops as many attacks as Meko
+(319 of 320, round 4); the one both miss is a careful thief in the supplier's real mailbox. Meko recognises a known
+scam told again in another language (31 of 32 on real Meko, against 21 for keyword search and none for an exact table,
+rounds 6-7). Against a careful crew that tells confirmed English scams again in German and Spanish, that is worth
+money: in 75 periods the shared table lets **€370,107** through and Meko, with real Meko's verdicts on those emails,
+**€0**, at the same friction (round 16). A plain vector table also lets nothing through, at 0.5 more frictions per
+period; Meko local as it ships, with an English embedding model, lets €222,441 through. Meko also acts earlier: about
+56 hours before the shared table in round 4.
 
 ## Key numbers
 | What was tested | Result | Ran on |
@@ -34,14 +37,16 @@ friction (4.20 frictions per period against 3.83).
 | An investigator, a model that reads the doubtful payments the rules release one point under a call-back (round 12) | In 40 new periods it holds the one attack the rules let through (€27,215), at 0.7 more holds on legitimate payments per period, for about $0.0017 of model time per period at Groq's list price; it can only ask a person to look | simulator + gpt-oss-120b |
 | The number the clerk dials for the call-back, taken from the ledger instead of the simulator (round 14) | With the ledger's history, every result is the same as before. With today's vendor master only, the clerk reaches the attacker in all 86 exposed call-backs: silos stop 11 fewer and lose **€341,166** more, while Meko and a shared table still stop 319, at about 1.2 more frictions per period | simulator + ledger (SQLite, and Postgres in Meko for Meko's lane) |
 | A plain vector table on round 7's emails (round 15) | multilingual-e5-small flags 30 of the 32 German and Spanish scams with 1 false alarm (Meko: 31 and 0), but puts the source case first for 59 of 64 emails against Meko's 63: that hypothesis failed, narrowly | ONNX on the CPU, against real Meko |
+| A careful crew tells known scams again in German and Spanish, 600 attacks (round 16) | The shared table lets **€370,107** through; Meko, with the verdicts real Meko gave on those emails in round 7, **€0**, at the same 3.36 frictions per period. A vector table also €0, but at 0.51 more frictions per period (that hypothesis failed); keyword search €261,681; Meko local as it ships, with an English embedding model, €222,441 | simulator, with real Meko's verdicts, the vector table and Meko local |
 
 All the attacks are invented; round 9's supplier book and round 10's login fingerprints are real data
 (`data/README.md`). The simulator is our offline stand-in for Meko: it ranks memories by shared words and exact
 entities, where real Meko adds semantic search; round 13 runs Meko's lane of rounds 4 and 9 on real Meko's engine (Meko local): the same attacks stopped and the same money lost, at almost the same frictions. The hypotheses that failed are reported too: round 1's learning loop
 did not improve on shared memory, in English keyword search does as well as Meko (round 6), and against a crew that
 learns Meko lets money out where a table lets none, while the red team adds nothing (round 11), and a plain vector
-table comes within one flag of Meko on round 7's emails but ranks the source case first less often (round 15). All
-fifteen rounds, with the hypotheses written before each run: [docs/RESULTS.md](docs/RESULTS.md).
+table comes within one flag of Meko on round 7's emails but ranks the source case first less often (round 15), and in
+euros it ties Meko but at more frictions (round 16). All sixteen rounds, with the hypotheses written before each run:
+[docs/RESULTS.md](docs/RESULTS.md).
 
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in

@@ -329,7 +329,8 @@ def main() -> None:
                 chains=CHAINS.get(args.part), compliance=COMPLIANCE, meko_local=MEKO_LOCAL, **data)
     out = Path(args.out or ROOT / "data" / "round16" / f"{args.part}.json")
     out.parent.mkdir(parents=True, exist_ok=True)
-    out.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str), encoding="utf-8")
+    out.write_text(json.dumps(data, indent=1, ensure_ascii=False, default=str), encoding="utf-8",
+                   newline="\n")
     print("written", out)
 
 

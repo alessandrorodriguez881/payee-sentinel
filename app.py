@@ -65,6 +65,13 @@ def round12() -> dict:
     return json.loads((Path(__file__).resolve().parent / "data" / "round12" / "test.json").read_text(encoding="utf-8"))
 
 
+@st.cache_data
+def round16() -> dict:
+    """Round 16 as it came out of its one run: each lane's row in data/round16/test.json."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round16" / "test.json").read_text(
+        encoding="utf-8"))["lanes"]
+
+
 def round11() -> dict:
     """Round 11 as it came out of its one run: data/round11/summary.json, the summary of runs/round11.json."""
     return json.loads((Path(__file__).resolve().parent / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))
@@ -700,6 +707,19 @@ with results_tab:
                "hours earlier; money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
+    r16 = round16()
+    lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
+               ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
+    st.markdown("**Known scams told again, in German and Spanish (round 16):** round 4's world, but every attack is a "
+                "careful thief in the supplier's real mailbox, every bank-change email is one of round 7's German or "
+                "Spanish rewrites, and the confirmed cases are in English. 25 chains, periods 2-4: 600 attacks.")
+    st.table([{"": "Attacks stopped (of 600)", **{name: str(r16[k]["stopped"]) for k, name in lanes16}},
+              {"": "Money sent to the crew", **{name: f"€{r16[k]['money']:,.0f}" for k, name in lanes16}},
+              {"": "Frictions per period", **{name: f"{r16[k]['frictions_per_period']:.2f}" for k, name in lanes16}}])
+    st.caption("Recognising the scam across languages is worth money here: the shared table lets €370,107 through and "
+               "Meko none, at the same friction. Meko, hosted, uses the verdicts real Meko gave on these emails in "
+               "round 7. The vector table also lets nothing through, at 0.51 more frictions per period, and Meko local "
+               "as it ships has an English embedding model (docs/RESULTS.md, round 16).")
     r11 = round11()
     lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
     both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731

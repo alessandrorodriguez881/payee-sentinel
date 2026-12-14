@@ -1,6 +1,6 @@
 # Results
 
-Fifteen rounds. Rounds 1-5, 8-12 and 14 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Sixteen rounds. Rounds 1-5, 8-12 and 14 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -670,6 +670,70 @@ pgvector returns without an approximate index. The exact and keyword lanes repro
   earlier numbers were random German mobile numbers, which could have reached a real person. Run again on the new
   numbers, the exact, keyword and vector lanes give the same flags and the same first case for every email (a vector
   score moves by 0.0075 at most). Meko's round 7 figures were measured on the earlier text.
+
+## Round 16: a careful crew tells known scams again, in German and Spanish, counted in euros (run on 2026-12-14, 13:48-13:58 CET)
+
+Pre-registered at 13:39 (`558e4a4`) and corrected at 13:44, before any run (`70e2f97`): an IBAN in the text is read
+as a bank-change request in any language, because 7 of the 96 filled rewrites lack the inbox agent's English words.
+Engine in `5b98445` (13:45), checked on the development chain 1601-1604 (`data/round16/dev.json`). The world is round
+4's, with best practices, but all 8 attacks of each period are `careful_mailbox`, and every bank-change email is one
+of round 7's German or Spanish rewrites. Round 6's 16 English cases are in the case memory from the start of each
+chain, and nothing is added. The run had 25 chains of four periods, with periods 2-4 measured: 600 careful attacks
+in 75 periods. It was run once (`scripts/round16.py --part test`, `data/round16/test.json`).
+
+**First, the check: Meko local on round 7's emails** (`data/round16/check.json`).
+
+| Engine | German and Spanish scams flagged (of 32) | German and Spanish legitimate flagged (of 32) | Source case first (of 64) |
+|---|---|---|---|
+| Keyword search (BM25, round 7) | 21 | 8 | 34 |
+| Meko local, as it ships (its embedding model is English) | 21 | 4 | 32 |
+| Vector table (multilingual-e5-small, round 15) | 30 | 1 | 59 |
+| Meko, hosted (round 7) | 31 | 0 | 63 |
+
+In English, Meko local flags all 16 scams and 1 of the 16 legitimate changes.
+
+**The money run** (periods 2-4: 600 careful attacks in 75 periods).
+
+| Lane | Attacks stopped (of 600) | Stopped before the payment run | Money sent to the crew | Frictions per period |
+|---|---|---|---|---|
+| Silos with best practices | 505 | 505 | €3,531,262 | 0 |
+| Shared table | 584 | 507 | €370,107 | 3.35 |
+| Meko's lane without the case memory | 585 | 514 | €370,107 | 3.36 |
+| Keyword search | 592 | 535 | €261,681 | 4.27 |
+| Meko local, as it ships | 592 | 535 | €222,441 | 4.08 |
+| Vector table | 599 | 554 | **€0** | 3.87 |
+| **Meko, hosted** (its verdicts from round 7) | **599** | **558** | **€0** | **3.36** |
+
+- **H50 holds.** Meko, hosted, loses €0 against the shared table's €370,107 (the bar was at most half).
+- **H51 holds.** It has 3.36 frictions per period against the table's 3.35 (the bar was at most 1 more). It calls
+  none of the 1,050 legitimate emails of periods 2-4 a scam, so its frictions are those of Meko's lane without the case
+  memory.
+- **H52 holds.** Keyword search loses €261,681, at 4.27 frictions per period.
+- **H53 fails, in Meko's favour.** We predicted a near tie. In money it is one: both lose nothing and both stop 599.
+  But the vector table calls 70 of the 1,050 legitimate emails scams (Meko: none), which costs 0.51 more frictions per
+  period, twice the bar of 0.25.
+- **E16 (exploratory).**
+  - **What the case memory adds.** Without it, Meko's lane stops 585 and loses as much as the table (€370,107). With
+    hosted Meko's verdicts it stops 14 more, 44 more of them before the payment run, at no extra friction.
+  - **Where the table loses.** 16 attacks in periods 2-4 that the rules release at the payment run. Over the four
+    periods, 16 of the 18 attacks it does not stop had no phone in the email.
+  - **Meko local, as it ships.** It flags 295 of the 600 scam emails in periods 2-4 (128 of 311 in German, 167 of 289
+    in Spanish) and 98 of the 1,050 legitimate ones. It stops 592 and loses €222,441, close to keyword search. Its
+    default embedding model, all-MiniLM-L6-v2, was trained on English, so this measures the open-source engine as it
+    ships, not hosted Meko.
+  - **Flags in periods 2-4.**
+    - Hosted Meko: 584 of the 600 scam emails (295 of 311 German, all 289 Spanish), and no legitimate one.
+    - Vector table: 554 (269 and 285), and 70 legitimate ones.
+    - Keyword search: 341 (178 and 163), and 140 legitimate ones.
+  - **The one attack hosted Meko and the vector table do not stop** is stopped by no lane (seed 16234, ATK-08). It
+    cost nothing, because no payment for it fell due before the period ended. Both engines flagged its email.
+  - **Searches.** 22 per period in every lane with a case memory. Meko local's 2,200 took 220 seconds in all, about
+    0.1 seconds each.
+- **What this does not show.**
+  - The hosted lane replays round 7's verdicts; it did not search these texts, which have other values in the gaps.
+  - The crew does not adapt (round 11's does), and the case memory is fixed.
+  - With callbacks following the policy 70 % of the time, the money rests on the 16 attacks that pass every other
+    control.
 
 ## Steps before the theft, every round (added 2026-12-05)
 
