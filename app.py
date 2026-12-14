@@ -98,6 +98,13 @@ def round11() -> dict:
 
 
 @st.cache_data
+def round17() -> dict:
+    """Round 17 as it came out of its one run: the summary in data/round17/test.json."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round17" / "test.json").read_text(
+        encoding="utf-8"))["summary"]
+
+
+@st.cache_data
 def round7() -> tuple[dict, dict, dict]:
     """Round 7 as it came out of its one run on real Meko: the confirmed cases, the new emails and each lane's ranking."""
     data = Path(__file__).resolve().parent / "data"
@@ -788,6 +795,22 @@ with results_tab:
                f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
                "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
                "docs/RESULTS.md.")
+    r17 = round17()
+    ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
+    st.markdown("**A crew that has read our code (round 17):** round 10's world, and a crew that holds a supplier's "
+                "company papers. It goes in through the portal on one of the supplier's own devices, asks for an "
+                "account in the supplier's own name, calls in the supplier's cloned voice and waits for the real "
+                "invoice. Per replicate, the mean of three:")
+    st.table([{"": "Attempts that got money out (of 320)",
+               **{c: f"{round(ins17[k]['paid_attempts'], 1):g}" for k, c in lanes11}},
+              {"": "Money sent to the crew", **{c: money(ins17[k]["loss"]) for k, c in lanes11}}])
+    by17, h55, h58 = r17["E17"]["insider_by_lane"]["meko"], r17["H55"], r17["H58"]
+    st.caption(f"It got {by17['paid']} of its {by17['attempts']} attempts paid by the shared table and by Meko alike, "
+               "every one where the clerk skipped the call-back after its call in the supplier's cloned voice. Those "
+               "cases leave too little to learn from, so Meko does no better than the table: that hypothesis failed. "
+               f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
+               "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
+               f"{h58['lead_steps']:.1f} steps earlier (docs/RESULTS.md, round 17).")
     r12 = round12()
     t12 = r12["summary"]["totals"]
     st.markdown("**An investigator for the doubtful payments (round 12):** gpt-oss-120b on Groq reads the payments the "

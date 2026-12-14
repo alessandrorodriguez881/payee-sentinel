@@ -115,6 +115,15 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert learns.loc["Money sent to attackers", "Shared table"] == "€0 / €0"
     assert learns.loc["Money sent to attackers", "Meko"] == f"€0 / €{s11['meko']['adaptive_mean']['loss']:,.0f}"
     assert learns.loc["Steps before the theft (periods 2-4)", "Meko"] == "2.71 / 2.62"
+    # ... and round 17's crew that has read the code (data/round17/test.json)
+    s17 = json.loads((ROOT / "data" / "round17" / "test.json").read_text(encoding="utf-8"))["summary"]
+    insider = next(t.value for t in at.table if "" in t.value.columns
+                   and "Attempts that got money out (of 320)" in set(t.value[""])).set_index("")
+    assert insider.loc["Money sent to the crew", "Meko"] == insider.loc["Money sent to the crew", "Shared table"] == (
+        f"€{s17['lanes']['meko']['insider']['loss']:,.0f}") == "€2,957,884"
+    assert insider.loc["Attempts that got money out (of 320)", "Silos with best practices"] == "48.7"
+    assert any("24 of its 960 attempts" in c.value and "On all 4,160 attempts" in c.value
+               and "1.5 steps earlier" in c.value for c in at.caption)
     pick = next(s for s in at.selectbox if s.label == "A new email")          # the round 7 explorer
     assert pick.value == "S1-de1" and len(pick.options) == 96
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)

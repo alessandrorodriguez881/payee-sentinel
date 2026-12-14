@@ -1,6 +1,6 @@
 # Results
 
-Sixteen rounds. Rounds 1-5, 8-12 and 14 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Seventeen rounds. Rounds 1-5, 8-12, 14 and 17 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -735,6 +735,64 @@ In English, Meko local flags all 16 scams and 1 of the 16 legitimate changes.
   - With callbacks following the policy 70 % of the time, the money rests on the 16 attacks that pass every other
     control.
 
+## Round 17: a crew that has read our code, and the same attempts in every lane (run on 2026-12-14, 16:38-16:47 CET)
+
+Pre-registered at 16:30 (`635a53e`), before any code. The code (`8e27b45`) was committed at 16:38, before the run,
+with a dated correction to the expected rate written after the development chain (16:37): the supplier's real invoice
+is unusual a third of the time, so about 10 % rather than 15 %. Round 10's world on new seeds: ten chains of four
+periods, 1701-1794 (`python -m payee_sentinel.round17`; the summary is `data/round17/test.json`). Three lanes: silos
+with best practices, the shared table and Meko (learning v2). Three crews: round 10's planted attacks; round 11's
+learner, which plays one lane, its home lane, and whose attempts are then played unchanged in the other two
+(`crew.Scripted`, with the same random numbers; a test checks that a replay in the home lane ends the same, attempt by
+attempt); and an insider that has read this repository (`crew.Insider`). In every slot the insider goes in through the
+portal in a session on one of the supplier's own devices, asks for an account in the supplier's own name while its
+papers last (two a period) and then a mule account in Poland, calls in the supplier's cloned voice, and waits for the
+real invoice.
+
+| Per replicate, 40 periods | Silos with best practices | Shared table | Meko |
+|---|---|---|---|
+| Attacks stopped of 320: the insider / the learner at home | 267 / 289.7 | 308 / 319.7 | 309.7 / 319.7 |
+| Money sent to the insider | €6,210,603 | €2,957,884 | €2,957,884 |
+| Money sent to the learner at home | €2,775,912 | €22,904 | €5,016 |
+| Attempts that got money out: the insider / the learner at home | 48.7 / 29.3 | 8 / 0.33 | 8 / 0.33 |
+| Frictions per period, periods 2-4 | 0 | 5.07 | 5.07-5.73 |
+
+The learner's attempts, played in every lane (money per replicate, 40 periods):
+
+| Home lane, then the lane played | Silos with best practices | Shared table | Meko |
+|---|---|---|---|
+| Silos | €2,775,912 | €0 | €0 |
+| Shared table | €2,343,290 | €22,904 | €22,904 |
+| Meko | €2,071,476 | €5,016 | €5,016 |
+
+- **H54 holds.** Against Meko the insider gets €1,574 out per period (periods 2-4, mean of three replicates), round
+  11's learner at home €167: €1,407 more (95 % interval €778 to €2,069, cluster bootstrap over the ten chains).
+- **H55 holds.** On 4,160 attempts played in both lanes, Meko never lets out more money than the shared table, and
+  never less: the same attempt costs the same in both. Round 11's two paid attempts against none came from different
+  attempts.
+- **H56 fails.** On the insider's and the learner's attempts, Meko lets out €8,957,410, exactly what the table lets
+  out, which is 22 % of what silos let out on the same attempts (€40,203,841; the bar was 10 %). Almost all of it is
+  the insider's, €2,957,884 per replicate, from the real invoices of large suppliers in the Madrid book.
+- **H57 holds.** All 52 attempts that got money out of the table or of Meko had their call-back skipped: the clerk
+  did not follow the policy and, after the cloned voice, did not call.
+- **H58 holds.** On the learner's attempts that both lanes stop before money moves (2,158 in periods 2-4), Meko acts
+  1.55 steps before the table (95 % interval 1.46 to 1.65), 25.4 hours earlier.
+
+**E17 (exploratory).**
+- The insider got paid on 24 of its 960 attempts in the table and in Meko alike, all on an account in the supplier's
+  own name (24 of 240, the 10 % expected) and all after a call in the supplier's cloned voice that the support line
+  logged and no rule reads; in silos, on 146. Of its call-backs, 640 followed the policy and were denied, 161 reached
+  the real supplier off the policy and were denied, and 159 were skipped.
+- A paid case of the insider leaves one signal type (the contact email changed in the portal), and a pattern needs
+  two to be written, so Meko learned nothing from them. From its cases on Polish mules it did: on the insider's
+  attempts Meko acts 0.58 steps (9.1 hours) before the table. Meko held at most 30 approved patterns.
+- The learner read its stops right 70-72 % of the time (the design: 70 %).
+
+**What this means.** Against a crew that has read the code and holds a supplier's company papers, memory adds nothing
+in money: what the crew shows stays under every threshold, and the case it leaves is too thin to learn from. What
+holds is the call-back to the number on file 60 days earlier, made as the policy says. One fix this points to, not
+tested here: a rule that reads the support line's log of a call announcing a bank change.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
@@ -761,7 +819,8 @@ slip in the text (correction 5).
 Each mean is over the attacks that lane stopped, so a lane that stops few attacks, mostly those with early signs, is
 averaged over an easier set: silos look earlier than the shared table only because they stop half as many. Compared
 on the same attacks, Meko acts 1.37 steps earlier than the shared table in round 4 (the 239 attacks both stop in
-periods 2-4) and 1.29 in round 9. The shared table stops most attacks when only the payment is left (one step);
+periods 2-4), 1.29 in round 9 and 1.55 in round 17 (round 11's learning crew, the 2,158 attempts both stop in
+periods 2-4). The shared table stops most attacks when only the payment is left (one step);
 Meko's approved patterns stop about two thirds of them three steps or more before the theft.
 
 ## What this means for the product
@@ -784,6 +843,11 @@ Meko's approved patterns stop about two thirds of them three steps or more befor
   before the first payment; Verification of Payee at the bank, or reading the email's content more closely, would be
   the next things to try.
 - **Remember where each supplier logs in from** (round 10, on 87 real account takeovers): 57 % of them come on a device the account already used, so a device check alone sees 43 %. A per-supplier memory of login countries sees 83 % at the cost of 0.2 % of legitimate logins, and gives back about half of the steps that real logins take from Meko. The remaining 17 % look like the supplier and are caught later, at the bank change.
+- **Against a crew that has read the code, what holds is the call-back** (round 17): with the supplier's own company
+  papers, its own device and a call in its cloned voice, nothing the crew shows reaches a threshold. It got 24 of 960
+  attempts paid by the shared table and by Meko alike, every one where the clerk skipped the call-back; the call-backs
+  made as the policy says, to the number on file 60 days earlier, were all denied. A rule that reads the support
+  line's log of a call announcing a bank change is the next thing to try.
 
 ## Corrections
 Every number above was recomputed after each fix by re-running the same seeds (the runs are deterministic). Weights,

@@ -36,7 +36,8 @@ period; Meko local as it ships, with an English embedding model, lets €222,441
 | The City of Madrid's real 2025 suppliers, 320 invented attacks (round 9) | Meko stops **319** (silos with best practices, 309) and acts 2.8 steps before the theft, against 1.5 for a shared table | simulator |
 | Rounds 4 and 9 again, with Meko's lane on real Meko's engine (round 13) | It stops **319 of 320** in both and lets through the same €12,535 and €12,030 as on the simulator, at 4.23 and 4.37 frictions per period (simulator: 4.20 and 4.33). It needed each supplier's memories in a case file of its own, a Meko conversation: a search ranked by meaning is no lookup | Meko local 1.20261210.0 |
 | A consortium in which one member's Meko key is stolen (round 8) | Unsigned, the attacks stopped before the attacker asks fall from 61 to 34 of 160 and €55,661 is lost; with every shared record signed, **0 of 373** forged records are acted on and nothing is lost | simulator |
-| A crew that learns from what stopped it (round 11) | Meko still stops 319 of 320 but lets €32,414 out over three replicates, where a shared table lets none: that hypothesis failed | simulator |
+| A crew that learns from what stopped it (round 11) | Meko still stops 319 of 320 but lets €32,414 out over three replicates, where a shared table lets none: that hypothesis failed. Played on the same attempts in every lane (round 17), Meko and the table let out exactly the same, and Meko acts 1.5 steps earlier | simulator |
+| A crew that has read our code and holds a supplier's company papers (round 17) | It gets paid whenever the clerk skips the call-back after a call in the supplier's cloned voice: 24 of 960 attempts and €2.96M per 40 periods, out of the shared table and Meko alike (silos: €6.21M). Its paid cases leave too little to learn from, so Meko does no better than the table: that hypothesis failed | simulator |
 | An investigator, a model that reads the doubtful payments the rules release one point under a call-back (round 12) | In 40 new periods it holds the one attack the rules let through (€27,215), at 0.7 more holds on legitimate payments per period, for about $0.0017 of model time per period at Groq's list price; it can only ask a person to look | simulator + gpt-oss-120b |
 | The number the clerk dials for the call-back, taken from the ledger instead of the simulator (round 14) | With the ledger's history, every result is the same as before. With today's vendor master only, the clerk reaches the attacker in all 86 exposed call-backs: silos stop 11 fewer and lose **€341,166** more, while Meko and a shared table still stop 319, at about 1.2 more frictions per period | simulator + ledger (SQLite, and Postgres in Meko for Meko's lane) |
 | A plain vector table on round 7's emails (round 15) | multilingual-e5-small flags 30 of the 32 German and Spanish scams with 1 false alarm (Meko: 31 and 0), but puts the source case first for 59 of 64 emails against Meko's 63: that hypothesis failed, narrowly | ONNX on the CPU, against real Meko |
@@ -48,7 +49,9 @@ entities, where real Meko adds semantic search; round 13 runs Meko's lane of rou
 did not improve on shared memory, in English keyword search does as well as Meko (round 6), and against a crew that
 learns Meko lets money out where a table lets none, while the red team adds nothing (round 11), and a plain vector
 table comes within one flag of Meko on round 7's emails but ranks the source case first less often (round 15), and in
-euros it ties Meko but at more frictions (round 16). All sixteen rounds, with the hypotheses written before each run:
+euros it ties Meko but at more frictions (round 16), and a crew that has read our code gets as much out of Meko as out
+of a table, wherever the call-back is skipped (round 17). All seventeen rounds, with the hypotheses written before each
+run:
 [docs/RESULTS.md](docs/RESULTS.md).
 
 ## Why it matters
@@ -68,7 +71,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run |
-| Technical execution (20 %) | Sixteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Technical execution (20 %) | Seventeen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) |
 
