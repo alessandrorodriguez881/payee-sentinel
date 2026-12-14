@@ -9,6 +9,10 @@ recorded on one tape. `--one-account` puts both companies in the first account, 
 
 With a model key in `.env` (`GROQ_API_KEY`, free, or `ANTHROPIC_API_KEY`), the model reads the emails and explains
 the decisions during the run, and its answers are saved in the recording too, so the demo replays them with no key.
+Since 14-dec it is also the investigator of week 2's doubtful payment.
+
+With `--real` the ledger is Postgres in Meko (AMP) when its details are in `.env` (MEKO_PG_*) and it answers, as in the
+demo (`ledger.open_ledger`); else SQLite. The investigator reads it, and the payment's decision trace keeps the SQL.
 
 The real recording goes to `recordings/real-meko-<date>.json`, which the demo offers as "replay of a real Meko run".
 A person promotes the Nordwind pattern at the audit chapter, as in the demo. Prints no personal data.
@@ -26,6 +30,7 @@ sys.path.insert(0, str(ROOT))
 from payee_sentinel.context import load_env  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.context.replay import RECORDINGS, Recorder  # noqa: E402
+from payee_sentinel.ledger import SqliteLedger, open_ledger  # noqa: E402
 from payee_sentinel.reader import AnswerRecorder, Reader  # noqa: E402
 from payee_sentinel.story import CHAPTERS, Story  # noqa: E402
 
@@ -48,7 +53,8 @@ def record(real: bool, out: Path | None = None, reader: Reader | None = None,
         recorder = Recorder(LocalMeko(), "simulator")
         if not one_account:
             member = lambda: recorder.member(LocalMeko(), "weller")  # noqa: E731
-    story = Story(lambda: recorder, reader=reader, make_member_store=member)
+    story = Story(lambda: recorder, reader=reader, make_member_store=member,
+                  make_ledger=open_ledger if real else SqliteLedger)
     for ch in CHAPTERS:
         story.advance()
         if ch.key == "audit":
@@ -63,4 +69,5 @@ if __name__ == "__main__":
     s, entries = story.summary(), story.lanes["learning2"].store.entries
     weller = sum(e.get("account") == "weller" for e in entries)
     print(f"saved {path.relative_to(ROOT)}: run {story.run_id}, lost {s['siloed']['lost']:,.0f} (silos) vs "
-          f"{s['learning2']['lost']:,.0f} (Meko), {len(entries)} calls recorded ({weller} by Weller's account)")
+          f"{s['learning2']['lost']:,.0f} (Meko), {len(entries)} calls recorded ({weller} by Weller's account); "
+          f"ledger: {story.ledger.kind}")

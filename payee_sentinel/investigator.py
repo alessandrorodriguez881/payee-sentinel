@@ -161,9 +161,12 @@ class Investigator:
 
     @staticmethod
     def sheet(run_at: datetime, vendor, invoice, iban: str, risk: int, reasons: list[str], records: list[str],
-              hits: list) -> tuple[str, dict[str, str]]:
-        """The case sheet and the labels it hands out (record ids and memory labels, each to what it names)."""
+              hits: list, ledger: list[str] | None = None) -> tuple[str, dict[str, str]]:
+        """The case sheet and the labels it hands out (record ids, ledger lines and memory labels, each to what it
+        names). `ledger`: lines the company's ledger answered for this payment (`Ledger.case_records`, labels L1, L2,
+        ...; in the story since 14-dec); without them the sheet is round 12's."""
         labels = {line.split(" ", 1)[0]: "record" for line in records}
+        labels |= {line.split(" ", 1)[0]: "ledger" for line in ledger or []}
         memories = []
         for i, h in enumerate(hits, 1):
             labels[f"M{i}"] = h.id
@@ -179,6 +182,7 @@ class Investigator:
             f"{', '.join(reasons) or 'none'}.",
             POLICY,
             "Records of the last 30 days:", *(records or ["(none)"]),
+            *(["The company's ledger (its Postgres database), read for this payment:", *ledger] if ledger else []),
             "Shared memory (Meko):", *(memories or ["(nothing found)"])])
         return text, labels
 
@@ -207,18 +211,19 @@ class Investigator:
         return out
 
     def step(self, run_at: datetime, vendor, invoice, iban: str, risk: tuple[int, list[str]], events: list, store,
-             mem, vop: dict, **about) -> Action | None:
+             mem, vop: dict, ledger: list[str] | None = None, **about) -> Action | None:
         """One doubtful payment: read, ask, and return a hold for a person or nothing (the rules' release stands)."""
         hits = recall(store, mem, vendor, iban)
         sheet, labels = self.sheet(run_at, vendor, invoice, iban, risk[0], risk[1],
-                                   records_sheet(events, run_at, vop), hits)
+                                   records_sheet(events, run_at, vop), hits, ledger)
         r = self.review(sheet, labels)
         self.log.append(dict(about, at=run_at.isoformat(), vendor=vendor.id, invoice=invoice.data["invoice_no"],
                              verdict=r.verdict, held=r.holds, reasons=r.reasons,
                              dropped=[dict(reason=d, why=w) for d, w in r.dropped], note=r.note,
                              cites_memory=any(c.startswith("M") for x in r.reasons for c in x["cites"]),
-                             memories=len(hits), sheet_chars=len(sheet), **{f"{k}_tokens": r.usage.get(f"{k}_tokens", 0)
-                                                                          for k in ("input", "output")}))
+                             memories=len(hits), memory_ids=[h.id for h in hits], ledger_lines=len(ledger or []),
+                             sheet_chars=len(sheet), **{f"{k}_tokens": r.usage.get(f"{k}_tokens", 0)
+                                                        for k in ("input", "output")}))
         if not r.holds:
             return None
         why = [f"investigator: {x['text']} ({', '.join(x['cites'])})" for x in r.reasons]

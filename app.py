@@ -599,6 +599,20 @@ with meko_tab:
                         f"{len(d['memory_ids'])} memories found")
             if d.get("related_case"):
                 st.markdown(f"- Earlier confirmed case Meko found for this request: {d['related_case']}")
+            inv = d.get("investigator") or {}
+            if inv.get("verdict") not in (None, "not asked"):
+                st.markdown(f"- Doubtful for the rules, so the investigator ({inv['model']}) was asked: "
+                            f"**{inv['verdict'].replace('_', ' ')}**. It read {len(inv['memory_ids'])} memories in "
+                            f"Meko (`context_search`: `{inv['query']}`) and the ledger's answers below")
+                for r in inv["reasons"]:
+                    st.markdown(f"  - \"{r['text']}\" ({', '.join(r['cites'])})")
+            if d.get("ledger"):
+                st.markdown(f"- The ledger's SQL behind this decision, kept in its trace in Meko: "
+                            f"{len(d['ledger'])} queries on {d['ledger_db']}"
+                            + ("; the recorded run ran them on Postgres in Meko (AMP)" if replaying and AMP_LEDGER
+                               and not d["ledger_db"].startswith("Postgres") else ""))
+                st.dataframe([dict(sql=q["sql"], rows=q["rows"]) for q in d["ledger"]], hide_index=True,
+                             alt="The SQL the investigator's reading ran on the ledger")
             if d["signals"]:
                 st.dataframe([dict(seen=f"{s.at:%a %d %b %H:%M}", agent=AGENT_NAMES[s.agent], signal=s.type,
                                    weight=s.weight, detail=s.detail, memory=s.memory_id[:8])

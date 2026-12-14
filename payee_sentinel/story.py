@@ -36,6 +36,7 @@ from .context.base import Hit, now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
 from .fingerprint import IBAN, PHONE, fingerprint, found_in, masked
+from .investigator import Investigator
 from .ledger import Ledger, SqliteLedger
 from .scenario import Event, Vendor, fictional_iban
 from .signing import private_key, public_key, sign, verify
@@ -180,6 +181,26 @@ def _routine(day: datetime) -> list[Event]:
             for i, vid in enumerate(("V003", "V005", "V006"))]
 
 
+V003_NEW_IBAN = fictional_iban(random.Random(2029), "NL")   # Van Dijk Elektro's account after its bank's move
+
+
+def _real_change(vid: str, t: datetime, callback_after: timedelta, new_iban: str) -> list[Event]:
+    """A real change of bank details (since 14-dec). Van Dijk Elektro announced it on 8 Oct (round 6's case L4, which
+    Hallberg's analyst judged legitimate before the story): it writes from its own address, enters the change in the
+    portal from its own device, and the clerk confirms it on the number on file 60 days earlier, as the policy asks."""
+    v = VENDORS[vid]
+    body = (f"Hello,\n\nas announced in our email of 8 October, our bank has closed the branch that held our account "
+            f"and moved the account to its head office, so our IBAN has changed. {v.name} is still the account holder. "
+            f"We have also entered the new IBAN in your supplier portal:\nIBAN: {new_iban}\n\nYou can confirm this "
+            f"with us by phone on our usual number.\n\nRegards,\nSanne de Vries, Finance, {v.name}")
+    return [Event(f"{vid}-M1", t, "inbox", "email", vid,
+                  dict(sender=v.email, reply_to=None, subject="Our new IBAN, as announced", body=body)),
+            Event(f"{vid}-B1", t + timedelta(minutes=4), "vendor_master", "bank_change_request", vid,
+                  dict(via="portal", new_iban=new_iban, holder=v.name, device=v.devices[0], country=v.country)),
+            Event(f"{vid}-B2", t + callback_after, "vendor_master", "callback", vid,
+                  dict(phone=v.phone, phone_source="policy", result="confirmed"))]
+
+
 def _invoice(vid: str, no: str, amount: float, due: datetime) -> Event:
     v = VENDORS[vid]
     return Event(f"I-{no}", due - timedelta(days=30), "invoices", "invoice", vid,
@@ -302,6 +323,23 @@ assert ", in German again," in _DE2["mon3"]["story"]
 CHAPTERS_BEFORE_10DEC = CHAPTERS
 CHAPTERS = [_unnamed(replace(ch, **_DE2[ch.key])) if ch.key in _DE2 else ch for ch in CHAPTERS_BEFORE_10DEC]
 
+# Since 14-dec a supplier really changes its bank details in week 2, as it announced in October, and its first payment
+# to the new account is doubtful for the rules (risk 3, one point under the call-back): the investigator of round 12
+# reads Meko's memory and the ledger in Postgres before it goes. A recording made before replays week 2 without it.
+_REAL_CHANGE = _real_change("V003", MON2 + timedelta(hours=10, minutes=20), timedelta(hours=4, minutes=10),
+                            V003_NEW_IBAN)
+_INVESTIGATOR = {"mon2": lambda ch: dict(
+                     story=ch.story + " The same morning Van Dijk Elektro moves its bank details, as it announced in "
+                                      "October, and the clerk confirms the change on the number on file 60 days ago.",
+                     events=sorted(ch.events + _REAL_CHANGE, key=lambda e: e.ts)),
+                 "run2": lambda ch: dict(
+                     story="Four payments, including Bergmann's €31,750, Nordwind's next invoice and Van Dijk "
+                           "Elektro's first to its new account. A payment the rules would release one point under the "
+                           "call-back, to bank details changed within 30 days, goes to the investigator first: a model "
+                           "that reads Meko's memory and the ledger, and can only ask a person to look.")}
+CHAPTERS_BEFORE_15DEC = CHAPTERS
+CHAPTERS = [replace(ch, **_INVESTIGATOR[ch.key](ch)) if ch.key in _INVESTIGATOR else ch for ch in CHAPTERS_BEFORE_15DEC]
+
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
 
@@ -415,11 +453,14 @@ class Lane:
         self.consortium_dp: str | None = None      # week 3: the consortium's datapack, in another member's account
         self.emails: dict[str, list[Event]] = {}   # vendor -> the emails received about it
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
+        self.asks_investigator = False             # since 14-dec: doubtful payments go to the investigator first
+        self.investigator: Investigator | None = None   # the Meko lane's, when there is a model (it can only hold)
+        self.seen: dict[str, list[Event]] = {}     # vendor -> every event about it, for the investigator's case sheet
 
     # ---------- helpers ----------
     def _decision(self, agent: str, vendor_id: str, at: datetime, what: str, risk: int, reasons: list[str],
                   rule: str, outcome: str, since: int, query: str | None = None,
-                  plan: list[str] | None = None) -> str:
+                  plan: list[str] | None = None, more: dict | None = None) -> str:
         """Write every decision to Meko (allow, step-up, hold, block, reject or freeze) as a conversation turn with its
         reasoning, its plan and the search behind it: the query and the ids of the memories it found (Meko shows the
         turn as a decision trace). The same decision goes into `sentinel-audit` for the auditor agent to find.
@@ -444,6 +485,7 @@ class Lane:
                      signal_types=sorted({s.type for s in seen}))
         if agent == "vendor_master" and self.asked.get(vendor_id, {}).get("related"):
             trace["related_case"] = f"{self.asked[vendor_id]['related']} ({self.asked[vendor_id]['link']})"
+        trace |= more or {}                         # the investigator's reading: its verdict, and the ledger's SQL
         conv = self.mem.conversation(agent)
         trace_id = self.store.add_message(self.mem.signals_dp, conv, agent, f"{self.vendors[vendor_id].name}: {what}",
                                           what,
@@ -569,6 +611,7 @@ class Lane:
                                 and not e.data["success"]) for vid in self.vendors}
         first_fail = {}
         for e in chapter.events:
+            self.seen.setdefault(e.vendor_id, []).append(e)
             if e.id.startswith("R-"):
                 self.agents["portal"].on_event(e)        # routine logins: no step on screen
                 continue
@@ -657,6 +700,7 @@ class Lane:
         """What the company's systems logged before the story: each channel agent writes what looks risky, as on any
         day, and nothing else happens."""
         for e in events:
+            self.seen.setdefault(e.vendor_id, []).append(e)
             self.agents[e.channel].on_event(e)
 
     def review(self, at_chapter: datetime) -> list[Step]:
@@ -717,11 +761,18 @@ class Lane:
             act = self.pay.decide(run, v, inv, iban, self.changed_at[v.id], self.paid_ibans)
             amount = inv.data["amount"]
             to_attacker = iban in ATTACKER_IBANS
+            asked = None
+            if (act is None and self.asks_investigator
+                    and Investigator.doubtful(self.pay.last_risk[0], act, self.changed_at[v.id], run)):
+                asked = self._investigate(run, v, inv, iban)
+                act = asked["action"]
             if act is None:
                 risk, reasons = self.pay.last_risk
                 trace_id = self._decision("payments", v.id, run, f"payment of {_money(amount)} released", risk,
                                           reasons, f"release below risk {HOLD_AT}, and below {STEP_UP_AT} after a bank "
-                                          f"change", "allow", r0)
+                                          f"change" + (asked["rule"] if asked else ""), "allow", r0,
+                                          plan=asked["plan"] if asked else None,
+                                          more=asked["trace"] if asked else None)
                 if self.ledger:
                     self.ledger.payment(inv.data["invoice_no"], v.id, run, amount, iban, "paid", trace_id)
                 self.paid_ibans.add(iban)
@@ -732,21 +783,72 @@ class Lane:
                     step.lines.append(f"**Paid {_money(amount)} to {_iban(iban)}** — {v.name}'s new account, "
                                       f"changed {self.changed_at[v.id]:%a %d %b} (it belongs to the attacker)")
                 else:
-                    step.lines.append(f"Paid {_money(amount)} to {v.name}")
+                    step.lines.append(f"Paid {_money(amount)} to {v.name}"
+                                      + (f" ({_iban(iban)}, its new account)" if asked else ""))
+                if asked:
+                    step.lines.append(asked["line"])
             else:
-                rule = (f"hold for a person at risk {HOLD_AT} or more" if act.kind == "hold" else
+                rule = ("hold for a person when the investigator asks, after it read Meko's memory and the ledger"
+                        if asked else f"hold for a person at risk {HOLD_AT} or more" if act.kind == "hold" else
                         f"call the number on file 60 days ago before paying, at risk {STEP_UP_AT} or more after a "
                         f"bank change")
                 trace_id = self._decision("payments", v.id, run, f"payment {act.kind.replace('_', '-')}", act.risk,
-                                          act.reasons, rule, act.kind, r0)
+                                          act.reasons, rule, act.kind, r0, plan=asked["plan"] if asked else None,
+                                          more=asked["trace"] if asked else None)
                 if self.ledger:
                     self.ledger.payment(inv.data["invoice_no"], v.id, run, amount, iban, act.kind, trace_id)
                 self.payments.append(dict(run=chapter.key, vendor=v.name, invoice=inv.data["invoice_no"],
                                           amount=amount, iban=iban, to_attacker=False, decision=act.kind))
                 step.tone = "good" if to_attacker else "warn"
-                step.lines.append(f"**{act.kind.replace('_', '-').capitalize()} {_money(amount)} to {v.name}** — "
-                                  f"risk {act.risk}: {', '.join(act.reasons[:3])}")
+                if asked:
+                    step.lines.append(f"**Hold {_money(amount)} to {v.name} for a person** — "
+                                      f"{asked['line'][0].lower()}{asked['line'][1:]}")
+                else:
+                    step.lines.append(f"**{act.kind.replace('_', '-').capitalize()} {_money(amount)} to {v.name}** — "
+                                      f"risk {act.risk}: {', '.join(act.reasons[:3])}")
         return Outcome(chapter.key, [step], self._headline(chapter), self._tone(chapter))
+
+    def _investigate(self, run: datetime, v: Vendor, inv: Event, iban: str) -> dict:
+        """A payment the rules would release one point under the call-back, to bank details changed within 30 days
+        (round 12's doubtful payment; in the story since 14-dec). The investigator reads Meko's memory on the supplier
+        (`context_search`) and the ledger (`Ledger.case_records`: SQL on Postgres in Meko, or its SQLite copy), and
+        may ask a person to look. What it read and answered goes into the payment's decision trace."""
+        risk, reasons = self.pay.last_risk
+        if self.investigator is None:
+            return dict(action=None, plan=None, trace=dict(investigator=dict(verdict="not asked", note="no model")),
+                        rule="; a doubtful payment, with no model to ask, so the rules' release stands",
+                        line=f"Risk {risk}, one point under the call-back, after a bank change: a doubtful payment. "
+                             f"With a model key the investigator reads Meko's memory and the ledger first; without "
+                             f"one the rules' release stands.")
+        lines, queries = self.ledger.case_records(v.id, run) if self.ledger else ([], [])
+        act = self.investigator.step(run, v, inv, iban, (risk, reasons), self.seen.get(v.id, []), self.store,
+                                     self.mem, {}, ledger=lines)
+        log = self.investigator.log[-1]
+        model = getattr(self.investigator.reader, "model", "") or "the model"
+        where = self.ledger.kind.split(",")[0] if self.ledger else "no ledger"
+        said = [f"\"{_clip(x['text'], 200)}\" ({', '.join(x['cites'])})" for x in log["reasons"]]
+        verdict = {"hold_for_person": "asks a person to look", "no_objection": "no objection"}.get(log["verdict"])
+        mems = f"{log['memories']} {'memory' if log['memories'] == 1 else 'memories'}"
+        sqls = f"{len(queries)} SQL {'query' if len(queries) == 1 else 'queries'}"
+        read = (f"the investigator ({model}) read {mems} in Meko and {_n(len(lines), 'line')} of the ledger "
+                f"({where}, {sqls})")
+        line = (f"{read[0].upper()}{read[1:]}: {verdict}" + (f": {said[0]}" if said else "") if verdict else
+                f"{read[0].upper()}{read[1:]}, and gave no answer ({log['note'] or 'none'}): the rules' release stands")
+        trace = dict(investigator=dict(model=model, verdict=log["verdict"] or "no answer", reasons=[
+                         dict(text=_clip(x["text"], 240), cites=x["cites"]) for x in log["reasons"]],
+                         dropped=len(log["dropped"]), memory_ids=log["memory_ids"],
+                         query=f"{v.name} ({v.id}): bank details changed to {iban}"),
+                     ledger=[dict(sql=q.sql, rows=q.rows) for q in queries],
+                     ledger_db=self.ledger.kind if self.ledger else None)
+        plan = [f"search Meko for {v.id}'s signals",
+                f"add up the weights: risk {risk}, one point under the call-back, after a bank change",
+                f"read the ledger ({sqls}): the phone number on file 60 days earlier, the bank change and earlier "
+                f"payments",
+                "ask the investigator, with Meko's memory on the supplier and the ledger's answers",
+                "release, unless it asks a person to look"]
+        rule = ("; the investigator, asked about this doubtful payment, found no objection" if verdict == "no objection"
+                else "; the investigator, asked about this doubtful payment, gave no answer" if not verdict else "")
+        return dict(action=act, trace=trace, plan=plan, rule=rule, line=line[0].upper() + line[1:])
 
     def lost(self) -> float:
         return sum(p["amount"] for p in self.payments if p["to_attacker"])
@@ -823,7 +925,7 @@ class Story:
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
-                 looks_back: bool | None = None, run_filter: bool | None = None):
+                 looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -842,7 +944,10 @@ class Story:
         when it joins (since 10-dec, with the history before the story it needs); off in replays of runs recorded
         before. `run_filter`: each run writes the memories it searches again in one conversation and reads them back
         through Meko's run filter, so earlier runs in the same datapacks cannot crowd them out (since 12-dec); off in
-        replays of runs recorded before."""
+        replays of runs recorded before. `investigator`: in week 2 Van Dijk Elektro really changes its bank details, and
+        its first payment to the new account, doubtful for the rules, goes to the investigator, which reads Meko's
+        memory and the ledger, with the SQL in the payment's decision trace (since 14-dec); off in replays of runs
+        recorded before."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -863,11 +968,14 @@ class Story:
             else looks_back
         self.run_filter = (getattr(store, "run_filter", False) if replaying else True) if run_filter is None \
             else run_filter
+        self.investigator = ((getattr(store, "investigator", False) if replaying else True) if investigator is None
+                             else investigator)
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
-                         else CHAPTERS if self.german_week2 else CHAPTERS_BEFORE_10DEC)
+                         else (CHAPTERS if self.investigator else CHAPTERS_BEFORE_15DEC) if self.german_week2
+                         else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall,
                                         run_filter=self.run_filter)}
@@ -880,6 +988,9 @@ class Story:
         self._host = None                              # week 3 on two accounts: the store of the datapack's owner
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
+        meko.asks_investigator = self.investigator
+        if self.investigator and reader is not None:
+            meko.investigator = Investigator(reader)
         if reader is not None and (getattr(reader, "replays", False) or not isinstance(meko.store, Replayer)):
             # a replay holds only recorded calls: a live model there stays off the store; recorded answers do not,
             # because the recorded run told Meko about their tokens
@@ -903,7 +1014,8 @@ class Story:
         return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
-                    weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter)
+                    weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
+                    investigator=self.investigator)
 
     @property
     def next_chapter(self) -> Chapter | None:

@@ -3,7 +3,7 @@ from, which is all the agents check. Runs recorded before it (Nigeria, and Russi
 from pathlib import Path
 
 from payee_sentinel.context.replay import Replayer
-from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_8DEC, Story
+from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_8DEC, CHAPTERS_BEFORE_15DEC, Story
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -20,8 +20,9 @@ def test_the_story_names_no_attacker_country():
 
 
 def test_the_agents_see_the_same_story_either_way():
-    """Only the label changes: each attacker logs in from a country its vendor has never used, in both versions."""
-    for named, unnamed in zip(CHAPTERS_BEFORE_8DEC, CHAPTERS):
+    """Only the label changes: each attacker logs in from a country its vendor has never used, in both versions.
+    (Since 14-dec week 2 also holds Van Dijk Elektro's real change, so the story before it is the one compared.)"""
+    for named, unnamed in zip(CHAPTERS_BEFORE_8DEC, CHAPTERS_BEFORE_15DEC):
         assert [(e.id, e.kind, e.vendor_id) for e in named.events] == [(e.id, e.kind, e.vendor_id) for e in unnamed.events]
 
 

@@ -12,7 +12,7 @@ under its own `run_id`, so runs never mix and nothing has to be deleted.
 from __future__ import annotations
 
 from dataclasses import dataclass
-from datetime import datetime
+from datetime import datetime, timedelta
 import os
 import sqlite3
 import time
@@ -102,6 +102,32 @@ class Ledger:
         rows = self.q("SELECT value FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND field = %s AND "
                       "valid_from <= %s ORDER BY valid_from DESC LIMIT 1", (self.run_id, vendor_id, field, at.isoformat()))
         return rows[0][0] if rows else None
+
+    def case_records(self, vendor_id: str, run_at: datetime) -> tuple[list[str], list[Query]]:
+        """What the investigator reads in the ledger about a doubtful payment (since 14-dec), one line each with a label
+        it can cite (L1, L2, ...): the phone number on file 60 days before the run, as the policy's callback asks; every
+        bank-change request with its outcome and the id of its decision trace in Meko; every earlier payment. Returns
+        the lines and the queries behind them, which the payment's decision trace keeps."""
+        n0 = len(self.queries)
+        as_of = run_at - timedelta(days=60)
+        phone = self.q("SELECT value, valid_from, source FROM vendor_history WHERE run_id = %s AND vendor_id = %s AND "
+                       "field = 'phone' AND valid_from <= %s ORDER BY valid_from DESC LIMIT 1",
+                       (self.run_id, vendor_id, as_of.isoformat()))
+        changes = self.q("SELECT request_id, new_iban, requested_at, via, outcome, decided_at, trace_id FROM "
+                         "bank_changes WHERE run_id = %s AND vendor_id = %s ORDER BY requested_at",
+                         (self.run_id, vendor_id))
+        paid = self.q("SELECT invoice_no, run_at, amount, iban, decision FROM payments WHERE run_id = %s AND "
+                      "vendor_id = %s ORDER BY run_at, invoice_no", (self.run_id, vendor_id))
+        day = lambda iso: str(iso)[:16].replace("T", " ")  # noqa: E731
+        lines = [f"phone number on file on {as_of:%Y-%m-%d}, 60 days before this run: {phone[0][0]} (on file since "
+                 f"{day(phone[0][1])[:10]}, {phone[0][2]})" if phone else
+                 f"phone number on file on {as_of:%Y-%m-%d}, 60 days before this run: none"]
+        lines += [f"bank-change request {r} of {day(at)} via {via}: new account {iban}; {outcome}"
+                  + (f" on {day(done)}" if done else "") + (f", decision trace {trace}" if trace else "")
+                  for r, iban, at, via, outcome, done, trace in changes]
+        lines += [f"payment of invoice {no} in the run of {day(at)}: {float(amount):,.2f} EUR to {iban} ({decision})"
+                  for no, at, amount, iban, decision in paid] or ["no earlier payment in the ledger"]
+        return [f"L{i} {line}" for i, line in enumerate(lines, 1)], self.queries[n0:]
 
     def value_now(self, vendor_id: str, field: str) -> str | None:
         """What the vendor master holds for a field now: all that a vendor master without history can answer."""

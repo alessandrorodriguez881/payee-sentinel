@@ -157,7 +157,8 @@ def test_every_decision_is_traced_with_the_memories_behind_it(story):
             assert set(d["memory_ids"]) <= set(lane.store.memories)   # each id is a memory the search returned
     silo, meko = story.lanes["siloed"], story.lanes["learning2"]
     applied = [d for d in silo.log if d["what"] == "bank change applied"]
-    assert [d["vendor_id"] for d in applied] == ["V001", "V002"] and silo.first_action == {}
+    assert [d["vendor_id"] for d in applied] == ["V001", "V003", "V002"] and silo.first_action == {}   # V003: a real
+    # change (since 14-dec), applied in both lanes
     block = next(d for d in meko.log if d["vendor_id"] == "V001" and d["outcome"] == "block")
     assert len(block["memory_ids"]) >= 10 and {"portal", "inbox"} <= {s.agent for s in block["signals"]}
     assert block["query"] == meko.mem.query("V001")
@@ -244,7 +245,8 @@ def test_the_ledger_answers_as_of_queries_and_links_records_to_meko_traces(story
     traces = {d["trace_id"] for d in meko.log}
     payments, changes = story.ledger.table("payments"), story.ledger.table("bank_changes")
     assert len(payments) == sum(len(v) for v in INVOICES.values()) and all(p["trace_id"] in traces for p in payments)
-    assert [(c["vendor_id"], c["outcome"]) for c in changes] == [("V001", "blocked"), ("V002", "blocked")]
+    assert [(c["vendor_id"], c["outcome"]) for c in changes] == [("V001", "blocked"), ("V003", "applied"),
+                                                                  ("V002", "blocked")]
     assert all(c["trace_id"] in traces for c in changes)
     master = {v["vendor_id"]: v for v in story.ledger.table("vendors")}
     assert master["V001"]["phone"] == "+49 152 28817386"             # the attacker's number is the current one...
