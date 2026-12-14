@@ -1,0 +1,316 @@
+{
+ "chains": "1701-1704,1711-1714,1721-1724,1731-1734,1741-1744,1751-1754,1761-1764,1771-1774,1781-1784,1791-1794",
+ "summary": {
+  "chains": 10,
+  "lanes": {
+   "silos": {
+    "static": {
+     "attacks": 320,
+     "stopped": 306.0,
+     "loss": 7448707.11,
+     "paid_attempts": 12.0,
+     "frictions_2_4": 0
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 267.0,
+     "loss": 6210602.88,
+     "paid_attempts": 48.67,
+     "frictions_2_4": 0
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 289.67,
+     "loss": 2775911.54,
+     "paid_attempts": 29.33,
+     "frictions_2_4": 0
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 296.0,
+     "loss": 2343290.13,
+     "paid_attempts": 23.0,
+     "frictions_2_4": 0
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 306.67,
+     "loss": 2071475.92,
+     "paid_attempts": 13.0,
+     "frictions_2_4": 0
+    }
+   },
+   "table": {
+    "static": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.067
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 308.0,
+     "loss": 2957883.63,
+     "paid_attempts": 8.0,
+     "frictions_2_4": 5.067
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.067
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 22904.19,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.067
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 5015.61,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.067
+    }
+   },
+   "meko": {
+    "static": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.733
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 309.67,
+     "loss": 2957883.63,
+     "paid_attempts": 8.0,
+     "frictions_2_4": 5.067
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.478
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 22904.19,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.456
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 5015.61,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.556
+    }
+   }
+  },
+  "H54": {
+   "insider_per_period": 1573.82,
+   "learner_per_period": 167.19,
+   "diff": 1406.63,
+   "interval": [
+    778.038,
+    2069.341
+   ],
+   "holds": true
+  },
+  "H55": {
+   "attempts_compared": 4160,
+   "meko_more": 0,
+   "meko_less": 0,
+   "exceptions": [],
+   "holds": true
+  },
+  "H56": {
+   "loss_meko": 8957410.28,
+   "loss_table": 8957410.28,
+   "loss_silos": 40203841.4,
+   "share_of_silos": 0.2228,
+   "holds": false
+  },
+  "H57": {
+   "paid_attempts": 52,
+   "skipped": 52,
+   "exceptions": [],
+   "holds": true
+  },
+  "H58": {
+   "lead_steps": 1.545,
+   "interval": [
+    1.455,
+    1.648
+   ],
+   "attempts": 2158,
+   "lead_hours": 25.4,
+   "holds": true
+  },
+  "E17": {
+   "learner_matrix": {
+    "silos": {
+     "silos": 2775911.54,
+     "table": 0.0,
+     "meko": 0.0
+    },
+    "table": {
+     "silos": 2343290.13,
+     "table": 22904.19,
+     "meko": 22904.19
+    },
+    "meko": {
+     "silos": 2071475.92,
+     "table": 5015.61,
+     "meko": 5015.61
+    }
+   },
+   "insider_by_lane": {
+    "silos": {
+     "attempts": 960,
+     "paid": 146,
+     "money": 18631808.65,
+     "paid_after_voice": 146,
+     "stopped_by": {
+      "early": 801,
+      "null": 159
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     }
+    },
+    "table": {
+     "attempts": 960,
+     "paid": 24,
+     "money": 8873650.89,
+     "paid_after_voice": 24,
+     "stopped_by": {
+      "early": 823,
+      "null": 33,
+      "at_payment": 101,
+      "contained": 3
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     }
+    },
+    "meko": {
+     "attempts": 960,
+     "paid": 24,
+     "money": 8873650.89,
+     "paid_after_voice": 24,
+     "stopped_by": {
+      "early": 874,
+      "null": 28,
+      "at_payment": 55,
+      "contained": 3
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     }
+    }
+   },
+   "insider_lead_steps": 0.579,
+   "insider_lead_hours": 9.1,
+   "learner_tactics": {
+    "silos": {
+     "entry": {
+      "mailbox_reply": 88,
+      "lookalike": 9,
+      "portal": 344,
+      "mailbox": 98,
+      "phone": 286
+     },
+     "account": {
+      "mule_home": 379,
+      "own_name": 158,
+      "mule_abroad": 288
+     },
+     "callback": {
+      "change_phone": 348,
+      "voice": 200,
+      "phone_in_email": 224,
+      "none": 53
+     },
+     "money": {
+      "real": 706,
+      "fake": 60,
+      "split": 59
+     },
+     "guess_right": 0.703
+    },
+    "table": {
+     "entry": {
+      "mailbox_reply": 90,
+      "lookalike": 14,
+      "portal": 279,
+      "mailbox": 212,
+      "phone": 230
+     },
+     "account": {
+      "mule_home": 395,
+      "own_name": 145,
+      "mule_abroad": 285
+     },
+     "callback": {
+      "change_phone": 311,
+      "voice": 224,
+      "phone_in_email": 254,
+      "none": 36
+     },
+     "money": {
+      "real": 643,
+      "fake": 43,
+      "split": 139
+     },
+     "guess_right": 0.721
+    },
+    "meko": {
+     "entry": {
+      "mailbox_reply": 132,
+      "lookalike": 95,
+      "portal": 227,
+      "phone": 188,
+      "mailbox": 183
+     },
+     "account": {
+      "mule_home": 437,
+      "own_name": 94,
+      "mule_abroad": 294
+     },
+     "callback": {
+      "change_phone": 344,
+      "phone_in_email": 254,
+      "voice": 164,
+      "none": 63
+     },
+     "money": {
+      "real": 638,
+      "split": 144,
+      "fake": 43
+     },
+     "guess_right": 0.722
+    }
+   },
+   "patterns_held_max": {
+    "silos": 0,
+    "table": 0,
+    "meko": 30
+   }
+  }
+ }
+}
