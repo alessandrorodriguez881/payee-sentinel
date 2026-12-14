@@ -1,0 +1,7 @@
+vendor_id,field,old_value,new_value,changed_at,channel,holder
+V101,iban,DE09000000004808011999,DE33000000001987557602,2026-09-14 11:20,portal,Altmann Präzisionsteile GmbH
+V102,phone,+49 69 90009 102,+49 172 9925904,2026-10-05 21:47,portal,
+V102,email,accounts@lindqvist-kunststoff.example,lindqvist.accounts@mailer.test,2026-10-05 21:49,portal,
+V102,iban,DE23000000000803391579,LT370000083813256149,2026-10-06 10:12,email,Lindqvist Kunststoff GmbH
+V105,phone,+49 89 99998 105,+49 89 99998 155,2026-08-03 09:05,phone,
+V106,iban,DE25000000007999494459,NL69XXXX2124246502,2026-11-02 14:30,portal,Hoffmann Elektrotechnik GmbH

@@ -1,0 +1,9 @@
+vendor_id,name,country,iban,phone,email
+V101,Altmann Präzisionsteile GmbH,DE,DE33000000001987557602,+49 30 23125 101,accounts@altmann-praezision.example
+V102,Lindqvist Kunststoff GmbH,DE,LT370000083813256149,+49 172 9925904,lindqvist.accounts@mailer.test
+V103,Moreau Logistique SAS,FR,FR4600000639592238618425590,+49 40 66969 103,accounts@moreau-logistique.example
+V104,Rinaldi Componenti S.p.A.,IT,IT94U0000012085549463493159,+49 221 4710 104,accounts@rinaldi-componenti.example
+V105,De Graaf Verpakkingen B.V.,NL,NL17XXXX6962717630,+49 89 99998 155,accounts@degraaf-verpakkingen.example
+V106,Hoffmann Elektrotechnik GmbH,DE,NL69XXXX2124246502,+49 30 23125 106,accounts@hoffmann-elektro.example
+V107,Petit Électronique SARL,FR,FR8000000462823380233883733,+49 69 90009 107,accounts@petit-electronique.example
+V108,Kowalski Metal Sp. z o.o.,PL,PL58000000008437809790619107,+49 40 66969 108,accounts@kowalski-metal.example
