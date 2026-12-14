@@ -668,6 +668,81 @@ approximate index. There is one embedding per text, with no tuning and no thresh
 
 **Run once.** If a hypothesis fails, the README says so.
 
+## Round 16: a careful crew tells known scams again, in German and Spanish, counted in euros (written 2026-12-14 at about 13:40 CET, before any code; the commit time is the time of writing)
+
+In money, Meko's lane ties the shared table in rounds 4 and 9: both stop 319 of 320 attacks, because the attacks a
+table misses are rare and the rules catch the rest at the payment run. Rounds 6, 7 and 15 measured what a table cannot
+do, recognising a confirmed scam told again in another language, but they counted flags, not euros. Round 16 asks what
+that recognition is worth in money, against the attack the README says still gets through: a patient thief in the
+supplier's real mailbox.
+
+**The world.** Round 4's world, rules and controls: best practices in every lane, that is Verification of Payee and a
+callback that follows the payment policy with probability 0.7. Two things change.
+1. **A careful crew.** All 8 attacks of each period are `careful_mailbox` (one kind in six in round 4). They come from
+   the supplier's real mailbox, with no reconnaissance email and no urgency, to an account in the supplier's own name
+   and country, so Verification of Payee matches. The crew's phone is in about half of the emails. Every attack has a
+   new account and a new phone, so a table of the crew's earlier accounts and phones never matches anything.
+2. **German and Spanish emails.** Each attack's email is one of round 7's 32 German and Spanish rewrites of the 8
+   confirmed scams (`data/round7/rewrites.json`). Each legitimate bank change's email is one of its 32 German and
+   Spanish legitimate rewrites. In each chain the rewrites are dealt in a shuffled order, from a random stream of their
+   own, and each is used once before any is used again. The gaps take the world's values: the supplier's name, the
+   requested account and, when the simulator puts a phone in the email, that phone. If the rewrite has no gap for the
+   phone, one sentence with it is added at the end, in the email's language. If it has a gap and the simulator puts no
+   phone in, the supplier's number on file fills it. The other gaps keep round 7's values.
+
+The rules do not change: the weights and thresholds fixed on 8 Nov, and `memory.like_confirmed_scam` (weight 3) fixed
+on 1 Dec. All 96 rewrites contain the word IBAN, so the inbox agent reads each one as a bank-change request. Its English
+expressions for urgency and for a request for open items do not fire on German or Spanish text, in any lane.
+
+**The case memory.** Round 6's 16 confirmed English cases are in each lane's case memory from the start of every
+chain: 8 scams and 8 legitimate changes (`data/round6/sources.json`), with the values rounds 6 and 7 gave them. Nothing
+is added during the round, so every lane meets every email with the same cases. For each bank-change email the nearest
+case decides. If it is a confirmed scam, the inbox agent writes `memory.like_confirmed_scam`, as in round 6.
+
+**The lanes.** Everything except the case memory runs on the offline simulator, so the lanes with a case memory differ
+only in how the nearest case is found.
+1. Silos with best practices (round 4), with no case memory.
+2. The shared table (round 4), with no case memory.
+3. Meko's lane without the case memory: round 4's learning v2, with the attack patterns and legitimate look-alikes a
+   person approved. It shows what the case memory adds.
+4. Keyword search: lane 3 plus BM25 over the 16 cases, as in round 7 (English Snowball stemmer; the nearest case needs
+   a score above 0).
+5. Vector table: lane 3 plus `multilingual-e5-small` with an exact cosine search, as in round 15.
+6. **Meko, hosted:** lane 3 plus the nearest case that real Meko returned for the same rewrite in round 7
+   (`data/round7/results.json`). This lane does not search again: it turns round 7's measured verdicts into euros.
+   Those texts had round 7's own values in the gaps.
+7. Meko local: lane 3 plus one `context_search` on Meko local, over a datapack that holds the 16 cases (version
+   1.20261210.0 in WSL, as in round 13). Its default embedding model, `all-MiniLM-L6-v2`, was trained on English, and
+   its reranker is `ms-marco-MiniLM-L-6-v2`. We do not know which embedding model hosted Meko uses; round 7's 31 of 32
+   suggests a multilingual one. Meko local runs as it ships, with nothing changed.
+
+Before the money run there is a check: Meko local on round 7's 96 emails, with the same 16 cases and one
+`context_search` per email, set beside round 7's table.
+
+**Chains.** A development chain (seeds 1601-1604) tests the code and is reported apart. The test run has 25 chains of
+four periods (seeds 16011-16014, 16021-16024, ..., 16251-16254). Periods 2-4 are measured, as in round 4, which makes
+600 careful attacks. We chose 25 chains rather than 10 because, by our arithmetic before any run, only about 1-3 % of
+careful attacks pass every control of round 4. That happens when the callback does not follow the policy and is
+skipped, there is no phone in the email and the amount is ordinary, so the payment's risk stays at 3. In round 4 one
+careful attack did, and it was the whole loss of both the shared table and Meko's lane. The money in this round rests
+on a few attacks.
+
+**Measures.** As in round 4: the money sent to the crew and the attacks stopped in periods 2-4; frictions per period
+(holds, blocked bank changes and freezes on legitimate suppliers); and hours before the target run.
+
+- **H50, in euros (the question).** Meko, hosted, loses at most half as much money as the shared table. If the shared
+  table loses nothing, H50 fails, because there was nothing to save.
+- **H51, at a bearable price.** Meko, hosted, has at most 1 more friction per period than the shared table.
+- **H52, against keyword search.** Meko, hosted, loses less money than keyword search, with no more frictions per period.
+- **H53, against a vector table.** We expect a near tie. Their losses stay within €25,000 of each other over the 75
+  measured periods (about two leaked attacks), and their frictions within 0.25 per period. If the vector table does
+  better, the README says so.
+- **E16 (exploratory).** Meko local, on round 7's emails and in money; what the case memory adds over lane 3; losses
+  and flags by language and by trick; false flags on legitimate changes and the frictions they cause; hours and steps
+  before the theft; searches per period.
+
+**Run once.** If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
