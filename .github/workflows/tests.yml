@@ -16,3 +16,31 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Offline tests (no keys, no network; the same Linux the public demo runs on)
         run: python -m pytest -q
+
+  postgres:
+    # The ledger's SQL on a real Postgres, as on Meko's (AMP), next to the offline tests: a throwaway container with
+    # TLS, because the ledger connects with sslmode=require. The test is skipped everywhere else.
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+          cache: pip
+      - run: pip install -r requirements.txt
+      - name: A throwaway Postgres 16 with TLS
+        run: |
+          docker run -d --name pg -e POSTGRES_PASSWORD=throwaway -p 5432:5432 postgres:16 \
+            -c ssl=on -c ssl_cert_file=/etc/ssl/certs/ssl-cert-snakeoil.pem \
+            -c ssl_key_file=/etc/ssl/private/ssl-cert-snakeoil.key
+          for i in $(seq 1 60); do docker exec pg pg_isready -h localhost -U postgres && break; sleep 1; done
+      - name: The ledger on Postgres gives the same answers as on SQLite
+        env:
+          PAYEE_SENTINEL_PG_TEST: "1"
+          MEKO_PG_HOST: localhost
+          MEKO_PG_PORT: "5432"
+          MEKO_PG_USER: postgres
+          MEKO_PG_PASSWORD: throwaway
+          MEKO_PG_DATABASE: postgres
+        run: python -m pytest -q -rs tests/test_ledger_postgres.py
