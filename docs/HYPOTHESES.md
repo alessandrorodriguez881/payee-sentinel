@@ -830,3 +830,54 @@ support line logged a call in the supplier's cloned voice before it.
 - The large runs use the offline simulator of Meko (`context/local.py`), which ranks by shared words and exact
   entities. A smaller sample is repeated on real Meko and reported separately.
 - Synthetic data only. The rates of attacks and look-alikes are chosen, not measured.
+
+## Round 18: the fix round 17 points to, on the same attempts (written 2026-12-14 at about 17:53 CET, before any code)
+
+**The gap.** In round 17 a crew that holds a supplier's company papers got 24 of its 960 attempts paid by the shared
+table and by Meko alike, every one after the clerk skipped the call-back that followed a call in the supplier's cloned
+voice. The support line logged that call ("announce_bank_change"), and nothing read it.
+
+**The fix: one rule, behind a switch that stays off in rounds 1-17.** When a call to the support line announces a
+bank change, the support agent writes a note to memory (`support.bank_change_announced`, with no score of its own).
+When the vendor-master agent gets that supplier's bank change with its call-back skipped, it does not apply the change:
+it asks for the call-back the payment policy requires, to the number on file 60 days earlier (in the simulator, the
+skipped call-back is replaced by the policy's, as when the clerk follows the policy). No weight, threshold or other
+rule changes. In silos the note stays with the support line, so the vendor-master agent never sees it.
+
+**Legitimate calls, so that the cost is honest.** No legitimate supplier in the simulator calls to announce its bank
+change today (14 legitimate bank changes per period, none announced), so the rule would cost nothing by construction.
+In round 18 the real supplier calls the support line from its number on file before a share s of the legitimate bank
+changes, 1-4 hours before the request, as the crew does. Two levels, s = 25 % and s = 50 %. The calls are added after
+the world is generated, with a generator of their own (`random.Random(f"announce-{seed}")`) and ids of their own, so
+that every other event of the world stays as it was.
+
+**World, lanes and attempts.** Round 17's: round 10's world on seeds 1701-1794 (ten chains of four periods; the
+development chain 1-4 first), silos with best practices, the shared table and Meko (learning v2), with the policy
+followed 70 % of the time. The insider (`crew.Insider`) plays the same 960 attempts as in round 17, by construction:
+its tactic is fixed and every random number comes from the attempt's tag. Round 11's learning crew plays at home and is
+replayed unchanged in the other lanes, as in round 17. It was not built against this rule; with the rule it sees other
+stops and may change its tactics, so its attempts are new ones.
+
+**Measured.** Per lane and crew, for s = 25 % and 50 %, against round 17 (`data/round17/test.json`): money sent to the
+crew, attempts paid, attacks stopped, steps before the theft, frictions per period in periods 2-4, and the call-backs
+the rule asks for on legitimate changes (counted as frictions too).
+
+**Hypotheses.**
+- **H59 (the fix works where memory is shared):** at s = 50 %, on the insider's 960 attempts, the shared table and Meko
+  each let out at most 10 % of what they let out in round 17 (€2,957,884 per replicate each).
+- **H60 (it works only through shared memory):** in silos the rule changes nothing: the insider's attempts let out the
+  same money as in round 17 (€6,210,603 per replicate).
+- **H61 (its cost):** at s = 50 %, the rule adds at most 0.5 frictions per period (periods 2-4) to the shared table and
+  to Meko, the call-backs it asks for on legitimate changes included.
+- **H62 (Meko and the table stay level on the same attempt):** on every attempt played in both lanes, Meko never lets
+  out more than the table.
+- **H63 (a crew that was not built against it):** at s = 50 %, round 11's learning crew, at home, gets no more out of
+  the shared table and of Meko than in round 17 (€22,904 and €5,016 per replicate).
+- **E18 (exploratory):** what the learning crew does when its cloned-voice calls stop working; the steps before the
+  theft on the insider's attempts; the legitimate announced changes that get a call, and why; s = 25 % against 50 %.
+
+**What we expect.** In round 17 every paid attempt of the table and of Meko had its call-back skipped (H57), and every
+one of the insider's followed a call announcing the change, so H59 should hold with room to spare, and the stops should
+come at the call-back, before the payment run. H60 holds unless the note leaks across silos, which would be a bug. The
+cost should be small, because the policy already asks for a call-back on every bank change; the open questions are
+H63 and how many legitimate call-backs were being skipped.
