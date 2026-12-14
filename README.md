@@ -8,8 +8,10 @@ login, support and payment, from the side of the company that pays.
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
-**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. If it shows Streamlit's sleeping page,
-press **Yes, get this app back up!** and give it about a minute.
+**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. Its tab «Try your own files» runs the
+agents' rules on your own ERP exports, or on an invented example, and gives the bank file of a payment run without the
+payments they hold back. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about
+a minute.
 
 ## What the demo shows
 It replays, call by call, a run recorded on real Meko on 10 Dec 2026. In week 1, Nordwind Logistik's account is taken

@@ -13,6 +13,7 @@ import re
 
 import streamlit as st
 
+from payee_sentinel import pilot
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
@@ -209,7 +210,8 @@ if (ss.pop("start", False) or clicked) and nxt:
         status.update(label="Done", state="complete")
     st.rerun()
 
-story_tab, meko_tab, results_tab = st.tabs(["Story", "What Meko recorded", "Measured results"])
+story_tab, meko_tab, results_tab, pilot_tab = st.tabs(
+    ["Story", "What Meko recorded", "Measured results", "Try your own files"])
 
 # ---------- the story ----------
 with story_tab:
@@ -865,3 +867,74 @@ with results_tab:
                "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
                "docs/RESULTS.md.")
+
+# ---------- the pilot's shadow run, on the visitor's own exports ----------
+with pilot_tab:
+    st.subheader("Before the payment run: the agents' rules on your own exports")
+    st.markdown(
+        "Three exports from an ERP (the vendor master, its change log and the payments) are enough to see what the "
+        "payment agents would have done: which payments they hold for a person, which wait for a call-back to the "
+        "phone the supplier had on file 60 days earlier, and the bank file of a payment run without them. The rules "
+        "and weights are the agents' own (`payee_sentinel/agents.py`); this page runs them offline, with no Meko and no "
+        "model, and stores nothing. Please use invented or anonymised data. The columns, and the pilot this is the "
+        "first step of: `docs/PILOT.md`.")
+    if st.toggle("Upload my own files", value=False, key="pilot_own"):
+        cols = st.columns(4)
+        vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")
+        changes = cols[1].file_uploader("changes.csv", type="csv", key="pilot_changes")
+        payments = cols[2].file_uploader("payments.csv", type="csv", key="pilot_payments")
+        callbacks = cols[3].file_uploader("callbacks.csv (optional)", type="csv", key="pilot_callbacks")
+    else:
+        example = pilot.example_files()
+        vendors, changes, payments = example["vendors.csv"], example["changes.csv"], example["payments.csv"]
+        callbacks = example.get("callbacks.csv")
+        st.caption("The invented example: Hallberg Components GmbH pays 8 suppliers from June to November 2026, and "
+                   "one of them is taken over in October.")
+    if vendors is None or changes is None or payments is None:
+        st.info("Upload vendors.csv, changes.csv and payments.csv to run the rules; callbacks.csv is optional.")
+    else:
+        try:
+            pilot_rep = pilot.run_shadow_files(vendors, changes, payments, callbacks)
+        except ValueError as e:
+            st.error(str(e))
+        else:
+            for w in pilot_rep.warnings:
+                st.warning(w)
+            pilot_runs = pilot.runs(pilot_rep)
+            if not pilot_runs:
+                st.info("These files hold no payments to decide.")
+            else:
+                st.table([{"Decision": d, "Payments": pilot_rep.count(d), "Amount": pilot.eur(pilot_rep.amount(d))}
+                          for d in pilot.DECISIONS])
+                flagged = [r for r in pilot_runs if pilot.held_back(pilot_rep, r)]
+                run_at = st.selectbox(
+                    "Payment run", pilot_runs, index=pilot_runs.index(flagged[0] if flagged else pilot_runs[-1]),
+                    format_func=lambda r: f"{r:%a %d %b %Y}" + ("  (something held back)" if r in flagged else ""),
+                    key="pilot_run")
+                held = pilot.held_back(pilot_rep, run_at)
+                sent = [d for d in pilot_rep.decisions if d.run_at == run_at and d.decision == "release"]
+                st.markdown(f"**{len(sent)} transfer{'s' if len(sent) != 1 else ''} go in this run's bank file "
+                            f"({pilot.eur(sum(d.amount for d in sent))}); {len(held)} "
+                            f"{'stays' if len(held) == 1 else 'stay'} out of it.**")
+                for d in held:
+                    line = (f"- **{d.decision}**: invoice {d.invoice_no}, {d.vendor}, {pilot.eur(d.amount)} to "
+                            f"`{d.iban}`. Risk {d.risk}: {', '.join(d.reasons)}.")
+                    if d.callback_number:
+                        line += (f" Call back {d.callback_number}, the number on file 60 days before the run"
+                                 + (f" ({d.callback_note})." if d.callback_note else "."))
+                    st.markdown(line)
+                st.download_button(
+                    "Download this run's bank file (SEPA pain.001, without the payments held back)",
+                    pilot.bank_file(pilot_rep, run_at), file_name=f"payment_run_{run_at:%Y-%m-%d}.xml",
+                    mime="application/xml", key="pilot_bank_file")
+                with st.expander("Every payment, one row each"):
+                    st.dataframe(pilot.decisions_table(pilot_rep), hide_index=True)
+                if pilot_rep.blocked_changes:
+                    with st.expander(f"Bank changes the vendor-master agent would have blocked "
+                                     f"({len(pilot_rep.blocked_changes)})"):
+                        st.dataframe([{"vendor": b["vendor"], "changed": f"{b['changed_at']:%Y-%m-%d}",
+                                       "new IBAN": b["new_iban"], "risk": b["risk"],
+                                       "reasons": ", ".join(b["reasons"])} for b in pilot_rep.blocked_changes],
+                                     hide_index=True)
+                st.caption("What an ERP export cannot show (portal logins, emails, other companies' cases) is what "
+                           "the agents add through Meko's shared memory: this run is a floor, not a measurement.")

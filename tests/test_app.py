@@ -292,3 +292,16 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     n = len(rec["llm"]["answers"])
     assert any(f"the run's {n} model calls, the investigator's 1 included, cost **\\${_groq_cost(rec):.4f}**"
                in c.value for c in at.caption)
+
+
+def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
+    """«Try your own files» opens on the invented example, at the first run with something held back: the run of
+    15 Oct sends 2 transfers to the bank and keeps the EUR 42,180 to Lithuania out of the file."""
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert not at.exception
+    tab = at.tabs[3]
+    assert tab.selectbox[0].value.strftime("%Y-%m-%d") == "2026-10-15"
+    text = " ".join(m.value for m in tab.markdown)
+    assert "**2 transfers go in this run's bank file" in text and "1 stays out of it.**" in text
+    assert "EUR 42,180.00 to `LT370000083813256149`" in text and "Call back +49 69 90009 102" in text
+    assert not tab.error
