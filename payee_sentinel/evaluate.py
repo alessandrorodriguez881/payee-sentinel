@@ -124,7 +124,7 @@ def _seen(act: Action) -> str:
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
-        case_files: bool = False) -> RunResult:
+        case_files: bool = False, recall_engine=None) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -141,13 +141,16 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     Round 14: `dial` says where the clerk who follows the policy takes the number: `oracle`, the real vendor's number
     from the simulator (rounds 4-12); `history`, the ledger's "as of" query, 60 days before the bank-change request;
     `today`, what the vendor master holds now. The ledger (`ledger`, else SQLite) records every contact change the
-    period makes, in the portal or through the support line; whoever owns the number answers."""
+    period makes, in the portal or through the support line; whoever owns the number answers.
+
+    Round 16: `recall_engine` finds the confirmed case nearest to each bank-change email (`Memory.like_confirmed`)."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
         crew.start_period(world)
     store = store or LocalMeko()
-    mem = Memory(store, mode, world.vendors, datapacks=datapacks, case_files=case_files)
+    mem = Memory(store, mode, world.vendors, datapacks=datapacks, case_files=case_files,
+                 recall_engine=recall_engine)
     assert dial in ("oracle", "history", "today")
     if dial != "oracle":
         from .ledger import SqliteLedger

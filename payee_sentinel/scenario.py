@@ -545,7 +545,10 @@ def _real_logins(b: _Builder, events: list[Event], vendors: dict[str, Vendor], a
 
 
 def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: int = 20,
-             book: list[dict] | None = None, logins: dict | None = None) -> World:
+             book: list[dict] | None = None, logins: dict | None = None,
+             attack_kinds: list[str] | None = None) -> World:
+    """One six-week period. `attack_kinds` (round 16) gives the attacks' kinds in turn, e.g. `["careful_mailbox"]`;
+    without it, the six kinds of `ATTACK_KINDS` in turn, then kinds drawn at random (rounds 1-15)."""
     rng = random.Random(seed)
     vendors = _book_vendors(rng, n_vendors, book) if book else _make_vendors(rng, n_vendors)
     b = _Builder(rng)
@@ -556,7 +559,8 @@ def generate(seed: int = 7, n_vendors: int = 60, n_attacks: int = 8, n_benign: i
     attacks, benign = [], []
     # attacks aim at runs 2..6 (the first week is history), spread over time
     for i in range(n_attacks):
-        kind = ATTACK_KINDS[i % len(ATTACK_KINDS)] if i < len(ATTACK_KINDS) else rng.choice(ATTACK_KINDS)
+        kind = (attack_kinds[i % len(attack_kinds)] if attack_kinds else
+                ATTACK_KINDS[i % len(ATTACK_KINDS)] if i < len(ATTACK_KINDS) else rng.choice(ATTACK_KINDS))
         run = runs[1 + (i * (WEEKS - 1)) // n_attacks]
         case = Case(f"ATK-{i + 1:02d}", kind, pool.pop())
         _attack(b, vendors[case.vendor_id], kind, case, START, run)

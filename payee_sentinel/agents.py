@@ -79,6 +79,10 @@ BANK_WORDS = re.compile(r"bank details|IBAN|account details|new account", re.I)
 URGENT_WORDS = re.compile(r"urgent|as soon as possible|today if possible|before friday|being closed", re.I)
 RECON_WORDS = re.compile(r"list of (all )?open invoices|next payment date", re.I)
 PHONE_IN_TEXT = re.compile(r"\+\d{2} \d{3} \d{7}")
+# Round 16 (docs/HYPOTHESES.md): an IBAN in the text is read as a bank-change request, in any language, so a German or
+# Spanish email without the English words above is read as one too. Off in rounds 1-15 (scripts/round16.py turns it on).
+IBAN_IN_ANY_LANGUAGE = False
+IBAN_IN_TEXT = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,30}\b")
 PATTERN_TYPES = re.compile(r"Signal types: \[([^\]]+)\]")
 MODES = ("siloed", "shared", "learning", "learning2")
 LEARNING_MODES = ("learning", "learning2")
@@ -142,10 +146,12 @@ class Memory:
 
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
                  patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
-                 datapacks: dict[str, str] | None = None, case_files: bool = False):
+                 datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
-        self.recall = recall    # round 6: recognise a bank-change email by its meaning; off in rounds 1-5
+        self.recall = recall or recall_engine is not None   # round 6: recognise a bank-change email by its meaning
+        # round 16: where the nearest confirmed case is found, when not in Meko's audit datapack (`like_confirmed`)
+        self.recall_engine = recall_engine
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.run_filter = run_filter and run_id is not None     # see `run_conversation` (since 12-dec)
         self._run_conv: str | None = None
@@ -248,10 +254,14 @@ class Memory:
         self.store.memory_add(self.audit_dp, self._writes_in("auditor"), "auditor", text + self._run_words(),
                               self._tag(dict(meta, kind="case_email", label=label, vendor=case, at=at.isoformat())))
 
-    def like_confirmed(self, agent: str, text: str) -> Hit | None:
+    def like_confirmed(self, agent: str, text: str, event: Event | None = None) -> Hit | None:
         """The judged email nearest to `text` by meaning; returned only when it was a confirmed scam (the nearest
         confirmed case decides, as in rounds 6-7). A case with nothing in common (score 0: the offline simulator
-        matches by shared words, so an email in another language shares none) is not a nearest case."""
+        matches by shared words, so an email in another language shares none) is not a nearest case. Round 16: with
+        a `recall_engine`, that engine finds the nearest case instead (keyword search, a vector table, Meko local, or
+        hosted Meko's verdicts from round 7), with the same rule."""
+        if self.recall_engine is not None:
+            return self.recall_engine.like_confirmed(text, event)
         hits = self.store.context_search(self.audit_dp, self.conversation(agent), agent, text, limit=10)["memory"]
         if self.run_filter and any(h.metadata.get("kind") == "case_email" and not self._ours(h) for h in hits):
             # earlier runs' copies of the same emails share the datapack, and `context_search` has no run filter:
@@ -557,7 +567,7 @@ class InboxAgent(Agent):
             out.append(self.emit(e, "email.freemail_sender", f"Email claiming to be {v.name} from {sender}."))
         if reply and reply != sender:
             out.append(self.emit(e, "email.reply_to_mismatch", f"Replies would go to {reply}, not {sender}."))
-        bank = BANK_WORDS.search(body)
+        bank = BANK_WORDS.search(body) or (IBAN_IN_ANY_LANGUAGE and IBAN_IN_TEXT.search(body))
         if bank:
             out.append(self.emit(e, "email.bank_change_request", "Email asks to pay to new bank details."))
             if URGENT_WORDS.search(body):
@@ -566,7 +576,7 @@ class InboxAgent(Agent):
                 if phone != v.phone:
                     out.append(self.emit(e, "email.new_phone_in_body", f"Email gives a new phone number {phone}.",
                                          phone=phone))
-            if self.mem.recall and (hit := self.mem.like_confirmed(self.name, body)):
+            if self.mem.recall and (hit := self.mem.like_confirmed(self.name, body, e)):
                 shared = hit.metadata.get("company")
                 out.append(self.emit(e, "memory.like_confirmed_scam",
                                      f"The email reads like the confirmed scam in the {hit.metadata.get('vendor')} case"
