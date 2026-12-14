@@ -691,8 +691,13 @@ callback that follows the payment policy with probability 0.7. Two things change
    phone in, the supplier's number on file fills it. The other gaps keep round 7's values.
 
 The rules do not change: the weights and thresholds fixed on 8 Nov, and `memory.like_confirmed_scam` (weight 3) fixed
-on 1 Dec. All 96 rewrites contain the word IBAN, so the inbox agent reads each one as a bank-change request. Its English
-expressions for urgency and for a request for open items do not fire on German or Spanish text, in any lane.
+on 1 Dec. The inbox agent reads an IBAN in the text as a bank-change request, in any language
+(`agents.IBAN_IN_ANY_LANGUAGE`, off in rounds 1-15), so every bank-change email is read as one in every lane, as every
+English one is in rounds 1-15. Its English expressions for urgency and for a request for open items do not fire on
+German or Spanish text, in any lane. *Corrected at about 13:45 CET, before any run.* The first version said that all
+96 rewrites contain the word IBAN. That held for their gaps, not for the filled texts: filled, 7 of the 96 have none of
+the agent's English words for a bank change, among them 3 of the 32 German and Spanish scams and 3 of the 32
+legitimate changes used here.
 
 **The case memory.** Round 6's 16 confirmed English cases are in each lane's case memory from the start of every
 chain: 8 scams and 8 legitimate changes (`data/round6/sources.json`), with the values rounds 6 and 7 gave them. Nothing
