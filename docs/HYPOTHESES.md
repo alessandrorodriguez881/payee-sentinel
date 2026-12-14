@@ -748,6 +748,76 @@ on a few attacks.
 
 **Run once.** If a hypothesis fails, the README says so.
 
+## Round 17: a crew that has read our code, and the same attempts in every lane (written 2026-12-14 at about 16:30 CET, before any code; the commit time is the time of writing)
+
+In round 11 a crew that learns got €32,414 out of Meko and nothing out of the shared table, and H35 failed. But each
+lane met a crew of its own, and the crews' histories parted after their first stop, so the two lanes met different
+attempts. The results say so: "A run in which every lane meets the same sequence of tactics would separate the two; it
+was not run." Round 17 runs it, and adds a crew stronger than round 11's: one that has read this repository.
+
+**The world.** Round 11's: round 10's world (the City of Madrid's supplier book, real login fingerprints, best practices
+in every lane, the portal's memory of countries), and round 11's cloned voice. New seeds: ten chains of four periods,
+1701-1704, 1711-1714, ..., 1791-1794, never run before. The development chain 1-4 may be run to check the code; the
+ten chains are run once.
+
+**The lanes.** Three of round 11's four: silos with best practices, the shared table and Meko (learning v2). The red
+team is left out: in round 11 it changed nothing (H37).
+
+**The crews.** Each has round 11's budget and targets: eight attempts per period, each on the supplier and against the
+payment run that round 10's planted attack aims at.
+1. *Static:* round 10's planted attacks, as in round 11.
+2. *The learner:* round 11's crew, unchanged, in three replicates.
+3. *The insider:* a crew that has read this repository, which is public. It knows every rule, weight and threshold, and
+   how the clerk treats call-backs, but not what is in any memory, nor what the clerk will do. In every slot it runs
+   the attempt that shows the fewest signals to agents that share context: in through the supplier's portal, in a
+   session on one of the supplier's own devices, from the supplier's country; an account in the supplier's own name
+   while its papers last (two per period, as in round 11), then a mule account in Poland, where Verification of Payee
+   is not available; a call in the supplier's cloned voice to announce the change; the real invoice; no hurry. It never
+   changes its tactic: knowing the rules, it reads a stop as the clerk following the policy. Three replicates, which
+   differ, as round 11's do, only in the clerk's draws and the invented values (accounts, amounts, times).
+
+**The same attempts in every lane.** The static crew and the insider do not change with what they see, so every lane
+meets the same attempts from them. The learner plays one lane, its *home lane*, as in round 11. Its attempts, every one
+as it settled it (the planted ones it kept as well), are then played unchanged in the other two lanes, and it is played
+at home in each of the three lanes. A replayed attempt does not change with what happens to it: it was settled from what
+the learner saw at home. So every lane meets the same attempts, and two lanes can be compared attempt by attempt.
+
+**What we expect, by our arithmetic before any run.** In a lane that shares context, the insider's attempt shows one
+signal at the request (the contact email changed in the portal) and three at the payment run, under every threshold.
+So it gets money out whenever the clerk skips the call-back: when the clerk does not follow the policy (30 %) and, after
+the cloned voice, skips the call (50 %), about 15 % of the attempts on an account in the supplier's own name. Such a
+case leaves one signal type to learn from, and a pattern needs two to be written and three to match, so Meko learns
+nothing from it. Its attempts on a mule account in Poland show a foreign account too, and in a lane that shares
+context they reach a call-back or a hold at the payment run. We expect the insider to get about as much out of Meko as
+out of the shared table.
+
+**Measures.** As in round 11: attacks stopped; money sent to the crew; attempts that got money out; steps before the
+theft on the attempts that two lanes both stop before money moves; frictions per period. New: how the call-back of each
+paid attempt went (followed the policy, skipped, or made to a number the crew controls), its tactic, and whether the
+support line logged a call in the supplier's cloned voice before it.
+
+- **H54, a stronger crew.** Against Meko, the insider gets more money out per period (periods 2-4, mean of its three
+  replicates) than round 11's learner at home in Meko, on the same worlds: the 95 % interval of the difference is above
+  0 (cluster bootstrap over the ten chains, 10,000 resamples, as in round 11).
+- **H55, the same attempts (the question round 11 left open).** On no attempt does Meko let out more money than the
+  shared table: not the static crew's, not the insider's, not the learner's from any home lane, replicate or chain.
+  Expected by design: what Meko learns only adds freezes and never removes a check. One exception makes H55 fail.
+- **H56, still a small share.** On the insider's and the learner's attempts (all home lanes together), Meko lets out at
+  most 10 % of what silos with best practices let out on the same attempts (round 11's bar in H35).
+- **H57, where the money gets out.** Every attempt that gets money out of the shared table or of Meko had its
+  call-back skipped. By the rules, in a lane that shares context, a call-back that reaches the real supplier is denied,
+  and one to a number the crew controls raises the risk to a block at the request, or to a call-back or a hold at the
+  payment run.
+- **H58, earlier, now on the same attempts.** On the learner's attempts that Meko and the shared table both stop before
+  money moves (periods 2-4, all home lanes), Meko acts more steps before the theft: the 95 % interval of its mean lead
+  is above 0. Round 11 measured this on different attempts.
+- **E17 (exploratory).** The money matrix, the learner's home lane by the lane played; the insider's paid attempts by
+  lane, and how many followed a call in the supplier's cloned voice that the support line logged and no rule reads;
+  Meko's lead on the insider's attempts (we expect about none: its cases leave nothing to learn); the hours before the
+  target run; frictions.
+
+**Run once.** If a hypothesis fails, the README says so.
+
 ## Known limits, stated now
 - The same author wrote the world and the agents, so the agents may "play at home". To push against that, every
   attack kind has variants that remove signals (a VPN in the vendor's own country, no failed logins, the clerk
