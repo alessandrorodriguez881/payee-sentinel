@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 12 Dec 2026, night, for that restart after the push of the run filter (each run's memories read back through
-# Meko's `run_id`: agents.py, story.py and context/).
+# 14 Dec 2026, afternoon, for that restart after the push of the investigator in the story (story.py,
+# investigator.py, ledger.py and context/replay.py).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
