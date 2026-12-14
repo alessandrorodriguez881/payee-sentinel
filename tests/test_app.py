@@ -241,3 +241,24 @@ def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
         b.click()                                        # week 3 runs on the simulator after the replay
         at.run()
         assert not at.exception
+
+
+def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(monkeypatch):
+    """The demo opens on the 10 Dec run (its self-learning loop shows low → high) and offers the 14 Dec run, where
+    week 2's doubtful payment goes to the investigator and its decision trace keeps the ledger's SQL."""
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert at.radio[0].value == "Replay of a recorded run"
+    assert "Replay with the investigator (14 Dec)" in at.radio[0].options
+    at.radio[0].set_value("Replay with the investigator (14 Dec)").run()
+    assert not at.exception
+    for i in range(7):                                   # Monday to week 2's Thursday
+        if i == 4:                                       # in the recorded run a person promoted the pattern here
+            _button(at, "Promote to collective memory").click()
+            at.run()
+        _button(at, "Next:").click()
+        at.run()
+        assert not at.exception
+    assert at.subheader[0].value == "Week 2, Thursday · the payment run"
+    said = " ".join(m.value for m in at.markdown)
+    assert "the investigator (openai/gpt-oss-120b) read" in said.lower() and "no objection" in said

@@ -26,10 +26,26 @@ load_env()
 HAS_KEY = os.environ.get("MEKO_API_KEY", "").startswith("mko_tkn_")
 RECORDING = latest_recording()
 # What the recorded run's ledger did on Postgres in Meko (AMP), kept by scripts/record_ledger.py, if it was kept.
-AMP_LEDGER = (json.loads(p.read_text(encoding="utf-8")) if RECORDING and
-              (p := RECORDING.parent / "ledger" / RECORDING.name).exists() else None)
+def _amp(path: Path | None) -> dict | None:
+    kept = path.parent / "ledger" / path.name if path else None
+    return json.loads(kept.read_text(encoding="utf-8")) if kept and kept.exists() else None
+
+
+AMP_LEDGER = _amp(RECORDING)
+# Since 14-dec a second recorded run, kept apart (recordings/investigator/): week 2's doubtful payment goes to the
+# investigator, and the payment's decision trace keeps the ledger's SQL. Its week-1 search was already strong, because
+# Meko remembered the cases of earlier recordings, so the demo opens on the run above, whose self-learning loop shows
+# low → high.
+INVESTIGATOR_RUN = (RECORDING.parent / "investigator" / "real-meko-2026-12-14-8b5db54b.json" if RECORDING else None)
+INVESTIGATOR_RUN = INVESTIGATOR_RUN if INVESTIGATOR_RUN and INVESTIGATOR_RUN.exists() else None
 SIMULATOR, REPLAY, LIVE = "Offline simulator", "Replay of a recorded run", "Real Meko, live"
-ENGINES = [SIMULATOR] + ([REPLAY] if RECORDING else []) + ([LIVE] if HAS_KEY else [])
+REPLAY_14 = "Replay with the investigator (14 Dec)"
+ENGINES = ([SIMULATOR] + ([REPLAY] if RECORDING else []) + ([REPLAY_14] if INVESTIGATOR_RUN else [])
+           + ([LIVE] if HAS_KEY else []))
+CAPTIONS = {REPLAY: "Recorded on real Meko on 10 Dec: Meko's self-learning loop fixes a weak search (low → high)",
+            REPLAY_14: "Recorded on real Meko on 14 Dec: week 2's doubtful payment goes to the investigator, and its "
+                       "trace keeps the ledger's SQL. Here Meko found week 1's case at once, because it remembered the "
+                       "cases of earlier recordings, so this run shows no low → high"}
 DEFAULT_ENGINE = REPLAY if RECORDING else SIMULATOR     # a visitor first sees what real Meko answered, with no key
 TARGET_RUN = {"V001": RUNS["run1"], "V002": RUNS["run2"]}
 ALERT = {"good": st.success, "bad": st.error, "warn": st.warning, "neutral": st.info}
@@ -48,9 +64,10 @@ def new_story(engine: str) -> Story:
         key2 = os.environ.get("MEKO_API_KEY_2", "")      # week 3's second company in a Meko account of its own
         weller = (lambda: MekoClient(api_key=key2)) if key2.startswith("mko_tkn_") else None
         return Story(MekoClient, make_ledger=open_ledger, reader=Reader.from_env(), make_member_store=weller)
-    if engine == REPLAY:
-        replay = Replayer(RECORDING)
-        reader = ReplayReader.from_recording(RECORDING) or Reader.from_env()   # the model's recorded answers, if any
+    if engine in (REPLAY, REPLAY_14):
+        path = INVESTIGATOR_RUN if engine == REPLAY_14 else RECORDING
+        replay = Replayer(path)
+        reader = ReplayReader.from_recording(path) or Reader.from_env()   # the model's recorded answers, if any
         return Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger, reader=reader)
     return Story(LocalMeko, make_ledger=open_ledger, reader=Reader.from_env())
 
@@ -116,6 +133,7 @@ if "story" not in ss:
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
+AMP_LEDGER = _amp(INVESTIGATOR_RUN if ss.engine == REPLAY_14 else RECORDING)
 
 
 def promote_pattern() -> None:
@@ -144,6 +162,7 @@ with st.sidebar:
     engine = ss.engine
     if len(ENGINES) > 1:
         engine = st.radio("Context engine", ENGINES, index=ENGINES.index(ss.engine),
+                          captions=[CAPTIONS.get(e, "") for e in ENGINES],
                           help="Offline simulator: the same rules, no key. Replay: the answers real Meko gave in one "
                                "recorded run, in the same order and with their timings. Real Meko, live (with a key): "
                                "each run reads its own memories back through Meko's run filter, so earlier runs do "
