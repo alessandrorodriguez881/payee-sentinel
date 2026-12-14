@@ -6,11 +6,12 @@ from payee_sentinel import learning_series as ls
 from payee_sentinel.context.base import now_iso
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoClient
+from payee_sentinel.context.replay import Recorder, Replayer
 from payee_sentinel.scenario import fictional_iban
 
 
-def test_offline_each_weak_search_is_replayed_once_after_the_case_file_is_added():
-    store = LocalMeko()
+def _offline_run(store):
+    """A run on the given store: an old search, three new ones (one asked twice), the case file, then the series."""
     dp = store.ensure_datapack("patterns")
     conv = store.conversation_create(dp, "vendor_master", "series test")
     iban = fictional_iban(random.Random(5), "LT")
@@ -27,13 +28,25 @@ def test_offline_each_weak_search_is_replayed_once_after_the_case_file_is_added(
                                  f"# Confirmed fraud case V102\nAttacker bank account {iban}, used after a portal "
                                  f"takeover.".encode("utf-8"), conversation_id=conv)
     store.knowledge_ready(dp, key, conv)
-    series = ls.run_series(store, dp, conv, since=start)
+    return ls.run_series(store, dp, conv, since=start), asked, other
+
+
+def test_offline_each_weak_search_is_replayed_once_after_the_case_file_is_added():
+    series, asked, other = _offline_run(LocalMeko())
     assert series.questions == 2 and [r.query for r in series.replays] == [other, asked]   # by newest asking
     by_query = {r.query: r for r in series.replays}
     assert by_query[asked].before == "low" and by_query[asked].change > 0
     assert by_query[other].before == "low" and by_query[other].change == 0
     assert (series.improved(), series.unchanged(), series.worse(), series.no_answer()) == (1, 1, 0, 0)
     assert "an old question" not in series.to_markdown()
+
+
+def test_a_recorded_series_replays_the_same(tmp_path):
+    recorder = Recorder(LocalMeko(), "simulator")
+    recorded, _, _ = _offline_run(recorder)
+    assert any(e["method"] == "query_log" for e in recorder.entries)
+    replayed, _, _ = _offline_run(Replayer(recorder.save(tmp_path / "series.json", run_id="series")))
+    assert replayed.as_dict() == recorded.as_dict()
 
 
 class Fake:

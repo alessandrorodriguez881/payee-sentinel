@@ -24,9 +24,11 @@ from .base import Call, Hit, now_iso, searched
 METHODS = ("ensure_datapack", "conversation_create", "add_message", "memory_add", "memory_search", "memory_list",
            "promoted_list", "context_search",
            "collective", "list_learnings", "promote", "knowledge_upload", "knowledge_ready", "knowledge_search",
-           "artifact_put", "track_tokens", "selflearning_status", "search_log", "selflearning_verify")
+           "artifact_put", "track_tokens", "selflearning_status", "search_log", "query_log",
+           "selflearning_verify")
 KEEP = {"selflearning_status": ("quality",),                    # what the story reads from each raw reply
         "search_log": ("id", "band", "query", "searched_at", "at", "best_score"),
+        "query_log": ("id", "band", "query", "searched_at", "best_score", "agent_id"),   # of every row
         "selflearning_verify": ("before", "after", "outcome")}
 RECORDINGS = Path(__file__).resolve().parents[2] / "recordings"
 
@@ -77,6 +79,8 @@ def _trim(method: str, result: Any) -> Any:
     keep = KEEP.get(method)
     if keep and isinstance(result, dict):
         return {k: v for k, v in result.items() if k in keep}
+    if keep and isinstance(result, list):
+        return [{k: v for k, v in r.items() if k in keep} if isinstance(r, dict) else r for r in result]
     return result
 
 

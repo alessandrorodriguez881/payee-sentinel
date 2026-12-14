@@ -94,7 +94,8 @@ class Series:
     def as_dict(self) -> dict:
         return dict(datapack=self.datapack, questions=self.questions, replays=[asdict(r) for r in self.replays],
                     left_out=[list(x) for x in self.left_out], improved=self.improved(), unchanged=self.unchanged(),
-                    worse=self.worse(), no_answer=self.no_answer(), mean_before=self.mean("before"), mean_after=self.mean("after"))
+                    worse=self.worse(), no_answer=self.no_answer(), mean_before=self.mean("before"),
+                    mean_after=self.mean("after"))
 
 
 def weak_questions(rows: list[dict], limit: int = LIMIT) -> tuple[list[dict], list[tuple[str, str]], int]:
