@@ -1,39 +1,96 @@
 name: keep the live demo awake
 
-# Free Streamlit apps sleep after a while without visitors, and then take about a minute to wake up. This opens the
-# live demo every hour (and wakes it if it is asleep), so a judge never lands on the sleeping page. GitHub runs
-# scheduled workflows when it can: asked for every 6 hours, it ran about once a day from 30 Nov, and the demo was found
-# asleep on 3 Dec. Minute 17, away from the busy top of the hour.
+# Free Streamlit apps go to sleep after about 12 hours without a visitor, and then take about a minute to wake up.
+# GitHub runs scheduled workflows when it can: asked for every hour, this ran about twice a day from 25 Nov to 14 Dec,
+# and 6 of those 40 runs found the demo asleep, each after 12.8 to 23.9 hours without a run. So each run now stays
+# up for about 5.5 hours and opens the demo every 40 minutes: a judge should not land on the sleeping page unless
+# GitHub skips more than about 17 hours. A run that starts while another is going waits for it, so they never
+# overlap. Every visit is logged in the run's summary. After February 2027, once the winners are announced, a run
+# only visits once. Minutes 17 and 47, away from the busy top of the hour.
 on:
   schedule:
     - cron: "17 * * * *"
+    - cron: "47 * * * *"
   workflow_dispatch:
+    inputs:
+      hours:
+        description: "How long to keep visiting (0 = one visit)"
+        default: "5.5"
+      every:
+        description: "Minutes between visits"
+        default: "40"
+
+concurrency:
+  group: keep-demo-awake
+  cancel-in-progress: false
 
 jobs:
   wake:
     runs-on: ubuntu-latest
-    timeout-minutes: 10
+    timeout-minutes: 350
     steps:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
       - run: pip install playwright==1.48.0 && python -m playwright install --with-deps chromium
-      - name: Open the demo, and wake it if it sleeps
+      - name: Open the demo every 40 minutes for about 5.5 hours, and wake it if it sleeps
+        env:
+          HOURS: ${{ inputs.hours }}
+          EVERY: ${{ inputs.every }}
         run: |
           python - <<'PY'
+          import datetime as dt
+          import os
+          import sys
+          import time
+
           from playwright.sync_api import sync_playwright
 
           URL = "https://payee-sentinel.streamlit.app"
+          LONG_UNTIL = dt.date(2027, 2, 28)  # the winners are announced in February 2027
+          today = dt.datetime.now(dt.timezone.utc).date()
+          hours = float(os.environ.get("HOURS") or "5.5") if today <= LONG_UNTIL else 0.0
+          every = float(os.environ.get("EVERY") or "40") * 60
+          stop_by = time.monotonic() + hours * 3600
+          summary = open(os.environ["GITHUB_STEP_SUMMARY"], "a", encoding="utf-8")
+          summary.write("| UTC | Asleep before the visit | Loaded | Seconds |\n|---|---|---|---|\n")
+
+
+          def visit(p):
+              began = time.monotonic()
+              when = dt.datetime.now(dt.timezone.utc).strftime("%Y-%m-%d %H:%M")
+              asleep, loaded = "?", "no"
+              try:
+                  browser = p.chromium.launch()  # a fresh browser each time, so one crash cannot end the run
+                  try:
+                      page = browser.new_page()
+                      page.goto(URL, timeout=120_000)
+                      page.wait_for_timeout(5_000)
+                      button = page.get_by_role("button", name="Yes, get this app back up!")
+                      asleep = "yes" if button.count() else "no"
+                      if asleep == "yes":
+                          button.click()
+                      page.wait_for_timeout(90_000)  # long enough for the app to load and count as a visit
+                      title = page.title()
+                      loaded = "yes" if "Payee Sentinel" in title else f"no (title {title!r})"
+                  finally:
+                      browser.close()
+              except Exception as error:  # one bad visit must not end the run: the next one may work
+                  loaded = f"no ({type(error).__name__})"
+              seconds = round(time.monotonic() - began)
+              print(f"{when} UTC  asleep before: {asleep}  loaded: {loaded}  ({seconds} s)", flush=True)
+              summary.write(f"| {when} | {asleep} | {loaded} | {seconds} |\n")
+              summary.flush()
+              return loaded == "yes"
+
+
           with sync_playwright() as p:
-              browser = p.chromium.launch()
-              page = browser.new_page()
-              page.goto(URL, timeout=120_000)
-              page.wait_for_timeout(5_000)
-              button = page.get_by_role("button", name="Yes, get this app back up!")
-              if button.count():
-                  button.click()
-                  print("The demo was asleep: woke it up")
-              page.wait_for_timeout(90_000)  # long enough for the app to load and count as a visit
-              print("Done:", page.title())
-              browser.close()
+              good = visit(p)
+              # Visit again while the next visit can still end before stop_by (a visit takes at most about 4 minutes).
+              while time.monotonic() + every + 240 <= stop_by:
+                  time.sleep(every)
+                  good = visit(p) or good
+
+          if not good:
+              sys.exit("No visit in this run could load the demo: open it by hand and check Streamlit Cloud")
           PY
