@@ -117,7 +117,7 @@ def test_the_hosted_lane_gives_round_7s_verdicts():
 
 
 def test_the_switch_reads_an_iban_in_any_language_and_is_off_outside_round_16(monkeypatch):
-    text = "Neue Bankverbindung ab sofort: DE89370400440532013000. Mit freundlichen Grüßen"
+    text = "Neue Bankverbindung ab sofort: DE00370400440532013000 (check digits 00: no real account). Mit freundlichen Grüßen"
     assert not BANK_WORDS.search(text) and IBAN_IN_TEXT.search(text)
     assert agents.IBAN_IN_ANY_LANGUAGE is False
     world = generate(1)
