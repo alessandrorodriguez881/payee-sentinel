@@ -379,6 +379,17 @@ class MekoClient:
             time.sleep(3)
         return None
 
+    def query_log(self, datapack_id, conversation_id, since=None) -> list[dict]:
+        """Every search Meko logged for the datapack in the last day, oldest first, made at `since` or later (with
+        two minutes of slack, as in `search_log`): the rows `payee_sentinel.learning_series` replays."""
+        floor = datetime.fromisoformat(since) - timedelta(minutes=2) if since else None
+        out = self._tool("auditor", "selflearning_query_log", dict(datapack_id=datapack_id,
+                                                                    conversation_id=conversation_id, band="all",
+                                                                    last="1d"), "search log")
+        rows = [r for r in (out.get("rows", []) if isinstance(out, dict) else [])
+                if floor is None or datetime.fromisoformat(str(r.get("searched_at"))) >= floor]
+        return sorted(rows, key=lambda r: str(r.get("searched_at")))
+
     def selflearning_verify(self, datapack_id, conversation_id, log_id) -> dict:
         """Replay a logged search now, and get its band before and after (the replay counts as a search)."""
         return self._tool("auditor", "selflearning_verify", dict(datapack_id=datapack_id,

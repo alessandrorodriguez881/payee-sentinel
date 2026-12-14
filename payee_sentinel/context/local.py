@@ -237,6 +237,16 @@ class LocalMeko:
         self._log("auditor", "selflearning_query_log", datapack_id, conversation_id, query, t0)
         return row
 
+    def query_log(self, datapack_id, conversation_id, since=None) -> list[dict]:
+        """Every logged search of the datapack, oldest first, made at `since` or later (an ISO time), with Meko's
+        field names."""
+        t0 = time.perf_counter()
+        rows = [dict(id=r["id"], query=r["query"], agent_id=r["agent_id"], band=r["band"], best_score=r["best_score"],
+                     searched_at=r["at"]) for r in self._at(datapack_id).searches
+                if r["datapack"] == datapack_id and (since is None or r["at"] >= since)]
+        self._log("auditor", "selflearning_query_log", datapack_id, conversation_id, f"{len(rows)} searches", t0)
+        return rows
+
     def selflearning_verify(self, datapack_id, conversation_id, log_id) -> dict:
         """Replay a logged search as it would run now; like Meko, the replay is not logged itself."""
         t0 = time.perf_counter()
