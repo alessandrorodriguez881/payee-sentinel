@@ -13,6 +13,14 @@ def _button(at, starts):
     return next(b for b in at.button if b.label.startswith(starts))
 
 
+def _groq_cost(rec) -> float:
+    """A recorded run's model calls at the price Groq lists for gpt-oss-120b: $0.33 per million tokens read and $0.71
+    per million written (console.groq.com/docs/model/openai/gpt-oss-120b, read on 14 Dec 2026)."""
+    answers = rec["llm"]["answers"]
+    return (sum(a["usage"]["input_tokens"] for a in answers) * 0.33
+            + sum(a["usage"]["output_tokens"] for a in answers) * 0.71) / 1e6
+
+
 def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
@@ -165,6 +173,9 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert tiles["Context Meko counted"] == f"{weighed:,} tokens" and tiles["Sent back to the agents"] == f"{sent:,} tokens"
     assert tiles["Model tokens, tracked in Meko"] == f"{used:,} tokens"
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
+    # the money: every model call of the run at the price Groq lists for gpt-oss-120b ($0.33 and $0.71 per million)
+    assert any(f"the run's {len(rec['llm']['answers'])} model calls cost **\\${_groq_cost(rec):.4f}**; the recording "
+               "used a free key." in c.value for c in at.caption)
     assert len(next(d.value for d in at.dataframe if "sent_back" in d.value.columns)) == len(counts)
 
 
@@ -262,3 +273,13 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     assert at.subheader[0].value == "Week 2, Thursday · the payment run"
     said = " ".join(m.value for m in at.markdown)
     assert "the investigator (openai/gpt-oss-120b) read" in said.lower() and "no objection" in said
+    while (b := next((b for b in at.button if b.label.startswith("Next:")), None)) and not b.disabled:
+        b.click()
+        at.run()
+        assert not at.exception
+    # «What Meko recorded»: the money counts the investigator's call too, though it is not tracked in Meko
+    rec = json.loads((ROOT / "recordings" / "investigator" / "real-meko-2026-12-14-8b5db54b.json")
+                     .read_text(encoding="utf-8"))
+    n = len(rec["llm"]["answers"])
+    assert any(f"the run's {n} model calls, the investigator's 1 included, cost **\\${_groq_cost(rec):.4f}**"
+               in c.value for c in at.caption)

@@ -16,7 +16,8 @@ Meko send **€0** (neither lane checks the payee's name with the bank; the fair
 week 3 another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank
 details. A second recording, of 14 Dec, sits next to it in the sidebar: in week 2 an investigator model reads a
 doubtful payment, and the payment's decision trace keeps its verdict, the memories it read in Meko and the SQL the
-ledger ran on Postgres in Meko. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
+ledger ran on Postgres in Meko. Its tab «What Meko recorded» counts Meko's calls and tokens and prices the run's
+model calls at Groq's list price: **$0.0030** for the five of 10 Dec. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about a minute.
 
 **Why Meko, and not a shared table?** With best practices in every lane, a shared table stops as many attacks as Meko
 (319 of 320, round 4); the one both miss is a careful thief in the supplier's real mailbox. Meko recognises a known

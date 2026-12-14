@@ -47,6 +47,9 @@ CAPTIONS = {REPLAY: "Recorded on real Meko on 10 Dec: Meko's self-learning loop 
                        "trace keeps the ledger's SQL. Here Meko found week 1's case at once, because it remembered the "
                        "cases of earlier recordings, so this run shows no low → high"}
 DEFAULT_ENGINE = REPLAY if RECORDING else SIMULATOR     # a visitor first sees what real Meko answered, with no key
+# What Groq lists for openai/gpt-oss-120b, $ per million tokens read and written, on
+# console.groq.com/docs/model/openai/gpt-oss-120b (read on 13 and 14 Dec 2026). The recorded runs used a free key.
+GROQ_MODEL, GROQ_PRICE = "openai/gpt-oss-120b", dict(read=0.33, written=0.71)
 TARGET_RUN = {"V001": RUNS["run1"], "V002": RUNS["run2"]}
 ALERT = {"good": st.success, "bad": st.error, "warn": st.warning, "neutral": st.info}
 ICON = {"good": ":material/verified_user:", "bad": ":material/money_off:", "warn": ":material/schedule:",
@@ -552,6 +555,13 @@ with meko_tab:
         weighed = sum(s["token_savings"].get("total_tokens") or 0 for _, s in counted)
         sent = sum(sent_of(s["token_savings"]) for _, s in counted)
         read, wrote = (sum(c[k] for c in model_calls) for k in ("input_tokens", "output_tokens"))
+        # the money: every model call of the run at Groq's list price, the investigator's too (it is not tracked in
+        # Meko: it asks outside any agent's conversation)
+        inv = getattr(meko_lane, "investigator", None)
+        asked = [x for x in (inv.log if inv is not None else []) if x.get("input_tokens")]
+        priced = model_calls and all(c.get("model") == GROQ_MODEL for c in model_calls)
+        cost = ((read + sum(x["input_tokens"] for x in asked)) * GROQ_PRICE["read"]
+                + (wrote + sum(x["output_tokens"] for x in asked)) * GROQ_PRICE["written"]) / 1e6
         tiles = st.columns(3)
         if counted:
             tiles[0].metric("Context Meko counted", f"{weighed:,} tokens", border=True,
@@ -570,7 +580,13 @@ with meko_tab:
              f"read. " if counted and weighed else "")
             + (f"The model's {len(model_calls)} calls went to Meko too (`track_token_usage`), against the conversation "
                f"of the agent that asked: {read:,} tokens read and {wrote:,} written by "
-               f"{model_calls[0].get('model', 'the model')}." if model_calls else ""))
+               f"{model_calls[0].get('model', 'the model')}." if model_calls else "")
+            # "\$": a literal dollar in Streamlit's markdown, where a pair of $ would start LaTeX
+            + (f" At the price Groq lists for it (read on 14 Dec 2026: \\${GROQ_PRICE['read']} per million tokens "
+               f"read, \\${GROQ_PRICE['written']} per million written), the run's {len(model_calls) + len(asked)} "
+               "model calls" + (f", the investigator's {len(asked)} included," if asked else "")
+               + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
+               if priced else ""))
         st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
                            agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]), match=s["quality"],
                            weighed=s["token_savings"].get("total_tokens"), sent_back=sent_of(s["token_savings"]),
