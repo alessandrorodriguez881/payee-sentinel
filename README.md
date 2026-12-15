@@ -66,6 +66,11 @@ payment, and the payment's decision trace keeps its verdict, the memories it rea
 Postgres in Meko. The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
+A person's approval of a payment is signed with the approver's own key over the exact supplier, IBAN and amount, plus
+the currency, company, approver and time (`payee_sentinel/approvals.py`). At «Two weeks later», change Nordwind's IBAN
+or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
+back to a person.
+
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in
   2024 ([FBI IC3, *2024 Internet Crime Report*](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)).

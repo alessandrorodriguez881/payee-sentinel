@@ -151,6 +151,11 @@ def promote_pattern() -> None:
     story.promote("V001")
 
 
+def change_after_approval(what: str) -> None:
+    """A person approves Nordwind's payment of week 1, then its IBAN or its amount is changed (no call to Meko)."""
+    ss.approval_check = story.change_after_approval(what)
+
+
 def start() -> None:
     """The first screen's own Start button: the same step as Next in the sidebar, which phones keep folded away."""
     ss.start = True
@@ -195,6 +200,7 @@ if engine != ss.engine or restart:
     ss.engine = engine
     ss.pop("revoked_note", None)
     ss.pop("forged_note", None)
+    ss.pop("approval_check", None)
     with st.status("Setting up the datapacks…" if engine == LIVE else "Starting again…"):
         ss.story = new_story(engine)
     st.rerun()
@@ -521,6 +527,27 @@ with story_tab:
                     st.caption("The same loop as after week 1, run again for week 2's case: every confirmed case "
                                "adds the context its weak question lacked. The curve, case by case, is under «What "
                                "Meko recorded».")
+            with st.container(border=True):              # a person's approval, bound to the payment it approves
+                st.markdown("**Change a payment after its approval**: a payment that needs a person goes into the bank "
+                            "file only with that person's approval, signed with the approver's own key over the "
+                            "company, the supplier, the IBAN, the amount, the currency, the approver and the time. Try "
+                            "it on Nordwind's payment in week 1's run, to Nordwind's own account. Hallberg's head of "
+                            "accounts payable approves it; then someone who can edit the payment instruction changes "
+                            "it, before the bank file is written.")
+                with st.container(horizontal=True):
+                    st.button("Change the IBAN after the approval", icon=":material/swap_horiz:",
+                              key="after_approval_iban", on_click=change_after_approval, args=("iban",))
+                    st.button("Change the amount by one cent", icon=":material/euro:", key="after_approval_amount",
+                              on_click=change_after_approval, args=("amount",))
+                check = ss.get("approval_check")
+                if check:
+                    (st.success if check["back_to_person"] else st.error)(
+                        check["line"], icon=":material/verified_user:" if check["back_to_person"] else ICON["bad"])
+                    st.caption("Checked here, with no call to Meko; nothing else in the story changes. "
+                               + ("Unchanged, the same approval verifies and the payment goes into the bank file. "
+                                  if check["as_approved_in_file"] else "")
+                               + "The signature binds what the person approved: a bank change made before the "
+                                 "approval is still the agents' job.")
         if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
             st.button(f"Next: {nxt.title}", type="secondary" if waiting else "primary", key="next_main",
                       disabled=replaying and waiting, icon=":material/play_arrow:", on_click=start)

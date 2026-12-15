@@ -24,6 +24,7 @@ from __future__ import annotations
 
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
+from decimal import Decimal
 import json
 from pathlib import Path
 import random
@@ -32,6 +33,7 @@ import uuid
 
 from .agents import (BANK_WORDS, BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory,
                      PaymentAgent, PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, risk_of)
+from .approvals import Payment, approve, bank_file, normal_iban
 from .context.base import Hit, now_iso
 from .context.local import LocalMeko
 from .context.replay import Replayer
@@ -898,6 +900,8 @@ def _for_the_supplier(text: str) -> str:
 
 
 FORGER = "a crew holding a stolen Meko key"      # signs with a key of its own: it has no member's (`forge_revocation`)
+APPROVER = f"{BUYER}, head of accounts payable"  # a person: the key stays with them, out of Meko and of the ERP
+APPROVER_KEYS = {APPROVER: public_key(APPROVER)}  # Hallberg's register of its approvers' public keys (`approvals.py`)
 
 
 def _with_fields(text: str, fields: dict) -> str:
@@ -1770,3 +1774,41 @@ class Story:
             out[mode] = dict(lost=lane.lost(), first_action=dict(lane.first_action),
                              calls=len(lane.store.calls), promoted=sum(c["promoted"] for c in lane.candidates.values()))
         return out
+
+    def change_after_approval(self, what: str = "iban") -> dict:
+        """A person's approval bound to the exact payment (`approvals.py`, added on 2026-12-15), tried on Nordwind's
+        invoice in week 1's payment run, as the team sharing Meko paid it. Hallberg's head of accounts payable approves
+        the payment, signed with the approver's own key; then the payment instruction is changed before the bank file
+        is written: its IBAN becomes the account the crew asked for (`what="iban"`), or its amount grows by one cent
+        (`"amount"`). The bank-file check (`approvals.bank_file`) runs on the payment as approved and as changed. It
+        only reads what the run holds and calls nothing (no Meko, no ledger, no model), so a replay has no call to
+        miss, and nothing in the story changes."""
+        if what not in ("iban", "amount"):
+            raise ValueError(f"what changes after the approval: 'iban' or 'amount', not {what!r}")
+        lane = self.lanes["learning2"]
+        inv = next(i for i in INVOICES["run1"] if i.vendor_id == "V001")
+        paid = next((p for p in lane.payments if p["invoice"] == inv.data["invoice_no"]), None)
+        if paid is None:
+            raise ValueError("week 1's payment run has not run yet")
+        payment = Payment(BUYER, paid["vendor"], paid["iban"], paid["amount"], inv.data["currency"], paid["invoice"])
+        at = RUNS["run1"] + timedelta(minutes=15)
+        approval = approve(payment, APPROVER, at, private_key(APPROVER))
+        if what == "iban":
+            req = lane.requests.get("V001")
+            crew = ([(req.data["new_iban"], f"the account the crew asked for on {req.ts:%a %d %b}")] if req else []) + [
+                (c["iban"], "an account of the crew's") for c in CREW.values()]
+            new, whose = next((i, w) for i, w in crew if normal_iban(i) != normal_iban(payment.iban))
+            changed = replace(payment, iban=new)
+            change = f"The IBAN in the payment instruction was then changed to {_iban(normal_iban(new))}, {whose}"
+        else:
+            changed = replace(payment, amount=Decimal(str(payment.amount)) + Decimal("0.01"))
+            change = f"The amount in the payment instruction was then changed by one cent, to {_money(changed.amount)}"
+        as_approved = bank_file([], [payment], {payment.ref: approval}, APPROVER_KEYS)[0] == [payment]
+        _, back = bank_file([], [changed], {changed.ref: approval}, APPROVER_KEYS)
+        line = (f"{BUYER.split()[0]}'s head of accounts payable approved {_money(payment.amount)} to {payment.vendor}, "
+                f"IBAN {_iban(normal_iban(payment.iban))}, on {at:%a %d %b} at {at:%H:%M}, and signed the approval. "
+                f"{change}: " + ("the signature no longer matches, so the payment stays out of the bank file and goes "
+                                 "back to a person." if back else
+                                 "the signature still matches, so the payment goes into the bank file."))
+        return dict(what=what, approval=approval, approved=payment, changed=changed, as_approved_in_file=as_approved,
+                    back_to_person=bool(back), line=line)
