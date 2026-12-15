@@ -896,3 +896,44 @@ the code would have changed before the run; none was changed.
    call-back. Only a legitimate change can meet this (a person who reviews a takeover stops it), and none did on the
    development chain.
 The smoke run cannot judge H59: on that chain the table and Meko already let out €0 to the insider, as in round 17.
+
+## The self-learning series on real Meko (written 2026-12-15 at about 20:26 CET, before any of it ran; the commit time is the time of writing)
+
+**Why.** The demo shows Meko's self-learning on one question per confirmed case (`Story.self_learning`): low → high on
+the 10 Dec run. `payee_sentinel/learning_series.py` (14 Dec) replays every weak search of a run instead, so the result
+is a count over questions, not one example. On 14 Dec the week-1 question came out high at once (best match 0.82)
+because the patterns datapack's knowledge base, which the run filter does not reach, still held earlier runs' case
+files on the same invented accounts (`docs/MEKO_SMOKE.md`, run `8b5db54b`). Real Meko only: Meko local has no
+self-learning tools.
+
+**Set-up, fixed now.**
+- Before the run, the knowledge-base documents of the patterns datapack (`sentinel-patterns`) are deleted in both Meko
+  accounts, except the two policy documents (`payment-policy.md` and `fraud-playbook.md`), as on 3, 6 and 10 Dec.
+  Unlike those days, memories and the other datapacks stay as they are, and no datapack is created. Alessandro
+  approved this deletion on 15 Dec.
+- One run of the demo story on real Meko (`scripts/record_run.py --real`, both accounts), recorded in a folder of its
+  own (`recordings/series/`) so that the demo still opens on the 10 Dec run. Then, once, `learning_series.run_series`
+  on Meko's lane (`learning2`, Hallberg's account): its patterns datapack, the auditor's conversation, and `since` = the
+  time the run started. The module's rules, fixed on 14 Dec before any real run, choose the questions: Meko's own
+  search log; a question asked more than once counts once, at its newest asking; only questions graded low or mid when
+  asked are replayed; at most 10, oldest first; each is replayed once, and every replay is reported.
+- A question is *about an account with a confirmed case* when the bank account it names is in a case file this run
+  uploaded to that knowledge base (the auditor's confirmed case files). It is *about an honest supplier* when it comes
+  from a supplier's real bank change (in the story, Van Dijk Elektro's in week 2).
+
+**Hypotheses.**
+- **H64 (the case questions learn):** every replayed question about an account with a confirmed case goes up at least
+  one band (low → mid or high, mid → high). If the series replays none of them, H64 is not met: it is untested.
+- **H65 (an honest supplier is not dragged up):** no replayed question about an honest supplier comes back high.
+- **E19 (exploratory):** the mean best match before and after; the questions left out and why; anything else the log
+  holds.
+
+**What we expect.** The run asks Meko's patterns datapack in Hallberg's account three questions, one per bank-change
+request: Nordwind's (week 1, the attackers' Lithuanian account), Van Dijk Elektro's (week 2, its real Dutch account)
+and Bergmann's (week 2, another Lithuanian account of the crew). With the case files gone, Nordwind's should be low
+when asked and high after its case file, as on 10 Dec. Bergmann's comes after Nordwind's case file, so it may already
+be mid or high when asked; if high, it is left out and listed. Van Dijk Elektro's should stay low or mid. Three
+questions cannot carry a rate: the table shows each one, and the result is reported as it comes, "0 go up" included.
+One risk is known now: if Meko logs the story's own replay (the auditor's `selflearning_verify` after each confirmed
+case) as a new asking of the same question, the module takes that newer row, so a case question may be left out as
+"high when asked". Then H64 is untested, and we say so.
