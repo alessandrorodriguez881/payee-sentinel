@@ -157,3 +157,27 @@ def test_a_bad_date_or_amount_says_which(tmp_path):
     with pytest.raises(ValueError, match="not an amount"):
         pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"],
                                files["payments.csv"].replace(",42180.00,", ",42 180 EUR,"))
+
+
+def test_exports_in_windows_1252_or_excel_unicode_text_give_the_same_run(report):
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    assert any(ord(c) > 127 for c in files["vendors.csv"])           # names with umlauts: the encoding matters
+    cp1252 = {k: v.encode("cp1252") for k, v in files.items()}
+    tabs = "\n".join("\t".join(r) for r in csv.reader(files["vendors.csv"].splitlines())) + "\n"
+    rep = pilot.run_shadow_files(tabs.encode("utf-16"), cp1252["changes.csv"], cp1252["payments.csv"],
+                                 cp1252["callbacks.csv"])
+    assert [(d.invoice_no, d.decision, d.risk) for d in rep.decisions] == [
+        (d.invoice_no, d.decision, d.risk) for d in report.decisions]
+    assert pilot.rows_from("vendors.csv", cp1252["vendors.csv"]) == pilot.rows_from("vendors.csv", files["vendors.csv"])
+    euro = "vendor_id,field,old_value,new_value,changed_at,channel\nV1,note,,Skonto 2 € ab 500 €,2026-10-06,erp\n"
+    assert pilot.rows_from("changes.csv", euro.encode("cp1252"))[0]["new_value"] == "Skonto 2 € ab 500 €"
+
+
+def test_a_workbook_or_a_binary_file_says_to_export_csv():
+    with pytest.raises(ValueError, match=r"vendors.csv: this is an Excel workbook \(.xlsx\), not a CSV file"):
+        pilot.rows_from("vendors.csv", b"PK\x03\x04" + bytes(40))
+    with pytest.raises(ValueError, match="this is a PDF"):
+        pilot.rows_from("payments.csv", b"%PDF-1.7\n")
+    for junk in (bytes(range(256)), b"vendor_id,name\n\x81\x8d\x8f"):    # a NUL byte; bytes no code page has
+        with pytest.raises(ValueError, match="not a text file in UTF-8, UTF-16 or Windows-1252: export it as CSV"):
+            pilot.rows_from("vendors.csv", junk)

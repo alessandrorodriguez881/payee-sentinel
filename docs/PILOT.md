@@ -4,7 +4,8 @@ What a team that pays suppliers would do to try Payee Sentinel, in three stages.
 files and an hour, and nothing leaves the team's machine.
 
 ## Week 0: a shadow run on your own exports (an hour, offline)
-Export from the ERP, as CSV files in one folder (columns in `payee_sentinel/pilot.py`):
+Export from the ERP, as CSV files in one folder (columns in `payee_sentinel/pilot.py`; commas, semicolons or tabs;
+UTF-8, UTF-16 or Windows-1252):
 - the vendor master today: id, name, country, IBAN, phone, email;
 - its change log, with the old value, the new value, when and through which channel (portal, email, phone or a user
   in the ERP). Most ERPs keep one; in SAP, for example, the change documents of the vendor master;

@@ -8,9 +8,10 @@ and the payments of the last months as CSV files into one folder, then run
 and read which payments the agents would have released, sent to a call-back first, or held, and why. With `--out` it
 also writes, for each payment run, the SEPA file for the bank (pain.001) with only the released payments: a held
 payment is blocked, not just scored, because it is not in the file. Nothing leaves the machine: no Meko, no model, no
-network. A demo can run the same on uploaded files (`run_shadow_files`). The weights and thresholds are the agents' own (`agents.WEIGHTS`,
-`HOLD_AT`, `STEP_UP_AT`, `BLOCK_BANK_CHANGE_AT`, `LOOKBACK`), and the vendor history goes into the agents' ledger
-(`ledger.SqliteLedger`), so the call-back number is the one on file 60 days before each payment run, as the policy says.
+network. A demo can run the same on uploaded files (`run_shadow_files`). The weights and thresholds are the agents'
+own (`agents.WEIGHTS`, `HOLD_AT`, `STEP_UP_AT`, `BLOCK_BANK_CHANGE_AT`, `LOOKBACK`), and the vendor history goes into
+the agents' ledger (`ledger.SqliteLedger`), so the call-back number is the one on file 60 days before each payment
+run, as the policy says.
 
 An ERP export shows only part of what the agents see: no portal logins, no emails, no consortium, no shared memory. So
 this is the vendor-master and payment agents reading each vendor's ERP history, a floor for what the full product
@@ -54,15 +55,40 @@ CALLBACK_AS_OF = timedelta(days=60)     # the policy: call the number that was o
 DECISIONS = ("hold", "call back first", "release")
 
 
+NOT_CSV = {b"PK\x03\x04": "an Excel workbook (.xlsx)", b"\xd0\xcf\x11\xe0": "an old Excel workbook (.xls)",
+           b"%PDF": "a PDF"}
+
+
+def as_text(content: bytes, where: str) -> str:
+    """An export's bytes as text: UTF-8 (with or without a byte-order mark), UTF-16 as Excel saves «Unicode text», or
+    Windows-1252, the code page many Western European ERPs still export in (where a € is the byte 0x80, which is not
+    UTF-8). A workbook, a PDF or another binary file gets a message that says what to do, not a decoding error."""
+    for magic, what in NOT_CSV.items():
+        if content.startswith(magic):
+            raise ValueError(f"{where}: this is {what}, not a CSV file: save or export it as CSV")
+    if content.startswith((b"\xff\xfe", b"\xfe\xff")):
+        encodings = ("utf-16",)
+    elif b"\x00" in content:
+        encodings = ()                                  # a binary file, or UTF-16 without its byte-order mark
+    else:
+        encodings = ("utf-8-sig", "cp1252")
+    for encoding in encodings:
+        try:
+            return content.decode(encoding)
+        except UnicodeDecodeError:
+            pass
+    raise ValueError(f"{where}: not a text file in UTF-8, UTF-16 or Windows-1252: export it as CSV")
+
+
 def rows_from(name: str, content, where: str | None = None) -> list[dict]:
     """The rows of one export (text, bytes or an open file, such as an upload), every required column checked.
 
-    Commas, semicolons or tabs between columns, as spreadsheets in different countries save them; a missing column
-    names the file and the column."""
+    Commas, semicolons or tabs between columns, as spreadsheets in different countries save them, in the encodings
+    of `as_text`; a missing column names the file and the column."""
     if hasattr(content, "read"):
         content = content.read()
     if isinstance(content, bytes):
-        content = content.decode("utf-8-sig")
+        content = as_text(content, where or name)
     text = content.lstrip("﻿")
     first = text.splitlines()[0] if text.strip() else ""
     delimiter = max(",;\t", key=first.count) if first else ","
