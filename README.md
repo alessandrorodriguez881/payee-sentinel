@@ -30,7 +30,7 @@ and steps count periods 2-4 of each chain.
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
-| False positives per six-week period of about 155 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
+| False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 | [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
 
 On the same 239 attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Decisions explained from their
@@ -86,6 +86,31 @@ attacks are invented; round 9's supplier book (the City of Madrid's) and round 1
 (`data/README.md`). Eighteen rounds, each with its hypotheses written
 before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
+
+## The attack bank, by family
+Round 4's 320 attacks by how the thief gets in, and what each lane stopped before any money moved, on our offline
+simulator of Meko. The name checks and call-backs are Verification of Payee and a call-back that follows the payment
+policy 70 % of the time. The honest ones stopped by mistake count periods 2-4 of each chain: 30 periods and 4,752
+payments ([`scripts/round4_families.py`](scripts/round4_families.py), `data/round4/families.json`).
+
+| Attack family (attacks) | Each system alone, no name check or call-back policy | Each system alone, with name checks and call-backs | A shared table | Payee Sentinel: shared memory in Meko |
+|---|---|---|---|---|
+| Email from a look-alike domain (56) | 56 | 56 | 56 | 56 |
+| Email from the supplier's own mailbox, taken over (53) | 27 | 52 | 53 | 53 |
+| Supplier-portal account taken over (54) | 16 | 51 | 54 | 54 |
+| A call to the support line changes the phone on file (51) | 23 | 50 | 51 | 51 |
+| Slow portal takeover, over two to three weeks (54) | 12 | 53 | 54 | 54 |
+| Careful thief in the real mailbox, account in the supplier's own name (52) | 29 | 43 | 51 | 51 |
+| **All 320 attacks** | 163 | 305 | 319 | 319 |
+| Money that reached the thieves | €7,490,208 | €710,176 | €12,535 | €12,535 |
+| Honest payments held by mistake | 0 | 0 | 20 | 17 |
+| Honest bank changes blocked by mistake | 0 | 0 | 95 | 81 |
+| Honest suppliers frozen by mistake | 0 | 0 | 0 | 28 |
+
+Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose account in
+the supplier's own name passes the name check (43 of 52 stopped). Sharing stops every attack but one careful thief,
+at a price in honest bank changes held for a call. Meko holds fewer honest payments and bank changes than a table,
+but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above).
 
 ## Why Meko, and not a shared table?
 With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What a table

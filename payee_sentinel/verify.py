@@ -23,11 +23,81 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ROUND4_CHAINS = [[500 + 10 * k + i for i in range(1, 5)] for k in range(10)]
 ROUND8_CHAINS = [[600 + 10 * k + i for i in range(1, 4)] for k in range(10)]
+# round 4's lanes, as docs/RESULTS.md names them -> (the engine's mode, best practices)
+FAMILY_LANES = {"silos_no_best_practices": ("siloed", False), "silos": ("siloed", True),
+                "shared_table": ("shared", True), "meko": ("learning2", True)}
+# the attack families of payee_sentinel/scenario.py (ATTACK_KINDS), as the README names them
+FAMILIES = {"lookalike_bec": "Email from a look-alike domain",
+            "mailbox_takeover": "Email from the supplier's own mailbox, taken over",
+            "portal_takeover": "Supplier-portal account taken over",
+            "phone_social": "A call to the support line changes the phone on file",
+            "slow_burn": "Slow portal takeover, over two to three weeks",
+            "careful_mailbox": "Careful thief in the real mailbox, account in the supplier's own name"}
 
 
 def fixed(x: float, places: int) -> str:
     """Rounded half up, as the README writes it (Python's round() would give 1.45 for 1.455)."""
     return str(Decimal(str(x)).quantize(Decimal(1).scaleb(-places), rounding=ROUND_HALF_UP))
+
+
+def euros(x: float) -> str:
+    """An amount rounded half up to the euro, with thousands separators, as the README writes it."""
+    return f"€{int(Decimal(str(x)).quantize(Decimal(1), rounding=ROUND_HALF_UP)):,}"
+
+
+def run_family_lanes(chains: list[list[int]] = ROUND4_CHAINS, compliance: float = 0.7) -> dict:
+    """Round 4 run again: every lane of FAMILY_LANES on every chain (about a minute on the offline simulator)."""
+    from .evaluate import run_chain
+    return {lane: [run_chain(chain, mode, best, compliance) for chain in chains]
+            for lane, (mode, best) in FAMILY_LANES.items()}
+
+
+def by_family(runs: dict) -> dict:
+    """Per lane: what it stopped before any money moved and what got through, per attack family over the 40 periods,
+    and the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4 of each chain."""
+    out = {}
+    for lane, chains in runs.items():
+        every = [r for chain in chains for r in chain]
+        later = [r for chain in chains for r in chain[1:]]
+        cases = [a for r in every for a in r.attacks]
+        fam = {k: dict(attacks=sum(a.kind == k for a in cases), stopped=sum(a.kind == k and a.stopped for a in cases),
+                       money=round(sum(a.loss_eur for a in cases if a.kind == k), 2)) for k in FAMILIES}
+        out[lane] = dict(by_family=fam, attacks=len(cases), stopped=sum(a.stopped for a in cases),
+                         money=round(sum(r.loss for r in every), 2),
+                         later_periods=dict(periods=len(later), payments=sum(r.payments for r in later),
+                                            honest_payments_held=sum(r.fp_holds for r in later),
+                                            honest_changes_blocked=sum(r.blocked_legit_changes for r in later),
+                                            honest_suppliers_frozen=sum(r.false_freezes for r in later)))
+    return out
+
+
+def family_rows(lanes: dict) -> list[str]:
+    """The README's attack bank: one row per family, then the totals, the money and the honest ones stopped by
+    mistake, in the order of FAMILY_LANES."""
+    order = list(FAMILY_LANES)
+
+    def row(label: str, cells: list[str]) -> str:
+        return f"| {label} | " + " | ".join(cells) + " |"
+
+    rows = []
+    for k, name in FAMILIES.items():
+        n = {lanes[lane]["by_family"][k]["attacks"] for lane in order}
+        assert len(n) == 1, f"the lanes faced different attacks of {k}"
+        rows.append(row(f"{name} ({n.pop()})", [str(lanes[lane]["by_family"][k]["stopped"]) for lane in order]))
+    rows.append(row(f"**All {lanes['meko']['attacks']} attacks**", [str(lanes[lane]["stopped"]) for lane in order]))
+    rows.append(row("Money that reached the thieves", [euros(lanes[lane]["money"]) for lane in order]))
+    for key, label in (("honest_payments_held", "Honest payments held by mistake"),
+                       ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
+                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake")):
+        rows.append(row(label, [str(lanes[lane]["later_periods"][key]) for lane in order]))
+    return rows
+
+
+def families(c: "Checks", lanes: dict, src: str) -> None:
+    for text in family_rows(lanes):
+        c.says(text, src)
+    later = lanes["meko"]["later_periods"]
+    c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
 
 
 def exact_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
@@ -91,9 +161,9 @@ def stream_size(c: Checks) -> None:
 
 
 def round4(c: Checks) -> None:
-    from .evaluate import mean_steps, run_chain
-    lanes = {lane: [run_chain(chain, lane, True, 0.7) for chain in ROUND4_CHAINS]
-             for lane in ("siloed", "shared", "learning2")}
+    from .evaluate import mean_steps
+    runs = run_family_lanes()
+    lanes = {"siloed": runs["silos"], "shared": runs["shared_table"], "learning2": runs["meko"]}
     src = "round 4 run again now on the offline simulator: 10 chains of four periods, seeds 501-594, best practices"
     out = {}
     for lane, chains in lanes.items():
@@ -126,6 +196,16 @@ def round4(c: Checks) -> None:
     c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; a shared table does the same, but about "
            f"{fixed(hours, 0)} hours later; silos stop {s['stopped']} and lose €{s['money']:,}", src)
     c.interval("| 320 attacks, with best practices in every team (round 4) |", m["stopped"], n, src)
+    later = [r for chain in lanes["learning2"] for r in chain[1:]]
+    tens = int(Decimal(str(statistics.mean(r.payments for r in later))).quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
+    c.says(f"False positives per six-week period of about {tens} payments", src + "; the payments of periods 2-4")
+    families(c, by_family(runs), src + ", and the reference lane without best practices; per attack family")
+
+
+def round4_families(c: Checks) -> None:
+    """--quick: the attack bank as data/round4/families.json has it (scripts/round4_families.py wrote it)."""
+    lanes = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
+    families(c, lanes, "data/round4/families.json, round 4 by attack family (scripts/round4_families.py)")
 
 
 def round7(c: Checks) -> None:
@@ -238,7 +318,7 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round7, rounds15_16, round13, round17, round18, demo, series]
+    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, demo, series]
     if not args.quick:
         steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, demo, series]
     for step in steps:

@@ -1,0 +1,245 @@
+{
+ "ran_at": "2026-12-15 22:39",
+ "finished_at": "2026-12-15 22:40",
+ "chains": [
+  [
+   501,
+   502,
+   503,
+   504
+  ],
+  [
+   511,
+   512,
+   513,
+   514
+  ],
+  [
+   521,
+   522,
+   523,
+   524
+  ],
+  [
+   531,
+   532,
+   533,
+   534
+  ],
+  [
+   541,
+   542,
+   543,
+   544
+  ],
+  [
+   551,
+   552,
+   553,
+   554
+  ],
+  [
+   561,
+   562,
+   563,
+   564
+  ],
+  [
+   571,
+   572,
+   573,
+   574
+  ],
+  [
+   581,
+   582,
+   583,
+   584
+  ],
+  [
+   591,
+   592,
+   593,
+   594
+  ]
+ ],
+ "compliance": 0.7,
+ "lanes": {
+  "silos_no_best_practices": {
+   "by_family": {
+    "lookalike_bec": {
+     "attacks": 56,
+     "stopped": 56,
+     "money": 0.0
+    },
+    "mailbox_takeover": {
+     "attacks": 53,
+     "stopped": 27,
+     "money": 1087735.21
+    },
+    "portal_takeover": {
+     "attacks": 54,
+     "stopped": 16,
+     "money": 1297112.49
+    },
+    "phone_social": {
+     "attacks": 51,
+     "stopped": 23,
+     "money": 981736.71
+    },
+    "slow_burn": {
+     "attacks": 54,
+     "stopped": 12,
+     "money": 1809881.52
+    },
+    "careful_mailbox": {
+     "attacks": 52,
+     "stopped": 29,
+     "money": 2313741.63
+    }
+   },
+   "attacks": 320,
+   "stopped": 163,
+   "money": 7490207.56,
+   "later_periods": {
+    "periods": 30,
+    "payments": 4752,
+    "honest_payments_held": 0,
+    "honest_changes_blocked": 0,
+    "honest_suppliers_frozen": 0
+   }
+  },
+  "silos": {
+   "by_family": {
+    "lookalike_bec": {
+     "attacks": 56,
+     "stopped": 56,
+     "money": 0.0
+    },
+    "mailbox_takeover": {
+     "attacks": 53,
+     "stopped": 52,
+     "money": 16107.1
+    },
+    "portal_takeover": {
+     "attacks": 54,
+     "stopped": 51,
+     "money": 56196.36
+    },
+    "phone_social": {
+     "attacks": 51,
+     "stopped": 50,
+     "money": 20748.49
+    },
+    "slow_burn": {
+     "attacks": 54,
+     "stopped": 53,
+     "money": 110747.16
+    },
+    "careful_mailbox": {
+     "attacks": 52,
+     "stopped": 43,
+     "money": 506377.08
+    }
+   },
+   "attacks": 320,
+   "stopped": 305,
+   "money": 710176.19,
+   "later_periods": {
+    "periods": 30,
+    "payments": 4752,
+    "honest_payments_held": 0,
+    "honest_changes_blocked": 0,
+    "honest_suppliers_frozen": 0
+   }
+  },
+  "shared_table": {
+   "by_family": {
+    "lookalike_bec": {
+     "attacks": 56,
+     "stopped": 56,
+     "money": 0.0
+    },
+    "mailbox_takeover": {
+     "attacks": 53,
+     "stopped": 53,
+     "money": 0.0
+    },
+    "portal_takeover": {
+     "attacks": 54,
+     "stopped": 54,
+     "money": 0.0
+    },
+    "phone_social": {
+     "attacks": 51,
+     "stopped": 51,
+     "money": 0.0
+    },
+    "slow_burn": {
+     "attacks": 54,
+     "stopped": 54,
+     "money": 0.0
+    },
+    "careful_mailbox": {
+     "attacks": 52,
+     "stopped": 51,
+     "money": 12535.22
+    }
+   },
+   "attacks": 320,
+   "stopped": 319,
+   "money": 12535.22,
+   "later_periods": {
+    "periods": 30,
+    "payments": 4752,
+    "honest_payments_held": 20,
+    "honest_changes_blocked": 95,
+    "honest_suppliers_frozen": 0
+   }
+  },
+  "meko": {
+   "by_family": {
+    "lookalike_bec": {
+     "attacks": 56,
+     "stopped": 56,
+     "money": 0.0
+    },
+    "mailbox_takeover": {
+     "attacks": 53,
+     "stopped": 53,
+     "money": 0.0
+    },
+    "portal_takeover": {
+     "attacks": 54,
+     "stopped": 54,
+     "money": 0.0
+    },
+    "phone_social": {
+     "attacks": 51,
+     "stopped": 51,
+     "money": 0.0
+    },
+    "slow_burn": {
+     "attacks": 54,
+     "stopped": 54,
+     "money": 0.0
+    },
+    "careful_mailbox": {
+     "attacks": 52,
+     "stopped": 51,
+     "money": 12535.22
+    }
+   },
+   "attacks": 320,
+   "stopped": 319,
+   "money": 12535.22,
+   "later_periods": {
+    "periods": 30,
+    "payments": 4752,
+    "honest_payments_held": 17,
+    "honest_changes_blocked": 81,
+    "honest_suppliers_frozen": 28
+   }
+  }
+ }
+}

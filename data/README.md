@@ -1,5 +1,6 @@
 # Data
 
+- `round4/families.json`: round 4 by attack family, every lane, as `scripts/round4_families.py` counts it (no new run; `docs/RESULTS.md`, round 4), which the README's attack bank and the app's «Measured results» show.
 - `round6/`, `round7/`: the rewritten cases and search results of rounds 6 and 7 (invented text, see `docs/RESULTS.md`).
 - `round11/summary.json`: the summary of round 11's one run (`runs/round11.json`, not committed), which the app's «Measured results» shows.
 - `round12/`: round 12's runs and the investigator's answers on the development and test chains (`docs/RESULTS.md`).

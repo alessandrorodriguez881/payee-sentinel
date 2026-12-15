@@ -135,6 +135,14 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds over a shared table:**")]
     assert len(adds) == 1 and " ".join(adds[0].split()) in readme
+    # «Measured results» has round 4's attack bank by family, as data/round4/families.json counts it
+    fam = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
+    bank = next(t.value for t in at.table if "Payee Sentinel (Meko)" in t.value.columns).set_index("")
+    assert bank.loc["All 320 attacks", "Payee Sentinel (Meko)"] == str(fam["meko"]["stopped"])
+    assert bank.loc["All 320 attacks", "Each system alone, no best practices"] == str(
+        fam["silos_no_best_practices"]["stopped"])
+    assert bank.loc["Honest suppliers frozen by mistake", "A shared table"] == str(
+        fam["shared_table"]["later_periods"]["honest_suppliers_frozen"])
     # «Measured results» shows rounds 6 and 7 as they came out of their runs on real Meko (data/round6, data/round7)
     s6, s7 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
               for r in ("round6", "round7"))

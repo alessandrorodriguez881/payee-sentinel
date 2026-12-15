@@ -116,7 +116,7 @@ and a callback that follows the payment policy (the number on file 60 days earli
 
 | Lane | Attacks stopped (of 320) | Money sent to attackers (40 periods) | Frictions per period, periods 2-4 | Hours before the target run, periods 2-4 |
 |---|---|---|---|---|
-| Silos, no best practices (reference) | 163 | €7,490,207 | 0 | — |
+| Silos, no best practices (reference) | 163 | €7,490,208 | 0 | — |
 | **Silos with best practices** | 305 | €710,176 | **0** | 61.7 |
 | **Shared table** (one table every agent writes and reads; no learning) | **319** | €12,535 | 3.83 | 80.8 |
 | **Meko** (shared memory plus the collective memory a person approves) | **319** | €12,535 | 4.20 | **136.7** |
@@ -132,6 +132,35 @@ and a callback that follows the payment policy (the number on file 60 days earli
 - **E4 (exploratory).** Silos with best practices miss 15 attacks: 9 by the careful attacker, whose own-name account
   passes VoP, and 6 others whose callback did not follow the policy; the shared lanes miss one careful attack. With
   callbacks following the policy half the time, silos stop 298 and the table 318; at 90 %, 314 and 319.
+
+### Round 4 by attack family (counted on 15 Dec 2026; no new run and no new hypothesis)
+
+The same ten chains run again on the offline simulator with `scripts/round4_families.py`, which gives every lane's
+totals above, and counted per attack family (`data/round4/families.json`; the counting is `by_family` in
+`payee_sentinel/verify.py`, so `python -m payee_sentinel.verify` checks the README's table against a fresh run). The
+honest ones stopped by mistake count periods 2-4 of each chain: 30 periods and 4,752 payments.
+
+| Attack family (attacks) | Each system alone, no name check or call-back policy | Each system alone, with name checks and call-backs | A shared table | Payee Sentinel: shared memory in Meko |
+|---|---|---|---|---|
+| Email from a look-alike domain (56) | 56 | 56 | 56 | 56 |
+| Email from the supplier's own mailbox, taken over (53) | 27 | 52 | 53 | 53 |
+| Supplier-portal account taken over (54) | 16 | 51 | 54 | 54 |
+| A call to the support line changes the phone on file (51) | 23 | 50 | 51 | 51 |
+| Slow portal takeover, over two to three weeks (54) | 12 | 53 | 54 | 54 |
+| Careful thief in the real mailbox, account in the supplier's own name (52) | 29 | 43 | 51 | 51 |
+| **All 320 attacks** | 163 | 305 | 319 | 319 |
+| Money that reached the thieves | €7,490,208 | €710,176 | €12,535 | €12,535 |
+| Honest payments held by mistake | 0 | 0 | 20 | 17 |
+| Honest bank changes blocked by mistake | 0 | 0 | 95 | 81 |
+| Honest suppliers frozen by mistake | 0 | 0 | 0 | 28 |
+
+- Name checks and call-backs alone stop most families. Of the 15 attacks they miss, 9 are the careful thief, whose
+  account in the supplier's own name passes Verification of Payee (E4 above).
+- Sharing stops every attack but one careful thief. A shared table holds 20 honest payments and blocks 95 honest bank
+  changes in the 30 periods; Meko holds 17 and blocks 81, but freezes 28 honest suppliers, where the table freezes
+  none: 3.83 and 4.20 frictions per period, as in the table above.
+- The reference lane loses €7,490,207.56. Rounded to the euro, as every other amount here, that is €7,490,208; the
+  table above said €7,490,207 until 15 Dec.
 
 ## Round 5: a consortium of companies against a mule network (run on 2026-11-10, 21:05-21:13 CET)
 

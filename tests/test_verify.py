@@ -42,3 +42,15 @@ def test_the_criteria_table_points_at_proofs_that_exist():
     for path in re.findall(r"`((?:data|recordings)/[^`]+)`", table):
         assert (verify.ROOT / path).exists(), path
     assert (verify.ROOT / "data" / "pilot_example").is_dir()
+
+
+def test_the_attack_bank_counts_every_attack_once_per_family():
+    from payee_sentinel.verify import FAMILIES, by_family, run_family_lanes
+    lanes = by_family(run_family_lanes([[501, 502]]))
+    for lane in lanes.values():
+        fam = lane["by_family"]
+        assert set(fam) == set(FAMILIES)
+        assert sum(f["attacks"] for f in fam.values()) == lane["attacks"] == 16
+        assert sum(f["stopped"] for f in fam.values()) == lane["stopped"]
+        assert abs(sum(f["money"] for f in fam.values()) - lane["money"]) < 0.05
+        assert lane["later_periods"]["periods"] == 1

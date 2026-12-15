@@ -19,6 +19,7 @@ from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
 from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
+from payee_sentinel.verify import FAMILIES, FAMILY_LANES, euros
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, LANES, RUNS, VENDORS, Story,
                                   learning_series_report)
 
@@ -89,6 +90,13 @@ def round12() -> dict:
     """Round 12's test as it came out of its one run: data/round12/test.json (the summary, the periods and each doubtful
     payment the investigator read)."""
     return json.loads((Path(__file__).resolve().parent / "data" / "round12" / "test.json").read_text(encoding="utf-8"))
+
+
+@st.cache_data
+def round4_families() -> dict:
+    """Round 4 by attack family, as scripts/round4_families.py counted it: data/round4/families.json."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round4" / "families.json").read_text(
+        encoding="utf-8"))["lanes"]
 
 
 @st.cache_data
@@ -795,7 +803,7 @@ with results_tab:
         ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
         ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
         ("Steps before the theft, on average", ("1.34", "1.51", "2.88")))])
-    st.caption("False positives and steps count periods 2-4 of each chain, about 155 payments a period. On the 239 "
+    st.caption("False positives and steps count periods 2-4 of each chain, about 160 payments a period. On the 239 "
                "attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Offline simulator of Meko; round 13 "
                "ran Meko's lane again on Meko local, with the same 319 stopped. Nine decisions explained from their "
                "traces: docs/TRACES.md.")
@@ -846,7 +854,7 @@ with results_tab:
                 "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
     st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
                "Shared table": "319", "Meko": "319"},
-              {"": "Money sent to attackers", "Silos, no best practices": "€7,490,207",
+              {"": "Money sent to attackers", "Silos, no best practices": "€7,490,208",
                "Silos with best practices": "€710,176", "Shared table": "€12,535", "Meko": "€12,535"},
               {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
                "Shared table": "3.83", "Meko": "4.20"},
@@ -856,6 +864,27 @@ with results_tab:
                "hours earlier; money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
+    fam = round4_families()
+    cols = dict(zip(FAMILY_LANES, ("Each system alone, no best practices", "Each system alone, with them",
+                                   "A shared table", "Payee Sentinel (Meko)")))
+    st.markdown("**The attack bank, by family (round 4):** the same 320 attacks by how the thief gets in, and what each "
+                "lane stopped before any money moved. The honest ones stopped by mistake count periods 2-4: 30 periods "
+                f"and {fam['meko']['later_periods']['payments']:,} payments.")
+    st.table([{"": f"{name} ({fam['meko']['by_family'][k]['attacks']})",
+               **{cols[lane]: str(fam[lane]["by_family"][k]["stopped"]) for lane in FAMILY_LANES}}
+              for k, name in FAMILIES.items()]
+             + [{"": f"All {fam['meko']['attacks']} attacks",
+                 **{cols[lane]: str(fam[lane]["stopped"]) for lane in FAMILY_LANES}},
+                {"": "Money that reached the thieves",
+                 **{cols[lane]: euros(fam[lane]["money"]) for lane in FAMILY_LANES}}]
+             + [{"": label, **{cols[lane]: str(fam[lane]["later_periods"][key]) for lane in FAMILY_LANES}}
+                for key, label in (("honest_payments_held", "Honest payments held by mistake"),
+                                   ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
+                                   ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"))])
+    st.caption("Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose "
+               "account in the supplier's own name passes the name check. Sharing stops every attack but one careful "
+               "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
+               "that a table does not (scripts/round4_families.py, data/round4/families.json).")
     r16 = round16()
     lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
                ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
