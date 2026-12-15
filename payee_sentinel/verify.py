@@ -139,7 +139,30 @@ def round7(c: Checks) -> None:
     c.says(f"Meko recognises **{hit['meko']} of {n}** from cases confirmed in English, with "
            f"{'no false alarm' if false == 0 else f'{false} false alarms'}; keyword search {hit['keywords']}; an exact "
            f"table of accounts, phones and names, {none}", src)
+    c.says(f"On real Meko, {hit['meko']} of {n} German and Spanish rewrites of scams confirmed in English were "
+           f"recognised, with {'no false alarm' if false == 0 else f'{false} false alarms'} (keyword search "
+           f"{hit['keywords']}, an exact table {none}; round 7)", src)
     c.interval("| Known scams sent again in German or Spanish, on real Meko (rounds 6-7) |", hit["meko"], n, src)
+
+
+def rounds15_16(c: Checks) -> None:
+    """The paragraph above the scoreboard: the same verdicts in euros (round 16) and a plain vector table (round 15)."""
+    lanes = json.loads((ROOT / "data" / "round16" / "test.json").read_text(encoding="utf-8"))["lanes"]
+    table, meko, vectors = lanes["shared_table"], lanes["meko_hosted"], lanes["vectors"]
+    c.says(f"a shared table lets **€{table['money']:,.0f}** through and Meko **€{meko['money']:,.0f}**, at the same "
+           f"friction ({fixed(table['frictions_per_period'], 2)} and {fixed(meko['frictions_per_period'], 2)} per "
+           f"period; round 16)", "data/round16/test.json: 600 careful attacks in German and Spanish, periods 2-4 of "
+                                 "25 chains, with hosted Meko's verdicts of round 7")
+    d = json.loads((ROOT / "data" / "round15" / "results.json").read_text(encoding="utf-8"))["summary"]
+    other = ("de", "es")
+    hit = sum(d[f"vectors/{lang}/scam"]["flagged"] for lang in other)
+    n = sum(d[f"vectors/{lang}/scam"]["n"] for lang in other)
+    false = sum(d[f"vectors/{lang}/legitimate"]["flagged"] for lang in other)
+    let_through = "nothing let through" if vectors["money"] == 0 else f"€{vectors['money']:,.0f} let through"
+    c.says(f"A plain vector table comes close: {hit} of {n}, with {false} false alarm{'' if false == 1 else 's'} "
+           f"(round 15), and {let_through} at "
+           f"{fixed(vectors['frictions_per_period'] - meko['frictions_per_period'], 1)} more frictions per period",
+           "data/round15/results.json (the vector table on round 7's emails) and data/round16/test.json")
 
 
 def round8(c: Checks) -> None:
@@ -215,9 +238,9 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round7, round13, round17, round18, demo, series]
+    steps = [stream_size, round7, rounds15_16, round13, round17, round18, demo, series]
     if not args.quick:
-        steps = [stream_size, round4, round7, round8, round13, round17, round18, demo, series]
+        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, demo, series]
     for step in steps:
         step(c)
     return c.report()

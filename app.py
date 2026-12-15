@@ -779,6 +779,13 @@ with meko_tab:
 # ---------- measured results ----------
 with results_tab:
     st.markdown("Hypotheses were written before each run, and the ones that failed are reported too.")
+    st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
+                "Meko, 31 of 32 German and Spanish rewrites of scams confirmed in English were recognised, with no "
+                "false alarm (keyword search 21, an exact table none; round 7). Against a crew that keeps doing it, over "
+                "75 periods on the simulator with those verdicts, a shared table lets **€370,107** through and Meko "
+                "**€0**, at the same friction (3.35 and 3.36 per period; round 16). A plain vector table comes close: "
+                "30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions per period. In "
+                "the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier.")
     st.markdown("**Theme 03's scoreboard (round 4):** 320 planted attacks in ten chains of four six-week periods, with "
                 "the same agents and the same best practices in every column: Verification of Payee, and a callback "
                 "that follows the payment policy.")
@@ -792,7 +799,8 @@ with results_tab:
                "attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Offline simulator of Meko; round 13 "
                "ran Meko's lane again on Meko local, with the same 319 stopped. Nine decisions explained from their "
                "traces: docs/TRACES.md.")
-    st.markdown("Next, what Meko adds over a table, measured on real Meko.")
+    st.markdown("Next, where the paragraph above the scoreboard comes from: recall by meaning on real Meko, then the "
+                "same verdicts counted in euros (round 16).")
     st.markdown("**Recall by meaning (rounds 6 and 7, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language. "
@@ -804,9 +812,11 @@ with results_tab:
                                       ("In German or Spanish: scams recognised (of 32)", "21", "31"),
                                       ("In German or Spanish: legitimate changes flagged (of 32)", "8", "0"))])
     st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
-               "hypothesis, that Meko would be ahead, failed. In another language only Meko still recognises the "
-               "trick, with no false alarm; its one miss is the careful attacker's calm notice in German. Rounds 1-5 "
-               "below use synthetic six-week periods with 60 vendors each and the offline simulator of Meko.")
+               "hypothesis, that Meko would be ahead, failed. In another language keyword search falls to 21, with 8 "
+               "false alarms, and Meko still recognises 31, with none; its one miss is the careful attacker's calm "
+               "notice in German. A plain vector table (multilingual-e5-small, round 15) comes close: 30, with 1 false "
+               "alarm. Rounds 1-5 below use synthetic six-week periods with 60 vendors each and the offline simulator "
+               "of Meko.")
     with st.expander("Look inside round 7: a new email, and the nearest confirmed cases by keywords and by meaning",
                      icon=":material/translate:"):
         cases, emails, rows = round7()

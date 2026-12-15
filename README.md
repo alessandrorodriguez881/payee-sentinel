@@ -12,6 +12,13 @@ takeover away is the pattern across days (a sign-in from a new device abroad, ne
 details) and across suppliers and companies (an account, phone or device already in a confirmed case). The agents
 keep that pattern in a shared memory in Meko.
 
+**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real Meko, 31 of 32
+German and Spanish rewrites of scams confirmed in English were recognised, with no false alarm (keyword search 21, an
+exact table none; round 7). Against a crew that keeps doing it, over 75 periods on the simulator with those verdicts, a
+shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). A
+plain vector table comes close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions
+per period. In the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier.
+
 **Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
 five channels: the supplier portal (logins, password resets, contact changes), the inbox, the support line, the vendor
 master and invoices. 320 planted attacks in all, in ten chains of four periods, with the same agents and the same best

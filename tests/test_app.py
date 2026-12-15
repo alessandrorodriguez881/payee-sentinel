@@ -131,6 +131,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any(f"Replay of a real Meko run recorded {newest['recorded_at'][:10]}" in c.value for c in at.caption)
     assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
+    # «Measured results» opens with the README's paragraph on what Meko adds over a shared table, word for word
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds over a shared table:**")]
+    assert len(adds) == 1 and " ".join(adds[0].split()) in readme
     # «Measured results» shows rounds 6 and 7 as they came out of their runs on real Meko (data/round6, data/round7)
     s6, s7 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
               for r in ("round6", "round7"))

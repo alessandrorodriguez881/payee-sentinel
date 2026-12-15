@@ -25,7 +25,7 @@ plainly which features are not used by the agents yet.
 These tools are on the live MCP server (57 tools on 9-Nov-2026, against 28 in the documentation we read on 8-Nov). The
 self-learning ones were found by listing the server's tools; their descriptions say only `context_search` calls count.
 
-## Wired, waiting for an Anthropic key
+## Model tokens, counted in Meko (run on real Meko; one table still waits for an Anthropic key)
 | Meko feature | Status | Use |
 |---|---|---|
 | `track_token_usage` | Run on real Meko: in the runs recorded on 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec, each of the 5 model calls (gpt-oss on Groq, 120b since 10 Dec: the inbox agent reading two emails, the auditor's explanation, the attack pattern and the warning to the supplier) sent its tokens to Meko. Also in the probe (`docs/MEKO_SMOKE.md`) and on the simulator (`tests/test_reader.py`); wired in `payee_sentinel/reader.py` | With a model key (`GROQ_API_KEY` or `ANTHROPIC_API_KEY`), the tokens of every model call go to Meko against that agent's conversation. What Claude reads with and without Meko: `scripts/token_table.py`, which writes `docs/TOKENS.md` once it runs with an Anthropic key (not run yet, so that file does not exist) |
