@@ -89,6 +89,9 @@ class RunResult:
     redteam_false_freezes: int = 0                             # ... and on a legitimate one
     patterns_held: int = 0                                     # approved patterns in memory at the end
     stopped_by: dict = field(default_factory=dict)             # round 11: case -> what the crew saw first
+    announce_callbacks: int = 0                                # round 18: policy call-backs the announcement rule asked
+                                                               # for on legitimate changes (a friction each)
+    announce_log: list[dict] = field(default_factory=list)     # round 18: every call-back the rule asked for
 
     @property
     def stopped(self) -> int:
@@ -124,7 +127,7 @@ def _seen(act: Action) -> str:
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
-        case_files: bool = False, recall_engine=None) -> RunResult:
+        case_files: bool = False, recall_engine=None, announce_rule: bool = False) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -143,7 +146,12 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     `today`, what the vendor master holds now. The ledger (`ledger`, else SQLite) records every contact change the
     period makes, in the portal or through the support line; whoever owns the number answers.
 
-    Round 16: `recall_engine` finds the confirmed case nearest to each bank-change email (`Memory.like_confirmed`)."""
+    Round 16: `recall_engine` finds the confirmed case nearest to each bank-change email (`Memory.like_confirmed`).
+
+    Round 18: with `announce_rule`, a call to the support line that announces a bank change leaves a note in memory
+    (`support.bank_change_announced`, no weight). When the clerk skipped a bank change's call-back and the vendor-master
+    agent can read that supplier's note (in silos it cannot), the skipped call-back is replaced by the policy's, as when
+    the clerk follows the policy. Each such call-back on a legitimate change is a friction (`announce_callbacks`)."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
@@ -157,7 +165,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         ledger = ledger or SqliteLedger(f"{mode}-{world.seed}")
         ledger.setup(world.vendors, since=START - timedelta(days=120))
     requested: dict[str, datetime] = {}      # round 14: vendor -> its latest bank-change request
-    portal, support, inbox = PortalAgent(mem), SupportAgent(mem), InboxAgent(mem)
+    portal, support, inbox = PortalAgent(mem), SupportAgent(mem, announce_rule=announce_rule), InboxAgent(mem)
     vm, pay = VendorMasterAgent(mem), PaymentAgent(mem)
     seen = defaultdict(list)                 # round 12: the buyer's records of each vendor, as this lane saw them
     asked_before = len(investigator.log) if investigator is not None else 0
@@ -397,7 +405,21 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                         phishing[e.vendor_id] = e.ts
             elif e.channel == "vendor_master":
                 before = len(vm.actions)
-                if best_practices and e.kind == "callback" and world.policy_draw.get(e.id, 1.0) < compliance:
+                policy = best_practices and e.kind == "callback" and world.policy_draw.get(e.id, 1.0) < compliance
+                if announce_rule and not policy and e.kind == "callback" and e.data.get("phone_source") == "none":
+                    # round 18: the clerk skipped the call-back of a bank change that a call to the support line
+                    # announced; the vendor master does not apply it but asks for the call-back the policy requires
+                    req = vm.pending.get(e.vendor_id)
+                    note = vm.announced(e.vendor_id, e.ts) if req is not None and req.id not in vm.rejected else None
+                    if note is not None:
+                        policy = True
+                        out.announce_log.append(dict(event=e.id, vendor=e.vendor_id, at=e.ts.isoformat(),
+                                                     attack=e.attack_id, benign=e.benign_id, note=note.evidence[0]))
+                        if not e.attack_id:
+                            out.announce_callbacks += 1
+                            out.frictions_log.append(dict(kind="announced_callback", vendor=e.vendor_id,
+                                                          at=e.ts.isoformat(), risk=0, reasons=[agents.ANNOUNCED]))
+                if policy:
                     if dial == "oracle":
                         # the clerk follows the policy: the number on file 60 days earlier reaches the real vendor
                         e = replace(e, data={**e.data, "phone": world.vendors[e.vendor_id].phone,

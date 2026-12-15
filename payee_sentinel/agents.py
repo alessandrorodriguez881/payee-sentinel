@@ -64,7 +64,13 @@ WEIGHTS = {
     "pay.first_payment_new_iban": 1,
     "pay.invoice_sender_mismatch": 2,
     "pay.amount_unusual": 1,
+    # Round 18 (docs/HYPOTHESES.md, written on 14-dec before any code): a call to the support line announced a bank
+    # change. A note with no score of its own, read only by the rule it was written for (`VendorMasterAgent.announced`):
+    # it adds nothing to a risk, is no reason, takes no part in a pattern and is never learned (`NOTES`).
+    "support.bank_change_announced": 0,
 }
+ANNOUNCED = "support.bank_change_announced"
+NOTES = frozenset({ANNOUNCED})   # round 18: types with no weight that only their own rule reads
 LOOKBACK = timedelta(days=30)
 NEW_DEVICE_WINDOW = timedelta(hours=72)
 COUNTRY_MEMORY = True          # round 10: the portal remembers each supplier's login countries (False: as built)
@@ -90,7 +96,9 @@ OWN_REACTION = ("pay.", "pattern.", "memory.")   # our own reaction or memory, n
 
 
 def observable(types) -> set[str]:
-    return {t for t in types if not t.startswith(OWN_REACTION)}
+    """What the vendor showed, as patterns learn it: not our own reaction or memory, and not a note that only its own
+    rule reads (round 18)."""
+    return {t for t in types if not t.startswith(OWN_REACTION) and t not in NOTES}
 
 
 @dataclass
@@ -365,17 +373,19 @@ class Memory:
 
 
 def risk_of(signals: list[Signal]) -> tuple[int, list[str]]:
-    """Sum of weights, counting each signal type once (repeats of the same thing do not add up)."""
+    """Sum of weights, counting each signal type once (repeats of the same thing do not add up). A note with no weight
+    (round 18) adds nothing and is no reason."""
     best: dict[str, Signal] = {}
     for s in signals:
         best.setdefault(s.type, s)
-    reasons = sorted(best, key=lambda t: -WEIGHTS[t])
+    reasons = sorted((t for t in best if t not in NOTES), key=lambda t: -WEIGHTS[t])
     return sum(WEIGHTS[t] for t in reasons), reasons
 
 
 def pattern_match(types: set[str], patterns: list[Hit]) -> Hit | None:
+    types = set(types) - NOTES                   # round 18: a note takes no part in a match, on either side
     for p in patterns:
-        ptypes = set(p.metadata.get("signal_types", []))
+        ptypes = set(p.metadata.get("signal_types", [])) - NOTES
         shared = types & ptypes
         if ptypes and len(shared) >= PATTERN_MIN_SHARED and len(shared) / len(ptypes) >= PATTERN_MIN_COVER:
             return p
@@ -450,6 +460,15 @@ class Agent:
         self.emitted.append(sig)
         if self.mem.mode in LEARNING_MODES:
             self._check_patterns(e)
+        return sig
+
+    def note(self, e: Event, type_: str, detail: str, **extra) -> Signal:
+        """Round 18: a note with no weight (`NOTES`), for the one rule that reads it. It is written to memory like a
+        signal, but no pattern check follows it, since a note takes no part in any pattern."""
+        assert type_ in NOTES and WEIGHTS[type_] == 0, type_
+        sig = Signal(type_, e.vendor_id, e.ts, self.name, [e.id], detail, extra)
+        self.mem.write(sig)
+        self.emitted.append(sig)
         return sig
 
     def _check_patterns(self, e: Event) -> None:
@@ -542,6 +561,11 @@ class PortalAgent(Agent):
 class SupportAgent(Agent):
     name = "support"
 
+    def __init__(self, memory: Memory, announce_rule: bool = False):
+        super().__init__(memory)
+        # round 18 (docs/HYPOTHESES.md): a call announcing a bank change leaves a note in memory; off in rounds 1-17
+        self.announce_rule = announce_rule
+
     def on_event(self, e: Event) -> None:
         if e.kind == "call" and e.data["request"] in ("update_phone", "update_email"):
             self.emit(e, "support.contact_change_weak_check",
@@ -550,6 +574,9 @@ class SupportAgent(Agent):
             if e.data["request"] == "update_phone":
                 self.emit(e, "contact.phone_changed", f"Phone number on file changed to {e.data['new']} by phone.",
                           new_phone=e.data["new"])
+        elif self.announce_rule and e.kind == "call" and e.data["request"] == "announce_bank_change":
+            self.note(e, ANNOUNCED, f"Caller {e.data['caller']} announced new bank details for the supplier; identity "
+                                    f"checked by {e.data.get('verified_by') or 'nothing'}.")
 
 
 class InboxAgent(Agent):
@@ -630,6 +657,13 @@ class VendorMasterAgent(Agent):
             self.actions.append(Action(e.ts, self.name, "block_bank_change", v.id, risk, reasons, req.id))
             return
         self.applied[v.id] = (req.data["new_iban"], e.ts)
+
+    def announced(self, vendor_id: str, at: datetime) -> Signal | None:
+        """Round 18 (docs/HYPOTHESES.md): the support line's note that a call announced this supplier's bank change,
+        if this agent can read it. With it, a bank change whose call-back was skipped is not applied: the agent asks
+        for the call-back the payment policy requires (`evaluate.run`, `announce_rule`). Agents in silos cannot read
+        it: the note stays with the support line."""
+        return next((s for s in self.mem.signals(self.name, vendor_id, at) if s.type == ANNOUNCED), None)
 
 
 class PaymentAgent(Agent):

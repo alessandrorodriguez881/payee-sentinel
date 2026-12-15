@@ -56,34 +56,39 @@ def _record(r: RunResult, world: World) -> dict:
                 stopped_by=r.stopped_by, crew=r.crew)
 
 
-def _chain(worlds: list[World], mode: str, crew) -> tuple[list[dict], object]:
-    """One lane over a chain's periods, its collective memory carried from one period to the next."""
+def _chain(worlds: list[World], mode: str, crew, record=None, **run_kw) -> tuple[list[dict], object]:
+    """One lane over a chain's periods, its collective memory carried from one period to the next. Round 18 passes
+    `record` (what is kept of each period; `_record` by default) and `run_kw` (more arguments of `evaluate.run`)."""
     store, periods = LocalMeko(), []
     for w in worlds:
-        r = run(w, mode, store, True, COMPLIANCE, crew=crew)
-        periods.append(_record(r, crew.world if crew is not None else w))
+        r = run(w, mode, store, True, COMPLIANCE, crew=crew, **run_kw)
+        periods.append((record or _record)(r, crew.world if crew is not None else w))
         store = carry_learning(store)
     return periods, crew
 
 
-def collect(chains: list[list[int]], book: list[dict], logins: dict) -> dict:
+def collect(chains: list[list[int]], book: list[dict], logins: dict, prepare=None, record=None, **run_kw) -> dict:
     """static[lane][chain] -> periods; insider[lane][chain][replicate] -> periods;
-    learner[home][lane][chain][replicate] -> periods (lane == home: played at home; else its attempts replayed)."""
+    learner[home][lane][chain][replicate] -> periods (lane == home: played at home; else its attempts replayed).
+    Round 18: `prepare(world)` gives the world each generated one is played as (`round18.announce`); `record` and
+    `run_kw` go to `_chain`. Without them, round 17 as it was run."""
     data: dict = {"static": {lane: [] for lane in NAMES}, "insider": {lane: [] for lane in NAMES},
                   "learner": {home: {lane: [] for lane in NAMES} for home in NAMES}}
     for seeds in chains:
         worlds = [generate(s, book=book, logins=logins) for s in seeds]
+        if prepare is not None:
+            worlds = [prepare(w) for w in worlds]
         for lane, mode in LANES:
-            data["static"][lane].append(_chain(worlds, mode, None)[0])
-            data["insider"][lane].append([_chain(worlds, mode, Insider(r))[0] for r in REPLICATES])
+            data["static"][lane].append(_chain(worlds, mode, None, record, **run_kw)[0])
+            data["insider"][lane].append([_chain(worlds, mode, Insider(r), record, **run_kw)[0] for r in REPLICATES])
         for home, home_mode in LANES:
             played = {lane: [] for lane in NAMES}
             for r in REPLICATES:
-                periods, crew = _chain(worlds, home_mode, Crew(r))
+                periods, crew = _chain(worlds, home_mode, Crew(r), record, **run_kw)
                 played[home].append(periods)
                 for lane, mode in LANES:
                     if lane != home:
-                        played[lane].append(_chain(worlds, mode, Scripted(r, crew.log))[0])
+                        played[lane].append(_chain(worlds, mode, Scripted(r, crew.log), record, **run_kw)[0])
             for lane in NAMES:
                 data["learner"][home][lane].append(played[lane])
     return data
