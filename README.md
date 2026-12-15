@@ -6,6 +6,21 @@ of them sees through [Meko](https://mekodata.ai), so clues that land in differen
 ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account takeover): one takeover followed across
 login, support and payment, from the side of the company that pays.
 
+**Theme 03's scoreboard:** 320 planted attacks in ten chains of four six-week periods, with the same agents and the
+same best practices in every column ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet),
+on our offline simulator of Meko; round 13 ran it again on Meko local, with the same 319 stopped). False positives
+and steps count periods 2-4 of each chain.
+
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
+|---|---|---|---|
+| Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
+| Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
+| False positives per six-week period of about 155 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
+| [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
+
+On the same 239 attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Decisions explained from their
+traces: nine, in [docs/TRACES.md](docs/TRACES.md).
+
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. Its tab «Try your own files» runs the
@@ -140,4 +155,4 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
 - The rest, from the invented phone numbers and IBANs to what the consortium's fingerprints do not hide:
   [docs/DETAILS.md](docs/DETAILS.md#honest-notes).
 - Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and
-  made the product decisions.
+  made the product decisions. Claude Code wrote most of the code under his direction.

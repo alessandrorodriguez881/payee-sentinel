@@ -771,8 +771,21 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("Hypotheses were written before each run, and the ones that failed are reported too. First, what Meko "
-                "adds over a table, measured on real Meko.")
+    st.markdown("Hypotheses were written before each run, and the ones that failed are reported too.")
+    st.markdown("**Theme 03's scoreboard (round 4):** 320 planted attacks in ten chains of four six-week periods, with "
+                "the same agents and the same best practices in every column: Verification of Payee, and a callback "
+                "that follows the payment policy.")
+    board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
+    st.table([{"": label, **dict(zip(board, values))} for label, values in (
+        ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
+        ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
+        ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
+        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")))])
+    st.caption("False positives and steps count periods 2-4 of each chain, about 155 payments a period. On the 239 "
+               "attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Offline simulator of Meko; round 13 "
+               "ran Meko's lane again on Meko local, with the same 319 stopped. Nine decisions explained from their "
+               "traces: docs/TRACES.md.")
+    st.markdown("Next, what Meko adds over a table, measured on real Meko.")
     st.markdown("**Recall by meaning (rounds 6 and 7, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language. "

@@ -21,6 +21,33 @@ def _groq_cost(rec) -> float:
             + sum(a["usage"]["output_tokens"] for a in answers) * 0.71) / 1e6
 
 
+def _round4() -> dict:
+    """Round 4 as docs/RESULTS.md reports it: per lane, attacks stopped, money, frictions per period and mean steps
+    before the theft (periods 2-4)."""
+    text = (ROOT / "docs" / "RESULTS.md").read_text(encoding="utf-8")
+    section = text[text.index("## Round 4:"):text.index("## Round 5:")]
+    steps = re.search(r"^\| 4 \(periods 2-4\) \| (.+) \|$", text, re.M).group(1).replace("*", "")
+    out = {}
+    for lane, name in (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko")):
+        cells = re.search(rf"^\| \*\*{name}\*\*[^|]*\|([^|]+)\|([^|]+)\|([^|]+)\|", section, re.M).groups()
+        stopped, money, frictions = (c.strip().strip("*") for c in cells)
+        out[lane] = {"stopped": stopped, "money": money, "frictions": frictions,
+                     "steps": re.search(rf"{name.lower()} (\d\.\d\d)", steps, re.I).group(1)}
+    return out
+
+
+def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
+    r4 = _round4()
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    s, t, m = r4["silos"], r4["table"], r4["meko"]
+    assert (f"| Attacks stopped before the theft | {s['stopped']} of 320 | {t['stopped']} of 320 | "
+            f"**{m['stopped']} of 320** |") in readme
+    assert f"| Money that reached the thieves | {s['money']} | {t['money']} | **{m['money']}** |" in readme
+    assert (f"suppliers frozen | **{float(s['frictions']):.0f}** | {float(t['frictions']):.1f} | "
+            f"{float(m['frictions']):.1f} |") in readme
+    assert f"on average | {s['steps']} | {t['steps']} | **{m['steps']}** |" in readme
+
+
 def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
@@ -106,6 +133,16 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert meaning.loc["In German or Spanish: scams recognised (of 32)", col] == str(f("de/scam") + f("es/scam"))
         assert meaning.loc["In German or Spanish: legitimate changes flagged (of 32)", col] == str(
             f("de/legitimate") + f("es/legitimate"))
+    # ... theme 03's scoreboard on top, round 4 as docs/RESULTS.md reports it
+    board = next(t.value for t in at.table if "Shared memory in Meko" in t.value.columns).set_index("")
+    for lane, col in (("silos", "Each agent in its own system"), ("table", "A shared table"),
+                      ("meko", "Shared memory in Meko")):
+        r4 = _round4()[lane]
+        assert board.loc["Attacks stopped before the theft (of 320)", col] == r4["stopped"]
+        assert board.loc["Money that reached the thieves", col] == r4["money"]
+        assert board.loc["Steps before the theft, on average", col] == r4["steps"]
+        assert float(board.loc[next(i for i in board.index if i.startswith("False positives")), col]) == float(
+            r4["frictions"])
     # ... and round 11 as its one run came out (data/round11/summary.json)
     s11 = json.loads((ROOT / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))["lanes"]
     learns = next(t.value for t in at.table if "" in t.value.columns

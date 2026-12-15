@@ -22,25 +22,27 @@ only what its own account wrote, and only the owner may promote, which is how a 
 Meko. So each member writes what it shares with its own key, Hallberg's account (the owner) promotes it, and Weller
 reads the promoted records, each with its fields at the end of its text (`Story._promote_shared`,
 `Story._consortium_hits`); the runs of 3 and 6 Dec read the datapack's listing, which then still returned every
-member's memories. The run recorded on 9 Dec holds all three weeks, so the public replay shows week 3 as real Meko
-answered it, 59 of its 214 calls made by Weller's account.
+member's memories. The run recorded on 10 Dec holds all three weeks, so the public replay shows week 3 as real Meko
+answered it: 69 of the 235 answers it recorded came from Weller's account.
 Each member also signs each entry, pattern, scam email and revocation it shares with its own Ed25519 key, kept out of
 Meko (`payee_sentinel/signing.py`), and a reader drops any whose signature does not verify against the public key of the
 member it names (round 8's rule); the case files, uploaded as documents, are not signed. In the last step, "Forge a
 revocation with a stolen key" writes a revocation in Hallberg's name with Weller's Meko key, as a crew that stole it
-would, and the case stays on the list. The run recorded on 9 Dec is signed: on real Meko, all 12 records the members
+would, and the case stays on the list. The run recorded on 10 Dec is signed: on real Meko, all 12 records the members
 shared verified, and its replay builds and checks the forged revocation in the app, with no new call to Meko.
 
 ## Three engines
 Three engines answer the agents, and the sidebar switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
-  on 9 Dec 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss on Groq;
+  on 10 Dec 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss-120b on Groq;
   `payee_sentinel/context/replay.py`). A visitor sees what real Meko and the model answered without a key and without
-  spending the accounts' quota. That run had the same outcome as offline. Meko graded the agent's question low, and
-  after the case file was added, which now starts with a card for the attacker's account and one for its device, its
-  self-learning loop replayed it low → high (best match 0.82), as on 6 Dec. The runs of 9 Nov and 3 Dec, with the case file as one
-  long section, went low → mid; on 30 Nov, with an older case file still in the knowledge base, mid → mid.
-  `docs/TRACES.md` is generated from the run of 9 Dec.
+  spending the accounts' quota. That run had the same outcome as offline. After each confirmed case, once the auditor
+  had added the case file, which starts with a card for the attacker's account and one for its device, Meko's
+  self-learning loop replayed the agent's weak question: Nordwind's went low → high (best match 0.82), Bergmann's
+  mid → high (0.71 → 0.82) and, in Weller's account, Brenner's low → high (0.48 → 0.84). The runs of 9 Nov and 3 Dec,
+  with the case file as one long section, went low → mid; on 30 Nov, with an older case file still in the knowledge
+  base, mid → mid. The sidebar also offers the run recorded on 14 Dec, where an investigator model reads a doubtful
+  payment. `docs/TRACES.md` is generated from the run of 10 Dec.
 - **Offline simulator** (`payee_sentinel/context/local.py`): the same calls in memory, with no key.
 - **Real Meko, live**: with a `MEKO_API_KEY` in `.env` (see `.env.example`). `python scripts/meko_smoke.py` checks
   every Meko feature used here against the real service, and `python scripts/record_run.py --real` records a new run
@@ -53,8 +55,8 @@ explains the auditor's decision in plain words. Quotes not found in the email, f
 amount or date the email does not give, and sentences citing a memory or a number the trace does not hold, are dropped
 in code: a missing detail is rejected, never supplied. The model's flags carry no weight, so the decisions stay those
 of the measured rules (`payee_sentinel/reader.py`). Without a key nothing changes. A run recorded with a key keeps the
-model's answers next to Meko's, so the public replay shows them with no key: the run recorded on 9 Dec used gpt-oss on
-Groq. `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko;
+model's answers next to Meko's, so the public replay shows them with no key: the run recorded on 10 Dec used
+gpt-oss-120b on Groq. `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko;
 it needs the Anthropic key.
 
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
