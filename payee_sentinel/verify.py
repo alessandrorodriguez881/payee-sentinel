@@ -148,7 +148,7 @@ def round8(c: Checks) -> None:
     forged, acted = signed["forged_written"], signed["forged_read"]     # written by the crew; read by the members
     src = "round 8 run again now on the offline simulator (seeds 601-693, `signed`)"
     c.says(f"**{acted} of {forged}** forged records are acted on", src)
-    c.interval("| A consortium member's Meko key is stolen", acted, forged, src)
+    c.interval("| A consortium member's Meko key is stolen and used to forge records (round 8) |", acted, forged, src)
 
 
 def round17(c: Checks) -> None:
