@@ -793,6 +793,46 @@ in money: what the crew shows stays under every threshold, and the case it leave
 holds is the call-back to the number on file 60 days earlier, made as the policy says. One fix this points to, not
 tested here: a rule that reads the support line's log of a call announcing a bank change.
 
+## Round 18: the fix round 17 points to, on the same attempts (run on 2026-12-15, 19:53-20:14 CET)
+
+Pre-registered on 14 Dec at 17:53 (`8c46321`), before any code. The code (`dafb382`) was committed before the run,
+with a dated note on how it reads the plan (`f2a43a9`, 19:53), written after one smoke run on the development chain
+and before the ten test chains. Round 17's world, lanes, crews and seeds (1701-1794), with one rule switched on: when
+a call to the support line announces a bank change, the vendor-master agent does not apply that supplier's bank change
+with its call-back skipped, and asks for the policy's call-back instead (`announce_rule`, off in rounds 1-17 and in
+the demo). The real suppliers call first before a share s of their legitimate bank changes, 25 % and 50 %
+(`python -m payee_sentinel.round18`; the summaries are `data/round18/test_s50.json` and `test_s25.json`). With the
+switch off, the same code gives round 17 again (`data/round18/check_no_rule.json`: all 75 lane figures and the
+learner's matrix are equal).
+
+| Per replicate, 40 periods, s = 50 % (round 17 in brackets) | Silos with best practices | Shared table | Meko |
+|---|---|---|---|
+| Money sent to the insider | €6,210,603 (€6,210,603) | €0 (€2,957,884) | €0 (€2,957,884) |
+| Money sent to the learner at home | €2,775,912 (€2,775,912) | €0 (€22,904) | €0 (€5,016) |
+| Attacks stopped of 320: the insider / the learner at home | 267 / 289.7 | 320 / 320 | 320 / 320 |
+| Frictions per period added by the rule, periods 2-4 | 0 | 0.20 | 0.19 to 0.21 |
+
+- **H59 holds.** At s = 50 %, on the insider's 960 attempts, the shared table and Meko each let out €0, against
+  €2,957,884 per replicate in round 17. All 960 are stopped before the payment run: the rule asked for the call-back
+  159 times in the table's lane and 88 times in Meko's, where Meko had already stopped the others earlier.
+- **H60 holds.** In silos the insider gets €6,210,603 per replicate, as in round 17 to the cent: the note stays with
+  the support line.
+- **H61 holds.** The rule adds at most 0.21 frictions per period (periods 2-4) for any crew, in the table and in Meko
+  (the bar was 0.5). Most of it is the call-backs it asks for on legitimate changes announced by phone: 0.2 per
+  period, with 6.4 announcing calls per period.
+- **H62 holds.** On 4,160 attempts played in both lanes, Meko never lets out more than the table, nor less.
+- **H63 holds.** Round 11's learning crew, at home, gets €0 out of the table and out of Meko (round 17: €22,904 and
+  €5,016).
+- **E18.** At s = 25 % the money is the same (€0 in the table and in Meko for both crews, silos unchanged), with at
+  most 0.011 frictions added (3 announcing calls per period). On the insider's attempts Meko acts 0.51 steps (5.9
+  hours) before the table; on the learner's, 1.55 steps, as in round 17.
+
+**What it means.** Round 17's gap, a crew with the supplier's papers whose call in the supplier's cloned voice the
+support line logged and nobody read, closes with one rule that reads that note, for the table and for Meko alike, at
+about 0.2 frictions per period. It works only because the note is shared: in silos nothing changes. It does not make
+Meko better than a table: on the same attempts the two stay level. The rule stays behind its switch, so the demo and
+rounds 1-17 run without it, and it was measured on the simulator's support calls, not on a real support line.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

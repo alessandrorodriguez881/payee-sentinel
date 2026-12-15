@@ -106,6 +106,13 @@ def round17() -> dict:
 
 
 @st.cache_data
+def round18() -> dict:
+    """Round 18 at s = 50 % as it came out of its one run: the summary in data/round18/test_s50.json."""
+    return json.loads((Path(__file__).resolve().parent / "data" / "round18" / "test_s50.json").read_text(
+        encoding="utf-8"))["summary"]
+
+
+@st.cache_data
 def round7() -> tuple[dict, dict, dict]:
     """Round 7 as it came out of its one run on real Meko: the confirmed cases, the new emails and each lane's ranking."""
     data = Path(__file__).resolve().parent / "data"
@@ -840,6 +847,14 @@ with results_tab:
                f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
                "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
                f"{h58['lead_steps']:.1f} steps earlier (docs/RESULTS.md, round 17).")
+    r18 = round18()
+    st.caption("Round 18 switches on the fix this points to: when a call to the support line announces a bank change, "
+               "the vendor-master agent asks for the policy's call-back instead of applying that supplier's change "
+               "with its call-back skipped. With the real suppliers calling first before half of their legitimate "
+               f"changes, the table and Meko let this crew out {money(r18['H59']['table']['loss'])} and "
+               f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
+               "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
+               "round 18; the demo runs without this rule).")
     r12 = round12()
     t12 = r12["summary"]["totals"]
     st.markdown("**An investigator for the doubtful payments (round 12):** gpt-oss-120b on Groq reads the payments the "

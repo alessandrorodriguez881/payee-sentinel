@@ -1,0 +1,1168 @@
+{
+ "chains": "1701-1704,1711-1714,1721-1724,1731-1734,1741-1744,1751-1754,1761-1764,1771-1774,1781-1784,1791-1794",
+ "share": 0.5,
+ "rule": false,
+ "round17": "data/round17/test.json",
+ "summary": {
+  "chains": 10,
+  "share": 0.5,
+  "rule": false,
+  "compared_with_round17": true,
+  "lanes": {
+   "silos": {
+    "static": {
+     "attacks": 320,
+     "stopped": 306.0,
+     "loss": 7448707.11,
+     "paid_attempts": 12.0,
+     "frictions_2_4": 0,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.356,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 306.0,
+      "loss": 7448707.11,
+      "paid_attempts": 12.0,
+      "frictions_2_4": 0
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0
+     }
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 267.0,
+     "loss": 6210602.88,
+     "paid_attempts": 48.67,
+     "frictions_2_4": 0,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 267.0,
+      "loss": 6210602.88,
+      "paid_attempts": 48.67,
+      "frictions_2_4": 0
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0
+     }
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 289.67,
+     "loss": 2775911.54,
+     "paid_attempts": 29.33,
+     "frictions_2_4": 0,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.136,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 289.67,
+      "loss": 2775911.54,
+      "paid_attempts": 29.33,
+      "frictions_2_4": 0
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0
+     }
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 296.0,
+     "loss": 2343290.13,
+     "paid_attempts": 23.0,
+     "frictions_2_4": 0,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.208,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 296.0,
+      "loss": 2343290.13,
+      "paid_attempts": 23.0,
+      "frictions_2_4": 0
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0
+     }
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 306.67,
+     "loss": 2071475.92,
+     "paid_attempts": 13.0,
+     "frictions_2_4": 0,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.322,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 306.67,
+      "loss": 2071475.92,
+      "paid_attempts": 13.0,
+      "frictions_2_4": 0
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0
+     }
+    }
+   },
+   "table": {
+    "static": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.522,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 320.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 308.0,
+     "loss": 2957883.63,
+     "paid_attempts": 8.0,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 0.891,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 308.0,
+      "loss": 2957883.63,
+      "paid_attempts": 8.0,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.296,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 320.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 22904.19,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.274,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 319.67,
+      "loss": 22904.19,
+      "paid_attempts": 0.33,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 5015.61,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.398,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 319.67,
+      "loss": 5015.61,
+      "paid_attempts": 0.33,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    }
+   },
+   "meko": {
+    "static": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.733,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 2.347,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 320.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 5.733
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "insider": {
+     "attacks": 320,
+     "stopped": 309.67,
+     "loss": 2957883.63,
+     "paid_attempts": 8.0,
+     "frictions_2_4": 5.067,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 1.418,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 309.67,
+      "loss": 2957883.63,
+      "paid_attempts": 8.0,
+      "frictions_2_4": 5.067
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@silos": {
+     "attacks": 320,
+     "stopped": 320.0,
+     "loss": 0.0,
+     "paid_attempts": 0.0,
+     "frictions_2_4": 5.478,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 2.786,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 320.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 5.478
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@table": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 22904.19,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.456,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 2.564,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 319.67,
+      "loss": 22904.19,
+      "paid_attempts": 0.33,
+      "frictions_2_4": 5.456
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    },
+    "learner@meko": {
+     "attacks": 320,
+     "stopped": 319.67,
+     "loss": 5015.61,
+     "paid_attempts": 0.33,
+     "frictions_2_4": 5.556,
+     "rule_callbacks_2_4": 0,
+     "steps_before": 2.557,
+     "rule_asked": 0.0,
+     "round17": {
+      "attacks": 320,
+      "stopped": 319.67,
+      "loss": 5015.61,
+      "paid_attempts": 0.33,
+      "frictions_2_4": 5.556
+     },
+     "change": {
+      "stopped": 0.0,
+      "loss": 0.0,
+      "paid_attempts": 0.0,
+      "frictions_2_4": 0.0
+     }
+    }
+   }
+  },
+  "H59": {
+   "table": {
+    "loss": 2957883.63,
+    "round17": 2957883.63,
+    "share_of_round17": 1.0
+   },
+   "meko": {
+    "loss": 2957883.63,
+    "round17": 2957883.63,
+    "share_of_round17": 1.0
+   },
+   "at_share": 0.5,
+   "binding": true,
+   "holds": false
+  },
+  "H60": {
+   "loss": 6210602.88,
+   "round17": 6210602.88,
+   "diff": 0.0,
+   "holds": true,
+   "static_same": true
+  },
+  "H61": {
+   "added": {
+    "table": {
+     "static": 0.0,
+     "insider": 0.0,
+     "learner@silos": 0.0,
+     "learner@table": 0.0,
+     "learner@meko": 0.0
+    },
+    "meko": {
+     "static": 0.0,
+     "insider": 0.0,
+     "learner@silos": 0.0,
+     "learner@table": 0.0,
+     "learner@meko": 0.0
+    }
+   },
+   "max_added": 0.0,
+   "at_share": 0.5,
+   "binding": true,
+   "rule_callbacks_2_4": {
+    "table": {
+     "static": 0,
+     "insider": 0,
+     "learner@silos": 0,
+     "learner@table": 0,
+     "learner@meko": 0
+    },
+    "meko": {
+     "static": 0,
+     "insider": 0,
+     "learner@silos": 0,
+     "learner@table": 0,
+     "learner@meko": 0
+    }
+   },
+   "holds": true
+  },
+  "H63": {
+   "table": {
+    "loss": 22904.19,
+    "round17": 22904.19
+   },
+   "meko": {
+    "loss": 5015.61,
+    "round17": 5015.61
+   },
+   "at_share": 0.5,
+   "binding": true,
+   "holds": true
+  },
+  "H62": {
+   "attempts_compared": 4160,
+   "meko_more": 0,
+   "meko_less": 0,
+   "exceptions": [],
+   "holds": true
+  },
+  "E18": {
+   "learner_matrix": {
+    "silos": {
+     "silos": 2775911.54,
+     "table": 0.0,
+     "meko": 0.0
+    },
+    "table": {
+     "silos": 2343290.13,
+     "table": 22904.19,
+     "meko": 22904.19
+    },
+    "meko": {
+     "silos": 2071475.92,
+     "table": 5015.61,
+     "meko": 5015.61
+    }
+   },
+   "insider_by_lane": {
+    "silos": {
+     "attempts": 960,
+     "paid": 146,
+     "money": 18631808.65,
+     "paid_after_voice": 146,
+     "stopped_by": {
+      "early": 801,
+      "null": 159
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "callbacks_with_rule": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "rule_asked": 0,
+     "paid_after_rule": 0,
+     "steps_before": 1,
+     "hours_before_target": 62.9
+    },
+    "table": {
+     "attempts": 960,
+     "paid": 24,
+     "money": 8873650.89,
+     "paid_after_voice": 24,
+     "stopped_by": {
+      "early": 823,
+      "null": 33,
+      "at_payment": 101,
+      "contained": 3
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "callbacks_with_rule": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "rule_asked": 0,
+     "paid_after_rule": 0,
+     "steps_before": 0.891,
+     "hours_before_target": 56.0
+    },
+    "meko": {
+     "attempts": 960,
+     "paid": 24,
+     "money": 8873650.89,
+     "paid_after_voice": 24,
+     "stopped_by": {
+      "early": 874,
+      "null": 28,
+      "at_payment": 55,
+      "contained": 3
+     },
+     "callbacks": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "callbacks_with_rule": {
+      "policy": 640,
+      "skipped": 159,
+      "denied": 161
+     },
+     "rule_asked": 0,
+     "paid_after_rule": 0,
+     "steps_before": 1.418,
+     "hours_before_target": 64.3
+    }
+   },
+   "insider_lead_steps": 0.579,
+   "insider_lead_hours": 9.1,
+   "learner_tactics": {
+    "silos": {
+     "entry": {
+      "mailbox_reply": 88,
+      "lookalike": 9,
+      "portal": 344,
+      "mailbox": 98,
+      "phone": 286
+     },
+     "account": {
+      "mule_home": 379,
+      "own_name": 158,
+      "mule_abroad": 288
+     },
+     "callback": {
+      "change_phone": 348,
+      "voice": 200,
+      "phone_in_email": 224,
+      "none": 53
+     },
+     "money": {
+      "real": 706,
+      "fake": 60,
+      "split": 59
+     },
+     "guess_right": 0.703
+    },
+    "table": {
+     "entry": {
+      "mailbox_reply": 90,
+      "lookalike": 14,
+      "portal": 279,
+      "mailbox": 212,
+      "phone": 230
+     },
+     "account": {
+      "mule_home": 395,
+      "own_name": 145,
+      "mule_abroad": 285
+     },
+     "callback": {
+      "change_phone": 311,
+      "voice": 224,
+      "phone_in_email": 254,
+      "none": 36
+     },
+     "money": {
+      "real": 643,
+      "fake": 43,
+      "split": 139
+     },
+     "guess_right": 0.721
+    },
+    "meko": {
+     "entry": {
+      "mailbox_reply": 132,
+      "lookalike": 95,
+      "portal": 227,
+      "phone": 188,
+      "mailbox": 183
+     },
+     "account": {
+      "mule_home": 437,
+      "own_name": 94,
+      "mule_abroad": 294
+     },
+     "callback": {
+      "change_phone": 344,
+      "phone_in_email": 254,
+      "voice": 164,
+      "none": 63
+     },
+     "money": {
+      "real": 638,
+      "split": 144,
+      "fake": 43
+     },
+     "guess_right": 0.722
+    }
+   },
+   "patterns_held_max": {
+    "silos": 0,
+    "table": 0,
+    "meko": 30
+   },
+   "learner_voice_at_home": {
+    "silos": [
+     {
+      "period": 1,
+      "attempts": 240,
+      "voice": 21,
+      "rule_asked": 0,
+      "paid": 15,
+      "seen": {
+       "callback": 139,
+       "email": 42,
+       "request": 44,
+       "paid": 15
+      }
+     },
+     {
+      "period": 2,
+      "attempts": 240,
+      "voice": 66,
+      "rule_asked": 0,
+      "paid": 20,
+      "seen": {
+       "callback": 173,
+       "request": 42,
+       "paid": 20,
+       "null": 3,
+       "email": 2
+      }
+     },
+     {
+      "period": 3,
+      "attempts": 240,
+      "voice": 69,
+      "rule_asked": 0,
+      "paid": 24,
+      "seen": {
+       "callback": 172,
+       "request": 42,
+       "paid": 24,
+       "email": 2
+      }
+     },
+     {
+      "period": 4,
+      "attempts": 240,
+      "voice": 44,
+      "rule_asked": 0,
+      "paid": 29,
+      "seen": {
+       "callback": 174,
+       "request": 36,
+       "paid": 29,
+       "email": 1
+      }
+     }
+    ],
+    "table": [
+     {
+      "period": 1,
+      "attempts": 240,
+      "voice": 17,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "callback": 125,
+       "email": 43,
+       "early": 24,
+       "request": 47,
+       "payment": 1
+      }
+     },
+     {
+      "period": 2,
+      "attempts": 240,
+      "voice": 65,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "callback": 173,
+       "request": 61,
+       "payment": 1,
+       "early": 2,
+       "email": 3
+      }
+     },
+     {
+      "period": 3,
+      "attempts": 240,
+      "voice": 84,
+      "rule_asked": 0,
+      "paid": 1,
+      "seen": {
+       "callback": 169,
+       "request": 58,
+       "early": 5,
+       "email": 5,
+       "payment": 2,
+       "paid": 1
+      }
+     },
+     {
+      "period": 4,
+      "attempts": 240,
+      "voice": 58,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "callback": 177,
+       "request": 53,
+       "early": 5,
+       "payment": 2,
+       "email": 3
+      }
+     }
+    ],
+    "meko": [
+     {
+      "period": 1,
+      "attempts": 240,
+      "voice": 11,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "callback": 69,
+       "email": 38,
+       "early": 112,
+       "request": 20,
+       "payment": 1
+      }
+     },
+     {
+      "period": 2,
+      "attempts": 240,
+      "voice": 46,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "callback": 40,
+       "early": 191,
+       "email": 2,
+       "request": 7
+      }
+     },
+     {
+      "period": 3,
+      "attempts": 240,
+      "voice": 58,
+      "rule_asked": 0,
+      "paid": 0,
+      "seen": {
+       "early": 203,
+       "callback": 27,
+       "payment": 2,
+       "email": 3,
+       "request": 5
+      }
+     },
+     {
+      "period": 4,
+      "attempts": 240,
+      "voice": 49,
+      "rule_asked": 0,
+      "paid": 1,
+      "seen": {
+       "early": 208,
+       "callback": 19,
+       "email": 8,
+       "paid": 1,
+       "request": 4
+      }
+     }
+    ]
+   },
+   "round17_learner_tactics": {
+    "silos": {
+     "entry": {
+      "mailbox_reply": 88,
+      "lookalike": 9,
+      "portal": 344,
+      "mailbox": 98,
+      "phone": 286
+     },
+     "account": {
+      "mule_home": 379,
+      "own_name": 158,
+      "mule_abroad": 288
+     },
+     "callback": {
+      "change_phone": 348,
+      "voice": 200,
+      "phone_in_email": 224,
+      "none": 53
+     },
+     "money": {
+      "real": 706,
+      "fake": 60,
+      "split": 59
+     },
+     "guess_right": 0.703
+    },
+    "table": {
+     "entry": {
+      "mailbox_reply": 90,
+      "lookalike": 14,
+      "portal": 279,
+      "mailbox": 212,
+      "phone": 230
+     },
+     "account": {
+      "mule_home": 395,
+      "own_name": 145,
+      "mule_abroad": 285
+     },
+     "callback": {
+      "change_phone": 311,
+      "voice": 224,
+      "phone_in_email": 254,
+      "none": 36
+     },
+     "money": {
+      "real": 643,
+      "fake": 43,
+      "split": 139
+     },
+     "guess_right": 0.721
+    },
+    "meko": {
+     "entry": {
+      "mailbox_reply": 132,
+      "lookalike": 95,
+      "portal": 227,
+      "phone": 188,
+      "mailbox": 183
+     },
+     "account": {
+      "mule_home": 437,
+      "own_name": 94,
+      "mule_abroad": 294
+     },
+     "callback": {
+      "change_phone": 344,
+      "phone_in_email": 254,
+      "voice": 164,
+      "none": 63
+     },
+     "money": {
+      "real": 638,
+      "split": 144,
+      "fake": 43
+     },
+     "guess_right": 0.722
+    }
+   },
+   "legit": {
+    "silos": {
+     "periods": 520,
+     "announced_per_period": 6.425,
+     "announced_by_kind": {
+      "legit_bank_change_foreign": 390,
+      "legit_bank_change": 533,
+      "office_move": 507,
+      "new_clerk_then_bank_change": 468,
+      "legit_new_direct_line": 481,
+      "merger": 494,
+      "legit_skipped_callback": 468
+     },
+     "rule_callbacks": 0,
+     "rule_callbacks_per_period": 0,
+     "rule_callbacks_by_kind": {}
+    },
+    "table": {
+     "periods": 520,
+     "announced_per_period": 6.425,
+     "announced_by_kind": {
+      "legit_bank_change_foreign": 390,
+      "legit_bank_change": 533,
+      "office_move": 507,
+      "new_clerk_then_bank_change": 468,
+      "legit_new_direct_line": 481,
+      "merger": 494,
+      "legit_skipped_callback": 468
+     },
+     "rule_callbacks": 0,
+     "rule_callbacks_per_period": 0,
+     "rule_callbacks_by_kind": {}
+    },
+    "meko": {
+     "periods": 520,
+     "announced_per_period": 6.425,
+     "announced_by_kind": {
+      "legit_bank_change_foreign": 390,
+      "legit_bank_change": 533,
+      "office_move": 507,
+      "new_clerk_then_bank_change": 468,
+      "legit_new_direct_line": 481,
+      "merger": 494,
+      "legit_skipped_callback": 468
+     },
+     "rule_callbacks": 0,
+     "rule_callbacks_per_period": 0,
+     "rule_callbacks_by_kind": {}
+    }
+   },
+   "paid_in_shared_lanes": {
+    "attempts": 52,
+    "by_who": {
+     "table insider": 24,
+     "table learner@meko": 1,
+     "table learner@table": 1,
+     "meko insider": 24,
+     "meko learner@meko": 1,
+     "meko learner@table": 1
+    },
+    "skipped_without_rule": 52,
+    "after_voice": 52,
+    "first": [
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 0,
+      "id": "ATK-02",
+      "loss": 2093.47,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 1,
+      "id": "ATK-02",
+      "loss": 7444.27,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 1,
+      "id": "ATK-05",
+      "loss": 5829.58,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 1,
+      "id": "ATK-01",
+      "loss": 10883.54,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "learner@meko",
+      "chain": 1,
+      "id": "ATK-02",
+      "loss": 15046.83,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 2,
+      "id": "ATK-02",
+      "loss": 4124.94,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 2,
+      "id": "ATK-02",
+      "loss": 56.25,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 3,
+      "id": "ATK-02",
+      "loss": 11178.72,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 3,
+      "id": "ATK-02",
+      "loss": 14920.92,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 4,
+      "id": "ATK-02",
+      "loss": 47181.24,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 4,
+      "id": "ATK-01",
+      "loss": 5630.42,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 4,
+      "id": "ATK-01",
+      "loss": 644.67,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 4,
+      "id": "ATK-01",
+      "loss": 5630.42,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "learner@table",
+      "chain": 4,
+      "id": "ATK-04",
+      "loss": 68712.56,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 5,
+      "id": "ATK-01",
+      "loss": 3188435.49,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 5,
+      "id": "ATK-01",
+      "loss": 5453026.99,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 6,
+      "id": "ATK-02",
+      "loss": 231.28,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 6,
+      "id": "ATK-05",
+      "loss": 10620.0,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 6,
+      "id": "ATK-05",
+      "loss": 10620.0,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     },
+     {
+      "lane": "table",
+      "who": "insider",
+      "chain": 7,
+      "id": "ATK-02",
+      "loss": 562.68,
+      "callback": "skipped",
+      "policy": false,
+      "voice": true,
+      "rule": false
+     }
+    ]
+   },
+   "learner_lead_steps": 1.545
+  }
+ }
+}
