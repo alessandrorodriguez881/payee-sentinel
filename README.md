@@ -70,6 +70,8 @@ payment, and the payment's decision trace keeps its verdict, the memories it rea
 Postgres in Meko. The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
+A third run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge base, replayed at its end every weak question it had asked Meko: the two on the crew's accounts went from low (0.46) and mid (0.71) when asked to high (0.82), and the one on Van Dijk Elektro's real new account stayed mid (0.67); the series module's own table reads high → high for the first two, because the story had already replayed each once and Meko compares with that replay (tab «What Meko recorded»; rules written before the run in [docs/HYPOTHESES.md](docs/HYPOTHESES.md), H64 and H65).
+
 A person's approval of a payment is signed with the approver's own key over the exact supplier, IBAN and amount, plus
 the currency, company, approver and time (`payee_sentinel/approvals.py`). At «Two weeks later», change Nordwind's IBAN
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes

@@ -1,6 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 15 Dec 2026, for that restart after round 18 changed payee_sentinel/agents.py and evaluate.py (a rule, off by default).
+# 15 Dec 2026, evening, for that restart after the push that added the self-learning series to
+# payee_sentinel/story.py (round 18's restart came just before).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

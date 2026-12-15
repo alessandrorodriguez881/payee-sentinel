@@ -369,6 +369,18 @@ with what each cites, the ids of the memories it read and the ledger's SQL with 
 | Why the demo does not open on it | Meko graded the vendor-master agent's week-1 question high at once (best match 0.82), so the self-learning loop had nothing to replay. The knowledge base, which the run filter does not reach, already held earlier runs' case files: the question's top results were cards on the same attacker's account (0.999). This run's own case file comes later, and the story's invented accounts are the same in every run. The demo opens on the 10 Dec run, which shows low → high, and offers this one next to it, with that said in its caption |
 | Recording | `recordings/investigator/real-meko-2026-12-14-8b5db54b.json`, 249 entries (69 by Weller's account), and what its ledger did on Postgres in `recordings/investigator/ledger/`. It spent 43 memory searches, 10 context searches and 1 knowledge-base search |
 
+## The self-learning series, recorded (2026-12-15, 20:29-20:33 CET)
+`scripts/record_run.py --real --series`: the demo story on both accounts, then `learning_series.run_series` once on
+Hallberg's patterns datapack, on the same tape (pre-registered in `docs/HYPOTHESES.md`; results in `docs/RESULTS.md`).
+
+| Live pass, run `9885dffb` | Result |
+|---|---|
+| Set-up | Before the run, the earlier runs' case files deleted from the patterns datapack's knowledge base in both accounts (six and three; `payment-policy.md`, `fraud-playbook.md`, the memories and the other datapacks kept). Run filter on, ledger on Postgres in Meko (AMP), gpt-oss-120b on Groq (7 answers) |
+| Outcome | As in the runs of 10, 12 and 14 Dec: silos lose €85,250 and Meko nothing |
+| The story's loop | Nordwind's question low (0.4576) → high (0.8234); Bergmann's mid (0.714) → high (0.8246); in Weller's account, Brenner's low (0.4854) → high (0.8366): each replayed once, right after its case file |
+| The series | Three questions, all weak when asked, each replayed once at the end: Nordwind's and Bergmann's high → high, as Meko's replay compares with the latest replay of a question (`source: latest_run`); Van Dijk Elektro's real change mid (0.6674) → mid (0.6674) (`source: baseline`) |
+| Recording | `recordings/series/real-meko-2026-12-15-9885dffb.json`, 256 entries (70 by Weller's account); the series' result under `series`. It spent 43 memory searches, 10 context searches, 1 knowledge-base search and 6 replays |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko

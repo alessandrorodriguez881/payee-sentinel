@@ -1812,3 +1812,36 @@ class Story:
                                  "the signature still matches, so the payment goes into the bank file."))
         return dict(what=what, approval=approval, approved=payment, changed=changed, as_approved_in_file=as_approved,
                     back_to_person=bool(back), line=line)
+
+
+SERIES_ACCOUNT = re.compile(r"bank account (\S+) ")
+
+
+def learning_series_report(path: Path) -> tuple[list[dict], "learning_series.Series"]:
+    """The self-learning series of a recorded run (`scripts/record_run.py --real --series`, docs/HYPOTHESES.md):
+    for each question the series replayed, the bank-change request it was about, whose account it named, Meko's grade
+    when the vendor-master agent asked it (the search log, on the tape) and when the series replayed it at the end of
+    the run; and the series module's own report. That report's "before" is Meko's: for a question the story had already
+    replayed once, right after its case file went in, Meko compares with that replay, not with the asking."""
+    from . import learning_series
+    data = json.loads(Path(path).read_text(encoding="utf-8"))
+    s = data["series"]
+    asked: dict[str, dict] = {}
+    for e in data["entries"]:
+        if e["method"] == "query_log" and not e.get("account"):
+            for row in e["result"]:                         # oldest first: the newest asking wins, as in the series
+                asked[row["query"]] = row
+    rows = []
+    for r in s["replays"]:
+        m = SERIES_ACCOUNT.search(r["query"])
+        iban = m[1] if m else ""
+        vendor = next((v.name for v in VENDORS.values() if f"request for {v.name}" in r["query"]), "?")
+        a = asked.get(r["query"], {})
+        rows.append(dict(request=vendor, account="the crew's, a confirmed case" if iban in ATTACKER_IBANS else
+                         "the supplier's own, a real change" if iban == V003_NEW_IBAN else "?",
+                         asked=a.get("band"), best_asked=a.get("best_score"), at_the_end=r["after"],
+                         best_at_the_end=r["score_after"]))
+    series = learning_series.Series("sentinel-patterns", s["questions"],
+                                    replays=[learning_series.Replay(**x) for x in s["replays"]],
+                                    left_out=[tuple(x) for x in s["left_out"]])
+    return rows, series

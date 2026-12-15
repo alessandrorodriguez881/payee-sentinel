@@ -833,6 +833,34 @@ about 0.2 frictions per period. It works only because the note is shared: in sil
 Meko better than a table: on the same attempts the two stay level. The rule stays behind its switch, so the demo and
 rounds 1-17 run without it, and it was measured on the simulator's support calls, not on a real support line.
 
+## The self-learning series on real Meko (run on 2026-12-15, 20:29-20:33 CET)
+Pre-registered at 20:26 (`edb3621`), before anything was deleted and before the run. First the earlier runs' case
+files were deleted from the knowledge base of the patterns datapack in both Meko accounts (six in Hallberg's, three in
+Weller's; the two policy documents, every memory and the other datapacks stayed). Then one run of the demo story on
+real Meko, both accounts (run `9885dffb`, `recordings/series/`): silos lose €85,250 and Meko nothing, as in the
+recorded runs. At its end, `learning_series.run_series` replayed once each question of Hallberg's patterns datapack
+that was weak when asked.
+
+| Bank-change request | Whose account | Grade when asked | After its case file (the story's replay) | At the end (the series) |
+|---|---|---|---|---|
+| Nordwind Logistik, week 1 | the crew's, a confirmed case | low (0.46) | high (0.82) | high (0.82) |
+| Van Dijk Elektro, week 2 | its own, a real change | mid (0.67) | no case | mid (0.67) |
+| Bergmann Verpackung, week 2 | the crew's, a confirmed case | mid (0.71) | high (0.82) | high (0.82) |
+
+- **H64 holds as it was written** (every replayed question on an account with a confirmed case goes up at least one
+  band): low → high and mid → high, from the grade when asked. The series module's own table, which we meant to read
+  it from, says otherwise: high → high for both, and "0 found a stronger match". Meko's replay compares with the
+  latest replay of a question, and the story had already replayed each of these once, right after its case file
+  went in. Before the run we had checked that those replays are not logged as new searches (the log of 10 Dec holds
+  one row per question asked); we had not checked what Meko calls "before". Both readings are on the tape, and the
+  demo shows both.
+- **H65 holds:** the question on the honest supplier's real new account was mid when asked, with Nordwind's case file
+  already in, and still mid at the end, with Bergmann's in too (0.6674 both times).
+- **E19:** mean best match 0.61 when asked and 0.77 at the end; no question left out. In Weller's account the story's
+  replay of Brenner's question went low (0.49) → high (0.84); the series reads Hallberg's datapack only. Three
+  questions cannot carry a rate. The run spent 43 memory searches, 10 context searches, 1 knowledge-base search and 6
+  replays of Meko's free quota.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

@@ -16,6 +16,14 @@ demo (`ledger.open_ledger`); else SQLite. The investigator reads it, and the pay
 
 The real recording goes to `recordings/real-meko-<date>.json`, which the demo offers as "replay of a real Meko run".
 A person promotes the Nordwind pattern at the audit chapter, as in the demo. Prints no personal data.
+
+    python scripts/record_run.py --real --series   # since 15-dec: then the self-learning series, once
+
+With `--series`, once the story has run, `learning_series.run_series` replays every weak search of Meko's lane
+(`learning2`, Hallberg's patterns datapack) logged since the run started, once each, by the module's fixed rules
+(docs/HYPOTHESES.md, "The self-learning series on real Meko"). Its calls go on the same tape, after the story's, and
+the result goes in the file under `series`. The recording goes to `recordings/series/`, so that the demo still opens on
+the run it opened on before.
 """
 from __future__ import annotations
 
@@ -27,7 +35,9 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+from payee_sentinel import learning_series  # noqa: E402
 from payee_sentinel.context import load_env  # noqa: E402
+from payee_sentinel.context.base import now_iso  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.context.replay import RECORDINGS, Recorder  # noqa: E402
 from payee_sentinel.ledger import SqliteLedger, open_ledger  # noqa: E402
@@ -36,8 +46,9 @@ from payee_sentinel.story import CHAPTERS, Story  # noqa: E402
 
 
 def record(real: bool, out: Path | None = None, reader: Reader | None = None,
-           one_account: bool = False) -> tuple[Story, Path]:
+           one_account: bool = False, series: bool = False) -> tuple[Story, Path]:
     load_env()
+    started = now_iso()                                   # the series replays what Meko logged from here on
     reader = reader or Reader.from_env()
     answers = AnswerRecorder(reader) if reader is not None else None
     member = None
@@ -61,13 +72,24 @@ def record(real: bool, out: Path | None = None, reader: Reader | None = None,
             story.promote("V001")
     name = f"{'real-meko' if real else 'simulator'}-{date.today():%Y-%m-%d}-{story.run_id}.json"
     extra = story.recording_flags() | (dict(llm=answers.dump()) if answers is not None else {})
+    if series:                                            # after the story, on the same tape (docs/HYPOTHESES.md)
+        lane = story.lanes["learning2"]
+        found = learning_series.run_series(lane.store, lane.mem.patterns_dp, lane.mem.conversation("auditor"),
+                                           since=started)
+        extra |= dict(series=found.as_dict(), series_since=started)
+        out = out or RECORDINGS / "series" / name
     return story, recorder.save(out or RECORDINGS / name, story.run_id, **extra)
 
 
 if __name__ == "__main__":
-    story, path = record("--real" in sys.argv, one_account="--one-account" in sys.argv)
+    story, path = record("--real" in sys.argv, one_account="--one-account" in sys.argv, series="--series" in sys.argv)
     s, entries = story.summary(), story.lanes["learning2"].store.entries
     weller = sum(e.get("account") == "weller" for e in entries)
     print(f"saved {path.relative_to(ROOT)}: run {story.run_id}, lost {s['siloed']['lost']:,.0f} (silos) vs "
           f"{s['learning2']['lost']:,.0f} (Meko), {len(entries)} calls recorded ({weller} by Weller's account); "
           f"ledger: {story.ledger.kind}")
+    if "--series" in sys.argv:
+        import json
+        found = json.loads(path.read_text(encoding="utf-8"))["series"]
+        print(f"series: {len(found['replays'])} replayed of {found['questions']} questions; {found['improved']} up, "
+              f"{found['unchanged']} same, {found['worse']} down, {found['no_answer']} without a band")

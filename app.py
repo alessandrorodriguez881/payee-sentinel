@@ -19,7 +19,8 @@ from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
 from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
-from payee_sentinel.story import ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, LANES, RUNS, VENDORS, Story
+from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, LANES, RUNS, VENDORS, Story,
+                                  learning_series_report)
 
 st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock:", layout="wide")
 
@@ -39,6 +40,10 @@ AMP_LEDGER = _amp(RECORDING)
 # low → high.
 INVESTIGATOR_RUN = (RECORDING.parent / "investigator" / "real-meko-2026-12-14-8b5db54b.json" if RECORDING else None)
 INVESTIGATOR_RUN = INVESTIGATOR_RUN if INVESTIGATOR_RUN and INVESTIGATOR_RUN.exists() else None
+# Since 15-dec, a third recorded run (recordings/series/), on a knowledge base emptied of earlier runs' case files
+# first: at its end the self-learning series replayed every weak question of the run once (docs/HYPOTHESES.md).
+SERIES_RUN = Path(__file__).resolve().parent / "recordings" / "series" / "real-meko-2026-12-15-9885dffb.json"
+SERIES_RUN = SERIES_RUN if SERIES_RUN.exists() else None
 SIMULATOR, REPLAY, LIVE = "Offline simulator", "Replay of a recorded run", "Real Meko, live"
 REPLAY_14 = "Replay with the investigator (14 Dec)"
 ENGINES = ([SIMULATOR] + ([REPLAY] if RECORDING else []) + ([REPLAY_14] if INVESTIGATOR_RUN else [])
@@ -659,6 +664,28 @@ with meko_tab:
                      column_config={k: st.column_config.ProgressColumn(k.replace("_", " "), min_value=0.0,
                                                                        max_value=top, format="%.2f")
                                     for k in ("best_before", "best_after")})
+    if SERIES_RUN:
+        series_rows, series = learning_series_report(SERIES_RUN)
+        up = sum(r["at_the_end"] == "high" and r["asked"] in ("low", "mid") for r in series_rows)
+        st.markdown("**Meko's self-learning on every weak question of a run (real Meko, 15 Dec)**")
+        st.caption(f"Another run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge "
+                   f"base of the patterns datapack. At its end, `learning_series` replayed once each question the "
+                   f"vendor-master agent had asked there that Meko graded low or mid when asked: {len(series_rows)} "
+                   f"questions, one per bank-change request. {up} went up to high, the two on the crew's accounts, "
+                   f"once their case files were in; the one on a supplier's real new account stayed mid. Rules and "
+                   f"hypotheses written before the run: docs/HYPOTHESES.md (H64, H65).")
+        st.dataframe(series_rows, hide_index=True, alt="Meko's grade of each weak question of the 15 Dec run, when "
+                     "asked and when replayed at the end of the run",
+                     column_config={"best_asked": st.column_config.ProgressColumn(
+                                        "best match when asked", min_value=0.0, max_value=1.0, format="%.2f"),
+                                    "best_at_the_end": st.column_config.ProgressColumn(
+                                        "best match at the end", min_value=0.0, max_value=1.0, format="%.2f"),
+                                    "asked": "grade when asked", "at_the_end": "grade at the end"})
+        with st.expander("The series module's own report, which reads high → high for the crew's two accounts"):
+            st.markdown("The story had already replayed each of those two questions once, right after its case file "
+                        "went in (low → high and mid → high, «improved»), and Meko's replay compares with the latest "
+                        "replay of a question, so the series' own «before» is that high. We report it as it came.")
+            st.markdown(series.to_markdown())
     log = meko_lane.log
     if log:
         st.markdown("**Every decision, with the search behind it**")
