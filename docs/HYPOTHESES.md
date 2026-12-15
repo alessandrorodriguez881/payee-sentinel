@@ -831,7 +831,7 @@ support line logged a call in the supplier's cloned voice before it.
   entities. A smaller sample is repeated on real Meko and reported separately.
 - Synthetic data only. The rates of attacks and look-alikes are chosen, not measured.
 
-## Round 18: the fix round 17 points to, on the same attempts (written 2026-12-14 at about 17:53 CET, before any code)
+## Round 18: the fix round 17 points to, on the same attempts (written 2026-12-14 at about 17:53 CET, before any code; not run yet)
 
 **The gap.** In round 17 a crew that holds a supplier's company papers got 24 of its 960 attempts paid by the shared
 table and by Meko alike, every one after the clerk skipped the call-back that followed a call in the supplier's cloned

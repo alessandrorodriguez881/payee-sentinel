@@ -23,7 +23,7 @@ over in pieces, and each piece reaches a different system:
 
 In weeks 1 and 2, agents that keep to their own system send **€85,250** to the thieves; the same agents sharing memory
 in Meko send **€0**. Neither team checks the payee's name with the bank here: the fair comparison, with best practices in both, is
-round 4 below. In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko
+the second number below. In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko
 account. Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what
 the first company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from
 a fingerprint, while the account itself never leaves the company that confirmed it.
@@ -44,6 +44,7 @@ in Meko with its reasons.
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier | 1.46 to 1.65 steps |
 
+Rows 2-4 ran on our offline simulator of Meko; round 13 ran round 4 again on Meko local, with the same 319 stopped.
 Exact binomial intervals for the counts, and a bootstrap over the round's ten chains for the steps. **What still gets through:** a
 patient thief inside the supplier's real mailbox, and a crew holding a supplier's own company papers whenever the clerk
 skips the call-back (rounds 4 and 17). All the attacks are invented; round 9's supplier book (the City of Madrid's)
@@ -55,7 +56,7 @@ before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); eve
 With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What a table
 cannot do is recognise a known scam told again in other words. Against a careful crew that tells English scams we had
 confirmed again in German and Spanish, over 75 periods (round 16), a shared table lets **€370,107** through, keyword
-search €261,681, and Meko **€0**, with the verdicts real Meko gave on those emails, at the same friction for honest
+search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
 nothing through, at 0.5 more frictions per period, and Meko local as it ships, with an English embedding model, lets
 €222,441 through. Meko also acts earlier: about 56 hours before the shared table in round 4.

@@ -105,9 +105,7 @@ The demo plays the same weeks for two teams of agents with the same rules, one i
 a takeover of Nordwind Logistik's account; after it, a person can promote the confirmed attack pattern, and the
 auditor looks back six weeks with what was just confirmed: the attackers' laptop had signed in to Bertoli Imballaggi's
 portal account 12 days before the attack, which looked routine then, so the analyst calls Bertoli and its bank details
-are frozen too. In week 2 the crew adapts and writes to Bergmann Verpackung in German now. At «Two weeks later», a
-person's approval of Nordwind's payment is signed over the exact supplier, IBAN and amount: change the IBAN or the
-amount afterwards and the payment stays out of the bank file (`payee_sentinel/approvals.py`). In week 3 the crew comes
+are frozen too. In week 2 the crew adapts and writes to Bergmann Verpackung in German now. In week 3 the crew comes
 back at Weller Maschinenbau, another company of the consortium, with a new device, address and phone but the same
 mule account: on its own Weller stops the attack after the request; in the consortium it freezes the vendor 21 hours
 before the attacker asks, and recognises the mule account from a fingerprint, while the account itself never leaves
