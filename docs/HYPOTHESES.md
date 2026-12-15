@@ -937,3 +937,48 @@ questions cannot carry a rate: the table shows each one, and the result is repor
 One risk is known now: if Meko logs the story's own replay (the auditor's `selflearning_verify` after each confirmed
 case) as a new asking of the same question, the module takes that newer row, so a case question may be left out as
 "high when asked". Then H64 is untested, and we say so.
+
+## Round 19: a shared table that also learns, on round 4's attacks (written 2026-12-15 at about 23:01 CET, before any code; the commit time is the time of writing)
+
+**Why.** Round 4's scoreboard says that a shared table stops as many attacks as Meko (319 of 320, €12,535 through in
+each) and that Meko acts earlier (2.88 steps before the theft against 1.51; 1.37 steps more on the 239 attacks both
+stop before money moves). But round 4's table does not learn, and Meko's lane does (learning v2): each attack the
+analyst confirms becomes a pattern a person approves, and each flagged case the analyst finds legitimate becomes an
+approved look-alike. So the lead may come from learning, which a table can do too, and not from Meko.
+
+**The new lane: a shared table that learns what a person approves.** The signals stay in the shared table, as in round
+4's table lane. What the analyst approves goes to a plain SQL table (SQLite, in memory): one row per confirmed attack
+pattern and one per legitimate look-alike, each with its signal types. The agents read the whole table back at every
+check, with no ranking and no search by meaning, and match it with the same rule as Meko's lane: a pattern matches when
+3 or more of its signal types appear and cover 60 % of it, and a look-alike that shows everything the supplier shows
+cancels the match. A chain carries the table's rows from one period to the next, as it carries Meko's collective
+memory. In code, a store that sends the two approved datapacks (`sentinel-patterns`, `sentinel-legit`) to the SQL table
+and everything else to the shared table; the engine (`evaluate.run`, mode `learning2`) and the agents do not change.
+
+**The one difference known now.** Meko's lane reads collective memory as Meko's `memory_get_all(promoted=True)` gives
+it: the 20 newest promoted memories of each datapack (`LocalMeko.collective`). A table gives every row. When a chain
+has approved more than 20 patterns or look-alikes, the table sees older ones that Meko's lane does not.
+
+**World, lanes and measures.** Round 4's: ten chains of four periods (seeds 501-594), best practices in every lane, the
+policy followed 70 % of the time. Three lanes, all run again now: the shared table (round 4's, no learning), the
+learning table, and Meko (learning v2). The table's and Meko's numbers must come out as in round 4. The measures are
+those of round 4's scoreboard (`python -m payee_sentinel.verify`): attacks stopped before the theft (of 320); money
+that reached the thieves; false positives per period in periods 2-4 (honest payments held, honest changes blocked,
+honest suppliers frozen); mean steps before the theft in periods 2-4; and, on the attacks two lanes both stop before
+money moves in periods 2-4, the mean lead in steps of one over the other.
+
+**Hypotheses.**
+- **H66 (a table that learns stops as much):** the learning table stops at least 319 of the 320 attacks and lets at most
+  €12,535 through, as Meko.
+- **H67 (the lead comes from learning, not from Meko):** on the attacks the learning table and Meko both stop before
+  money moves (periods 2-4), Meko's mean lead over the learning table is under 0.10 steps, either way.
+- **H68 (at the same cost):** the learning table's false positives per period (periods 2-4) are within 0.5 of Meko's.
+- **E20 (exploratory):** how many patterns and look-alikes each chain approves, and how often the 20 newest leave one
+  out; the attacks and honest suppliers on which the two lanes differ, and why; hours before the target payment run.
+
+**What we expect, and what changes if it holds.** In the simulator, Meko is a local store and its lane matches the
+approved patterns by their signal types, with no search by meaning. So the learning table should tie with Meko: H66-H68
+should hold, with differences only where a chain approved more than 20 rows. If H67 holds, "Meko acts earlier" holds
+only against a table that does not learn: the README, the demo and the docs stop saying it without that, and say what
+Meko adds over a table that learns: recognising a known scam told again in other words (rounds 7 and 16; a plain
+vector table comes close, round 15). If the learning table stops more or acts earlier, we say that too.
