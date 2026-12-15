@@ -122,6 +122,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
     assert at.radio[0].value == "Replay of a recorded run"
+    # the first screen says what a check at payment time cannot see, as the README's top does
+    assert any(m.value.startswith("**What a check at payment time cannot see:**") for m in at.markdown)
     from payee_sentinel.context.replay import latest_recording
     newest = json.loads(latest_recording().read_text(encoding="utf-8"))
     german_week2 = bool(newest.get("german_week2"))

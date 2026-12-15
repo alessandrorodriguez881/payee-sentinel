@@ -27,3 +27,18 @@ def test_a_number_the_readme_does_not_say_is_reported(capsys):
 
 def test_half_up_rounding_as_written():
     assert verify.fixed(1.455, 2) == "1.46" and verify.fixed(0.984 * 100, 0) == "98"
+
+
+def test_the_criteria_table_points_at_proofs_that_exist():
+    """Each «Check it» of «Where each judging criterion is answered» names something that is there."""
+    import re
+    readme = (verify.ROOT / "README.md").read_text(encoding="utf-8")
+    table = readme[readme.index("## Where each judging criterion is answered"):readme.index("## Run it")]
+    assert table.count("**Check it:**") == 6
+    tape = (verify.ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json").read_text(encoding="utf-8")
+    traces = (verify.ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
+    for trace in ("bd17ce0b", "fdd1ed02", "8d7f57b1"):
+        assert f"`{trace}`" in table and trace in tape and f"trace `{trace}`" in traces
+    for path in re.findall(r"`((?:data|recordings)/[^`]+)`", table):
+        assert (verify.ROOT / path).exists(), path
+    assert (verify.ROOT / "data" / "pilot_example").is_dir()

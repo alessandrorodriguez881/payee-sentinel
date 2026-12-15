@@ -238,6 +238,11 @@ with story_tab:
         st.markdown("**The scam in one sentence:** someone takes over a supplier's account on your supplier portal, "
                     "changes its email and phone, and asks you to pay a new bank account. You know the supplier, so "
                     "nobody doubts it, and each clue lands in a different system, so nobody sees the whole picture.")
+        st.markdown("**What a check at payment time cannot see:** it looks at one payment. Here the call-back reaches "
+                    "the thief, who changed the supplier's phone on Monday. What gives the takeover away is the "
+                    "pattern across days (a new device on the portal, new contact details, then new bank details) and "
+                    "across suppliers (an account, phone or device already in a confirmed case). The agents keep that "
+                    "pattern in a shared memory in Meko.")
         st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
                    "posing as Quanta, one "
                    "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
