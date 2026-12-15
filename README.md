@@ -62,7 +62,9 @@ in Meko with its reasons.
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier | 1.46 to 1.65 steps |
 
 Rows 2-4 ran on our offline simulator of Meko; round 13 ran round 4 again on Meko local, with the same 319 stopped.
-Exact binomial intervals for the counts, and a bootstrap over the round's ten chains for the steps. **What still gets through:** a
+Exact binomial intervals for the counts, and a bootstrap over the round's ten chains for the steps. To check them, and
+the scoreboard above, with no key: `python -m payee_sentinel.verify` runs rounds 4 and 8 again from scratch and reads
+the rest from `data/` and `recordings/` (about a minute; the CI runs it on every push). **What still gets through:** a
 patient thief inside the supplier's real mailbox, and a crew holding a supplier's own company papers whenever the clerk
 skips the call-back (rounds 4 and 17). Round 18 tests the fix for the second on the simulator: one rule, behind a
 switch the demo leaves off, reads the support line's note of the call that announced the bank change, and the table
@@ -111,7 +113,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md) |
-| Technical execution (20 %) | Eighteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
+| Technical execution (20 %) | Eighteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) |
 | Best use of shared memory (special prize) | Agents act on what other agents learned, and each such decision is a trace that leads back to the memories it used: the vendor-master agent blocks a bank change on the portal's and the inbox's signals ([walkthrough 3](docs/TRACES.md#3-with-meko-the-same-agent-with-the-same-rule-blocks-the-change)); a pattern a person approved after week 1 freezes the next supplier at the thief's first email ([walkthrough 5](docs/TRACES.md#5-week-2-an-approved-pattern-freezes-bergmann-as-soon-as-the-bank-change-email-arrives-two-minutes-before-the-change-request-reaches-the-vendor-master)); and another company of the consortium, on its own Meko account, freezes a supplier from what the first one confirmed, 21 hours before the thief asks ([walkthrough 8](docs/TRACES.md#8-week-3-at-another-company-of-the-consortium-a-pattern-approved-at-hallberg-freezes-a-vendor-before-the-attacker-asks-for-new-bank-details)) |
@@ -122,6 +124,7 @@ the demo replays the run recorded on real Meko and the measurement runs on the o
 ```bash
 pip install -r requirements.txt
 python -m pytest -q
+python -m payee_sentinel.verify                       # every headline number of this README, recomputed (~1 min)
 streamlit run app.py                                  # the demo: siloed agents vs Meko, then a consortium
 python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports

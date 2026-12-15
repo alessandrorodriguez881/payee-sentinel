@@ -16,6 +16,8 @@ jobs:
       - run: pip install -r requirements.txt
       - name: Offline tests (no keys, no network; the same Linux the public demo runs on)
         run: python -m pytest -q
+      - name: Every headline number of the README, recomputed (rounds 4 and 8 run again from scratch)
+        run: python -m payee_sentinel.verify
 
   postgres:
     # The ledger's SQL on a real Postgres, as on Meko's (AMP), next to the offline tests: a throwaway container with
