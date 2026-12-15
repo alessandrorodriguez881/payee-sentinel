@@ -881,3 +881,18 @@ one of the insider's followed a call announcing the change, so H59 should hold w
 come at the call-back, before the payment run. H60 holds unless the note leaks across silos, which would be a bug. The
 cost should be small, because the policy already asks for a call-back on every bank change; the open questions are
 H63 and how many legitimate call-backs were being skipped.
+
+**Clarifications of how the code reads this plan (written 2026-12-15 at about 19:53 CET, after the code and one smoke run
+on the development chain 1-4 at s = 50 %, before any of the ten test chains).** If one of them did not match the plan,
+the code would have changed before the run; none was changed.
+1. "A share s of the legitimate bank changes" is one draw per legitimate change: the supplier calls first with
+   probability s. So the share actually announced varies around s (39 % on the development chain at s = 50 %), and the
+   changes announced at s = 25 % are a subset of those announced at s = 50 %. The share each run got is reported.
+2. The note has no score of its own in a strict sense: it is not among the risk reasons, the patterns or what the crew
+   learns from, and writing it starts no pattern check. It only makes the vendor-master agent ask for the policy's
+   call-back when that supplier's bank change comes with its call-back skipped.
+3. H61 holds only if the rule adds at most 0.5 frictions per period for every crew, in the shared table and in Meko.
+4. A person's review of that supplier between the call and the bank change hides the note, so the change gets no extra
+   call-back. Only a legitimate change can meet this (a person who reviews a takeover stops it), and none did on the
+   development chain.
+The smoke run cannot judge H59: on that chain the table and Meko already let out €0 to the insider, as in round 17.
