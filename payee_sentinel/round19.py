@@ -28,7 +28,7 @@ ROUND4 = dict(shared_table=dict(stopped=319, money=12535, steps=1.51), meko=dict
               lead=dict(attacks=239, steps=1.37))
 TIE = 0.10                                       # H67: Meko's lead over the learning table, in steps, either way
 SAME_COST = 0.5                                  # H68: false positives per period, either way
-PAGE = 20                                        # the newest promoted memories our Meko lane reads (`LocalMeko.collective`)
+PAGE = 20                                        # promoted memories our Meko lane reads (`LocalMeko.collective`)
 
 
 def run_table_chain(seeds: list[int], compliance: float = 0.7) -> list[RunResult]:
@@ -38,6 +38,22 @@ def run_table_chain(seeds: list[int], compliance: float = 0.7) -> list[RunResult
         out.append(run(generate(seed), "learning2", store, True, compliance))
         store = LearningTable(rows=store.rows())
     return out
+
+
+def meko_every_page(chains: list[list[int]], compliance: float = 0.7) -> list[list[RunResult]]:
+    """E20's check, added after the test run: Meko's lane reading every promoted memory (every page of Meko's
+    `memory_get_all(promoted=True)`) instead of the 20 newest. If the two lanes part only because of that page, this
+    lane gives the learning table's numbers, attack by attack."""
+    from unittest import mock
+    from .context.base import Hit
+    from .context.local import LocalMeko
+
+    def every(self, datapack_id, conversation_id, agent_id):
+        memories = reversed(list(self._at(datapack_id).memories.values()))
+        return [Hit(m["id"], m["text"], 1.0, {}, "collective") for m in memories
+                if m["datapack"] == datapack_id and m["state"] == "promoted"]
+    with mock.patch.object(LocalMeko, "collective", every):
+        return [run_chain(c, "learning2", True, compliance) for c in chains]
 
 
 def collect(chains: list[list[int]], compliance: float = 0.7) -> dict[str, list[list[RunResult]]]:
@@ -103,7 +119,7 @@ def differences(table: list[list[RunResult]], meko: list[list[RunResult]]) -> di
     return dict(attacks=attacks, false_positive_periods=periods)
 
 
-def analyze(data: dict[str, list[list[RunResult]]]) -> dict:
+def analyze(data: dict[str, list[list[RunResult]]], every_page: list[list[RunResult]] | None = None) -> dict:
     lanes = {lane: lane_row(chains) for lane, chains in data.items()}
     leads = dict(meko_over_learning_table=lead(data["learning_table"], data["meko"]),
                  meko_over_shared_table=lead(data["shared_table"], data["meko"]),
@@ -115,7 +131,9 @@ def analyze(data: dict[str, list[list[RunResult]]]) -> dict:
             for lane, rows in held.items()}
     t, m, lt = lanes["learning_table"], lanes["meko"], leads["meko_over_learning_table"]
     hyp = dict(
-        H66=dict(stopped=t["stopped"], money=t["money"], holds=t["stopped"] >= 319 and t["money"] <= 12535),
+        # the plan writes the money in euros, as the README rounds round 4's €12,535.22; the first run compared cents
+        H66=dict(stopped=t["stopped"], money=t["money"], euros=round(t["money"]),
+                 holds=t["stopped"] >= 319 and round(t["money"]) <= 12535),
         H67=dict(lead=lt["steps"], attacks=lt["attacks"], holds=lt["steps"] is not None and abs(lt["steps"]) < TIE),
         H68=dict(table=t["false_positives"], meko=m["false_positives"],
                  holds=abs(t["false_positives"] - m["false_positives"]) <= SAME_COST))
@@ -125,9 +143,13 @@ def analyze(data: dict[str, list[list[RunResult]]]) -> dict:
     again = dict(shared_table=same("shared_table"), meko=same("meko"),
                  lead=dict(attacks=ms["attacks"] == ROUND4["lead"]["attacks"],
                            steps=round(ms["steps"], 2) == ROUND4["lead"]["steps"]))
-    return dict(lanes=lanes, leads=leads, hypotheses=hyp, round4_again=again,
-                E20=dict(approved=held, page=PAGE, held_over_page=over, differences=differences(
-                    data["learning_table"], data["meko"])))
+    e20 = dict(approved=held, page=PAGE, held_over_page=over,
+               differences=differences(data["learning_table"], data["meko"]))
+    if every_page is not None:
+        e20["meko_every_page"] = dict(lane=lane_row(every_page), lead_over_learning_table=lead(data["learning_table"],
+                                                                                               every_page),
+                                      differences_from_learning_table=differences(data["learning_table"], every_page))
+    return dict(lanes=lanes, leads=leads, hypotheses=hyp, round4_again=again, E20=e20)
 
 
 def main() -> None:
@@ -136,7 +158,7 @@ def main() -> None:
     ap.add_argument("--out", default="", help="the summary (H66-H68 and E20)")
     args = ap.parse_args()
     chains = [_seeds(part) for part in args.chains.split(",")] if args.chains else ROUND4_CHAINS
-    summary = analyze(collect(chains))
+    summary = analyze(collect(chains), meko_every_page(chains))
     print(json.dumps({k: v for k, v in summary.items() if k != "E20"}, indent=1, default=str))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)

@@ -276,6 +276,17 @@ def round18(c: Checks) -> None:
            "data/round18/test_s50.json (H59), the table's and Meko's lanes")
 
 
+def round19(c: Checks) -> None:
+    s = json.loads((ROOT / "data" / "round19" / "test.json").read_text(encoding="utf-8"))["summary"]
+    lead, diffs = s["leads"]["meko_over_learning_table"], s["E20"]["differences"]["attacks"]
+    assert all(h["holds"] for h in s["hypotheses"].values()) and all(all(v.values()) for v in s["round4_again"].values())
+    other = lead["attacks"] - lead["same_step"]
+    assert other == len(diffs) == 1 and diffs[0]["table"]["steps"] - diffs[0]["meko"]["steps"] == 1
+    c.says(f"acts at the same step on {lead['same_step']} of these {lead['attacks']} attacks and one step earlier on "
+           "the other", "data/round19/test.json, the learning table against Meko on the attacks both stop before "
+                        "money moves, periods 2-4")
+
+
 def demo(c: Checks) -> None:
     from .context.replay import Replayer, latest_recording
     from .ledger import SqliteLedger
@@ -318,9 +329,9 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, demo, series]
+    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, round19, demo, series]
     if not args.quick:
-        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, demo, series]
+        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, round19, demo, series]
     for step in steps:
         step(c)
     return c.report()

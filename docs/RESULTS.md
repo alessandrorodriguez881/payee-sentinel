@@ -1,6 +1,6 @@
 # Results
 
-Eighteen rounds. Rounds 1-5, 8-12, 14, 17 and 18 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Nineteen rounds. Rounds 1-5, 8-12, 14, 17, 18 and 19 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -893,6 +893,49 @@ that was weak when asked.
   replay of Brenner's question went low (0.49) → high (0.84); the series reads Hallberg's datapack only. Three
   questions cannot carry a rate. The run spent 43 memory searches, 10 context searches, 1 knowledge-base search and 6
   replays of Meko's free quota.
+
+## Round 19: a shared table that also learns (run on 2026-12-15, 23:04-23:06 CET)
+
+Written before the code in `docs/HYPOTHESES.md` (round 19, 23:01, commit `aa02f29`); the code
+(`payee_sentinel/round19.py`, `payee_sentinel/context/table.py`) was committed at 23:04, before the run, with only a
+smoke run on seeds 1-2 before it. Round 4 again: ten chains of four periods (seeds 501-594), best practices in every
+lane, the policy followed 70 % of the time. The new lane keeps what a person approves (confirmed attack patterns and
+legitimate look-alikes) in a plain SQL table, read whole at every check, with no ranking and no search by meaning;
+its engine and agents are Meko's lane's. Data: `data/round19/test.json`
+(`python -m payee_sentinel.round19 --out data/round19/test.json`, under a minute).
+
+| Lane | Attacks stopped (of 320) | Money that reached the thieves | False positives per period, periods 2-4 (honest payments held, changes blocked, suppliers frozen, in all) | Steps before the theft, periods 2-4 | Hours before the target run, periods 2-4 |
+|---|---|---|---|---|---|
+| A shared table (round 4's, no learning) | 319 | €12,535.22 | 3.83 (20, 95, 0) | 1.51 | 80.8 |
+| A shared table that learns what a person approves | 319 | €12,535.22 | 4.20 (17, 81, 28) | 2.89 | 136.7 |
+| Meko (learning v2) | 319 | €12,535.22 | 4.20 (17, 81, 28) | 2.88 | 136.7 |
+
+Hours count the attacks each lane stopped before money moved. The table's and Meko's lanes give round 4's numbers
+again, and so does Meko's lead over the table that does not learn: 1.37 steps on 239 attacks, 55.9 hours.
+
+- **H66 holds.** The learning table stops 319 of 320 and lets €12,535.22 through, to the cent what Meko lets
+  through. The plan wrote the bar in euros (€12,535, as the README rounds it); the first version of the check
+  compared it with the cents and said no. It now compares euros, as the plan is written.
+- **H67 holds.** On the 239 attacks the learning table and Meko both stop before money moves (periods 2-4), Meko's
+  mean lead is -0.004 steps: the same step on 238 of them, and on the other one (seed 504, ATK-07, a mailbox
+  takeover) the table acts one step earlier. The learning table's lead over the table that does not learn is
+  Meko's: 1.37 steps, 55.9 hours.
+- **H68 holds.** The same false positives per period (4.20 and 4.20): 17 honest payments held, 81 honest bank
+  changes blocked and 28 honest suppliers frozen in both.
+- **E20.** By its fourth period each chain has approved 21-27 attack patterns and 14-19 look-alikes. In 12 of the 40
+  periods the patterns pass 20 (the look-alikes never do), and our Meko lane reads only the 20 newest
+  (`LocalMeko.collective`, like the first page of Meko's `memory_get_all(promoted=True)`). That is the whole
+  difference: with an older pattern off its page, Meko's lane approved a duplicate in two periods (chains 501-504
+  and 571-574, fourth period) and acted one step later on ATK-07. A check added after the run, Meko's lane reading
+  every page (`round19.meko_every_page`), gives the learning table's numbers on every attack (239 of 239 at the same
+  step) and in every period.
+
+**What this changes.** Meko's lead over a shared table in round 4 (1.37 steps, about 56 hours) comes from learning
+the patterns a person approves, which a shared table can do too: in the simulator, Meko's lane matches the approved
+patterns by their signal types, with no search by meaning. The README, the demo and `docs/DETAILS.md` now say so.
+What Meko adds over a table that learns is recognising a known scam told again in other words (rounds 7 and 16),
+which a plain vector table does almost as well (round 15). It also shows a limit of our agents: they read the 20
+newest approved patterns, and reading every page would win back the one step lost here.
 
 ## Steps before the theft, every round (added 2026-12-05)
 

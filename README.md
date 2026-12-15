@@ -17,7 +17,8 @@ German and Spanish rewrites of scams confirmed in English were recognised, with 
 exact table none; round 7). Against a crew that keeps doing it, over 75 periods on the simulator with those verdicts, a
 shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). A
 plain vector table comes close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions
-per period. In the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier.
+per period. In the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier because it
+learns what a person approves: a shared table that learns the same acts as early (round 19).
 
 **Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
 five channels: the supplier portal (logins, password resets, contact changes), the inbox, the support line, the vendor
@@ -33,8 +34,10 @@ and steps count periods 2-4 of each chain.
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 | [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
 
-On the same 239 attacks the table and Meko both stop, Meko acts 1.37 steps earlier. Decisions explained from their
-traces: nine, in [docs/TRACES.md](docs/TRACES.md).
+On the same 239 attacks the table and Meko both stop, Meko acts 1.37 steps earlier. The lead comes from learning, not
+from Meko: a shared table that also learns the patterns a person approves acts at the same step on 238 of these 239
+attacks and one step earlier on the other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Decisions
+explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
@@ -83,7 +86,7 @@ skips the call-back (rounds 4 and 17). Round 18 tests the fix for the second on 
 switch the demo leaves off, reads the support line's note of the call that announced the bank change, and the table
 and Meko then let that crew out €0 instead of €2,957,884 per replicate, at 0.2 more frictions per period. All the
 attacks are invented; round 9's supplier book (the City of Madrid's) and round 10's login fingerprints are real data
-(`data/README.md`). Eighteen rounds, each with its hypotheses written
+(`data/README.md`). Nineteen rounds, each with its hypotheses written
 before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
@@ -110,7 +113,8 @@ payments ([`scripts/round4_families.py`](scripts/round4_families.py), `data/roun
 Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose account in
 the supplier's own name passes the name check (43 of 52 stopped). Sharing stops every attack but one careful thief,
 at a price in honest bank changes held for a call. Meko holds fewer honest payments and bank changes than a table,
-but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above).
+but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above). A table that
+learns what a person approves does the same on all three (round 19).
 
 ## Why Meko, and not a shared table?
 With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What a table
@@ -119,7 +123,8 @@ confirmed again in German and Spanish, over 75 periods (round 16), a shared tabl
 search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
 nothing through, at 0.5 more frictions per period, and Meko local as it ships, with an English embedding model, lets
-€222,441 through. Meko also acts earlier: about 56 hours before the shared table in round 4.
+€222,441 through. Meko also acts earlier, about 56 hours before the shared table in round 4, but only because it
+learns: a shared table that learns the patterns a person approves acts as early (round 19).
 
 ## More in the demo
 A second recording, of 14 Dec, sits next to the first in the sidebar: in week 2 an investigator model reads a doubtful
@@ -151,7 +156,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md) **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
-| Technical execution (20 %) | Eighteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about a minute, rounds 4 and 8 from scratch. |
+| Technical execution (20 %) | Nineteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about a minute, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |
 | Best use of shared memory (special prize) | Agents act on what other agents learned, and each such decision is a trace that leads back to the memories it used: the vendor-master agent blocks a bank change on the portal's and the inbox's signals ([walkthrough 3](docs/TRACES.md#3-with-meko-the-same-agent-with-the-same-rule-blocks-the-change)); a pattern a person approved after week 1 freezes the next supplier at the thief's first email ([walkthrough 5](docs/TRACES.md#5-week-2-an-approved-pattern-freezes-bergmann-as-soon-as-the-bank-change-email-arrives-two-minutes-before-the-change-request-reaches-the-vendor-master)); and another company of the consortium, on its own Meko account, freezes a supplier from what the first one confirmed, 21 hours before the thief asks ([walkthrough 8](docs/TRACES.md#8-week-3-at-another-company-of-the-consortium-a-pattern-approved-at-hallberg-freezes-a-vendor-before-the-attacker-asks-for-new-bank-details)) **Check it:** the traces of walkthroughs 3, 5 and 8 (`bd17ce0b`, `fdd1ed02`, `8d7f57b1`) are in the recording the demo replays. |

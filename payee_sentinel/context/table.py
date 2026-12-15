@@ -43,7 +43,8 @@ class LearningTable:
 
     def _insert(self, tab: str, text: str, approved: int = 0) -> str:
         rid = f"row-{next(self._ids)}"
-        self.db.execute("INSERT INTO approved (id, tab, text, approved) VALUES (?, ?, ?, ?)", (rid, tab, text, approved))
+        self.db.execute("INSERT INTO approved (id, tab, text, approved) VALUES (?, ?, ?, ?)",
+                        (rid, tab, text, approved))
         return rid
 
     def memory_add(self, datapack_id, conversation_id, agent_id, text, metadata=None) -> list[str]:

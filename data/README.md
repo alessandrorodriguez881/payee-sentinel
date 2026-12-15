@@ -9,6 +9,7 @@
 - `round15/results.json`: round 15's three lanes on round 7's emails, the vector table included.
 - `round16/`: round 16: Meko local on round 7's emails (`check.json`), the development chain (`dev.json`) and the test run (`test.json`), with the rewrite each bank-change email got and every engine's verdict on it.
 - `round17/`: the summaries of round 17's development chain (`dev.json`) and test run (`test.json`), which the app's «Measured results» shows; `python -m payee_sentinel.round17 --data <file>` writes every attempt's record as well (not committed, about 1.4 MB a chain).
+- `round19/test.json`: round 19, round 4 again with a shared table that also learns what a person approves, next to the table and Meko (H66-H68 and E20; `python -m payee_sentinel.round19 --out <file>`, under a minute), which the README and `python -m payee_sentinel.verify` read.
 - `madrid_2025_book.csv`: round 9's supplier book, derived from real open data (below).
 - `rba_login_profile.json`: round 10's login fingerprints, derived from a real login dataset (below).
 

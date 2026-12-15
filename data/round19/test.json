@@ -1,0 +1,611 @@
+{
+ "chains": [
+  "501-504",
+  "511-514",
+  "521-524",
+  "531-534",
+  "541-544",
+  "551-554",
+  "561-564",
+  "571-574",
+  "581-584",
+  "591-594"
+ ],
+ "compliance": 0.7,
+ "summary": {
+  "lanes": {
+   "shared_table": {
+    "attacks": 320,
+    "stopped": 319,
+    "money": 12535.22,
+    "false_positives": 3.8333333333333335,
+    "honest_payments_held": 20,
+    "honest_changes_blocked": 95,
+    "honest_suppliers_frozen": 0,
+    "steps": 1.51,
+    "hours": 80.8
+   },
+   "learning_table": {
+    "attacks": 320,
+    "stopped": 319,
+    "money": 12535.22,
+    "false_positives": 4.2,
+    "honest_payments_held": 17,
+    "honest_changes_blocked": 81,
+    "honest_suppliers_frozen": 28,
+    "steps": 2.89,
+    "hours": 136.7
+   },
+   "meko": {
+    "attacks": 320,
+    "stopped": 319,
+    "money": 12535.22,
+    "false_positives": 4.2,
+    "honest_payments_held": 17,
+    "honest_changes_blocked": 81,
+    "honest_suppliers_frozen": 28,
+    "steps": 2.88,
+    "hours": 136.7
+   }
+  },
+  "leads": {
+   "meko_over_learning_table": {
+    "attacks": 239,
+    "steps": -0.0041841004184100415,
+    "same_step": 238,
+    "hours": 0.0
+   },
+   "meko_over_shared_table": {
+    "attacks": 239,
+    "steps": 1.3682008368200838,
+    "same_step": 61,
+    "hours": 55.9
+   },
+   "learning_table_over_shared_table": {
+    "attacks": 239,
+    "steps": 1.3723849372384938,
+    "same_step": 61,
+    "hours": 55.9
+   }
+  },
+  "hypotheses": {
+   "H66": {
+    "stopped": 319,
+    "money": 12535.22,
+    "euros": 12535,
+    "holds": true
+   },
+   "H67": {
+    "lead": -0.0041841004184100415,
+    "attacks": 239,
+    "holds": true
+   },
+   "H68": {
+    "table": 4.2,
+    "meko": 4.2,
+    "holds": true
+   }
+  },
+  "round4_again": {
+   "shared_table": {
+    "stopped": true,
+    "money": true,
+    "steps": true
+   },
+   "meko": {
+    "stopped": true,
+    "money": true,
+    "steps": true
+   },
+   "lead": {
+    "attacks": true,
+    "steps": true
+   }
+  },
+  "E20": {
+   "approved": {
+    "learning_table": [
+     [
+      {
+       "seed": 501,
+       "patterns": 8,
+       "lookalikes": 4
+      },
+      {
+       "seed": 502,
+       "patterns": 14,
+       "lookalikes": 11
+      },
+      {
+       "seed": 503,
+       "patterns": 19,
+       "lookalikes": 14
+      },
+      {
+       "seed": 504,
+       "patterns": 24,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 511,
+       "patterns": 7,
+       "lookalikes": 9
+      },
+      {
+       "seed": 512,
+       "patterns": 14,
+       "lookalikes": 11
+      },
+      {
+       "seed": 513,
+       "patterns": 18,
+       "lookalikes": 13
+      },
+      {
+       "seed": 514,
+       "patterns": 21,
+       "lookalikes": 15
+      }
+     ],
+     [
+      {
+       "seed": 521,
+       "patterns": 8,
+       "lookalikes": 10
+      },
+      {
+       "seed": 522,
+       "patterns": 16,
+       "lookalikes": 13
+      },
+      {
+       "seed": 523,
+       "patterns": 23,
+       "lookalikes": 18
+      },
+      {
+       "seed": 524,
+       "patterns": 27,
+       "lookalikes": 19
+      }
+     ],
+     [
+      {
+       "seed": 531,
+       "patterns": 8,
+       "lookalikes": 10
+      },
+      {
+       "seed": 532,
+       "patterns": 15,
+       "lookalikes": 12
+      },
+      {
+       "seed": 533,
+       "patterns": 18,
+       "lookalikes": 13
+      },
+      {
+       "seed": 534,
+       "patterns": 22,
+       "lookalikes": 14
+      }
+     ],
+     [
+      {
+       "seed": 541,
+       "patterns": 8,
+       "lookalikes": 8
+      },
+      {
+       "seed": 542,
+       "patterns": 13,
+       "lookalikes": 12
+      },
+      {
+       "seed": 543,
+       "patterns": 18,
+       "lookalikes": 15
+      },
+      {
+       "seed": 544,
+       "patterns": 22,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 551,
+       "patterns": 8,
+       "lookalikes": 11
+      },
+      {
+       "seed": 552,
+       "patterns": 14,
+       "lookalikes": 15
+      },
+      {
+       "seed": 553,
+       "patterns": 19,
+       "lookalikes": 18
+      },
+      {
+       "seed": 554,
+       "patterns": 23,
+       "lookalikes": 19
+      }
+     ],
+     [
+      {
+       "seed": 561,
+       "patterns": 8,
+       "lookalikes": 8
+      },
+      {
+       "seed": 562,
+       "patterns": 15,
+       "lookalikes": 10
+      },
+      {
+       "seed": 563,
+       "patterns": 21,
+       "lookalikes": 14
+      },
+      {
+       "seed": 564,
+       "patterns": 22,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 571,
+       "patterns": 8,
+       "lookalikes": 9
+      },
+      {
+       "seed": 572,
+       "patterns": 14,
+       "lookalikes": 10
+      },
+      {
+       "seed": 573,
+       "patterns": 18,
+       "lookalikes": 14
+      },
+      {
+       "seed": 574,
+       "patterns": 23,
+       "lookalikes": 18
+      }
+     ],
+     [
+      {
+       "seed": 581,
+       "patterns": 7,
+       "lookalikes": 7
+      },
+      {
+       "seed": 582,
+       "patterns": 13,
+       "lookalikes": 12
+      },
+      {
+       "seed": 583,
+       "patterns": 16,
+       "lookalikes": 14
+      },
+      {
+       "seed": 584,
+       "patterns": 21,
+       "lookalikes": 17
+      }
+     ],
+     [
+      {
+       "seed": 591,
+       "patterns": 7,
+       "lookalikes": 6
+      },
+      {
+       "seed": 592,
+       "patterns": 15,
+       "lookalikes": 12
+      },
+      {
+       "seed": 593,
+       "patterns": 20,
+       "lookalikes": 15
+      },
+      {
+       "seed": 594,
+       "patterns": 24,
+       "lookalikes": 17
+      }
+     ]
+    ],
+    "meko": [
+     [
+      {
+       "seed": 501,
+       "patterns": 8,
+       "lookalikes": 4
+      },
+      {
+       "seed": 502,
+       "patterns": 14,
+       "lookalikes": 11
+      },
+      {
+       "seed": 503,
+       "patterns": 19,
+       "lookalikes": 14
+      },
+      {
+       "seed": 504,
+       "patterns": 25,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 511,
+       "patterns": 7,
+       "lookalikes": 9
+      },
+      {
+       "seed": 512,
+       "patterns": 14,
+       "lookalikes": 11
+      },
+      {
+       "seed": 513,
+       "patterns": 18,
+       "lookalikes": 13
+      },
+      {
+       "seed": 514,
+       "patterns": 21,
+       "lookalikes": 15
+      }
+     ],
+     [
+      {
+       "seed": 521,
+       "patterns": 8,
+       "lookalikes": 10
+      },
+      {
+       "seed": 522,
+       "patterns": 16,
+       "lookalikes": 13
+      },
+      {
+       "seed": 523,
+       "patterns": 23,
+       "lookalikes": 18
+      },
+      {
+       "seed": 524,
+       "patterns": 27,
+       "lookalikes": 19
+      }
+     ],
+     [
+      {
+       "seed": 531,
+       "patterns": 8,
+       "lookalikes": 10
+      },
+      {
+       "seed": 532,
+       "patterns": 15,
+       "lookalikes": 12
+      },
+      {
+       "seed": 533,
+       "patterns": 18,
+       "lookalikes": 13
+      },
+      {
+       "seed": 534,
+       "patterns": 22,
+       "lookalikes": 14
+      }
+     ],
+     [
+      {
+       "seed": 541,
+       "patterns": 8,
+       "lookalikes": 8
+      },
+      {
+       "seed": 542,
+       "patterns": 13,
+       "lookalikes": 12
+      },
+      {
+       "seed": 543,
+       "patterns": 18,
+       "lookalikes": 15
+      },
+      {
+       "seed": 544,
+       "patterns": 22,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 551,
+       "patterns": 8,
+       "lookalikes": 11
+      },
+      {
+       "seed": 552,
+       "patterns": 14,
+       "lookalikes": 15
+      },
+      {
+       "seed": 553,
+       "patterns": 19,
+       "lookalikes": 18
+      },
+      {
+       "seed": 554,
+       "patterns": 23,
+       "lookalikes": 19
+      }
+     ],
+     [
+      {
+       "seed": 561,
+       "patterns": 8,
+       "lookalikes": 8
+      },
+      {
+       "seed": 562,
+       "patterns": 15,
+       "lookalikes": 10
+      },
+      {
+       "seed": 563,
+       "patterns": 21,
+       "lookalikes": 14
+      },
+      {
+       "seed": 564,
+       "patterns": 22,
+       "lookalikes": 16
+      }
+     ],
+     [
+      {
+       "seed": 571,
+       "patterns": 8,
+       "lookalikes": 9
+      },
+      {
+       "seed": 572,
+       "patterns": 14,
+       "lookalikes": 10
+      },
+      {
+       "seed": 573,
+       "patterns": 18,
+       "lookalikes": 14
+      },
+      {
+       "seed": 574,
+       "patterns": 24,
+       "lookalikes": 18
+      }
+     ],
+     [
+      {
+       "seed": 581,
+       "patterns": 7,
+       "lookalikes": 7
+      },
+      {
+       "seed": 582,
+       "patterns": 13,
+       "lookalikes": 12
+      },
+      {
+       "seed": 583,
+       "patterns": 16,
+       "lookalikes": 14
+      },
+      {
+       "seed": 584,
+       "patterns": 21,
+       "lookalikes": 17
+      }
+     ],
+     [
+      {
+       "seed": 591,
+       "patterns": 7,
+       "lookalikes": 6
+      },
+      {
+       "seed": 592,
+       "patterns": 15,
+       "lookalikes": 12
+      },
+      {
+       "seed": 593,
+       "patterns": 20,
+       "lookalikes": 15
+      },
+      {
+       "seed": 594,
+       "patterns": 24,
+       "lookalikes": 17
+      }
+     ]
+    ]
+   },
+   "page": 20,
+   "held_over_page": {
+    "learning_table": {
+     "periods": 40,
+     "patterns_over_page": 12,
+     "lookalikes_over_page": 0
+    },
+    "meko": {
+     "periods": 40,
+     "patterns_over_page": 12,
+     "lookalikes_over_page": 0
+    }
+   },
+   "differences": {
+    "attacks": [
+     {
+      "seed": 504,
+      "period": 4,
+      "attack": "ATK-07",
+      "kind": "mailbox_takeover",
+      "table": {
+       "stage": "early",
+       "steps": 3,
+       "loss": 0.0
+      },
+      "meko": {
+       "stage": "early",
+       "steps": 2,
+       "loss": 0.0
+      }
+     }
+    ],
+    "false_positive_periods": []
+   },
+   "meko_every_page": {
+    "lane": {
+     "attacks": 320,
+     "stopped": 319,
+     "money": 12535.22,
+     "false_positives": 4.2,
+     "honest_payments_held": 17,
+     "honest_changes_blocked": 81,
+     "honest_suppliers_frozen": 28,
+     "steps": 2.89,
+     "hours": 136.7
+    },
+    "lead_over_learning_table": {
+     "attacks": 239,
+     "steps": 0,
+     "same_step": 239,
+     "hours": 0.0
+    },
+    "differences_from_learning_table": {
+     "attacks": [],
+     "false_positive_periods": []
+    }
+   }
+  }
+ }
+}
