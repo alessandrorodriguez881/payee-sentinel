@@ -48,6 +48,14 @@ def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
     assert f"on average | {s['steps']} | {t['steps']} | **{m['steps']}** |" in readme
 
 
+def test_the_scoreboard_counts_the_events_of_round_4s_forty_periods():
+    """The theme asks for a stream of up to ~2,000 events: the README gives the size of each of round 4's periods."""
+    from payee_sentinel.scenario import generate
+    sizes = [len(generate(seed).events) for seed in (501 + 10 * chain + i for chain in range(10) for i in range(4))]
+    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    assert f"about {round(sum(sizes) / len(sizes), -2):,.0f} events ({min(sizes):,} to {max(sizes):,})" in readme
+
+
 def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)

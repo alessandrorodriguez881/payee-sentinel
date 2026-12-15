@@ -6,8 +6,10 @@ of them sees through [Meko](https://mekodata.ai), so clues that land in differen
 ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account takeover): one takeover followed across
 login, support and payment, from the side of the company that pays.
 
-**Theme 03's scoreboard:** 320 planted attacks in ten chains of four six-week periods, with the same agents and the
-same best practices in every column ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet),
+**Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
+five channels: the supplier portal (logins, password resets, contact changes), the inbox, the support line, the vendor
+master and invoices. 320 planted attacks in all, in ten chains of four periods, with the same agents and the same best
+practices in every column ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet),
 on our offline simulator of Meko; round 13 ran it again on Meko local, with the same 319 stopped). False positives
 and steps count periods 2-4 of each chain.
 
