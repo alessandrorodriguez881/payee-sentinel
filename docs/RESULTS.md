@@ -853,7 +853,11 @@ that was weak when asked.
   latest replay of a question, and the story had already replayed each of these once, right after its case file
   went in. Before the run we had checked that those replays are not logged as new searches (the log of 10 Dec holds
   one row per question asked); we had not checked what Meko calls "before". Both readings are on the tape, and the
-  demo shows both.
+  demo shows both. **Changed after the run (15 Dec, evening):** the module now keeps both readings of each replay, the
+  grade when asked (the search log's row) and Meko's own "before" with its source (`latest_run` or `baseline`), and
+  counts from the grade when asked. Rebuilt from the tape, its report reads 2 found a stronger match and 1 stayed in
+  the same band (0.61 → 0.77), and Meko's own comparison 0 and 3 (0.77 → 0.77). The recording's stored summary is the
+  module's report as it was on 15 Dec, with Meko's reading only; `tests/test_series_recording.py` checks both.
 - **H65 holds:** the question on the honest supplier's real new account was mid when asked, with Nordwind's case file
   already in, and still mid at the end, with Bergmann's in too (0.6674 both times).
 - **E19:** mean best match 0.61 when asked and 0.77 at the end; no question left out. In Weller's account the story's

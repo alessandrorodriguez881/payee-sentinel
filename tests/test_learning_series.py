@@ -94,6 +94,34 @@ def test_counts_means_and_the_report():
     assert ls.run_series(Fake([], {}), "patterns", "conv").headline().startswith("No weak search to replay")
 
 
+def test_a_question_meko_replayed_before_counts_from_when_it_was_asked_and_keeps_mekos_reading():
+    """Meko compares a replay with the latest earlier replay of the question (`source: latest_run`): when the story
+    already replayed it, Meko's own reading is high -> high. The series counts from the grade when asked."""
+    rows = [_row(1, "crew", "low", 0.46), _row(2, "honest", "mid", 0.67)]
+    verdicts = {"r1": dict(before=dict(run_no=1, band="high", best_score=0.82, source="latest_run"),
+                           after=dict(run_no=2, band="high", best_score=0.82), outcome="no_change"),
+                "r2": dict(before=dict(run_no=None, band="mid", best_score=0.67, source="baseline"),
+                           after=dict(run_no=1, band="mid", best_score=0.67), outcome="no_change")}
+    series = ls.run_series(Fake(rows, verdicts), "patterns", "conv")
+    crew, honest = series.replays
+    assert (crew.asked_band, crew.asked_score, crew.before, crew.score_before, crew.meko_from) == \
+        ("low", 0.46, "high", 0.82, "latest_run")
+    assert crew.change == 2 and crew.meko_change == 0 and honest.change == honest.meko_change == 0
+    assert series.counts() == (1, 1, 0, 0) and series.counts("meko") == (0, 2, 0, 0)
+    assert abs(series.mean("before") - 0.565) < 1e-9 and abs(series.mean("before", "meko") - 0.745) < 1e-9
+    headline = series.headline()
+    assert "From when each was asked: 1 found a stronger match, 1 stayed in the same band" in headline
+    assert "for 1 of them starts from an earlier replay of the question: 0 found a stronger match" in headline
+    md = series.to_markdown()
+    assert "| crew | vendor_master | 2026-12-14T20:01:00+00:00 | low → high | 0.46 → 0.82 | high (an earlier replay) → high |" in md
+    assert "| mid → mid | 0.67 → 0.67 | mid (the asking) → mid |" in md
+    d = series.as_dict()
+    assert (d["improved"], d["meko"]["improved"], d["replays"][0]["meko_from"]) == (1, 0, "latest_run")
+    # when Meko's "before" is the asking, the two readings agree and the headline says it once
+    same = ls.run_series(Fake(rows[1:], {"r2": verdicts["r2"]}), "patterns", "conv")
+    assert "Meko's own comparison" not in same.headline()
+
+
 def test_real_meko_query_log_keeps_the_runs_searches_oldest_first():
     client = object.__new__(MekoClient)
     seen = {}

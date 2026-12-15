@@ -681,10 +681,12 @@ with meko_tab:
                                     "best_at_the_end": st.column_config.ProgressColumn(
                                         "best match at the end", min_value=0.0, max_value=1.0, format="%.2f"),
                                     "asked": "grade when asked", "at_the_end": "grade at the end"})
-        with st.expander("The series module's own report, which reads high → high for the crew's two accounts"):
-            st.markdown("The story had already replayed each of those two questions once, right after its case file "
-                        "went in (low → high and mid → high, «improved»), and Meko's replay compares with the latest "
-                        "replay of a question, so the series' own «before» is that high. We report it as it came.")
+        with st.expander("The series module's own report: from when each question was asked, and as Meko compares"):
+            st.markdown("The module counts each replay from the grade the question had when it was asked, and keeps "
+                        "Meko's own «before» next to it. For the crew's two accounts they differ: the story had "
+                        "already replayed each question once, right after its case file went in (low → high and "
+                        "mid → high), and Meko compares a replay with the latest earlier one, so its own reading is "
+                        "high → high. Both are reported as they came.")
             st.markdown(series.to_markdown())
     log = meko_lane.log
     if log:

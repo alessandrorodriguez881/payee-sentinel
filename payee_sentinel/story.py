@@ -1821,16 +1821,18 @@ def learning_series_report(path: Path) -> tuple[list[dict], "learning_series.Ser
     """The self-learning series of a recorded run (`scripts/record_run.py --real --series`, docs/HYPOTHESES.md):
     for each question the series replayed, the bank-change request it was about, whose account it named, Meko's grade
     when the vendor-master agent asked it (the search log, on the tape) and when the series replayed it at the end of
-    the run; and the series module's own report. That report's "before" is Meko's: for a question the story had already
-    replayed once, right after its case file went in, Meko compares with that replay, not with the asking."""
+    the run; and the series module's own report, rebuilt from the tape: the search log the series read and Meko's
+    verdicts on its replays, in the order they came. The report counts from when each question was asked, and keeps
+    Meko's own "before" too: for a question the story had already replayed once, right after its case file went in,
+    Meko compares with that replay, not with the asking."""
     from . import learning_series
     data = json.loads(Path(path).read_text(encoding="utf-8"))
     s = data["series"]
+    mine = [e for e in data["entries"] if not e.get("account")]      # Hallberg's account, where the series ran
+    last = max(i for i, e in enumerate(mine) if e["method"] == "query_log")
     asked: dict[str, dict] = {}
-    for e in data["entries"]:
-        if e["method"] == "query_log" and not e.get("account"):
-            for row in e["result"]:                         # oldest first: the newest asking wins, as in the series
-                asked[row["query"]] = row
+    for row in mine[last]["result"]:                    # oldest first: the newest asking wins, as in the series
+        asked[row["query"]] = row
     rows = []
     for r in s["replays"]:
         m = SERIES_ACCOUNT.search(r["query"])
@@ -1841,7 +1843,16 @@ def learning_series_report(path: Path) -> tuple[list[dict], "learning_series.Ser
                          "the supplier's own, a real change" if iban == V003_NEW_IBAN else "?",
                          asked=a.get("band"), best_asked=a.get("best_score"), at_the_end=r["after"],
                          best_at_the_end=r["score_after"]))
-    series = learning_series.Series("sentinel-patterns", s["questions"],
-                                    replays=[learning_series.Replay(**x) for x in s["replays"]],
-                                    left_out=[tuple(x) for x in s["left_out"]])
+    verdicts = iter([e["result"] for e in mine[last + 1:] if e["method"] == "selflearning_verify"])
+
+    class Tape:                                         # what the series read and what Meko answered, on the tape
+        def query_log(self, datapack_id, conversation_id, since=None):
+            return mine[last]["result"]
+
+        def selflearning_verify(self, datapack_id, conversation_id, log_id):
+            return next(verdicts)
+    series = learning_series.run_series(Tape(), "sentinel-patterns", "")
+    recorded = [(x["query"], x["after"], x["score_after"]) for x in s["replays"]]
+    if [(r.query, r.after, r.score_after) for r in series.replays] != recorded:
+        raise ValueError(f"{path}: the series rebuilt from the tape differs from the one recorded")
     return rows, series

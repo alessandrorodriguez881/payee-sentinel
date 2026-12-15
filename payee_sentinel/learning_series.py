@@ -13,6 +13,12 @@ The procedure is fixed before any run, so a run cannot pick its best questions:
 - each question is replayed once (`selflearning_verify`), after the run has added what it learned, and every replay is
   reported, unchanged and weaker ones included.
 It runs on any store of `payee_sentinel.context`: real Meko, the offline stand-in, or a recording being replayed.
+
+Two readings of each replay are kept (since 15 Dec, after the series run on real Meko). The change is counted from the
+grade the question had when it was asked (the search log's `band` and `best_score`). Meko's own "before" is kept too:
+Meko compares a replay with the latest earlier replay of the same question (`source: latest_run`), and only with the
+asking when there was none (`source: baseline`). In a run whose story already replayed a question once, right after
+its case file went in, Meko's own reading of the series' replay is high → high, while from the asking it is low → high.
 """
 from __future__ import annotations
 
@@ -23,24 +29,48 @@ WEAK = ("low", "mid")
 LIMIT = 10
 
 
+def _steps(start: str | None, end: str | None) -> int | None:
+    if start not in BANDS or end not in BANDS:
+        return None
+    return BANDS.index(end) - BANDS.index(start)
+
+
 @dataclass
 class Replay:
     query: str
     agent: str | None
     asked_at: str
-    before: str | None
+    before: str | None                  # Meko's own "before" (the asking's grade if Meko gave none)
     after: str | None
-    score_before: float | None
+    score_before: float | None          # Meko's own "before" best match
     score_after: float | None
-    outcome: str | None
+    outcome: str | None                 # Meko's own verdict, as it came
+    asked_band: str | None = None       # the grade when the question was asked (the search log's row)
+    asked_score: float | None = None
+    meko_from: str | None = None        # what Meko's "before" is: "baseline" (the asking) or "latest_run" (a replay)
+
+    @property
+    def start(self) -> str | None:
+        return self.asked_band if self.asked_band in BANDS else self.before
+
+    @property
+    def start_score(self) -> float | None:
+        return self.asked_score if self.asked_band in BANDS else self.score_before
 
     @property
     def change(self) -> int | None:
-        """Above 0 if the replay found a stronger match, 0 if it stayed in its band, below 0 if it got weaker; None if
-        Meko gave no band before or after."""
-        if self.before not in BANDS or self.after not in BANDS:
-            return None
-        return BANDS.index(self.after) - BANDS.index(self.before)
+        """Counted from when the question was asked: above 0 if the replay found a stronger match, 0 if it stayed in
+        its band, below 0 if it got weaker; None if there is no band at either end."""
+        return _steps(self.start, self.after)
+
+    @property
+    def meko_change(self) -> int | None:
+        """The same, counted from Meko's own "before" (for a question replayed earlier, that earlier replay)."""
+        return _steps(self.before, self.after)
+
+    @property
+    def readings_differ(self) -> bool:
+        return (self.start, self.start_score) != (self.before, self.score_before)
 
 
 @dataclass
@@ -50,52 +80,74 @@ class Series:
     replays: list[Replay] = field(default_factory=list)
     left_out: list[tuple[str, str]] = field(default_factory=list)   # (question, why it was not replayed)
 
+    def counts(self, reading: str = "asked") -> tuple[int, int, int, int]:
+        """Stronger, same band, weaker and without a band: counted from when each question was asked, or with
+        `reading="meko"` from Meko's own "before"."""
+        ch = [r.change if reading == "asked" else r.meko_change for r in self.replays]
+        return (sum(c is not None and c > 0 for c in ch), sum(c == 0 for c in ch),
+                sum(c is not None and c < 0 for c in ch), sum(c is None for c in ch))
+
     def improved(self) -> int:
-        return sum(r.change is not None and r.change > 0 for r in self.replays)
+        return self.counts()[0]
 
     def unchanged(self) -> int:
-        return sum(r.change == 0 for r in self.replays)
+        return self.counts()[1]
 
     def worse(self) -> int:
-        return sum(r.change is not None and r.change < 0 for r in self.replays)
+        return self.counts()[2]
 
     def no_answer(self) -> int:
-        return sum(r.change is None for r in self.replays)
+        return self.counts()[3]
 
-    def mean(self, which: str) -> float | None:
-        """Mean best match before or after, over the replays that have both."""
-        pairs = [(r.score_before, r.score_after) for r in self.replays
-                 if r.score_before is not None and r.score_after is not None]
+    def mean(self, which: str, reading: str = "asked") -> float | None:
+        """Mean best match before (when asked, or Meko's own "before") or after, over the replays that have both."""
+        pairs = [(r.start_score if reading == "asked" else r.score_before, r.score_after) for r in self.replays]
+        pairs = [p for p in pairs if p[0] is not None and p[1] is not None]
         return sum(p[which == "after"] for p in pairs) / len(pairs) if pairs else None
+
+    def _summary(self, reading: str) -> str:
+        up, same, down, none = self.counts(reading)
+        line = f"{up} found a stronger match, {same} stayed in the same band, {down} got weaker"
+        if none:
+            line += f", {none} came back without a band"
+        before, after = self.mean("before", reading), self.mean("after", reading)
+        return line + (f"; best match {before:.2f} → {after:.2f} on average" if before is not None else "")
 
     def headline(self) -> str:
         n = len(self.replays)
         if not n:
             return f"No weak search to replay in `{self.datapack}` ({self.questions} questions logged)."
         line = (f"Meko replayed {n} weak {'search' if n == 1 else 'searches'} of `{self.datapack}` after the run "
-                f"added what it learned: {self.improved()} found a stronger match, {self.unchanged()} stayed in the "
-                f"same band, {self.worse()} got weaker")
-        if self.no_answer():
-            line += f", {self.no_answer()} came back without a band"
-        before, after = self.mean("before"), self.mean("after")
-        return line + (f"; best match {before:.2f} → {after:.2f} on average." if before is not None else ".")
+                f"added what it learned. From when each was asked: {self._summary('asked')}.")
+        earlier = sum(r.readings_differ for r in self.replays)
+        if earlier:
+            line += (f" Meko's own comparison, which for {earlier} of them starts from an earlier replay of the "
+                     f"question: {self._summary('meko')}.")
+        return line
 
     def to_markdown(self) -> str:
         def score(x):
             return "none" if x is None else f"{x:.2f}"
-        rows = ["| Question | Asked by | Asked at | Before → after | Best match |", "|---|---|---|---|---|"]
-        rows += [f"| {r.query} | {r.agent or '?'} | {r.asked_at} | {r.before} → {r.after} | "
-                 f"{score(r.score_before)} → {score(r.score_after)} |" for r in self.replays]
+
+        def meko(r):
+            source = {"latest_run": "an earlier replay", "baseline": "the asking"}.get(r.meko_from or "", "")
+            return f"{r.before}{f' ({source})' if source else ''} → {r.after}"
+        rows = ["| Question | Asked by | Asked at | When asked → at the end | Best match | Meko's own before → after |",
+                "|---|---|---|---|---|---|"]
+        rows += [f"| {r.query} | {r.agent or '?'} | {r.asked_at} | {r.start} → {r.after} | "
+                 f"{score(r.start_score)} → {score(r.score_after)} | {meko(r)} |" for r in self.replays]
         out = [self.headline(), ""] + (rows if self.replays else [])
         if self.left_out:
             out += ["", "Not replayed: " + "; ".join(f"\"{q}\" ({why})" for q, why in self.left_out) + "."]
         return "\n".join(out) + "\n"
 
     def as_dict(self) -> dict:
+        def reading(which: str) -> dict:
+            up, same, down, none = self.counts(which)
+            return dict(improved=up, unchanged=same, worse=down, no_answer=none,
+                        mean_before=self.mean("before", which), mean_after=self.mean("after", which))
         return dict(datapack=self.datapack, questions=self.questions, replays=[asdict(r) for r in self.replays],
-                    left_out=[list(x) for x in self.left_out], improved=self.improved(), unchanged=self.unchanged(),
-                    worse=self.worse(), no_answer=self.no_answer(), mean_before=self.mean("before"),
-                    mean_after=self.mean("after"))
+                    left_out=[list(x) for x in self.left_out], **reading("asked"), meko=reading("meko"))
 
 
 def weak_questions(rows: list[dict], limit: int = LIMIT) -> tuple[list[dict], list[tuple[str, str]], int]:
@@ -129,5 +181,6 @@ def run_series(store, datapack_id: str, conversation_id: str, since: str | None 
             query=row.get("query"), agent=row.get("agent_id"), asked_at=str(row.get("searched_at")),
             before=before.get("band") or row.get("band"), after=after.get("band"),
             score_before=row.get("best_score") if score is None else score,
-            score_after=after.get("best_score"), outcome=v.get("outcome")))
+            score_after=after.get("best_score"), outcome=v.get("outcome"),
+            asked_band=row.get("band"), asked_score=row.get("best_score"), meko_from=before.get("source")))
     return series
