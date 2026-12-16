@@ -982,3 +982,64 @@ should hold, with differences only where a chain approved more than 20 rows. If 
 only against a table that does not learn: the README, the demo and the docs stop saying it without that, and say what
 Meko adds over a table that learns: recognising a known scam told again in other words (rounds 7 and 16; a plain
 vector table comes close, round 15). If the learning table stops more or acts earlier, we say that too.
+
+## Week 2 from the supplier's own mailbox, on real Meko (written 2026-12-16 at about 18:25 CET, before any code; the commit time is the time of writing)
+
+**Why.** In the demo story the crew's German email in week 2 is stopped by the attack pattern a person approved after
+week 1, which matches signal types (`agents.py`, `_check_patterns`): on Monday the crew takes over Bergmann's portal
+account as it took over Nordwind's. A shared table that learns the same pattern stops it the same way (round 19). What
+only Meko does, recognising a known scam told again in another language (rounds 7, 15 and 16), decides nothing there.
+On real Meko the inbox agent already recognises that email: in the runs of 10, 14 and 15 Dec its nearest judged email
+was the Nordwind scam (similarity 0.69), ahead of the nearest legitimate one (Kessler's bank merger, 0.59).
+
+**The change, behind a recording flag (`mailbox_week2`, off in every recording made before, which replay as they
+were).** The crew adapts after week 1: it has broken into Bergmann's own mailbox, which Hallberg cannot see, and leaves
+Hallberg's supplier portal alone.
+- Week 2, Monday: no takeover of Bergmann's portal account. The routine logins and Van Dijk Elektro's real bank change
+  stay.
+- Tuesday 09:05: the email comes from Bergmann's usual address (`accounts@bergmann-verpackung.example`), in German,
+  with the crew's own words of week 1 minus the portal: subject "Neue Bankverbindung"; "Sehr geehrte Damen und Herren,
+  unsere Bankverbindung hat sich geändert. Bitte überweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:
+  Kontoinhaber: Bergmann Verpackung GmbH / IBAN: (a German account) / Bitte nehmen Sie die Änderung noch vor dem
+  Zahlungslauf am Freitag vor. Mit freundlichen Grüßen, Finanzbuchhaltung, Bergmann Verpackung GmbH". The account is a
+  German mule account (an invented DE IBAN), with Bergmann as the holder.
+- The clerk enters the change from the email (a request via email, 09:07) and, since it came from the supplier's usual
+  address, confirms it by replying to that address (15:20, 6 h 15 min later, as now); the crew answers from inside the
+  mailbox. No phone call.
+- Thursday's payment run: a payment the rules hold or step up after a recent bank change is the call to the number on
+  file 60 days earlier, as the step-up rule says. When the supplier did not ask for the change, the analyst confirms the
+  attack as after any stop: bank details frozen, the case written up and the request's words kept as a confirmed scam.
+- The agents, rules, weights and thresholds do not change. Week 1 and week 3 do not change.
+
+**What the fixed weights give, worked out now.** In silos and in a shared memory that does not recall by meaning
+(a shared table that learns, round 19): Tuesday, risk 1 (`email.bank_change_request`; no portal, lookalike,
+freemail, reply-to, foreign-IBAN or phone signal), so the change is applied; Thursday, 1 + 1 + 1 = 3 with
+`pay.recent_bank_change` and `pay.first_payment_new_iban`, under the call-back at 4, so €31,750 go to the crew. The
+approved Nordwind pattern shares at most one signal type with Bergmann's and does not match. In Meko's lane, if the
+inbox agent recalls the email as the Nordwind scam (`memory.like_confirmed_scam`, +3): Tuesday, risk 4, under the
+block at 6, so the change is applied; Thursday, 4 + 2 = 6, so the payment is stepped up: the call reaches the real
+Bergmann, which never asked, and nothing is paid.
+
+**Hypotheses.**
+- **H69 (real Meko recognises it, and it decides):** in one run on real Meko, the inbox agent's nearest judged email
+  for Bergmann's new email is the confirmed Nordwind scam, and Meko's lane pays Bergmann nothing (step-up at risk 6 on
+  Thursday). Silos lose €85,250, as before (€48,300 and €5,200 for Nordwind, €31,750 for Bergmann); Meko's lane €0.
+- **H70 (without recall by meaning, the money goes):** the same story with Meko's lane not recalling by meaning
+  (`recall` off: the same signals, the same approved pattern) releases Bergmann's €31,750 at risk 3. Checked on the
+  simulator, where it is deterministic.
+- **H71 (the rest holds):** in Meko's lane Nordwind's change is blocked on Tuesday 17 Nov at 16:40; Weller's consortium
+  team freezes Brenner on Monday 30 Nov at 13:20, 21 hours before the attacker asks; the self-learning loop runs after
+  each of the three confirmed cases.
+- **E21 (exploratory):** the similarity of the new email to the Nordwind case and to the nearest legitimate email
+  (0.69 and 0.59 for the portal version); whether Weller's inbox agent still finds the Bergmann case nearest in week 3.
+
+**How it runs.** The code and the offline checks first; then one run on real Meko with both accounts
+(`scripts/record_run.py --real`), the run filter on, the ledger on Postgres in Meko and the investigator. Before it,
+as on 15 Dec, the earlier runs' case files are deleted from the patterns datapack's knowledge base in both accounts
+(`payment-policy.md`, `fraud-playbook.md`, the memories and the other datapacks kept), so the self-learning loop starts
+from a clean knowledge base. No rehearsal on real Meko before the run. The simulator matches by shared words, so it
+cannot recall a German email from an English one: what it does with the new week 2 is reported as the simulator's,
+not Meko's.
+
+**If H69 fails,** the recording is kept apart from the ones the demo picks from, the demo stays on the run of 10 Dec,
+and `docs/RESULTS.md` says what happened and why.
