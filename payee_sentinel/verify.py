@@ -188,13 +188,15 @@ def round4(c: Checks) -> None:
              for a, b in zip(rt.attacks, rm.attacks)
              if a.stopped and b.stopped and a.stage in ("early", "at_payment") and b.stage in ("early", "at_payment")]
     lead = statistics.mean(b.steps_before - a.steps_before for a, b in pairs)
-    c.says(f"On the same {len(pairs)} attacks the table and Meko both stop, Meko acts {fixed(lead, 2)} steps earlier.",
+    c.says(f"On the same {len(pairs)} attacks the table and Meko both stop, Meko acts {fixed(lead, 2)} steps earlier, "
+           "because it learns the patterns a person approves",
            src + "; the attacks both stop before money moves, periods 2-4")
     both = [(a, b) for ct, cm in zip(lanes["shared"], lanes["learning2"]) for rt, rm in zip(ct[1:], cm[1:])
             for a, b in zip(rt.attacks, rm.attacks) if a.stopped and b.stopped]
     hours = statistics.mean((b.hours_before_target or 0) - (a.hours_before_target or 0) for a, b in both)
-    c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; a shared table does the same, but about "
-           f"{fixed(hours, 0)} hours later; silos stop {s['stopped']} and lose €{s['money']:,}", src)
+    c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; so does a shared table, about "
+           f"{fixed(hours, 0)} hours later unless it also learns what a person approves (round 19); silos stop "
+           f"{s['stopped']} and lose €{s['money']:,}", src)
     c.interval("| 320 attacks, with best practices in every team (round 4) |", m["stopped"], n, src)
     later = [r for chain in lanes["learning2"] for r in chain[1:]]
     tens = int(Decimal(str(statistics.mean(r.payments for r in later))).quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
