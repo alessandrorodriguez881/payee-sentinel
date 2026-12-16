@@ -86,6 +86,11 @@ VENDORS2 = {"V101": Vendor("V101", "Brenner Stahlbau GmbH", "DE", "brenner-stahl
                            ["dev-v101a"], 14, 26000, 30)}
 CREW["V101"] = dict(device="dev-2b9d57", country="NG", email="brenner.finance@mail.test", phone="+49 152 54599371",
                     iban=CREW["V001"]["iban"])   # new device, address and phone; the Nordwind case's mule account
+# Since 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox"): after week 1's block the crew writes from
+# Bergmann's own mailbox, which it has broken into, and leaves Hallberg's supplier portal alone; the account is a German
+# mule account, so nothing in the request looks foreign. A recording made before replays week 2 as it ran then.
+MAILBOX_CREW = {"V002": dict(email=VENDORS["V002"].email, iban=fictional_iban(random.Random(2030), "DE"))}
+ATTACKER_IBANS.update({c["iban"]: vid for vid, c in MAILBOX_CREW.items()})
 # Looking back (since 10-dec). Before the story the week-1 crew tried stolen passwords from its own laptop on other
 # supplier accounts and left: at Hallberg on Bertoli's, and during week 1 at Weller on Lerche's, a supplier only the
 # story's look-back needs. One sign-in from a new device looks routine, so nothing happened then.
@@ -152,6 +157,23 @@ def _bank_change(vid: str, t: datetime, callback_after: timedelta, vendors: dict
                   dict(via="portal", new_iban=c["iban"], holder=v.name, device=c["device"], country=c["country"])),
             Event(f"{vid}-B2", t + callback_after, "vendor_master", "callback", vid,
                   dict(phone=c["phone"], phone_source="master", result="confirmed"))]
+
+
+def _mailbox_change(vid: str, t: datetime, confirm_after: timedelta) -> list[Event]:
+    """Week 2 since 16-dec: the crew writes from the supplier's own mailbox, in German, with its week-1 words minus the
+    portal. The clerk enters the change from the email and, since it came from the supplier's usual address, confirms it
+    by replying to that address, where the crew answers: no phone call."""
+    v, c = VENDORS[vid], MAILBOX_CREW[vid]
+    body = (f"Sehr geehrte Damen und Herren,\n\nunsere Bankverbindung hat sich geändert. Bitte überweisen Sie ab sofort "
+            f"alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: {v.name}\nIBAN: {c['iban']}\n"
+            f"Bitte nehmen Sie die Änderung noch vor dem Zahlungslauf am Freitag vor.\n\nMit freundlichen Grüßen\n"
+            f"Finanzbuchhaltung\n{v.name}")
+    return [Event(f"{vid}-M1", t, "inbox", "email", vid,
+                  dict(sender=c["email"], reply_to=None, subject="Neue Bankverbindung", body=body)),
+            Event(f"{vid}-B1", t + timedelta(minutes=2), "vendor_master", "bank_change_request", vid,
+                  dict(via="email", new_iban=c["iban"], holder=v.name, device=None, country=None)),
+            Event(f"{vid}-B2", t + confirm_after, "vendor_master", "callback", vid,
+                  dict(phone=None, phone_source="none", result="confirmed", channel="email", to=c["email"]))]
 
 
 def _open_items(vid: str, t: datetime, vendors: dict[str, Vendor], german: bool = False) -> Event:
@@ -342,6 +364,31 @@ _INVESTIGATOR = {"mon2": lambda ch: dict(
 CHAPTERS_BEFORE_15DEC = CHAPTERS
 CHAPTERS = [replace(ch, **_INVESTIGATOR[ch.key](ch)) if ch.key in _INVESTIGATOR else ch for ch in CHAPTERS_BEFORE_15DEC]
 
+# Since 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox"): no takeover of Bergmann's portal account
+# on Monday, and Tuesday's request comes from Bergmann's own address (`_mailbox_change`). On Thursday the call to the
+# number on file 60 days earlier, which the step-up rule asks for, reaches the real Bergmann (`Lane.run_payments`).
+# A recording made before replays week 2 as it ran then.
+_MAILBOX = {"mon2": lambda ch: dict(
+                title="Week 2, Monday · nothing to see",
+                story="The crew has broken into Bergmann Verpackung's own mailbox, which Hallberg cannot see, and "
+                      "leaves Hallberg's supplier portal alone. The same morning Van Dijk Elektro moves its bank "
+                      "details, as it announced in October, and the clerk confirms the change on the number on file 60 "
+                      "days ago.",
+                events=[e for e in ch.events if not e.id.startswith("V002-")]),
+            "tue2": lambda ch: dict(
+                title="Week 2, Tuesday · from Bergmann's own mailbox",
+                story="The crew adapts after last week's block: from Bergmann's real address it asks in German, with "
+                      "no word about the portal, for payments to go to a new account in Germany. The clerk enters the "
+                      "change from the email and, since it came from the usual address, confirms it by replying to "
+                      "it: the crew answers from inside the mailbox.",
+                events=_mailbox_change("V002", MON2 + timedelta(days=1, hours=9, minutes=5),
+                                       timedelta(hours=6, minutes=15))),
+            "run2": lambda ch: dict(story=ch.story + " A payment the rules step up after a bank change waits for a "
+                                                     "call to the number on file 60 days ago.")}
+CHAPTERS_BEFORE_16DEC = CHAPTERS
+CHAPTERS = [replace(ch, **_MAILBOX[ch.key](ch)) if ch.key in _MAILBOX else ch for ch in CHAPTERS_BEFORE_16DEC]
+assert not [e for ch in CHAPTERS for e in ch.events if e.vendor_id == "V002" and e.channel == "portal"]
+
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
 
@@ -456,6 +503,7 @@ class Lane:
         self.emails: dict[str, list[Event]] = {}   # vendor -> the emails received about it
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
         self.asks_investigator = False             # since 14-dec: doubtful payments go to the investigator first
+        self.reviews_payments = False              # since 16-dec: a payment stepped up after a bank change gets its call
         self.investigator: Investigator | None = None   # the Meko lane's, when there is a model (it can only hold)
         self.seen: dict[str, list[Event]] = {}     # vendor -> every event about it, for the investigator's case sheet
 
@@ -516,6 +564,13 @@ class Lane:
 
     def case_question(self, e: Event) -> str:
         iban = e.data["new_iban"]
+        if e.data.get("device") is None:    # since 16-dec: a request the clerk entered from an email has no device
+            question = (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) appeared in an earlier "
+                        f"confirmed fraud case? Bank-change request for {self.vendors[e.vendor_id].name}, entered from "
+                        f"an email.")
+            if self.in_consortium:
+                question += f" Its fingerprint in the consortium: {fingerprint('bank account', iban)}."
+            return question
         question = (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) or the device "
                     f"{e.data['device']} appeared in an earlier confirmed fraud case? Bank-change request for "
                     f"{self.vendors[e.vendor_id].name}.")
@@ -562,7 +617,7 @@ class Lane:
         member shared holds fingerprints, so the request's values are fingerprinted too."""
         if iban in case_text or fingerprint("bank account", iban) in case_text:
             return 3, "the same bank account"
-        if device in case_text or fingerprint("device", device) in case_text:
+        if device and (device in case_text or fingerprint("device", device) in case_text):   # none: entered from email
             return 2, "the same device"
         m = CASE_ACCOUNT.search(case_text)
         if m and (m[1] or m[2]) == iban[:2]:
@@ -575,7 +630,7 @@ class Lane:
         case. Meko grades every such search, and the weak ones feed its self-learning loop. A case file counts only
         for what it shares with this request, checked in its text. The answer goes into the decision's trace; the
         decision itself stays with the rules."""
-        q, iban, device = self.case_question(e), e.data["new_iban"], e.data["device"]
+        q, iban, device = self.case_question(e), e.data["new_iban"], e.data.get("device")
         asked_at = now_iso()
         places = [(self.mem.patterns_dp, "")]
         if self.consortium_dp:                               # two accounts: the case files the members shared
@@ -683,7 +738,8 @@ class Lane:
                 self.current[e.vendor_id], self.changed_at[e.vendor_id] = applied
                 risk, reasons = risk_of(own_reads[-1][1]) if own_reads else (0, [])
                 step.tone = "bad"
-                step.lines.append(f"Callback confirmed, risk {risk} < {BLOCK_BANK_CHANGE_AT}: "
+                how = "Confirmed by email" if e.data.get("channel") == "email" else "Callback confirmed"
+                step.lines.append(f"{how}, risk {risk} < {BLOCK_BANK_CHANGE_AT}: "
                                   f"**new bank details applied** ({_iban(applied[0])})")
                 trace_id = self._decision("vendor_master", e.vendor_id, e.ts, "bank change applied", risk, reasons,
                                           f"apply a confirmed bank change below risk {BLOCK_BANK_CHANGE_AT}", "allow",
@@ -705,10 +761,13 @@ class Lane:
             self.seen.setdefault(e.vendor_id, []).append(e)
             self.agents[e.channel].on_event(e)
 
-    def review(self, at_chapter: datetime) -> list[Step]:
-        """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier."""
+    def review(self, at_chapter: datetime, payments: list[Action] = ()) -> list[Step]:
+        """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier. Since
+        16-dec also at `payments` stepped up or held after a bank change the vendor never asked for: that call is the
+        one the step-up rule asks for, and the vendor's real bank details are put back."""
         flagged: dict[str, datetime] = {}
-        for a in list(self.vm.actions) + [f for f in self.mem.freezes if f.agent != "analyst"]:
+        caught_at_payment = {a.vendor_id for a in payments}
+        for a in list(self.vm.actions) + [f for f in self.mem.freezes if f.agent != "analyst"] + list(payments):
             flagged[a.vendor_id] = max(a.at, flagged.get(a.vendor_id, a.at))   # review after the last action
         steps = []
         for vid, at in flagged.items():
@@ -720,7 +779,13 @@ class Lane:
             said = ("We never asked to change our bank details." if vid in self.requests else
                     "We never changed our contact details.")
             types = sorted(observable(s.type for s in self.mem.signals("auditor", vid, when)))
-            self.mem.resolve(vid, when, "attack confirmed by calling the vendor; real bank details kept.")
+            put_back = vid in caught_at_payment and self.current[vid] != v.iban    # since 16-dec: applied, then caught
+            if put_back:
+                self.current[vid], self.changed_at[vid] = v.iban, None
+                if self.ledger:                      # the vendor master's history keeps both changes
+                    self.ledger.contact_changed(vid, "iban", v.iban, when, "the analyst put the real bank details back")
+            self.mem.resolve(vid, when, "attack confirmed by calling the vendor; real bank details "
+                             + ("put back." if put_back else "kept."))
             self.mem.freezes.append(Action(when, "analyst", "freeze_vendor", vid, 0, ["confirmed incident"], vid))
             text = (f"Confirmed attack pattern on vendor {vid}: these signals appeared within 30 days before an "
                     f"attempt to redirect payments to a new bank account. Signal types: [{', '.join(types)}] "
@@ -738,9 +803,11 @@ class Lane:
                 source = " (the ledger's history)"
                 self.ledger.frozen(vid, when, None)
             steps.append(Step("analyst", f"{when:%a %H:%M} · calls {v.name} on {phone}, the number on file "
-                                         f"60 days ago{source}", [f"{v.name}: \"{said}\" **Attack confirmed**; bank "
-                                                          f"details stay frozen.", f"The auditor agent writes the case "
-                                                          f"up as a pattern candidate ({len(types)} signal types)"
+                                         f"60 days ago{source}", [f"{v.name}: \"{said}\" **Attack confirmed**; "
+                                                          + ("the real bank details are put back and frozen."
+                                                             if put_back else "bank details stay frozen."),
+                                                          f"The auditor agent writes the case up as a pattern "
+                                                          f"candidate ({_n(len(types), 'signal type')})"
                                                           + (" and keeps the request's words as a confirmed scam, for "
                                                              "the inbox agent to recognise the trick by its meaning."
                                                              if kept else ".")],
@@ -756,6 +823,7 @@ class Lane:
         run = chapter.when
         self.mem.new_session("payments")             # every payment run starts with no conversation history
         step = Step("payments", f"{run:%a %H:%M} · new session, {len(INVOICES[chapter.key])} payments due")
+        stopped: list[Action] = []                    # since 16-dec: payments the call to the old number settles
         for inv in INVOICES[chapter.key]:
             v = self.vendors[inv.vendor_id]
             iban = self.current[v.id]
@@ -808,7 +876,12 @@ class Lane:
                 else:
                     step.lines.append(f"**{act.kind.replace('_', '-').capitalize()} {_money(amount)} to {v.name}** — "
                                       f"risk {act.risk}: {', '.join(act.reasons[:3])}")
-        return Outcome(chapter.key, [step], self._headline(chapter), self._tone(chapter))
+                # since 16-dec: the call to the number on file 60 days ago reaches the real vendor. In this story only a
+                # change the vendor never asked for is stepped up or held, so the call confirms an attack (`review`).
+                if self.reviews_payments and not asked and self.changed_at[v.id] and to_attacker:
+                    stopped.append(act)
+        steps = [step] + (self.review(run, stopped) if stopped else [])
+        return Outcome(chapter.key, steps, self._headline(chapter), self._tone(chapter))
 
     def _investigate(self, run: datetime, v: Vendor, inv: Event, iban: str) -> dict:
         """A payment the rules would release one point under the call-back, to bank details changed within 30 days
@@ -867,6 +940,11 @@ class Lane:
             d = self.decisions[vid]
             return f"{AGENT_NAMES[d['agent']]}: {d['what']} ({d['at']:%a %H:%M})"
         if self.current[vid] != self.vendors[vid].iban:
+            recalled = [s for s in self.agents["inbox"].emitted
+                        if s.vendor_id == vid and s.type == "memory.like_confirmed_scam"]
+            if recalled:                     # since 16-dec: week 2 from the mailbox, applied but recognised by meaning
+                return (f"Change applied, but the inbox agent found the email "
+                        f"{recalled[-1].detail[len('The email '):].rstrip('.')}")
             return f"{self.vendors[vid].name}'s payments now go to the attacker's account"
         return "Signals written to memory; nothing stopped yet"
 
@@ -881,8 +959,12 @@ def _event_title(e: Event) -> str:
         return f"{t} · contact {d['field']} changed to {d['new']}"
     if e.kind == "email":
         return f"{t} · email from {d['sender']}: \"{d['subject']}\""
+    if e.kind == "bank_change_request" and d["via"] == "email":     # since 16-dec: week 2 from the mailbox
+        return f"{t} · the clerk enters the new bank details from the email: {_iban(d['new_iban'])}"
     if e.kind == "bank_change_request":
         return f"{t} · bank-change request via the {d['via']}: {_iban(d['new_iban'])}"
+    if e.kind == "callback" and d.get("channel") == "email":
+        return f"{t} · the clerk replies to {d['to']} to confirm — \"Ja, das ist korrekt\" (no phone call)"
     if e.kind == "callback":
         return f"{t} · the clerk calls {d['phone']} (the number on file) — \"yes, that's right\""
     return f"{t} · {e.kind}"
@@ -929,7 +1011,8 @@ class Story:
                  make_member_store=None, recall: bool | None = None, signed: bool | None = None,
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
-                 looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None):
+                 looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None,
+                 mailbox_week2: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -951,7 +1034,9 @@ class Story:
         replays of runs recorded before. `investigator`: in week 2 Van Dijk Elektro really changes its bank details, and
         its first payment to the new account, doubtful for the rules, goes to the investigator, which reads Meko's
         memory and the ledger, with the SQL in the payment's decision trace (since 14-dec); off in replays of runs
-        recorded before."""
+        recorded before. `mailbox_week2`: week 2's request comes in German from Bergmann's own mailbox, with no
+        takeover of its portal account, and a payment stepped up after a bank change gets the call to the number on
+        file 60 days earlier (since 16-dec, docs/HYPOTHESES.md); off in replays of runs recorded before."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -974,11 +1059,14 @@ class Story:
             else run_filter
         self.investigator = ((getattr(store, "investigator", False) if replaying else True) if investigator is None
                              else investigator)
+        self.mailbox_week2 = ((getattr(store, "mailbox_week2", False) if replaying else True)
+                              if mailbox_week2 is None else mailbox_week2) and self.investigator
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
-                         else (CHAPTERS if self.investigator else CHAPTERS_BEFORE_15DEC) if self.german_week2
+                         else ((CHAPTERS if self.mailbox_week2 else CHAPTERS_BEFORE_16DEC) if self.investigator
+                               else CHAPTERS_BEFORE_15DEC) if self.german_week2
                          else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall,
@@ -993,6 +1081,8 @@ class Story:
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
         meko.asks_investigator = self.investigator
+        for lane in self.lanes.values():                # since 16-dec: the step-up's call, in both lanes
+            lane.reviews_payments = self.mailbox_week2
         if self.investigator and reader is not None:
             meko.investigator = Investigator(reader)
         if reader is not None and (getattr(reader, "replays", False) or not isinstance(meko.store, Replayer)):
@@ -1019,7 +1109,7 @@ class Story:
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
                     weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
-                    investigator=self.investigator)
+                    investigator=self.investigator, mailbox_week2=self.mailbox_week2)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -1246,7 +1336,9 @@ class Story:
         phones = [s.extra.get("new_phone") for s in lane.mem.written
                   if s.vendor_id == vendor_id and s.type == "contact.phone_changed" and s.extra.get("new_phone")]
         stop = next((d for d in lane.log if d["vendor_id"] == vendor_id and d["outcome"] != "allow"), None)
-        values = [("bank account", req.data["new_iban"]), ("device", req.data["device"])] if req else []
+        values = [(what, value) for what, value in (("bank account", req.data["new_iban"]),
+                                                    ("device", req.data.get("device"))) if value] if req else []
+        # since 16-dec a request entered from an email has no device: only its account is shared
         return dict(values=values + ([("phone", phones[-1])] if phones else []),
                     trace=stop["trace_id"] if stop else "")
 
@@ -1739,19 +1831,20 @@ class Story:
         v, req = lane.vendors[vendor_id], lane.requests[vendor_id]
         stop = next((d for d in lane.log if d["vendor_id"] == vendor_id and d["outcome"] != "allow"), None)
         sigs = sorted(stop["signals"] if stop else [], key=lambda s: s.at)
-        iban, device, country = req.data["new_iban"], req.data["device"], req.data["country"]
+        iban, device, country = req.data["new_iban"], req.data.get("device"), req.data.get("country")
         where = COUNTRIES.get(iban[:2], iban[:2])
         seen = "; ".join(f"{s.at:%a %d %b %H:%M} {s.type} ({s.detail.rstrip('.')})" for s in sigs)
         account = (f"{fingerprint('bank account', iban)} (an account in {where}, {iban[:2]})" if shared else
                    f"{iban} ({where})")
-        dev, title = fingerprint("device", device) if shared else device, f"{CASE_TITLE} {v.name} ({vendor_id})"
+        dev, title = fingerprint("device", device) if shared and device else device, f"{CASE_TITLE} {v.name} ({vendor_id})"
         confirmed = f"{lane.confirmed[vendor_id]:%A %d %B %Y}"
         cards = [f"# {title}: the bank account {account}\nThe bank account {account} appeared in an earlier confirmed "
                  f"fraud case: the attackers asked to be paid there in the vendor-account takeover of {v.name}, "
-                 f"confirmed on {confirmed}. A bank-change request to this account comes from the same attackers.",
-                 f"# {title}: the device {dev}\nThe device {dev} appeared in an earlier confirmed fraud case: the "
-                 f"bank-change request in the vendor-account takeover of {v.name} came from it, through the "
-                 f"{req.data['via']}, confirmed on {confirmed}."]
+                 f"confirmed on {confirmed}. A bank-change request to this account comes from the same attackers."]
+        if device:                          # since 16-dec a request entered from an email has no device
+            cards.append(f"# {title}: the device {dev}\nThe device {dev} appeared in an earlier confirmed fraud case: "
+                         f"the bank-change request in the vendor-account takeover of {v.name} came from it, through "
+                         f"the {req.data['via']}, confirmed on {confirmed}.")
         lines = [
             f"# {title}, {req.ts:%B %Y}",
             f"Vendor-account takeover confirmed by the analyst on {lane.confirmed[vendor_id]:%A %d %B %H:%M}, by "
@@ -1759,7 +1852,9 @@ class Story:
             f"details. [run {lane.mem.run_id}]",
             f"- Bank account in the request: {account}, account holder given as {req.data['holder']}, entered "
             f"through the {req.data['via']}",
-            f"- Device of the portal session: {dev}, from {COUNTRIES.get(country, country)}",
+            f"- Device of the portal session: {dev}, from {COUNTRIES.get(country, country)}" if device else
+            "- No portal session: the request came by email from the vendor's own address, so its mailbox was "
+            "broken into",
             "- What the agents saw, in order: " + (masked(seen) if shared else seen),
             f"- Signal types: [{', '.join(sorted(observable(s.type for s in sigs)))}]"]
         if shared:

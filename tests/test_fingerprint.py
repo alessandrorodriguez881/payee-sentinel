@@ -42,7 +42,9 @@ def test_the_consortium_holds_fingerprints_never_the_values():
     listed = [m for m in entries if m["metadata"].get("kind") == "infrastructure"]
     chunks = [c for c in store.knowledge[dp] if c["file"].startswith("consortium-case-")]
     files = [c["text"] for c in chunks]                             # each file: an account card, a device card, the case
-    assert len(listed) == 9 and len({c["file"] for c in chunks}) == 2 and len(files) == 6  # 3 cases x 3 values; 2 files
+    # 3 cases: Nordwind's and Brenner's with an account, a device and a phone; since 16-dec Bergmann's with an account
+    # only (no portal session, no phone change); 2 files, Bergmann's without a device card
+    assert len(listed) == 7 and len({c["file"] for c in chunks}) == 2 and len(files) == 5
     assert {m["metadata"]["kind"] for m in entries} == {"infrastructure", "pattern", "case_email"}
     shared = [m["text"] + " " + json.dumps(m["metadata"]) for m in entries] + files
     for text in shared:

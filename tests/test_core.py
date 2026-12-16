@@ -17,12 +17,22 @@ from payee_sentinel.fingerprint import fingerprint
 from payee_sentinel.scenario import generate, iban_is_valid, infrastructure, reuse_infrastructure
 from payee_sentinel.ledger import SqliteLedger
 from payee_sentinel.scenario import Event, make_iban
-from payee_sentinel.story import CHAPTERS, CREW, INVOICES, VENDORS, Chapter, Lane, Story
+from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_16DEC, CREW, INVOICES, MAILBOX_CREW, VENDORS, Chapter, Lane, Story
 
 
 @pytest.fixture(scope="module")
 def world():
     return generate(1)
+
+
+@pytest.fixture(scope="module")
+def story_before_16dec():
+    s = Story(LocalMeko, mailbox_week2=False)
+    for ch in CHAPTERS_BEFORE_16DEC:
+        s.advance()
+        if ch.key == "audit":
+            s.promote("V001")
+    return s
 
 
 @pytest.fixture(scope="module")
@@ -164,7 +174,8 @@ def test_every_decision_is_traced_with_the_memories_behind_it(story):
     assert block["query"] == meko.mem.query("V001")
 
 
-def test_self_learning_loop_fixes_the_weak_search_and_week_two_finds_a_similar_case(story):
+def test_self_learning_loop_fixes_the_weak_search_and_week_two_finds_a_similar_case(story_before_16dec):
+    story = story_before_16dec          # week 2 as recorded until 16-dec: a portal takeover and an account in Lithuania
     meko = story.lanes["learning2"]
     assert meko.asked["V001"]["related"] is None                # week 1: no earlier case to find
     assert meko.learning["V001"]["before"]["band"] != "high" and meko.learning["V001"]["after"]["band"] == "high"
@@ -246,7 +257,10 @@ def test_the_ledger_answers_as_of_queries_and_links_records_to_meko_traces(story
     payments, changes = story.ledger.table("payments"), story.ledger.table("bank_changes")
     assert len(payments) == sum(len(v) for v in INVOICES.values()) and all(p["trace_id"] in traces for p in payments)
     assert [(c["vendor_id"], c["outcome"]) for c in changes] == [("V001", "blocked"), ("V003", "applied"),
-                                                                  ("V002", "blocked")]
+                                                                  ("V002", "applied")]
+    # since 16-dec Bergmann's change is applied on Tuesday and put back on Thursday, after the step-up's call
+    assert story.ledger.value_as_of("V002", "iban", datetime(2026, 11, 26, 8)) == MAILBOX_CREW["V002"]["iban"]
+    assert story.ledger.value_as_of("V002", "iban", datetime(2026, 11, 26, 9)) == VENDORS["V002"].iban
     assert all(c["trace_id"] in traces for c in changes)
     master = {v["vendor_id"]: v for v in story.ledger.table("vendors")}
     assert master["V001"]["phone"] == "+49 152 28817386"             # the attacker's number is the current one...
@@ -515,7 +529,7 @@ def test_on_two_accounts_a_member_lists_only_its_own_memories_and_reads_what_the
                                 if h.text.startswith("Confirmed attacker")}
     assert all("\nfields: {" in h.text and h.source == "collective" for h in shared)
     net = s.network()
-    assert net["valid"] == len(shared) == 12 and not net["rejected"]
+    assert net["valid"] == len(shared) == 10 and not net["rejected"]   # since 16-dec Bergmann's case: an account only
     assert net["consortium_froze"] and net["consortium"] < net["asked"]
     mine = weller.memory_add(dp, "c", "auditor", "a member's own note")
     assert [h.text for h in weller.memory_list(dp, "c", "auditor")] == ["a member's own note"]
@@ -692,13 +706,13 @@ def test_week_two_is_in_german_since_10_dec_and_older_recordings_replay_it_in_en
     week 1, and nothing reaches the attackers. A run recorded before replays week 2 in English, call for call."""
     from payee_sentinel.context.replay import RECORDINGS
     from payee_sentinel.story import CHAPTERS_BEFORE_10DEC
-    s = Story(LocalMeko)
-    assert s.german_week2 and s.recording_flags()["german_week2"] and s.chapters is CHAPTERS
+    s = Story(LocalMeko, mailbox_week2=False)          # since 16-dec week 2 comes from the mailbox (test_mailbox_week2)
+    assert s.german_week2 and s.recording_flags()["german_week2"] and s.chapters is CHAPTERS_BEFORE_16DEC
     tue2 = next(ch for ch in s.chapters if ch.key == "tue2")
     email, request = (next(e for e in tue2.events if e.kind == k) for k in ("email", "bank_change_request"))
     assert email.data["subject"] == "Neue Bankverbindung" and request.data["country"] == "XB"   # no country named
     assert "in German now" in tue2.story and "in German again" in next(c for c in CHAPTERS if c.key == "mon3").story
-    for ch in CHAPTERS:
+    for ch in CHAPTERS_BEFORE_16DEC:
         s.advance()
         if ch.key == "audit":
             s.promote("V001")

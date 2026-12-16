@@ -138,6 +138,7 @@ class Replayer:
         self.looks_back = bool(data.get("looks_back"))                 # looking back once a case is confirmed (10-dec)
         self.run_filter = bool(data.get("run_filter"))                 # read back through Meko's run filter (12-dec)
         self.investigator = bool(data.get("investigator"))             # the investigator in week 2's payment run (14-dec)
+        self.mailbox_week2 = bool(data.get("mailbox_week2"))           # week 2 from Bergmann's own mailbox (16-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []

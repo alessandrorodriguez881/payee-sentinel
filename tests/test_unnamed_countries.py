@@ -3,7 +3,7 @@ from, which is all the agents check. Runs recorded before it (Nigeria, and Russi
 from pathlib import Path
 
 from payee_sentinel.context.replay import Replayer
-from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_8DEC, CHAPTERS_BEFORE_15DEC, Story
+from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_8DEC, CHAPTERS_BEFORE_15DEC, CHAPTERS_BEFORE_16DEC, Story
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -15,7 +15,8 @@ def _countries(chapters) -> set[str]:
 def test_the_story_names_no_attacker_country():
     told = " ".join(ch.story for ch in CHAPTERS)
     assert "Nigeria" not in told and "Russia" not in told
-    assert {"NG", "RU"}.isdisjoint(_countries(CHAPTERS)) and {"XA", "XB"} <= _countries(CHAPTERS)
+    assert {"NG", "RU"}.isdisjoint(_countries(CHAPTERS)) and "XA" in _countries(CHAPTERS)
+    assert {"XA", "XB"} <= _countries(CHAPTERS_BEFORE_16DEC)        # since 16-dec week 2 has no portal session
     assert {"NG", "RU"} <= _countries(CHAPTERS_BEFORE_8DEC)          # what the runs recorded until 8-dec hold
 
 
