@@ -1,0 +1,180 @@
+"""Round 13 on Meko Cloud (`docs/HYPOTHESES.md`, H72-H73 and E22): one period of round 4, seed 501, the first of
+chain 1, on Meko Cloud instead of Meko local.
+
+    python scripts/round13_cloud.py             # reads MEKO_API_KEY from .env; prints no key
+
+The Free plan gives an account 1,000 memory searches for its life and the period makes about 252, so it runs once. The
+account holds the 10 datapacks the plan allows, so the period writes into four of the account's datapacks that the demo
+does not read (`DATAPACKS`); it stops before any search if the two it reads approved memories from are not empty.
+Recorded with the `Recorder` (`recordings/round13_cloud/`, which the demo does not pick from) and compared with the
+simulator on the same world. Out: `data/round13/cloud_501.json`, with every decision that differs, the case-file reads
+that missed a memory the run had written or returned one it had not (E22), and Meko's calls with their times.
+"""
+from __future__ import annotations
+
+from collections import Counter
+import json
+from pathlib import Path
+import re
+import statistics
+import sys
+import time
+
+import httpx
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from payee_sentinel.context import load_env  # noqa: E402
+from payee_sentinel.context import meko  # noqa: E402
+from payee_sentinel.context.replay import Recorder  # noqa: E402
+from payee_sentinel.evaluate import run, run_chain  # noqa: E402
+from payee_sentinel.scenario import generate  # noqa: E402
+
+SEED = 501
+DATAPACKS = dict(signals="sentinel-smoke", audit="weller-patterns", patterns="sl-probe-a_case", legit="sl-probe-b_cards")
+SIMULATOR = dict(stopped=8, money=0.0, frictions=4)        # worked out before the run (docs/HYPOTHESES.md)
+TRANSIENT = (429, 500, 502, 503, 504)
+
+
+class Patient(meko.MekoClient):
+    """Meko Cloud, with up to three more tries of a request that failed in transit or with 429 or 5xx (the period makes
+    about 700 calls; a story run about 200), and a note of what each case-file read asked for and got back (E22)."""
+    WAITS = (5, 15, 45)                     # seconds before each new try
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.retries: list[dict] = []
+        self.writes: list[dict] = []       # each memory written: datapack, conversation, ids, when
+        self.reads: list[dict] = []        # each memory search: datapack, the run_id it passed, the ids it got
+
+    def _again(self, fn, *a, **kw):
+        for wait in (*self.WAITS, None):
+            try:
+                return fn(*a, **kw)
+            except (httpx.TransportError, httpx.HTTPStatusError, meko.MekoError) as e:
+                status = getattr(getattr(e, "response", None), "status_code", None)
+                if status is None and isinstance(e, meko.MekoError):
+                    m = re.search(r": (\d{3}) ", str(e))
+                    status = int(m[1]) if m else None
+                if wait is None or not (isinstance(e, httpx.TransportError) or status in TRANSIENT):
+                    raise
+                self.retries.append(dict(at=meko.now_iso(), error=type(e).__name__, status=status))
+                time.sleep(wait)
+
+    def _rpc(self, method, params=None):
+        return self._again(super()._rpc, method, params)
+
+    def _rest(self, method, path, **kw):
+        return self._again(super()._rest, method, path, **kw)
+
+    def memory_add(self, datapack_id, conversation_id, agent_id, text, metadata=None):
+        ids = super().memory_add(datapack_id, conversation_id, agent_id, text, metadata)
+        self.writes.append(dict(datapack=datapack_id, conversation=conversation_id, ids=ids, t=time.time()))
+        return ids
+
+    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None):
+        hits = super().memory_search(datapack_id, conversation_id, agent_id, query, limit, run_id)
+        self.reads.append(dict(datapack=datapack_id, run_id=run_id, query=query, limit=limit,
+                               ids=[h.id for h in hits], t=time.time()))
+        return hits
+
+
+def case_file_reads(writes: list[dict], reads: list[dict]) -> dict:
+    """E22: for each read through a case file (`run_id`), the memories written in that case file before it that it did
+    not return, and the memories it returned that this run did not write."""
+    ours = {i for w in writes for i in w["ids"]}
+    missed, foreign, n = [], [], 0
+    for r in reads:
+        if not r["run_id"]:
+            continue
+        n += 1
+        before = [(i, w["t"]) for w in writes if w["datapack"] == r["datapack"] and w["conversation"] == r["run_id"]
+                  and w["t"] < r["t"] for i in w["ids"]]
+        got = set(r["ids"])
+        lost = [(i, t) for i, t in before if i not in got]
+        if lost and len(r["ids"]) < r["limit"]:
+            missed.append(dict(query=r["query"], written_before=len(before), returned=len(r["ids"]), missed=len(lost),
+                               seconds_since_write=sorted(round(r["t"] - t, 1) for _, t in lost)))
+        if got - ours:
+            foreign.append(dict(query=r["query"], not_written_by_this_run=len(got - ours)))
+    return dict(case_file_reads=n, reads_that_missed=missed, reads_with_foreign_memories=foreign)
+
+
+def frictions(r) -> int:
+    return r.fp_holds + r.blocked_legit_changes + r.false_freezes
+
+
+def outcome(r) -> dict:
+    return dict(attacks=len(r.attacks), stopped=sum(a.stopped for a in r.attacks), money=round(r.loss, 2),
+                frictions=frictions(r), patterns_approved=r.patterns_promoted, lookalikes_approved=r.legit_promoted,
+                cases=[dict(case=a.id, kind=a.kind, stage=a.stage, stopped=a.stopped, loss=round(a.loss_eur, 2),
+                            hours_before_target=a.hours_before_target, steps_before=a.steps_before,
+                            first=a.actions[:1]) for a in r.attacks])
+
+
+def compare(sim, real) -> dict:
+    keys = lambda r: {(f["kind"], f["vendor"], f["at"]): f for f in r.frictions_log}  # noqa: E731
+    a, b = keys(sim), keys(real)
+    return dict(attacks=[dict(case=x.id, kind=x.kind, simulator=x.stage, meko_cloud=y.stage,
+                              simulator_loss=round(x.loss_eur, 2), meko_cloud_loss=round(y.loss_eur, 2),
+                              simulator_first=x.actions[:1], meko_cloud_first=y.actions[:1])
+                         for x, y in zip(sim.attacks, real.attacks)
+                         if (x.stage, x.stopped, round(x.loss_eur, 2)) != (y.stage, y.stopped, round(y.loss_eur, 2))],
+                only_on_meko_cloud=[b[k] for k in sorted(b.keys() - a.keys())],
+                only_on_simulator=[a[k] for k in sorted(a.keys() - b.keys())])
+
+
+def verdicts(sim: dict, real: dict) -> dict:
+    same = [(c["case"], c["stage"], c["stopped"]) for c in sim["cases"]] == \
+           [(c["case"], c["stage"], c["stopped"]) for c in real["cases"]]
+    return {"H72": dict(holds=same and real["stopped"] == sim["stopped"] and real["money"] == 0,
+                        stopped=real["stopped"], money=real["money"]),
+            "H73": dict(holds=abs(real["frictions"] - sim["frictions"]) <= 1, frictions=real["frictions"])}
+
+
+def main() -> None:
+    load_env()
+    assert not meko.LOCAL, "this is the Meko Cloud run: unset MEKO_MCP_URL and MEKO_API_URL"
+    inner = Patient(timeout=120.0, collective_window=20)
+    ids = {k: inner.ensure_datapack(name) for k, name in DATAPACKS.items()}
+    for k in ("patterns", "legit"):            # the agents read approved memories from these two: they must be empty
+        if inner.promoted_list(ids[k]) or inner.memory_list(ids[k]):
+            sys.exit(f"{DATAPACKS[k]} is not empty: stop before any search")
+    before = {k: len(inner.memory_list(ids[k])) for k in ("signals", "audit")}
+    inner.calls.clear()
+    began, tag = time.strftime("%Y-%m-%d %H:%M"), f"r13cloud-{int(time.time())}"
+    store, real, crashed = Recorder(inner, "real Meko"), None, None
+    try:
+        real = run(generate(SEED), "learning2", store, True, 0.7, datapacks=DATAPACKS, case_files=True)
+    except Exception as e:                     # keep the tape and say where it stopped
+        crashed = f"{type(e).__name__}: {str(e)[:300]}"
+        raise
+    finally:
+        tape = store.save(ROOT / "recordings" / "round13_cloud" / f"real-meko-{time.strftime('%Y-%m-%d')}-{tag}.json",
+                          tag, round13_cloud=dict(seed=SEED, mode="learning2", best_practices=True, compliance=0.7,
+                                                  case_files=True, collective_window=20, datapacks=DATAPACKS),
+                          crashed=crashed, retries=inner.retries)
+        print(f"tape: {tape.relative_to(ROOT)} ({len(store.entries)} calls; crashed: {crashed})", flush=True)
+    sim = run_chain([SEED], "learning2", True, 0.7)[0]
+    ms = [c.latency_ms for c in inner.calls if c.latency_ms is not None]
+    by_tool = Counter(c.tool for c in inner.calls)
+    rows = dict(meko_cloud=outcome(real), simulator=outcome(sim))
+    summary = dict(began=began, ended=time.strftime("%Y-%m-%d %H:%M"), seed=SEED, engine="Meko Cloud (mcp.mekodata.ai)",
+                   tape=str(tape.relative_to(ROOT)).replace("\\", "/"), datapacks=DATAPACKS,
+                   memories_already_there=before, rows=rows, worked_out_before=SIMULATOR,
+                   verdicts=verdicts(rows["simulator"], rows["meko_cloud"]), differences=compare(sim, real),
+                   e22=case_file_reads(inner.writes, inner.reads), retries=inner.retries,
+                   memory_searches=by_tool.get("memory_search", 0), calls=sum(by_tool.values()),
+                   calls_by_tool=dict(by_tool),
+                   call_ms=dict(median=statistics.median(ms), p95=sorted(ms)[int(0.95 * len(ms)) - 1], max=max(ms))
+                   if ms else None)
+    out = ROOT / "data" / "round13" / f"cloud_{SEED}.json"
+    out.parent.mkdir(parents=True, exist_ok=True)
+    out.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8", newline="\n")
+    print(json.dumps({k: summary[k] for k in ("verdicts", "differences", "e22", "retries", "memory_searches", "calls",
+                                              "call_ms")}, indent=1, default=str)[:4000])
+
+
+if __name__ == "__main__":
+    main()
