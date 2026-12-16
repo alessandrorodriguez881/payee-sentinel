@@ -258,7 +258,8 @@ def round17(c: Checks) -> None:
     h = json.loads((ROOT / "data" / "round17" / "test.json").read_text(encoding="utf-8"))["summary"]["H58"]
     lo, hi = h["interval"]
     c.says(f"on the {h['attempts']:,} attempts both stop before any money moves, Meko acts **{fixed(h['lead_steps'], 2)} "
-           f"steps** ({fixed(h['lead_hours'], 0)} hours) earlier | {fixed(lo, 2)} to {fixed(hi, 2)} steps |",
+           f"steps** ({fixed(h['lead_hours'], 0)} hours) earlier than a table that does not learn | {fixed(lo, 2)} to "
+           f"{fixed(hi, 2)} steps |",
            "data/round17/test.json (H58; the bootstrap over the ten chains was run with the round, ~25 min)")
 
 

@@ -793,8 +793,7 @@ with results_tab:
                 "75 periods on the simulator with those verdicts, a shared table lets **€370,107** through and Meko "
                 "**€0**, at the same friction (3.35 and 3.36 per period; round 16). A plain vector table comes close: "
                 "30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions per period. In "
-                "the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier because it learns "
-                "what a person approves: a shared table that learns the same acts as early (round 19).")
+                "the scoreboard below, sharing stops 319 of 320 attacks before the theft, against 305 alone.")
     st.markdown("**Theme 03's scoreboard (round 4):** 320 planted attacks in ten chains of four six-week periods, with "
                 "the same agents and the same best practices in every column: Verification of Payee, and a callback "
                 "that follows the payment policy.")

@@ -1,10 +1,33 @@
 # Payee Sentinel
 
 **A thief takes over one of your suppliers' accounts and asks you to pay its next invoice into a new bank account.
-Payee Sentinel stops that payment before the money leaves:** the agents of your accounts-payable team share what each
-of them sees through [Meko](https://mekodata.ai), so clues that land in different systems meet in time. Built for
+Payee Sentinel stops that payment before the money leaves:** [Meko](https://mekodata.ai) closes the gap between the
+systems of your accounts-payable team, which each see one clue (the supplier portal, the inbox, the support line, the
+vendor master, the payment run). The agents share what each of them sees through Meko, so clues that land in different
+systems meet in time, and a known scam is recognised even when it is told again in another language. Built for
 ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account takeover): one takeover followed across
 login, support and payment, from the side of the company that pays.
+
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
+|---|---|---|---|
+| Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
+| Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
+| False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
+| [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
+| A known scam told again in German or Spanish: recognised, of 32 | — | keyword search 21 (8 false alarms), an exact table none | **31**, no false alarm |
+| Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
+
+**Notes.** Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
+invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
+column again on Meko local: the same 319). False positives and steps count periods 2-4 of each chain. On the same 239
+attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
+a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
+other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is round 7, on real Meko; a plain vector table comes close, with 30 and 1 false
+alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
+period). Decisions explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
+
+<details>
+<summary><b>More:</b> what a check at payment time cannot see, what Meko adds over a shared table, and round 4's world</summary>
 
 **What a check at payment time cannot see:** it looks at one payment. Here the call-back reaches the thief, who changed
 the supplier's phone on Monday, and a careful thief opens the new account in the supplier's own name. What gives the
@@ -17,8 +40,7 @@ German and Spanish rewrites of scams confirmed in English were recognised, with 
 exact table none; round 7). Against a crew that keeps doing it, over 75 periods on the simulator with those verdicts, a
 shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). A
 plain vector table comes close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions
-per period. In the scoreboard below, a shared table stops as many attacks as Meko, and Meko acts earlier because it
-learns what a person approves: a shared table that learns the same acts as early (round 19).
+per period. In the scoreboard above, sharing stops 319 of 320 attacks before the theft, against 305 alone.
 
 **Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
 five channels: the supplier portal (logins, password resets, contact changes), the inbox, the support line, the vendor
@@ -27,17 +49,7 @@ practices in every column ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-b
 on our offline simulator of Meko; round 13 ran it again on Meko local, with the same 319 stopped). False positives
 and steps count periods 2-4 of each chain.
 
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
-|---|---|---|---|
-| Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
-| Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
-| False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
-| [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
-
-On the same 239 attacks the table and Meko both stop, Meko acts 1.37 steps earlier. The lead comes from learning, not
-from Meko: a shared table that also learns the patterns a person approves acts at the same step on 238 of these 239
-attacks and one step earlier on the other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Decisions
-explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
+</details>
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
@@ -63,7 +75,7 @@ a fingerprint, while the account itself never leaves the company that confirmed 
 
 ## How it decides
 **The AI proposes and a fixed rule decides.** Each agent writes what looks risky to Meko, and Meko recognises a case
-it has seen, even when it is told again in another language. A fixed score, published in
+it has seen, even when it is told again in another language (31 of 32 on real Meko, round 7). A fixed score, published in
 [`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment, asks for a call-back to the phone the
 supplier had on file 60 days earlier, or lets it go. A model may ask a person to look at a doubtful payment, but it
 cannot release one, and it never sees a key. A person approves what becomes shared memory, and every decision is kept
@@ -73,9 +85,9 @@ in Meko with its reasons.
 | What was tested | Result | 95 % interval |
 |---|---|---|
 | Known scams sent again in German or Spanish, on real Meko (rounds 6-7) | Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search 21; an exact table of accounts, phones and names, none | 84 % to 99.9 % |
-| 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; a shared table does the same, but about 56 hours later; silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
+| 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, about 56 hours later unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
-| A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier | 1.46 to 1.65 steps |
+| A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn | 1.46 to 1.65 steps |
 
 Rows 2-4 ran on our offline simulator of Meko; round 13 ran round 4 again on Meko local, with the same 319 stopped.
 Exact binomial intervals for the counts, and a bootstrap over the round's ten chains for the steps. To check them, and
@@ -123,8 +135,9 @@ confirmed again in German and Spanish, over 75 periods (round 16), a shared tabl
 search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
 nothing through, at 0.5 more frictions per period, and Meko local as it ships, with an English embedding model, lets
-€222,441 through. Meko also acts earlier, about 56 hours before the shared table in round 4, but only because it
-learns: a shared table that learns the patterns a person approves acts as early (round 19).
+€222,441 through. Meko also acts about 56 hours before the shared table in round 4, because it
+learns the patterns a person approves (promotion and collective memory in Meko); a shared table that learns them
+too acts as early (round 19).
 
 ## More in the demo
 A second recording, of 14 Dec, sits next to the first in the sidebar: in week 2 an investigator model reads a doubtful
