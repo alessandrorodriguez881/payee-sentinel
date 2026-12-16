@@ -863,7 +863,8 @@ with results_tab:
               {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
                "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
     st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
-               "hours earlier; money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
+               "hours earlier (a shared table that also learns what a person approves acts as early, round 19); "
+               "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
     fam = round4_families()
