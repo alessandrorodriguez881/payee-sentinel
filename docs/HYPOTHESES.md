@@ -1043,3 +1043,41 @@ not Meko's.
 
 **If H69 fails,** the recording is kept apart from the ones the demo picks from, the demo stays on the run of 10 Dec,
 and `docs/RESULTS.md` says what happened and why.
+
+## Round 13 on Meko Cloud: one period of round 4 (written 2026-12-16 at about 19:22 CET, before any code; the commit time is the time of writing)
+
+**Why.** Round 13 ran Meko's lane of rounds 4 and 9 on Meko local, the server one runs on one's own computer, because
+Meko Cloud's Free plan gives an account 1,000 memory searches for its life and a round needs about 10,900. So the
+scoreboard's Meko column has come from the simulator and Meko local, never from Meko Cloud. The account that records
+the demo has 428 memory searches left (portal, 16 Dec at about 19:00), and one period of round 4 needs about 252:
+counted on the simulator, seed 501 makes 252 memory searches, 243 reads of the collective memory, 153 writes, 66
+conversations and 12 promotions.
+
+**Setup.** Seed 501, the first period of round 4's first chain: 1,334 events, 60 suppliers, 8 planted attacks (two
+look-alike domains, two phone scams, a mailbox takeover, a portal takeover, a slow burn and a careful mailbox).
+Meko's lane (learning v2) with best practices, callbacks that follow the policy 70 % of the time, each supplier's
+memories in a case file of its own read with Meko's `run_id`, and the newest 20 approved patterns and look-alikes,
+as in rounds 4 and 13. Nothing in the agents, rules, weights or thresholds changes. The Free plan allows 10 datapacks
+per account and the account holds 10, so the period writes into four of the account's datapacks that the demo does
+not read, and none is deleted: `sl-probe-a_case` (approved patterns) and `sl-probe-b_cards` (approved look-alikes),
+both empty when checked at 19:20 (0 memories, 0 promoted); `sentinel-smoke` (signals; 69 memories from the smoke
+tests of 8 Nov, 2 promoted) and `weller-patterns` (decisions; 0 memories, 1 promoted). Signals and decisions are read
+only through each supplier's case file, so the older memories should not come back; if one does, the run says so
+(E22). The run is recorded with the `Recorder`, and a test replays it. A request that fails in transit or with 429 or
+5xx is tried again, up to three times, and the run counts the retries.
+
+**What the simulator gives, worked out now.** On the simulator, and on Meko local in round 13 (seed 501 is not among
+the periods that differed), the period stops all 8 attacks early, sends €0 to the attackers and makes 4 frictions
+(honest payments held, honest changes blocked, suppliers frozen), with 8 patterns and 4 look-alikes approved.
+
+- **H72 (the period carries over to Meko Cloud):** on Meko Cloud, the period stops the same 8 attacks at the same
+  stage as on the simulator, and sends €0 to the attackers.
+- **H73 (at the same price):** its frictions are within 1 of the simulator's 4 (in round 13, 2 of round 4's 40 periods
+  differed by one friction on Meko local).
+- **E22 (exploratory):** every decision that differs from the simulator's, with its reason; Meko Cloud's calls and
+  their times; the case-file reads that missed a memory written earlier in the same case file (on 9 Nov new memories
+  took a while to count fully in search, `docs/MEKO_SMOKE.md`); any read that returned a memory this run did not write;
+  the memory searches the portal counts before and after.
+
+**Run once.** One period is not forty: the scoreboard's figures stay those of round 4, and the README adds one line
+under them, whatever happens. If a hypothesis fails, that line and `docs/RESULTS.md` say so and why.
