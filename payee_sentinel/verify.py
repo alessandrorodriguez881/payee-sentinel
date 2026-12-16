@@ -309,6 +309,25 @@ def demo(c: Checks) -> None:
            f"{path.relative_to(ROOT).as_posix()}, the run on real Meko the demo opens on, replayed call by call")
 
 
+def mcp_tool(c: Checks) -> None:
+    """The MCP tool's answer on the recording the demo replays, against walkthrough 3 in docs/TRACES.md: the same
+    decision and risk, from the same memories (by their ids), and the siloed lane's answer."""
+    from .bank_check import check_bank_change, recording_world
+    from .story import CREW
+    traces = (ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
+    walk = traces[traces.index("## 3."):traces.index("## 4.")]
+    world = recording_world()
+    ask = dict(as_of="2026-11-17T16:40", callback="confirmed", callback_number=CREW["V001"]["phone"])
+    shared = check_bank_change(world, "V001", CREW["V001"]["iban"], **ask)
+    silos = check_bank_change(world, "V001", CREW["V001"]["iban"], view="siloed", **ask)
+    same = ({m[:8] for m in shared["memories"]} == set(re.findall(r"\| `([0-9a-f]{8})` \|", walk))
+            and f"risk {shared['bank_change']['risk']}, decision trace `bd17ce0b`" in walk)
+    c.says(f"it answers **{shared['decision']}**, risk {shared['bank_change']['risk']}, from the "
+           f"{'same ' if same else ''}{len(shared['memories'])} memories as the demo's decision trace `bd17ce0b`; "
+           f"agents in silos answer **{silos['decision']}**, risk {silos['bank_change']['risk']}",
+           "payee_sentinel/bank_check.py on the recording the demo replays, against walkthrough 3 in docs/TRACES.md")
+
+
 def series(c: Checks) -> None:
     from .story import learning_series_report
     path = ROOT / "recordings" / "series" / "real-meko-2026-12-15-9885dffb.json"
@@ -332,9 +351,11 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, round19, demo, series]
+    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, round19, demo, mcp_tool,
+             series]
     if not args.quick:
-        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, round19, demo, series]
+        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, round19, demo, mcp_tool,
+                 series]
     for step in steps:
         step(c)
     return c.report()

@@ -81,6 +81,28 @@ supplier had on file 60 days earlier, or lets it go. A model may ask a person to
 cannot release one, and it never sees a key. A person approves what becomes shared memory, and every decision is kept
 in Meko with its reasons.
 
+## Ask it from an assistant or an ERP (MCP)
+Before new bank details are applied, the clerk's assistant or the ERP can ask the agents. `check_bank_change`, an MCP
+tool, answers **block**, **hold** the payment for a person, **call back first** or **apply**, with the risk, each
+signal behind it and the id of each Meko memory it read. It runs the agents' own code (`VendorMasterAgent`,
+`PaymentAgent`) on a read-only view of their memory, so it writes nothing, and the assistant explains the answer but
+cannot change it. With no key it reads what real Meko returned in the run the demo replays; with `MEKO_API_KEY` in
+`.env`, real Meko. Asked about Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to the
+number the thief had put on file, it answers **block**, risk 19, from the same 11 memories as the demo's decision trace
+`bd17ce0b`; agents in silos answer **apply**, risk 2.
+
+In Claude Desktop (Settings › Developer › Edit Config), with the Python that has `requirements.txt` installed:
+```json
+{"mcpServers": {"payee-sentinel": {"command": "/path/to/python", "args": ["-m", "payee_sentinel.mcp_server"],
+                                   "env": {"PYTHONPATH": "/path/to/payee-sentinel"}}}}
+```
+Then ask, for instance: *"It is Tuesday 17 November 2026, 16:40. Nordwind Logistik wants its invoices paid to LT32
+0000 0815 9083 0166, and confirmed it when we called +49 152 28817386, the number on file. Do I apply it? And if our
+agents did not share memory?"* In Claude Code: `claude mcp add payee-sentinel -- python -m payee_sentinel.mcp_server`,
+from this folder. Any MCP client works: the server speaks JSON-RPC over stdio with nothing beyond the standard library
+([`payee_sentinel/mcp_server.py`](payee_sentinel/mcp_server.py)). Without one:
+`python -m payee_sentinel.bank_check Nordwind LT320000081590830166 --as-of 2026-11-17T16:40`.
+
 ## Four numbers
 | What was tested | Result | 95 % interval |
 |---|---|---|
@@ -168,7 +190,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
-| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md) **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
+| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, the clerk's assistant or the ERP asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
 | Technical execution (20 %) | Nineteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about a minute, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |
@@ -184,6 +206,7 @@ python -m payee_sentinel.verify                       # every headline number of
 streamlit run app.py                                  # the demo: siloed agents vs Meko, then a consortium
 python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports
+python -m payee_sentinel.mcp_server                   # check_bank_change for an assistant or an ERP (MCP, stdio)
 ```
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
 
