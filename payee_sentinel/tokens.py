@@ -37,9 +37,7 @@ from .context.local import LocalMeko
 from .context.replay import latest_recording
 from .reader import EXPLAIN_SCHEMA, EXPLAIN_SYSTEM, MAX_TOKENS, MODEL, RECORDS_SYSTEM, Reader
 from .scenario import START, Event, generate
-from .story import BUYER, BUYER2, CHAPTERS_BEFORE_16DEC, HISTORY, INVOICES, VENDORS, VENDORS2, Story
-
-CHAPTERS = CHAPTERS_BEFORE_16DEC     # the story docs/TOKENS.md measured: week 2 as it ran before 16-dec
+from .story import BUYER, BUYER2, CHAPTERS, HISTORY, INVOICES, VENDORS, VENDORS2, Story
 
 ROOT = Path(__file__).resolve().parents[1]
 PRICE = {"input": 4.0, "output": 20.0}            # $ per million tokens, Claude Opus 5.5 (Nov 2026)
@@ -77,7 +75,7 @@ def company_records(week3: bool) -> list[Event]:
 def demo_items() -> list[dict]:
     """The demo's decisions that stopped something, each with the three versions of what Claude would read. The story
     runs on the offline simulator with no reader, so the decisions are the measured ones."""
-    story = Story(LocalMeko, mailbox_week2=False)   # the story docs/TOKENS.md measured: week 2 as before 16-dec
+    story = Story(LocalMeko)
     for ch in CHAPTERS:
         story.advance()
         if ch.key == "audit":

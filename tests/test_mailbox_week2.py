@@ -1,19 +1,20 @@
-"""Week 2 from Bergmann's own mailbox (since 16-dec; docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox").
+"""Week 2 from Bergmann's own mailbox, tried on 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox";
+docs/RESULTS.md). It runs only when asked, `Story(mailbox_week2=True)`, and in the replay of its recording.
 
 After week 1's block the crew writes in German from Bergmann's real address, to a German mule account, and leaves
 Hallberg's portal alone: no signal type of week 1's approved pattern shows up. With the same rules, a shared memory that
 does not recall by meaning (what a shared table that learns holds, round 19) releases the €31,750 at risk 3 (H70).
-Recalling the email as the Nordwind scam adds 3 points: the payment run steps it up to a call on the number on file 60
-days ago, which reaches the real Bergmann. Offline, the simulator finds the Nordwind case by shared words; on real Meko
-it is a search by meaning (H69, checked on the recording)."""
+Offline, the simulator recalls the email as the Nordwind scam by shared words, which adds 3 points: the payment run steps
+it up to a call on the number on file 60 days ago, which reaches the real Bergmann. On real Meko the search by meaning
+put a legitimate email first (H69 false): tests/test_mailbox_recording.py replays that run."""
 from datetime import datetime
 
 from payee_sentinel.agents import STEP_UP_AT
-from payee_sentinel.story import CHAPTERS, CHAPTERS_BEFORE_16DEC, MAILBOX_CREW, VENDORS, Story
+from payee_sentinel.story import CHAPTERS, CHAPTERS_MAILBOX, MAILBOX_CREW, VENDORS, Story
 
 
 def _run(**kw) -> Story:
-    story = Story(**kw)
+    story = Story(mailbox_week2=True, **kw)
     while story.next_chapter is not None:
         chapter = story.next_chapter
         story.advance()
@@ -28,16 +29,16 @@ def _payments(story: Story, mode: str) -> list[tuple[str, bool, float]]:
 
 
 def test_week2_comes_from_the_real_mailbox_with_no_portal_step():
-    tue2 = next(c for c in CHAPTERS if c.key == "tue2")
+    tue2 = next(c for c in CHAPTERS_MAILBOX if c.key == "tue2")
     email, request, confirm = tue2.events
     assert email.data["sender"] == VENDORS["V002"].email and email.data["reply_to"] is None
     assert "Lieferantenportal" not in email.data["body"] and "IBAN: " + MAILBOX_CREW["V002"]["iban"] in email.data["body"]
     assert request.data["via"] == "email" and request.data["device"] is None
     assert MAILBOX_CREW["V002"]["iban"].startswith("DE") and request.data["holder"] == VENDORS["V002"].name
     assert confirm.data["phone"] is None and confirm.data["phone_source"] == "none" and confirm.data["channel"] == "email"
-    assert not [e for c in CHAPTERS for e in c.events if e.vendor_id == "V002" and e.channel == "portal"]
-    # recordings made before 16-dec replay week 2 as it ran then, with the takeover of Bergmann's portal account
-    assert [e for c in CHAPTERS_BEFORE_16DEC for e in c.events if e.vendor_id == "V002" and e.channel == "portal"]
+    assert not [e for c in CHAPTERS_MAILBOX for e in c.events if e.vendor_id == "V002" and e.channel == "portal"]
+    # the story's week 2 stays as it was, with the takeover of Bergmann's portal account
+    assert [e for c in CHAPTERS for e in c.events if e.vendor_id == "V002" and e.channel == "portal"]
 
 
 def test_without_recall_by_meaning_the_money_goes():           # H70
@@ -51,7 +52,7 @@ def test_without_recall_by_meaning_the_money_goes():           # H70
     assert not story.lanes["learning2"].mem.frozen("V002")          # week 1's approved pattern does not match
 
 
-def test_recalled_as_the_nordwind_scam_the_payment_waits_for_the_call():
+def test_offline_recalled_as_the_nordwind_scam_the_payment_waits_for_the_call():
     story = _run()
     meko = story.lanes["learning2"]
     recalled = [s for s in meko.agents["inbox"].emitted
@@ -70,7 +71,8 @@ def test_recalled_as_the_nordwind_scam_the_payment_waits_for_the_call():
     assert tue2.headline.startswith("Change applied, but the inbox agent found the email reads like the confirmed scam")
 
 
-def test_recording_flag_round_trip():
-    story = Story()
-    assert story.recording_flags()["mailbox_week2"] is True
-    assert Story(mailbox_week2=False).chapters == CHAPTERS_BEFORE_16DEC
+def test_off_unless_asked_and_kept_in_the_recording_flags():
+    assert Story().recording_flags()["mailbox_week2"] is False and Story().chapters is CHAPTERS
+    story = Story(mailbox_week2=True)
+    assert story.recording_flags()["mailbox_week2"] is True and story.chapters is CHAPTERS_MAILBOX
+    assert Story(mailbox_week2=True, investigator=False).mailbox_week2 is False      # it needs the investigator's story

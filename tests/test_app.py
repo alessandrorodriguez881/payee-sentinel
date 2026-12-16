@@ -84,7 +84,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         assert not at.exception
     metrics = {m.label + str(i): m.value for i, m in enumerate(at.metric) if m.label == "Sent to the attackers"}
     assert sorted(metrics.values()) == ["€0", "€85,250"]
-    assert any("Bergmann Verpackung GmbH: stopped Thu 26 Nov 08:00" in m.value for m in at.markdown)   # the step-up
+    assert any("Bergmann Verpackung GmbH: stopped Tue 24 Nov 09:05" in m.value for m in at.markdown)
     assert any("after Bergmann's confirmed case" in m.value for m in at.markdown)   # the loop runs for week 2 too
     _button(at, "Next:").click()                         # week 3, Monday: another company in the consortium
     at.run()

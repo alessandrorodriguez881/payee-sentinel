@@ -937,6 +937,47 @@ What Meko adds over a table that learns is recognising a known scam told again i
 which a plain vector table does almost as well (round 15). It also shows a limit of our agents: they read the 20
 newest approved patterns, and reading every page would win back the one step lost here.
 
+## Week 2 from the supplier's own mailbox, on real Meko (run on 2026-12-16, 18:47-18:49 CET)
+Pre-registered at about 18:25 (`8abc796`) and pushed with the code (`2ea35ca`) at 18:46, before anything was deleted
+and before the run. First the series' case files were deleted from the patterns datapack's knowledge base in both
+accounts (two in Hallberg's, one in Weller's; the policy documents and the memories kept). Then one run of the story
+with week 2 from Bergmann's own mailbox, on real Meko, both accounts (run `973149ca`, `recordings/mailbox/`): the crew
+writes in German from Bergmann's real address, the clerk confirms by replying to it, and no portal step comes first.
+
+- **H69 fails as it was written.** Read through the run filter, Meko put Kessler Antriebe's legitimate change of IBAN
+  after its bank's merger first (0.6338), the Nordwind scam second (0.6135) and Van Dijk Elektro's real change third
+  (0.5414). The inbox agent follows the nearest judged email, so it raised nothing on Bergmann's email: no
+  `memory.like_confirmed_scam`, risk 1 on Tuesday and 3 at Thursday's payment run, as for a shared table. In the
+  portal version of 10, 14 and 15 Dec the order was the other way (Nordwind 0.69, Kessler 0.59): without the portal's
+  words the email is just a German bank change, as close to an honest one as to the scam. Without the run filter, the
+  earlier runs' copies of Bergmann's own email, judged scams in those runs, would have come first at 0.92: the right
+  answer for the wrong reason.
+- **Meko's lane still lost nothing, for another reason.** The €31,750 payment, one point under the call-back, went to
+  the investigator (gpt-oss-120b on Groq), which held it for a person at risk 3. Its first reason stands without Meko:
+  the policy asks for a call to the number on file, and the clerk confirmed by replying to the email (record V002-B2,
+  "no call was made"). Its second cites a memory an earlier recording left in the datapack ("On December 10, 2026, the
+  bank account change request for Bergmann Verpackung GmbH was blocked and did not proceed."): the investigator's
+  `context_search` has no run filter, so it read about another run. Silos lose €85,250 (€48,300 and €5,200 for
+  Nordwind, €31,750 for Bergmann) and Meko nothing, as in the runs before, but this is not the stop by meaning H69
+  predicted.
+- **H70 holds, on the simulator, where it was to be checked:** without recall by meaning the €31,750 go at risk 3
+  (`tests/test_mailbox_week2.py`). On real Meko the recall did not fire, so up to the investigator the run did what a
+  table would have done.
+- **H71 holds in part.** Nordwind's change was blocked on Tuesday 17 Nov at 16:40 (risk 19, 11 memories, trace
+  `f99adcee`); Weller's consortium team froze Brenner on Monday 30 Nov at 13:20 (alone, Weller blocks Tuesday 1 Dec at
+  15:40); the self-learning loop ran after each confirmed case: Nordwind low (0.4588) → high (0.8234), Brenner low
+  (0.4863) → high (0.8366). But there were two confirmed cases, not three: nobody called Bergmann, so it has no case
+  file and no loop.
+- **E21:** the new email is 0.6135 from the Nordwind case and 0.6338 from the nearest legitimate email (0.69 and 0.59
+  for the portal version). In week 3, Weller's inbox agent found the Nordwind case nearest (0.68), not Bergmann's,
+  which was never confirmed.
+- **What we do with it, as written before the run:** the recording is kept apart (`recordings/mailbox/`), the demo
+  stays on the run of 10 Dec, and the story keeps its week 2: the mailbox week runs only when asked
+  (`Story(mailbox_week2=True)`) or when its tape replays. Offline, the simulator recalled the email as the Nordwind scam
+  by shared words (similarity 0.05), so as a default it would have shown a stop that real Meko did not give.
+  `tests/test_mailbox_recording.py` replays the tape with no key and checks every number above. The run spent 37
+  memory searches, 11 context searches and 1 knowledge-base search.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
@@ -987,6 +1028,10 @@ Meko's approved patterns stop about two thirds of them three steps or more befor
   before the first payment; Verification of Payee at the bank, or reading the email's content more closely, would be
   the next things to try.
 - **Remember where each supplier logs in from** (round 10, on 87 real account takeovers): 57 % of them come on a device the account already used, so a device check alone sees 43 %. A per-supplier memory of login countries sees 83 % at the cost of 0.2 % of legitimate logins, and gives back about half of the steps that real logins take from Meko. The remaining 17 % look like the supplier and are caught later, at the bank change.
+- **The crew in the supplier's own mailbox is still the hard case** (16 Dec, on real Meko): its German email, with no
+  portal step, read slightly closer to an honest bank change than to the confirmed scam, so recall by meaning did not
+  flag it. What held the money was the call-back: the investigator saw that the clerk had confirmed by replying to the
+  email instead of calling the number on file.
 - **Against a crew that has read the code, what holds is the call-back** (round 17): with the supplier's own company
   papers, its own device and a call in its cloned voice, nothing the crew shows reaches a threshold. It got 24 of 960
   attempts paid by the shared table and by Meko alike, every one where the clerk skipped the call-back; the call-backs

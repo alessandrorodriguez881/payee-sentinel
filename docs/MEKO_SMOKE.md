@@ -381,6 +381,21 @@ Hallberg's patterns datapack, on the same tape (pre-registered in `docs/HYPOTHES
 | The series | Three questions, all weak when asked, each replayed once at the end: Nordwind's and Bergmann's high → high, as Meko's replay compares with the latest replay of a question (`source: latest_run`); Van Dijk Elektro's real change mid (0.6674) → mid (0.6674) (`source: baseline`) |
 | Recording | `recordings/series/real-meko-2026-12-15-9885dffb.json`, 256 entries (70 by Weller's account); the series' result under `series`. It spent 43 memory searches, 10 context searches, 1 knowledge-base search and 6 replays |
 
+## Week 2 from the supplier's own mailbox, recorded (2026-12-16, 18:47-18:49 CET)
+A test of where recall by meaning should decide alone (`docs/HYPOTHESES.md`, "Week 2 from the supplier's own
+mailbox", pushed before the run). With the recording flag `mailbox_week2`, the crew skips Bergmann's portal account in
+week 2 and writes in German from Bergmann's real address, to a German mule account; the clerk confirms by replying to
+that address. It is off in the story and in every other recording.
+
+| Live pass, run `973149ca` | Result |
+|---|---|
+| Set-up | Both Meko accounts, the run filter on, the ledger on Postgres in Meko (AMP), gpt-oss-120b on Groq (8 answers). Before the run the series' case files were deleted from the patterns datapack's knowledge base (two in Hallberg's account, one in Weller's) |
+| The inbox agent | The run-filtered search for Bergmann's email put Kessler Antriebe's honest bank change first (0.6338) and the Nordwind scam second (0.6135), so it raised no `memory.like_confirmed_scam`: H69 fails. The first, unfiltered search had found earlier runs' copies of Bergmann's own email at 0.92; the run filter kept them out, as it should |
+| The investigator | Held the €31,750 for a person at risk 3. Its first reason, the call-back the policy asks for was not made, comes from the records; its second cites a memory of the 10 Dec run ("the bank account change request for Bergmann Verpackung GmbH was blocked"), which its unfiltered `context_search` returned. 1,167 tokens in, 225 out |
+| Outcome | Silos lose €85,250 and Meko nothing, as in the runs before, but held by the investigator, not by recall. Nordwind blocked on 17 Nov at 16:40 (trace `f99adcee`, risk 19, 11 memories); Weller's vendor frozen on 30 Nov at 13:20; the self-learning loop low → high for Nordwind (0.4588 → 0.8234) and Brenner (0.4863 → 0.8366); no case and no loop for Bergmann, whom nobody called |
+| Why the demo does not open on it | Its hypothesis failed, and as written before the run the tape is kept apart: the demo stays on the 10 Dec run. `docs/RESULTS.md` has the detail; `tests/test_mailbox_recording.py` replays it with no key |
+| Recording | `recordings/mailbox/real-meko-2026-12-16-973149ca.json`, 214 entries (69 by Weller's account). It spent 37 memory searches, 11 context searches and 1 knowledge-base search |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko

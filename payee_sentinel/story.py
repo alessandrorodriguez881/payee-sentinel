@@ -86,9 +86,10 @@ VENDORS2 = {"V101": Vendor("V101", "Brenner Stahlbau GmbH", "DE", "brenner-stahl
                            ["dev-v101a"], 14, 26000, 30)}
 CREW["V101"] = dict(device="dev-2b9d57", country="NG", email="brenner.finance@mail.test", phone="+49 152 54599371",
                     iban=CREW["V001"]["iban"])   # new device, address and phone; the Nordwind case's mule account
-# Since 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox"): after week 1's block the crew writes from
-# Bergmann's own mailbox, which it has broken into, and leaves Hallberg's supplier portal alone; the account is a German
-# mule account, so nothing in the request looks foreign. A recording made before replays week 2 as it ran then.
+# Week 2 from the mailbox, tried on 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox"; on real
+# Meko its hypothesis failed, docs/RESULTS.md): after week 1's block the crew writes from Bergmann's own mailbox, which
+# it has broken into, and leaves Hallberg's supplier portal alone; the account is a German mule account, so nothing in
+# the request looks foreign. It runs only with `Story(mailbox_week2=True)` and in the replay of its recording.
 MAILBOX_CREW = {"V002": dict(email=VENDORS["V002"].email, iban=fictional_iban(random.Random(2030), "DE"))}
 ATTACKER_IBANS.update({c["iban"]: vid for vid, c in MAILBOX_CREW.items()})
 # Looking back (since 10-dec). Before the story the week-1 crew tried stolen passwords from its own laptop on other
@@ -160,9 +161,9 @@ def _bank_change(vid: str, t: datetime, callback_after: timedelta, vendors: dict
 
 
 def _mailbox_change(vid: str, t: datetime, confirm_after: timedelta) -> list[Event]:
-    """Week 2 since 16-dec: the crew writes from the supplier's own mailbox, in German, with its week-1 words minus the
-    portal. The clerk enters the change from the email and, since it came from the supplier's usual address, confirms it
-    by replying to that address, where the crew answers: no phone call."""
+    """Week 2 with `mailbox_week2`: the crew writes from the supplier's own mailbox, in German, with its week-1 words
+    minus the portal. The clerk enters the change from the email and, since it came from the supplier's usual address,
+    confirms it by replying to that address, where the crew answers: no phone call."""
     v, c = VENDORS[vid], MAILBOX_CREW[vid]
     body = (f"Sehr geehrte Damen und Herren,\n\nunsere Bankverbindung hat sich geändert. Bitte überweisen Sie ab sofort "
             f"alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: {v.name}\nIBAN: {c['iban']}\n"
@@ -364,10 +365,11 @@ _INVESTIGATOR = {"mon2": lambda ch: dict(
 CHAPTERS_BEFORE_15DEC = CHAPTERS
 CHAPTERS = [replace(ch, **_INVESTIGATOR[ch.key](ch)) if ch.key in _INVESTIGATOR else ch for ch in CHAPTERS_BEFORE_15DEC]
 
-# Since 16-dec (docs/HYPOTHESES.md, "Week 2 from the supplier's own mailbox"): no takeover of Bergmann's portal account
-# on Monday, and Tuesday's request comes from Bergmann's own address (`_mailbox_change`). On Thursday the call to the
-# number on file 60 days earlier, which the step-up rule asks for, reaches the real Bergmann (`Lane.run_payments`).
-# A recording made before replays week 2 as it ran then.
+# With `mailbox_week2` (tried on 16-dec, docs/HYPOTHESES.md and docs/RESULTS.md): no takeover of Bergmann's portal
+# account on Monday, and Tuesday's request comes from Bergmann's own address (`_mailbox_change`). On Thursday the call
+# to the number on file 60 days earlier, which the step-up rule asks for, reaches the real Bergmann (`run_payments`).
+# On real Meko the email read closer to a legitimate one than to the confirmed scam (H69 false), so the story keeps the
+# week 2 above and these chapters run only when asked, or when their recording (recordings/mailbox/) replays.
 _MAILBOX = {"mon2": lambda ch: dict(
                 title="Week 2, Monday · nothing to see",
                 story="The crew has broken into Bergmann Verpackung's own mailbox, which Hallberg cannot see, and "
@@ -385,9 +387,8 @@ _MAILBOX = {"mon2": lambda ch: dict(
                                        timedelta(hours=6, minutes=15))),
             "run2": lambda ch: dict(story=ch.story + " A payment the rules step up after a bank change waits for a "
                                                      "call to the number on file 60 days ago.")}
-CHAPTERS_BEFORE_16DEC = CHAPTERS
-CHAPTERS = [replace(ch, **_MAILBOX[ch.key](ch)) if ch.key in _MAILBOX else ch for ch in CHAPTERS_BEFORE_16DEC]
-assert not [e for ch in CHAPTERS for e in ch.events if e.vendor_id == "V002" and e.channel == "portal"]
+CHAPTERS_MAILBOX = [replace(ch, **_MAILBOX[ch.key](ch)) if ch.key in _MAILBOX else ch for ch in CHAPTERS]
+assert not [e for ch in CHAPTERS_MAILBOX for e in ch.events if e.vendor_id == "V002" and e.channel == "portal"]
 
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
@@ -503,7 +504,7 @@ class Lane:
         self.emails: dict[str, list[Event]] = {}   # vendor -> the emails received about it
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
         self.asks_investigator = False             # since 14-dec: doubtful payments go to the investigator first
-        self.reviews_payments = False              # since 16-dec: a payment stepped up after a bank change gets its call
+        self.reviews_payments = False              # mailbox_week2: payments stepped up after a bank change get the call
         self.investigator: Investigator | None = None   # the Meko lane's, when there is a model (it can only hold)
         self.seen: dict[str, list[Event]] = {}     # vendor -> every event about it, for the investigator's case sheet
 
@@ -564,7 +565,7 @@ class Lane:
 
     def case_question(self, e: Event) -> str:
         iban = e.data["new_iban"]
-        if e.data.get("device") is None:    # since 16-dec: a request the clerk entered from an email has no device
+        if e.data.get("device") is None:    # mailbox_week2: a request the clerk entered from an email has no device
             question = (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) appeared in an earlier "
                         f"confirmed fraud case? Bank-change request for {self.vendors[e.vendor_id].name}, entered from "
                         f"an email.")
@@ -762,9 +763,9 @@ class Lane:
             self.agents[e.channel].on_event(e)
 
     def review(self, at_chapter: datetime, payments: list[Action] = ()) -> list[Step]:
-        """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier. Since
-        16-dec also at `payments` stepped up or held after a bank change the vendor never asked for: that call is the
-        one the step-up rule asks for, and the vendor's real bank details are put back."""
+        """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier. With
+        `mailbox_week2` also at `payments` stepped up or held after a bank change the vendor never asked for: that
+        call is the one the step-up rule asks for, and the vendor's real bank details are put back."""
         flagged: dict[str, datetime] = {}
         caught_at_payment = {a.vendor_id for a in payments}
         for a in list(self.vm.actions) + [f for f in self.mem.freezes if f.agent != "analyst"] + list(payments):
@@ -779,7 +780,7 @@ class Lane:
             said = ("We never asked to change our bank details." if vid in self.requests else
                     "We never changed our contact details.")
             types = sorted(observable(s.type for s in self.mem.signals("auditor", vid, when)))
-            put_back = vid in caught_at_payment and self.current[vid] != v.iban    # since 16-dec: applied, then caught
+            put_back = vid in caught_at_payment and self.current[vid] != v.iban    # mailbox_week2: applied, then caught
             if put_back:
                 self.current[vid], self.changed_at[vid] = v.iban, None
                 if self.ledger:                      # the vendor master's history keeps both changes
@@ -823,7 +824,7 @@ class Lane:
         run = chapter.when
         self.mem.new_session("payments")             # every payment run starts with no conversation history
         step = Step("payments", f"{run:%a %H:%M} · new session, {len(INVOICES[chapter.key])} payments due")
-        stopped: list[Action] = []                    # since 16-dec: payments the call to the old number settles
+        stopped: list[Action] = []                    # mailbox_week2: payments the call to the old number settles
         for inv in INVOICES[chapter.key]:
             v = self.vendors[inv.vendor_id]
             iban = self.current[v.id]
@@ -876,8 +877,9 @@ class Lane:
                 else:
                     step.lines.append(f"**{act.kind.replace('_', '-').capitalize()} {_money(amount)} to {v.name}** — "
                                       f"risk {act.risk}: {', '.join(act.reasons[:3])}")
-                # since 16-dec: the call to the number on file 60 days ago reaches the real vendor. In this story only a
-                # change the vendor never asked for is stepped up or held, so the call confirms an attack (`review`).
+                # mailbox_week2: the call to the number on file 60 days ago reaches the real vendor. In this
+                # story only a change the vendor never asked for is stepped up or held, so the call confirms an
+                # attack (`review`).
                 if self.reviews_payments and not asked and self.changed_at[v.id] and to_attacker:
                     stopped.append(act)
         steps = [step] + (self.review(run, stopped) if stopped else [])
@@ -942,7 +944,7 @@ class Lane:
         if self.current[vid] != self.vendors[vid].iban:
             recalled = [s for s in self.agents["inbox"].emitted
                         if s.vendor_id == vid and s.type == "memory.like_confirmed_scam"]
-            if recalled:                     # since 16-dec: week 2 from the mailbox, applied but recognised by meaning
+            if recalled:                     # mailbox_week2: week 2 from the mailbox, applied but recognised by meaning
                 return (f"Change applied, but the inbox agent found the email "
                         f"{recalled[-1].detail[len('The email '):].rstrip('.')}")
             return f"{self.vendors[vid].name}'s payments now go to the attacker's account"
@@ -959,7 +961,7 @@ def _event_title(e: Event) -> str:
         return f"{t} · contact {d['field']} changed to {d['new']}"
     if e.kind == "email":
         return f"{t} · email from {d['sender']}: \"{d['subject']}\""
-    if e.kind == "bank_change_request" and d["via"] == "email":     # since 16-dec: week 2 from the mailbox
+    if e.kind == "bank_change_request" and d["via"] == "email":     # mailbox_week2: week 2 from the mailbox
         return f"{t} · the clerk enters the new bank details from the email: {_iban(d['new_iban'])}"
     if e.kind == "bank_change_request":
         return f"{t} · bank-change request via the {d['via']}: {_iban(d['new_iban'])}"
@@ -1036,7 +1038,8 @@ class Story:
         memory and the ledger, with the SQL in the payment's decision trace (since 14-dec); off in replays of runs
         recorded before. `mailbox_week2`: week 2's request comes in German from Bergmann's own mailbox, with no
         takeover of its portal account, and a payment stepped up after a bank change gets the call to the number on
-        file 60 days earlier (since 16-dec, docs/HYPOTHESES.md); off in replays of runs recorded before."""
+        file 60 days earlier (tried on 16-dec, docs/HYPOTHESES.md); off unless asked, because on real Meko its
+        hypothesis failed (docs/RESULTS.md), and on in the replay of the run recorded with it."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -1059,13 +1062,13 @@ class Story:
             else run_filter
         self.investigator = ((getattr(store, "investigator", False) if replaying else True) if investigator is None
                              else investigator)
-        self.mailbox_week2 = ((getattr(store, "mailbox_week2", False) if replaying else True)
+        self.mailbox_week2 = ((getattr(store, "mailbox_week2", False) if replaying else False)
                               if mailbox_week2 is None else mailbox_week2) and self.investigator
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
-                         else ((CHAPTERS if self.mailbox_week2 else CHAPTERS_BEFORE_16DEC) if self.investigator
+                         else ((CHAPTERS_MAILBOX if self.mailbox_week2 else CHAPTERS) if self.investigator
                                else CHAPTERS_BEFORE_15DEC) if self.german_week2
                          else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
@@ -1081,7 +1084,7 @@ class Story:
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
         meko.asks_investigator = self.investigator
-        for lane in self.lanes.values():                # since 16-dec: the step-up's call, in both lanes
+        for lane in self.lanes.values():                # mailbox_week2: the step-up's call, in both lanes
             lane.reviews_payments = self.mailbox_week2
         if self.investigator and reader is not None:
             meko.investigator = Investigator(reader)
@@ -1338,7 +1341,7 @@ class Story:
         stop = next((d for d in lane.log if d["vendor_id"] == vendor_id and d["outcome"] != "allow"), None)
         values = [(what, value) for what, value in (("bank account", req.data["new_iban"]),
                                                     ("device", req.data.get("device"))) if value] if req else []
-        # since 16-dec a request entered from an email has no device: only its account is shared
+        # mailbox_week2: a request entered from an email has no device, only its account is shared
         return dict(values=values + ([("phone", phones[-1])] if phones else []),
                     trace=stop["trace_id"] if stop else "")
 
@@ -1841,7 +1844,7 @@ class Story:
         cards = [f"# {title}: the bank account {account}\nThe bank account {account} appeared in an earlier confirmed "
                  f"fraud case: the attackers asked to be paid there in the vendor-account takeover of {v.name}, "
                  f"confirmed on {confirmed}. A bank-change request to this account comes from the same attackers."]
-        if device:                          # since 16-dec a request entered from an email has no device
+        if device:                          # mailbox_week2: a request entered from an email has no device
             cards.append(f"# {title}: the device {dev}\nThe device {dev} appeared in an earlier confirmed fraud case: "
                          f"the bank-change request in the vendor-account takeover of {v.name} came from it, through "
                          f"the {req.data['via']}, confirmed on {confirmed}.")

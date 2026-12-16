@@ -218,8 +218,10 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   search does as well as Meko (round 6); against a crew that learns, Meko let money out where a table let none and the
   red team added nothing (round 11), though played on the same attempts the two let out the same (round 17); a plain
   vector table comes within one flag of Meko on round 7's emails (round 15) and ties it in euros at more friction
-  (round 16); and a crew that has read our code gets as much out of Meko as out of a table wherever the call-back is
-  skipped (round 17).
+  (round 16); a crew that has read our code gets as much out of Meko as out of a table wherever the call-back is
+  skipped (round 17); and on real Meko a German email from the supplier's own mailbox, with no portal step, read closer
+  to an honest bank change than to the confirmed scam, so recall by meaning did not flag it. The investigator held that
+  payment because the call-back was skipped, and the run sits apart from the demo's (16 Dec, `docs/RESULTS.md`).
 - On 9 Nov, with twelve earlier runs' near-identical memories in the datapacks, the Meko team missed its own warnings:
   the old copies pushed the new ones out of the search results. Since 12 Dec each run keeps what it will search again
   in one conversation and asks Meko only for that run's memories (`memory_search` with `run_id`). On real Meko, a new
