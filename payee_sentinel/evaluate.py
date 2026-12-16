@@ -127,7 +127,8 @@ def _seen(act: Action) -> str:
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
-        case_files: bool = False, recall_engine=None, announce_rule: bool = False) -> RunResult:
+        case_files: bool = False, recall_engine=None, announce_rule: bool = False,
+        writeup_case_file: bool = True) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -151,7 +152,12 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     Round 18: with `announce_rule`, a call to the support line that announces a bank change leaves a note in memory
     (`support.bank_change_announced`, no weight). When the clerk skipped a bank change's call-back and the vendor-master
     agent can read that supplier's note (in silos it cannot), the skipped call-back is replaced by the policy's, as when
-    the clerk follows the policy. Each such call-back on a legitimate change is a friction (`announce_callbacks`)."""
+    the clerk follows the policy. Each such call-back on a legitimate change is a friction (`announce_callbacks`).
+
+    Round 13 on Meko Cloud (docs/RESULTS.md): with `case_files`, the auditor reads what a supplier showed before writing
+    up its case (`vendor_types`) through that supplier's case file, as the agents read its signals. Until 16 Dec this
+    read took the top 30 of the whole signals datapack by meaning; on Meko Cloud the supplier's own signals, written
+    seconds before, were never among them, so nothing was learned. `writeup_case_file=False` replays that run's tape."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
@@ -211,8 +217,11 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     def vendor_types(vendor_id: str, at: datetime) -> list[str]:
         """What the vendor showed in the 30 days before `at`, as the auditor finds it in shared memory, counting only
         the current case: signals up to the vendor's last resolution belong to a case already closed."""
-        hits = store.memory_search(mem.signals_dp, mem.conversation("auditor"), "auditor",
-                                   f"risk signals for vendor {vendor_id} {world.vendors[vendor_id].name}", limit=30)
+        if case_files and writeup_case_file:
+            hits = mem._vendor_hits("auditor", vendor_id)       # the supplier's case file, all of it
+        else:
+            hits = store.memory_search(mem.signals_dp, mem.conversation("auditor"), "auditor",
+                                       f"risk signals for vendor {vendor_id} {world.vendors[vendor_id].name}", limit=30)
         closed = max((datetime.fromisoformat(h.metadata["at"]) for h in hits
                       if h.metadata.get("kind") == "resolution" and h.metadata.get("vendor_id") == vendor_id
                       and datetime.fromisoformat(h.metadata["at"]) <= at), default=datetime.min)

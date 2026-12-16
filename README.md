@@ -19,7 +19,10 @@ login, support and payment, from the side of the company that pays.
 
 **Notes.** Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
-column again on Meko local: the same 319). False positives and steps count periods 2-4 of each chain. On the same 239
+column again on Meko local: the same 319). One period also ran on Meko Cloud (16 Dec): the same 8 of 8 attacks
+stopped, €0 lost and 4 false positives, but no pattern learned, because one read relied on Meko's ranking to find a
+memory written seconds before; fixed since ([round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-one-period-of-round-4-run-on-2026-12-16-1931-1936-cet)).
+False positives and steps count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
 other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is round 7, on real Meko; a plain vector table comes close, with 30 and 1 false

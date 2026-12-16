@@ -7,12 +7,17 @@ The Free plan gives an account 1,000 memory searches for its life and the period
 account holds the 10 datapacks the plan allows, so the period writes into four of the account's datapacks that the demo
 does not read (`DATAPACKS`); it stops before any search if the two it reads approved memories from are not empty.
 Recorded with the `Recorder` (`recordings/round13_cloud/`, which the demo does not pick from) and compared with the
-simulator on the same world. Out: `data/round13/cloud_501.json`, with every decision that differs, the case-file reads
+simulator on the same world. The simulator's worlds use IBANs, phones and domains that could be someone's, so the tape
+is kept as round 12 publishes them (`round12.public`): numbered placeholders and `.example` domains, numbered in a
+fixed order from the world itself, so that `restored` puts them back from the seed alone and the tape replays. Out: `data/round13/cloud_501.json`, with every decision that differs, the case-file reads
 that missed a memory the run had written or returned one it had not (E22), and Meko's calls with their times.
 """
 from __future__ import annotations
 
 from collections import Counter
+import copy
+from dataclasses import asdict
+import importlib.util
 import json
 from pathlib import Path
 import re
@@ -35,6 +40,7 @@ SEED = 501
 DATAPACKS = dict(signals="sentinel-smoke", audit="weller-patterns", patterns="sl-probe-a_case", legit="sl-probe-b_cards")
 SIMULATOR = dict(stopped=8, money=0.0, frictions=4)        # worked out before the run (docs/HYPOTHESES.md)
 TRANSIENT = (429, 500, 502, 503, 504)
+PLACEHOLDER = re.compile(r"\[(?:IBAN|phone) \d+, [^\]]+\]")      # as `round12.public` writes them
 
 
 class Patient(meko.MekoClient):
@@ -101,6 +107,81 @@ def case_file_reads(writes: list[dict], reads: list[dict]) -> dict:
     return dict(case_file_reads=n, reads_that_missed=missed, reads_with_foreign_memories=foreign)
 
 
+def _public():
+    spec = importlib.util.spec_from_file_location("round12", ROOT / "scripts" / "round12.py")
+    mod = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(mod)
+    return mod
+
+
+def world_names(world) -> tuple[dict[str, str], list[str]]:
+    """The placeholders `round12.public` gives the world's IBANs and phones, in the order they appear in the world's
+    own dump (its suppliers, then its events), and the world's domains, longest first."""
+    public, names = _public(), {}
+    dump = json.dumps([asdict(v) for v in world.vendors.values()] + [e.data for e in world.events], sort_keys=True,
+                      default=str, ensure_ascii=False)
+    public.public(dump, names)
+    return names, sorted({m.group(1) for m in public.HOST.finditer(dump)}, key=len, reverse=True)
+
+
+def _each_text(x, f):
+    if isinstance(x, dict):
+        return {k: _each_text(v, f) for k, v in x.items()}
+    if isinstance(x, list):
+        return [_each_text(v, f) for v in x]
+    return f(x) if isinstance(x, str) else x
+
+
+def published(tape: dict, world) -> dict:
+    """The tape as it goes into the repository: what Meko returned and the calls' notes, with the world's IBANs and
+    phones numbered and its domains ending in `.example`. The keys the replay compares hold none of them."""
+    public, (names, _) = _public(), world_names(world)
+    out, known = copy.deepcopy(tape), len(names)
+    for e in out["entries"]:
+        e["result"] = _each_text(e["result"], lambda t: public.public(t, names))
+        e["calls"] = _each_text(e["calls"], lambda t: public.public(t, names))
+    assert len(names) == known, "a number that is not the world's: it could not be put back"
+    return out
+
+
+def restored(tape: dict, world) -> dict:
+    """`published` undone, from the seed alone: the tape as Meko returned it, for the replay."""
+    names, hosts = world_names(world)
+    back = {v: k for k, v in names.items()}
+
+    def undo(t: str) -> str:
+        t = PLACEHOLDER.sub(lambda m: back.get(m.group(0), m.group(0)), t)
+        for h in hosts:
+            t = t.replace(h + ".example", h)
+        return t
+    out = copy.deepcopy(tape)
+    for e in out["entries"]:
+        e["result"], e["calls"] = _each_text(e["result"], undo), _each_text(e["calls"], undo)
+    return out
+
+
+def writeup_reads(entries: list[dict]) -> dict:
+    """E22, worked out after the run from its tape: the searches that were not case-file reads. A case file holds one
+    supplier, so these are the reads whose results name more than one: the auditor's, before writing up a confirmed
+    case (`vendor_types` in `evaluate.run`, the top 30 of the signals datapack by meaning until 16 Dec). For each, how
+    many results were about the supplier asked for, and how many were written before the run."""
+    ours = {i for e in entries if e["method"] == "memory_add" for i in e["result"] or []}
+    out = []
+    for e in entries:
+        if e["method"] != "memory_search":
+            continue
+        hits = [h["__hit__"] for h in e["result"] or []]
+        if len({(h.get("metadata") or {}).get("vendor_id") for h in hits}) < 2:
+            continue
+        vendor = re.search(r"vendor (V\d+)", e["key"])[1]
+        out.append(dict(vendor=vendor, agent=e["calls"][0]["agent_id"] if e["calls"] else None, results=len(hits),
+                        about_the_supplier=sum((h.get("metadata") or {}).get("vendor_id") == vendor for h in hits),
+                        written_before_the_run=sum(h["id"] not in ours for h in hits)))
+    return dict(reads=len(out), results=sum(r["results"] for r in out),
+                about_the_supplier=sum(r["about_the_supplier"] for r in out),
+                written_before_the_run=sum(r["written_before_the_run"] for r in out), each=out)
+
+
 def frictions(r) -> int:
     return r.fp_holds + r.blocked_legit_changes + r.false_freezes
 
@@ -155,6 +236,9 @@ def main() -> None:
                           tag, round13_cloud=dict(seed=SEED, mode="learning2", best_practices=True, compliance=0.7,
                                                   case_files=True, collective_window=20, datapacks=DATAPACKS),
                           crashed=crashed, retries=inner.retries)
+        raw = json.loads(tape.read_text(encoding="utf-8"))
+        tape.write_text(json.dumps(published(raw, generate(SEED)), indent=1, default=str), encoding="utf-8",
+                        newline="\n")
         print(f"tape: {tape.relative_to(ROOT)} ({len(store.entries)} calls; crashed: {crashed})", flush=True)
     sim = run_chain([SEED], "learning2", True, 0.7)[0]
     ms = [c.latency_ms for c in inner.calls if c.latency_ms is not None]

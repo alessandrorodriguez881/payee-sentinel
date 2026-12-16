@@ -269,6 +269,12 @@ def round13(c: Checks) -> None:
     r = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     c.says(f"round 13 ran it again on Meko local, with the same {r['stopped']} stopped",
            "data/round13/round4.json, Meko's lane of round 4 on Meko local (Meko's own engine)")
+    cloud = json.loads((ROOT / "data" / "round13" / "cloud_501.json").read_text(encoding="utf-8"))
+    r, same = cloud["rows"]["meko_cloud"], cloud["verdicts"]["H72"]["holds"] and cloud["verdicts"]["H73"]["holds"]
+    learned = f"{r['patterns_approved']} patterns learned" if r["patterns_approved"] else "no pattern learned"
+    c.says(f"{'the same ' if same else ''}{r['stopped']} of {r['attacks']} attacks stopped, {euros(r['money'])} lost "
+           f"and {r['frictions']} false positives, but {learned}",
+           "data/round13/cloud_501.json, one period of round 4 (seed 501) on Meko Cloud, recorded")
 
 
 def round18(c: Checks) -> None:

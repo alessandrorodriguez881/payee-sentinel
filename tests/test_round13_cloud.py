@@ -2,6 +2,7 @@
 Meko Cloud. These tests need no key: the period is recorded on the simulator and replayed from its tape, as the run on
 Meko Cloud is, and the E22 count is checked on a made-up log."""
 import importlib.util
+import json
 from pathlib import Path
 
 import httpx
@@ -9,7 +10,7 @@ import pytest
 
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoError
-from payee_sentinel.context.replay import Recorder, Replayer
+from payee_sentinel.context.replay import Recorder, Replayer, latest_recording
 from payee_sentinel.evaluate import run, run_chain
 from payee_sentinel.scenario import generate
 
@@ -28,6 +29,9 @@ def test_the_period_replays_from_its_tape_and_matches_the_worked_out_figures(tmp
     store = Recorder(LocalMeko(), "simulator")
     recorded = run(generate(cloud.SEED), "learning2", store, True, 0.7, datapacks=cloud.DATAPACKS, case_files=True)
     tape = store.save(tmp_path / "tape.json", "test", round13_cloud=dict(seed=cloud.SEED))
+    as_recorded = json.loads(tape.read_text(encoding="utf-8"))
+    kept = cloud.published(as_recorded, generate(cloud.SEED))          # as it would go into the repository
+    assert kept != as_recorded and cloud.restored(kept, generate(cloud.SEED)) == as_recorded
     replayed = run(generate(cloud.SEED), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS,
                    case_files=True)
     sim = run_chain([cloud.SEED], "learning2", True, 0.7)[0]
@@ -67,3 +71,30 @@ def test_a_request_that_fails_in_transit_or_with_5xx_is_tried_again_and_counted(
     with pytest.raises(MekoError):                                              # a 400 is not tried again
         client.ensure_datapack("sl-probe-b_cards")
     assert len(client.retries) == 1
+
+
+def test_the_cloud_run_replays_from_its_tape_as_its_summary_says(tmp_path):
+    """The period recorded on Meko Cloud (`recordings/round13_cloud/`), replayed with no key: the same outcome as the
+    summary in `data/round13/cloud_501.json`, and the same verdicts against the simulator."""
+    cloud = _script()
+    summary_path = ROOT / "data" / "round13" / f"cloud_{cloud.SEED}.json"
+    if not summary_path.exists():
+        pytest.skip("not run on Meko Cloud yet")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    kept = json.loads((ROOT / summary["tape"]).read_text(encoding="utf-8"))
+    assert kept["engine"] == "real Meko" and kept["round13_cloud"]["datapacks"] == cloud.DATAPACKS
+    assert not kept["crashed"]
+    head = cloud.restored(kept, generate(cloud.SEED))          # the world's numbers and domains, put back from the seed
+    assert not cloud.PLACEHOLDER.search(json.dumps(head))
+    tape = tmp_path / "as_run.json"
+    tape.write_text(json.dumps(head), encoding="utf-8")
+    replayed = run(generate(cloud.SEED), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS,
+                   case_files=True, writeup_case_file=False)      # the write-up read as it ran on 16 Dec
+    real, sim = cloud.outcome(replayed), cloud.outcome(run_chain([cloud.SEED], "learning2", True, 0.7)[0])
+    assert real == summary["rows"]["meko_cloud"] and sim == summary["rows"]["simulator"]
+    assert cloud.verdicts(sim, real) == summary["verdicts"]
+    assert sum(e["method"] == "memory_search" for e in head["entries"]) == summary["memory_searches"]
+    writeups = cloud.writeup_reads(head["entries"])                             # E22, worked out from the tape
+    assert writeups == summary["e22_writeup_reads"]
+    assert summary["e22"]["case_file_reads"] + writeups["reads"] == summary["memory_searches"]
+    assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it

@@ -978,6 +978,59 @@ writes in German from Bergmann's real address, the clerk confirms by replying to
   `tests/test_mailbox_recording.py` replays the tape with no key and checks every number above. The run spent 37
   memory searches, 11 context searches and 1 knowledge-base search.
 
+## Round 13 on Meko Cloud: one period of round 4 (run on 2026-12-16, 19:31-19:36 CET)
+
+Pre-registered at about 19:22 (`a26cc11`, H72-H73 and E22, pushed at 19:31 before the run). Meko Cloud's Free plan
+gives an account 1,000 memory searches for its life, so one period of round 4 ran there, not a round: seed 501, the
+first period of chain 1 (1,334 events, 60 suppliers, 8 planted attacks), Meko's lane with best practices and case
+files, as in round 13 on Meko local. The command was `python scripts/round13_cloud.py`. The account holds the 10
+datapacks the plan allows, so the period wrote into four that the demo does not read, and none was deleted:
+`sl-probe-a_case` and `sl-probe-b_cards`, empty, for the approved patterns and look-alikes; `sentinel-smoke`, with 69
+memories from the smoke tests of 8 Nov, for the signals; `weller-patterns` for the decisions. The run is recorded
+(`recordings/round13_cloud/`, 609 calls, which the demo does not pick from), `tests/test_round13_cloud.py` replays it
+with no key, and the summary is `data/round13/cloud_501.json`. The simulator's worlds hold IBANs, phones and e-mail
+domains that could be someone's, so the tape keeps them as round 12 publishes them, numbered and ending in `.example`;
+the test puts them back from the seed alone before replaying (`restored`, exact for this tape).
+
+| Period 501 of round 4, on | Attacks stopped (of 8) | Stage | Money sent to attackers | Frictions | Patterns and look-alikes approved | Memory searches |
+|---|---|---|---|---|---|---|
+| the simulator | 8 | all early | €0 | 4 | 8 and 4 | 252 |
+| **Meko Cloud** | **8** | all early | **€0** | **4** | **0 and 0** | 179 |
+
+In round 13, Meko local stopped the same attacks in this period, with the same number of frictions (seed 501 is not
+among the periods that differed).
+
+- **H72 holds.** The same 8 attacks were stopped, each at the same stage (early: before the payment run), and nothing
+  was sent to the attackers.
+- **H73 holds.** 4 frictions, as on the simulator, but one of them is not the same. On the simulator, V020 (Zeeland
+  Kunststoffen B.V.) is frozen on 1 Nov at 09:27 on an approved pattern, at risk 7. On Meko Cloud no pattern had been
+  approved, so V020 was not frozen, and its bank change was blocked the next day at 03:27, at risk 6: the same email
+  signals and a call-back to a number taken from the request itself.
+- **E22 (exploratory): nothing was learned, and why.**
+  - **The run filter works on Meko Cloud.** The 165 reads through a supplier's case file (Meko's `run_id`) each
+    returned every memory written before them in that case file, and none from anywhere else, though the signals
+    datapack also held 69 memories from 8 Nov.
+  - **The other 14 searches found nothing of what they looked for.** They are the auditor's reads before it writes up
+    a confirmed case or a legitimate look-alike (`vendor_types` in `evaluate.run`): what the supplier showed in the 30
+    days before, read as the top 30 of the whole signals datapack by meaning. Not one of their 420 results was about
+    the supplier asked for. At first the memories of 8 Nov filled the list (27 of the first 30), then this run's other
+    suppliers. The supplier's own signals, written seconds to minutes before, never ranked, as on 9 Nov, when a new
+    memory did not yet count fully in Meko Cloud's ranking (`docs/MEKO_SMOKE.md`). With fewer than two signal types
+    found, the auditor writes nothing up, so no pattern and no look-alike was approved, and the searches that learning
+    makes did not happen (179 against 252). On Meko local the same read found them: in round 13, round 4's 40 periods
+    made 411 promotions, about 10 a period, as on the simulator.
+  - **In this period it cost nothing in money.** All 8 attacks were stopped from the signals alone. In later periods
+    it would cost time: Meko's lead over a shared table comes from the patterns a person approves (round 19).
+  - **The service.** 605 calls in 4 min 33 s, median 381 ms, 95th percentile 963 ms, slowest 3.9 s; no request failed
+    (no retry). Meko's portal counted 572 memory searches used before the run and 751 after: the 179 memory searches,
+    and nothing for the 225 reads of the collective memory (`memory_get_all`).
+- **What we changed.** The auditor's write-up read now goes through the supplier's case file, as every other read of
+  signals does (`evaluate.run`, `writeup_case_file`, on with case files; the tape replays with it off). On the
+  simulator nothing changes (`tests/test_round13.py`, `tests/test_round13_cloud.py`). It has not run on Meko Cloud: the
+  account has 249 memory searches left and a period needs about 252. The lesson for an agent on Meko Cloud: it should
+  not find a memory it wrote a moment ago by ranking; it should read it back through the conversation it wrote it in
+  (`run_id`).
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

@@ -396,6 +396,20 @@ that address. It is off in the story and in every other recording.
 | Why the demo does not open on it | Its hypothesis failed, and as written before the run the tape is kept apart: the demo stays on the 10 Dec run. `docs/RESULTS.md` has the detail; `tests/test_mailbox_recording.py` replays it with no key |
 | Recording | `recordings/mailbox/real-meko-2026-12-16-973149ca.json`, 214 entries (69 by Weller's account). It spent 37 memory searches, 11 context searches and 1 knowledge-base search |
 
+## One period of round 4 on Meko Cloud, recorded (2026-12-16, 19:31-19:36 CET)
+The scoreboard's engine on Meko Cloud, for once (`docs/HYPOTHESES.md`, "Round 13 on Meko Cloud", pushed before the
+run): seed 501, the first period of round 4's first chain, Meko's lane with best practices and case files, as round 13
+ran it on Meko local. `python scripts/round13_cloud.py`, with Hallberg's account.
+
+| Live pass, `r13cloud-1797445918` | Result |
+|---|---|
+| Set-up | The account holds the 10 datapacks the Free plan allows, so the period wrote into four the demo does not read: `sl-probe-a_case` and `sl-probe-b_cards` (empty, checked by the script before any search) for the approved patterns and look-alikes, `sentinel-smoke` (69 memories of 8 Nov) for the signals, `weller-patterns` for the decisions. Nothing deleted |
+| Outcome | The same 8 of 8 attacks stopped early as on the simulator, €0 sent to the attackers, 4 frictions (H72 and H73 hold). One friction differs: V020 frozen on a pattern on the simulator, its bank change blocked a day later on Meko Cloud |
+| Case files | 165 reads with `run_id`: each returned every memory written before it in that case file, and none from elsewhere, though `sentinel-smoke` also held 69 older memories |
+| What failed | The auditor's 14 reads before writing up a case, the top 30 of the signals datapack by meaning with no `run_id`, returned 420 results and not one about the supplier asked for: the supplier's own signals, written seconds to minutes before, did not rank (27 of the first 30 were memories of 8 Nov; later, this run's other suppliers). So nothing was written up: 0 patterns and 0 look-alikes approved, against 8 and 4 on the simulator, and 179 memory searches against 252. Meko local found them (round 13: 411 promotions in 40 periods). The read now goes through the case file; not re-run on Meko Cloud, for want of searches |
+| The service | 605 calls in 4 min 33 s; median 381 ms, 95th percentile 963 ms, slowest 3.9 s; no request failed. The portal's memory searches went from 572 to 751 of 1,000: `memory_search` counts, `memory_get_all` does not |
+| Recording | `recordings/round13_cloud/real-meko-2026-12-16-r13cloud-1797445918.json`, 609 entries, with the simulator's IBANs, phones and domains numbered or ending in `.example`, as round 12 publishes them; `tests/test_round13_cloud.py` puts them back from the seed and replays it with no key; summary in `data/round13/cloud_501.json` |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko

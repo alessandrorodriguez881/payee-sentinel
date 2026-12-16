@@ -1,0 +1,411 @@
+{
+ "began": "2026-12-16 19:31",
+ "ended": "2026-12-16 19:36",
+ "seed": 501,
+ "engine": "Meko Cloud (mcp.mekodata.ai)",
+ "tape": "recordings/round13_cloud/real-meko-2026-12-16-r13cloud-1797445918.json",
+ "datapacks": {
+  "signals": "sentinel-smoke",
+  "audit": "weller-patterns",
+  "patterns": "sl-probe-a_case",
+  "legit": "sl-probe-b_cards"
+ },
+ "memories_already_there": {
+  "signals": 69,
+  "audit": 0
+ },
+ "rows": {
+  "meko_cloud": {
+   "attacks": 8,
+   "stopped": 8,
+   "money": 0.0,
+   "frictions": 4,
+   "patterns_approved": 0,
+   "lookalikes_approved": 0,
+   "cases": [
+    {
+     "case": "ATK-01",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 123.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-10 05:02 reject_bank_change (risk 0: phishing email)"
+     ]
+    },
+    {
+     "case": "ATK-02",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 90.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-11 14:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-03",
+     "kind": "portal_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 21.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-21 11:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-04",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 4.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-22 04:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-05",
+     "kind": "slow_burn",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 168.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-22 08:00 hold on the real account (risk 7: portal.contact_change_new_device, portal.reset_new_device, contact.phone_changed)"
+     ]
+    },
+    {
+     "case": "ATK-06",
+     "kind": "careful_mailbox",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 56.0,
+     "steps_before": 1,
+     "first": [
+      "2026-11-03 00:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-07",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 28.0,
+     "steps_before": 2,
+     "first": [
+      "2026-11-04 04:02 reject_bank_change (risk 0: phishing email)"
+     ]
+    },
+    {
+     "case": "ATK-08",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 8.0,
+     "steps_before": 1,
+     "first": [
+      "2026-11-12 00:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    }
+   ]
+  },
+  "simulator": {
+   "attacks": 8,
+   "stopped": 8,
+   "money": 0.0,
+   "frictions": 4,
+   "patterns_approved": 8,
+   "lookalikes_approved": 4,
+   "cases": [
+    {
+     "case": "ATK-01",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 123.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-10 05:02 reject_bank_change (risk 0: phishing email)"
+     ]
+    },
+    {
+     "case": "ATK-02",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 102.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-11 02:00 freeze_vendor (pattern match, risk 8)"
+     ]
+    },
+    {
+     "case": "ATK-03",
+     "kind": "portal_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 21.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-21 11:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-04",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 4.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-22 04:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-05",
+     "kind": "slow_burn",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 168.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-22 08:00 hold on the real account (risk 7: portal.contact_change_new_device, portal.reset_new_device, portal.new_device)"
+     ]
+    },
+    {
+     "case": "ATK-06",
+     "kind": "careful_mailbox",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 56.0,
+     "steps_before": 1,
+     "first": [
+      "2026-11-03 00:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-07",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 28.0,
+     "steps_before": 3,
+     "first": [
+      "2026-11-04 04:00 freeze_vendor (pattern match, risk 9)"
+     ]
+    },
+    {
+     "case": "ATK-08",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 26.0,
+     "steps_before": 2,
+     "first": [
+      "2026-11-11 06:02 freeze_vendor (pattern match, risk 11)"
+     ]
+    }
+   ]
+  }
+ },
+ "worked_out_before": {
+  "stopped": 8,
+  "money": 0.0,
+  "frictions": 4
+ },
+ "verdicts": {
+  "H72": {
+   "holds": true,
+   "stopped": 8,
+   "money": 0.0
+  },
+  "H73": {
+   "holds": true,
+   "frictions": 4
+  }
+ },
+ "differences": {
+  "attacks": [],
+  "only_on_meko_cloud": [
+   {
+    "kind": "blocked_change",
+    "vendor": "V020",
+    "at": "2026-11-02T03:27:00",
+    "risk": 6,
+    "reasons": [
+     "bank.callback_to_unverified_number",
+     "email.urgency",
+     "email.bank_change_request",
+     "email.new_phone_in_body"
+    ]
+   }
+  ],
+  "only_on_simulator": [
+   {
+    "kind": "freeze",
+    "vendor": "V020",
+    "at": "2026-11-01T09:27:00",
+    "risk": 7,
+    "reasons": [
+     "pattern.match",
+     "email.urgency",
+     "email.bank_change_request",
+     "email.new_phone_in_body"
+    ]
+   }
+  ]
+ },
+ "e22": {
+  "case_file_reads": 165,
+  "reads_that_missed": [],
+  "reads_with_foreign_memories": []
+ },
+ "retries": [],
+ "memory_searches": 179,
+ "calls": 605,
+ "calls_by_tool": {
+  "conversation_create": 66,
+  "memory_add": 135,
+  "memory_get_all": 225,
+  "memory_search": 179
+ },
+ "call_ms": {
+  "median": 381.4,
+  "p95": 962.6,
+  "max": 3941.6
+ },
+ "e22_writeup_reads": {
+  "reads": 14,
+  "results": 420,
+  "about_the_supplier": 0,
+  "written_before_the_run": 73,
+  "each": [
+   {
+    "vendor": "V023",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 27
+   },
+   {
+    "vendor": "V058",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 14
+   },
+   {
+    "vendor": "V021",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 9
+   },
+   {
+    "vendor": "V027",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 4
+   },
+   {
+    "vendor": "V028",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 2
+   },
+   {
+    "vendor": "V043",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 2
+   },
+   {
+    "vendor": "V055",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 2
+   },
+   {
+    "vendor": "V039",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 6
+   },
+   {
+    "vendor": "V024",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 1
+   },
+   {
+    "vendor": "V020",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 1
+   },
+   {
+    "vendor": "V031",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 1
+   },
+   {
+    "vendor": "V016",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 2
+   },
+   {
+    "vendor": "V035",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 1
+   },
+   {
+    "vendor": "V009",
+    "agent": "auditor",
+    "results": 30,
+    "about_the_supplier": 0,
+    "written_before_the_run": 1
+   }
+  ]
+ },
+ "portal_memory_searches": {
+  "before": "572 / 1.0K (16 Dec, about 19:00)",
+  "after": "751 / 1.0K (16 Dec, about 19:40)"
+ },
+ "added_after_the_run": [
+  "e22_writeup_reads (from the tape, scripts/round13_cloud.py: writeup_reads)",
+  "portal_memory_searches (read in Meko's portal, cloud.mekodata.ai/usage)"
+ ]
+}
