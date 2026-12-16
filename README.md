@@ -73,6 +73,13 @@ account. Alone, Weller stops the attack only once the thief asks for new bank de
 the first company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from
 a fingerprint, while the account itself never leaves the company that confirmed it.
 
+**The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
+decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
+cite; the portal labels it with its conversation's id), and the consortium's datapack holds what its members promoted,
+in a collective memory every member reads.
+
+<img src="docs/media/meko_portal_trace.png" width="49%" alt="Meko's portal: the vendor-master agent's decision of 10 Dec to block Nordwind Logistik's bank change, kept as a decision trace with its reasoning (risk 19 from 10 signal types) and its three planned steps"> <img src="docs/media/meko_portal_consortium.png" width="49%" alt="Meko's portal: the consortium datapack, attacker infrastructure the member companies confirmed, with 82 memories in its collective memory">
+
 ## How it decides
 **The AI proposes and a fixed rule decides.** Each agent writes what looks risky to Meko, and Meko recognises a case
 it has seen, even when it is told again in another language (31 of 32 on real Meko, round 7). A fixed score, published in
@@ -164,7 +171,8 @@ too acts as early (round 19).
 ## More in the demo
 A second recording, of 14 Dec, sits next to the first in the sidebar: in week 2 an investigator model reads a doubtful
 payment, and the payment's decision trace keeps its verdict, the memories it read in Meko and the SQL the ledger ran on
-Postgres in Meko. The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
+Postgres in Meko ([that trace in Meko's portal](docs/media/meko_portal_ledger_trace.png): read the ledger with 3 SQL
+queries, then ask the investigator). The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
 A third run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge base, replayed at its end every weak question it had asked Meko: the two on the crew's accounts went from low (0.46) and mid (0.71) when asked to high (0.82), and the one on Van Dijk Elektro's real new account stayed mid (0.67); the series module reports both readings: from when each was asked, 2 of 3 went up (best match 0.61 → 0.77 on average), and by Meko's own comparison, which starts from the story's earlier replay of the first two, high → high (tab «What Meko recorded»; rules written before the run in [docs/HYPOTHESES.md](docs/HYPOTHESES.md), H64 and H65).

@@ -605,6 +605,17 @@ with meko_tab:
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
                    "in week 3, in its own datapacks and in the consortium's.")
+    portal = Path(__file__).resolve().parent / "docs" / "media"      # screenshots of Meko's portal, 16 Dec
+    if (portal / "meko_portal_trace.png").exists() and (portal / "meko_portal_consortium.png").exists():
+        with st.expander("In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)",
+                         icon=":material/visibility:"):
+            left, right = st.columns(2)
+            left.image(str(portal / "meko_portal_trace.png"),
+                       caption="Week 1's block, a decision trace with the vendor-master agent's reasoning and plan "
+                               "(decision bd17ce0b; the portal labels it with its conversation's id)")
+            right.image(str(portal / "meko_portal_consortium.png"),
+                        caption="The consortium's datapack: what its members promoted, in a collective memory every "
+                                "member reads")
     # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked
     accounts = [(BUYER, store)] + ([(BUYER2, weller_lane.store)] if weller_lane is not None and story.week3_on_meko
                                    and weller_lane.store is not store else [])
