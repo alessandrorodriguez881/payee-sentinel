@@ -197,11 +197,29 @@ These figures cover more than vendor takeovers: they show the scale of the probl
 prevent. Two real cases of the pattern, from U.S. Department of Justice press releases:
 [docs/DETAILS.md](docs/DETAILS.md#why-it-matters).
 
+## Who would pay, and what it works next to
+- **Who pays:** the company that pays the suppliers (its finance team), as it pays for the account-verification
+  services below. Each company runs it on its own side, with its own Meko account; a consortium's datapack is hosted by one member and
+  shared with the others. The [pilot](docs/PILOT.md) starts with an offline shadow run on three ERP exports, so a team
+  sees what it would have held before it decides anything.
+- **Next to Verification of Payee:** since 9 October 2025 banks in the euro area must offer it before a credit
+  transfer, and it checks the payee's name against the IBAN; a payer that is not a consumer may waive it
+  ([PwC Legal, 2025](https://legal.pwc.de/en/news/articles/verification-of-payee-requirements-vop-under-the-eus-instant-payments-regulation-ipr)).
+  An account opened in the supplier's own name passes it: of the 15 attacks that silos with Verification of Payee and
+  policy call-backs still missed in round 4, 9 came this way ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet)).
+- **Next to account-verification services:** [Trustpair](https://trustpair.com/products/account-validation/) verifies
+  bank accounts against a network of over 1,000 financial institutions, from onboarding to payment;
+  [Eftsure](https://www.wa.gov.au/organisation/department-of-communities/eftsure-supplier-verification) validates a
+  supplier's business number and bank details before it is paid. Neither page describes the logins, emails and calls
+  around a change request, which are what Payee Sentinel reads, from every system and from other companies. They ask
+  whether the account is the supplier's; Payee Sentinel asks whether the request comes from the supplier. It would
+  sit next to them, not in their place.
+
 ## Where each judging criterion is answered
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
-| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, the clerk's assistant or the ERP asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
+| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, the clerk's assistant or the ERP asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
 | Technical execution (20 %) | Nineteen rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about a minute, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |

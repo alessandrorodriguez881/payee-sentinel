@@ -98,6 +98,10 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
         c.says(text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
+    silos, careful = lanes["silos"], lanes["silos"]["by_family"]["careful_mailbox"]
+    c.says(f"of the {silos['attacks'] - silos['stopped']} attacks that silos with Verification of Payee and policy "
+           f"call-backs still missed in round 4, {careful['attacks'] - careful['stopped']} came this way",
+           src + "; the careful thief's account is in the supplier's own name")
 
 
 def exact_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
