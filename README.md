@@ -120,7 +120,8 @@ Then ask, for instance: *"It is Tuesday 17 November 2026, 16:40. Nordwind Logist
 0000 0815 9083 0166, and confirmed it when we called +49 152 28817386, the number on file. Do I apply it? And if our
 agents did not share memory?"* In Claude Code: `claude mcp add payee-sentinel -- python -m payee_sentinel.mcp_server`,
 from this folder. Any MCP client works: the server speaks JSON-RPC over stdio with nothing beyond the standard library
-([`payee_sentinel/mcp_server.py`](payee_sentinel/mcp_server.py)). Without one:
+([`payee_sentinel/mcp_server.py`](payee_sentinel/mcp_server.py)). Without one, `python scripts/ask_mcp.py` starts
+the server as a client would and asks it this through the protocol: block, and in silos, apply. With no MCP at all:
 `python -m payee_sentinel.bank_check Nordwind LT320000081590830166 --as-of 2026-11-17T16:40`.
 
 ## Four numbers
@@ -248,6 +249,7 @@ streamlit run app.py                                  # the demo: siloed agents 
 python -m payee_sentinel.evaluate --seeds 1-5         # rounds 1-2's lanes on five invented periods, as a table
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports
 python -m payee_sentinel.mcp_server                   # check_bank_change for an assistant or an ERP (MCP, stdio)
+python scripts/ask_mcp.py                             # an MCP client asking it: block; in silos, apply
 ```
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
 
