@@ -1,6 +1,6 @@
 # Results
 
-Nineteen rounds. Rounds 1-5, 8-12, 14, 17, 18 and 19 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local); round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Nineteen rounds. Rounds 1-5, 8-12, 14, 17, 18 and 19 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -606,7 +606,9 @@ check at the end of E13 runs both rounds again with Meko local's agents reading 
     and 215 reads of the collective memory, 164 writes, 66 and 63 new conversations (mostly case files) and 10
     promotions. The median call took 51 and 52 ms, the 95th percentile 69 and 79 ms, the slowest 173 and 188 ms. Each
     round took about half an hour (28 and 25 minutes).
-  - This round ran on Meko local, not Meko Cloud, and Cloud may rank differently.
+  - This round ran on Meko local, not Meko Cloud, and Cloud may rank differently. It did: on Meko Cloud a read by
+    ranking missed memories written seconds before, and through the case file one period then matched the
+    simulator (the two sections on Meko Cloud below).
   - The first attempt at round 9 (19:29) stopped during chain 9: the laptop went into standby at 19:48, and it wrote
     no results. Its 8 finished chains stopped 32, 32, 32, 32, 32, 32, 31 and 32 attacks, as in the full run
     (`data/round13/round9_attempt1_interrupted.json`). The run was started again from the beginning at 20:29.
@@ -1026,10 +1028,57 @@ among the periods that differed).
     and nothing for the 225 reads of the collective memory (`memory_get_all`).
 - **What we changed.** The auditor's write-up read now goes through the supplier's case file, as every other read of
   signals does (`evaluate.run`, `writeup_case_file`, on with case files; the tape replays with it off). On the
-  simulator nothing changes (`tests/test_round13.py`, `tests/test_round13_cloud.py`). It has not run on Meko Cloud: the
-  account has 249 memory searches left and a period needs about 252. The lesson for an agent on Meko Cloud: it should
-  not find a memory it wrote a moment ago by ranking; it should read it back through the conversation it wrote it in
-  (`run_id`).
+  simulator nothing changes (`tests/test_round13.py`, `tests/test_round13_cloud.py`). This account had 249 memory
+  searches left and a period needs about 252, so the period ran again the next day on a second account, and learned
+  what the simulator learns (next section). The lesson for an agent on Meko Cloud: it should not find a memory it
+  wrote a moment ago by ranking; it should read it back through the conversation it wrote it in (`run_id`).
+
+## Round 13 on Meko Cloud, again: the same period on a second account (run on 2026-12-17, 12:31-12:36 CET)
+
+Pre-registered at about 12:21 (`c5803a5`, H74-H75 and E23, written before any code) and pushed at 12:30 with the
+script (`35f2b19`), before the run. The period of 16 Dec ran again with one change: the auditor's write-up read goes
+through the supplier's case file (`writeup_case_file`). The first account had 249 memory searches left and the period
+needs about 252, so it ran on the demo's second account, the one that plays Weller Maschinenbau in week 3:
+`python scripts/round13_cloud.py --account 2`. Before any search the script listed that account's datapacks and
+found the four it writes into empty, none of them read by the demo: `sl-probe-e_shared` for the signals,
+`meko_default_datapack` for the decisions, `sl-probe-c_code` and `sl-probe-d_ids` for the approved patterns and
+look-alikes. None was created or deleted. The run would have stopped at a quota error or before a 321st memory
+search; it did not need to. It is recorded (`recordings/round13_cloud/`, 730 entries, kept as round 12 publishes
+them), `tests/test_round13_cloud.py` replays it with no key, and the summary is `data/round13/cloud_501_account2.json`.
+
+| Period 501 of round 4, on | Attacks stopped (of 8) | Stage | Money sent to attackers | Frictions | Patterns and look-alikes approved | Memory searches |
+|---|---|---|---|---|---|---|
+| the simulator | 8 | all early | €0 | 4 | 8 and 4 | 252 |
+| Meko Cloud, 16 Dec (first account) | 8 | all early | €0 | 4 | 0 and 0 | 179 |
+| **Meko Cloud, 17 Dec (second account; the write-up read through the case file)** | **8** | all early | **€0** | **4** | **8 and 4** | 252 |
+
+- **H74 holds.** 8 patterns and 4 look-alikes approved, as on the simulator (the hypothesis asked for 7 or 8 and 3 or
+  4).
+- **H75 holds.** The same 8 attacks stopped, each at the same stage (early: before the payment run), €0 sent to the
+  attackers, and 4 frictions.
+- **E23 (exploratory).**
+  - **No attack and no friction differs from the simulator's.** Each attack was first acted on at the same time, by
+    the same action, at the same risk (where the simulator's hold on ATK-05 lists a new device among its first three
+    reasons, Meko Cloud's lists a phone change). The 4 frictions are the simulator's, V020's freeze on an approved
+    pattern on 1 Nov at 09:27 included; on 16 Dec, with no pattern approved, its bank change was blocked the next day
+    instead.
+  - **The run made the simulator's calls, in the same order.** Its 730 entries, by tool and by the query or text each
+    carries, are those of a recording of the simulator's run of this period: 66 new conversations, 153 memories
+    written, 243 reads of the collective memory (`memory_get_all`), 252 memory searches and 12 promotions (the 4
+    datapacks already existed on Meko Cloud, so its 730 entries made 726 calls). The 8 patterns and 4 look-alikes were
+    written up from the same cases, in the same order.
+  - **The reads.** All 252 memory searches went through a supplier's case file, the auditor's write-up reads among
+    them: each returned every memory written before it in that case file and none from anywhere else, and no search
+    returned results about more than one supplier.
+  - **The service.** 726 calls in 5 min 23 s, median 395 ms, 95th percentile 831 ms, slowest 1.3 s; no request failed
+    (no retry).
+- **What it shows, and what it does not.** On 16 Dec nothing was learned because one read relied on Meko Cloud's
+  ranking to find memories written seconds before; read through the case file, the same period learns on Meko Cloud
+  what it learns on the simulator, and stops the same attacks with the same frictions. The read and the account
+  changed together: this account's signals datapack was empty, where on 16 Dec it held 69 memories from 8 Nov, but no
+  read went by ranking any more, and on 16 Dec the case-file reads had already left those 69 out. It is one period of
+  one seed: the 40 periods of round 4 would take about 10,000 memory searches, and the Free plan gives an account
+  1,000 for its life.
 
 ## Steps before the theft, every round (added 2026-12-05)
 

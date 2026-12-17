@@ -186,7 +186,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("24 of its 960 attempts" in c.value and "On all 4,160 attempts" in c.value
                and "1.5 steps earlier" in c.value for c in at.caption)
     pick = next(s for s in at.selectbox if s.label == "A new email")          # the round 7 explorer
-    assert pick.value == "S1-de1" and len(pick.options) == 96
+    assert pick.value == "S1-de1" and len(pick.options) == len(set(pick.options)) == 96   # each one tells apart
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
     assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
     _button(at, "Start on Monday morning").click()

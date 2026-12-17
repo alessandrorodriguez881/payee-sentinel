@@ -410,6 +410,20 @@ ran it on Meko local. `python scripts/round13_cloud.py`, with Hallberg's account
 | The service | 605 calls in 4 min 33 s; median 381 ms, 95th percentile 963 ms, slowest 3.9 s; no request failed. The portal's memory searches went from 572 to 751 of 1,000: `memory_search` counts, `memory_get_all` does not |
 | Recording | `recordings/round13_cloud/real-meko-2026-12-16-r13cloud-1797445918.json`, 609 entries, with the simulator's IBANs, phones and domains numbered or ending in `.example`, as round 12 publishes them; `tests/test_round13_cloud.py` puts them back from the seed and replays it with no key; summary in `data/round13/cloud_501.json` |
 
+## The same period on Meko Cloud again, on the second account, recorded (2026-12-17, 12:31-12:36 CET)
+The period of 16 Dec again (`docs/HYPOTHESES.md`, "Round 13 on Meko Cloud, again", pushed before the run), with the
+auditor's write-up read through the supplier's case file. The first account had 249 memory searches left and the
+period needs about 252, so it ran on the demo's second account, the one that plays Weller Maschinenbau in week 3:
+`python scripts/round13_cloud.py --account 2`.
+
+| Live pass, `r13cloud2-1797507062` | Result |
+|---|---|
+| Set-up | Four of that account's datapacks that the demo does not read, listed empty by the script before any search: `sl-probe-e_shared` for the signals, `meko_default_datapack` for the decisions, `sl-probe-c_code` and `sl-probe-d_ids` for the approved patterns and look-alikes. None created or deleted. A brake would have stopped the run at a quota error or before a 321st memory search |
+| Outcome | 8 of 8 attacks stopped early, €0 sent to the attackers, 4 frictions, 8 patterns and 4 look-alikes approved: the simulator's figures, with the same frictions and each attack first acted on at the same time, by the same action, at the same risk (H74 and H75 hold) |
+| Case files | 252 memory searches, all through a supplier's case file, the auditor's write-up reads among them: each returned every memory written before it in that case file, and none from elsewhere |
+| The service | 726 calls in 5 min 23 s; median 395 ms, 95th percentile 831 ms, slowest 1.3 s; no request failed. The same calls as the simulator's run of this period, in the same order: 66 new conversations, 153 memories written, 243 reads of the collective memory, 252 memory searches, 12 promotions |
+| Recording | `recordings/round13_cloud/real-meko-2026-12-17-r13cloud2-1797507062.json`, 730 entries, published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_501_account2.json` |
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko

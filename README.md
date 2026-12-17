@@ -19,9 +19,9 @@ login, support and payment, from the side of the company that pays.
 
 **Notes.** Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
-column again on Meko local: the same 319). One period also ran on Meko Cloud (16 Dec): the same 8 of 8 attacks
-stopped, €0 lost and 4 false positives, but no pattern learned, because one read relied on Meko's ranking to find a
-memory written seconds before; fixed since ([round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-one-period-of-round-4-run-on-2026-12-16-1931-1936-cet)).
+column again on Meko local: the same 319). One period also ran on Meko Cloud: 8 of 8 attacks stopped, €0 lost, 4
+false positives and 8 patterns learned, every one as on our simulator, once one read stopped relying on Meko's
+ranking to find a memory written seconds before (the first run, on 16 Dec, learned none: [round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-again-the-same-period-on-a-second-account-run-on-2026-12-17-1231-1236-cet)).
 False positives and steps count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
@@ -249,7 +249,8 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   and from where, is known only to the portal and the support line.
 - Week 3 is one illustrative case, not the measurement; round 5 measured the consortium over 160 attacks.
 - The Meko MCP client follows the reference client in
-  [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0).
+  [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0; its licence and the data's are in
+  [THIRD_PARTY_NOTICES.md](THIRD_PARTY_NOTICES.md); the rest is MIT, [LICENSE](LICENSE)).
 - The rest, from the invented phone numbers and IBANs to what the consortium's fingerprints do not hide:
   [docs/DETAILS.md](docs/DETAILS.md#honest-notes).
 - Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and

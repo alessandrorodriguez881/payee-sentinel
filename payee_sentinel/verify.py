@@ -269,12 +269,18 @@ def round13(c: Checks) -> None:
     r = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     c.says(f"round 13 ran it again on Meko local, with the same {r['stopped']} stopped",
            "data/round13/round4.json, Meko's lane of round 4 on Meko local (Meko's own engine)")
-    cloud = json.loads((ROOT / "data" / "round13" / "cloud_501.json").read_text(encoding="utf-8"))
-    r, same = cloud["rows"]["meko_cloud"], cloud["verdicts"]["H72"]["holds"] and cloud["verdicts"]["H73"]["holds"]
-    learned = f"{r['patterns_approved']} patterns learned" if r["patterns_approved"] else "no pattern learned"
-    c.says(f"{'the same ' if same else ''}{r['stopped']} of {r['attacks']} attacks stopped, {euros(r['money'])} lost "
-           f"and {r['frictions']} false positives, but {learned}",
-           "data/round13/cloud_501.json, one period of round 4 (seed 501) on Meko Cloud, recorded")
+    first, again = (json.loads((ROOT / "data" / "round13" / f).read_text(encoding="utf-8"))
+                    for f in ("cloud_501.json", "cloud_501_account2.json"))
+    r, sim = again["rows"]["meko_cloud"], again["rows"]["simulator"]
+    every = all(again["verdicts"][h]["holds"] for h in ("H74", "H75")) and not any(again["differences"].values()) \
+        and all(r[k] == sim[k] for k in ("stopped", "money", "frictions", "patterns_approved", "lookalikes_approved"))
+    c.says(f"One period also ran on Meko Cloud: {r['stopped']} of {r['attacks']} attacks stopped, {euros(r['money'])} "
+           f"lost, {r['frictions']} false positives and {r['patterns_approved']} patterns learned"
+           f"{', every one as on our simulator' if every else ''}",
+           "data/round13/cloud_501_account2.json, one period of round 4 (seed 501) on Meko Cloud, recorded on 17 Dec")
+    none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
+    c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
+           "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")
 
 
 def round18(c: Checks) -> None:

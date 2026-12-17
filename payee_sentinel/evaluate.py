@@ -157,7 +157,8 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     Round 13 on Meko Cloud (docs/RESULTS.md): with `case_files`, the auditor reads what a supplier showed before writing
     up its case (`vendor_types`) through that supplier's case file, as the agents read its signals. Until 16 Dec this
     read took the top 30 of the whole signals datapack by meaning; on Meko Cloud the supplier's own signals, written
-    seconds before, were never among them, so nothing was learned. `writeup_case_file=False` replays that run's tape."""
+    seconds before, were never among them, so nothing was learned. `writeup_case_file=False` replays that run's tape.
+    Through the case file, the same period on Meko Cloud learned on 17 Dec what it learns on the simulator."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))

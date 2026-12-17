@@ -844,7 +844,7 @@ with results_tab:
         order = sorted(emails, key=lambda i: ({"de": 0, "es": 1, "en": 2}[emails[i]["style"]], i))
         pick = st.selectbox("A new email", order, index=order.index("S1-de1"), format_func=lambda i: (
             f"{language[emails[i]['style']]}: {cases[emails[i]['source']]['kind']} "
-            f"({cases[emails[i]['source']]['label']})"))
+            f"({cases[emails[i]['source']]['label']}) · {i}"))       # two emails can share a case and a language
         mail, row = emails[pick], rows[pick]
         filled = lambda text: re.sub(r"\[([A-Z]+)\]", lambda m: mail["fill"].get(m.group(1), m.group(0)), text)  # noqa: E731
         with st.container(border=True, height=220):
