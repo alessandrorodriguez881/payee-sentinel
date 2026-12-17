@@ -98,3 +98,114 @@ def test_the_cloud_run_replays_from_its_tape_as_its_summary_says(tmp_path):
     assert writeups == summary["e22_writeup_reads"]
     assert summary["e22"]["case_file_reads"] + writeups["reads"] == summary["memory_searches"]
     assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it
+
+
+# ---------- the second account (docs/HYPOTHESES.md H74-H75 and E23, 17 Dec) ----------
+
+def test_the_period_on_the_second_accounts_datapacks_replays_and_matches_too(tmp_path):
+    cloud = _script()
+    store = Recorder(LocalMeko(), "simulator")
+    recorded = run(generate(cloud.SEED), "learning2", store, True, 0.7, datapacks=cloud.DATAPACKS_2, case_files=True)
+    tape = store.save(tmp_path / "tape.json", "test", round13_cloud=dict(seed=cloud.SEED))
+    replayed = run(generate(cloud.SEED), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS_2,
+                   case_files=True)
+    sim = run_chain([cloud.SEED], "learning2", True, 0.7)[0]
+    rows = [cloud.outcome(r) for r in (recorded, replayed, sim)]
+    assert rows[0] == rows[1] == rows[2]
+    assert {k: rows[0][k] for k in cloud.LEARNED} == cloud.LEARNED                 # 8 patterns and 4 look-alikes
+    assert cloud.verdicts_2(rows[2], rows[1]) == {
+        "H74": dict(holds=True, patterns=8, lookalikes=4),
+        "H75": dict(holds=True, stopped=8, money=0.0, frictions=4)}
+    searches = sum(e["method"] == "memory_search" for e in store.entries)
+    assert searches == 252 < cloud.BRAKE
+    assert cloud.writeup_reads(json.loads(tape.read_text(encoding="utf-8"))["entries"])["reads"] == 0
+
+
+def test_h74_holds_only_if_the_period_learns_as_the_simulator_does():
+    cloud = _script()
+    sim = cloud.outcome(run_chain([cloud.SEED], "learning2", True, 0.7)[0])
+    for patterns, lookalikes, holds in ((8, 4, True), (7, 3, True), (6, 4, False), (8, 2, False), (0, 0, False),
+                                        (9, 4, False)):
+        real = dict(sim, patterns_approved=patterns, lookalikes_approved=lookalikes)
+        assert cloud.verdicts_2(sim, real)["H74"]["holds"] is holds
+
+
+class _Datapacks:
+    """A stand-in for the client in `ready`: the account's datapacks, and which of them hold a memory."""
+    def __init__(self, names, full=()):
+        self.names, self.full, self.made = list(names), set(full), []
+
+    def _rest(self, method, path, **kw):
+        assert (method, path) == ("GET", "/datapacks?limit=100")
+        return {"items": [{"datapack_name": n, "datapack_id": f"id-{n}"} for n in self.names]}
+
+    def ensure_datapack(self, name):
+        if name not in self.names:
+            self.made.append(name)
+        return f"id-{name}"
+
+    def promoted_list(self, datapack_id):
+        return []
+
+    def memory_list(self, datapack_id):
+        return ["a memory"] if datapack_id.removeprefix("id-") in self.full else []
+
+
+def test_the_run_creates_no_datapack_and_stops_on_one_that_is_not_empty():
+    cloud = _script()
+    names = list(cloud.DATAPACKS_2.values())
+    assert cloud.ready(_Datapacks(names + ["sentinel-signals"]), cloud.DATAPACKS_2, cloud.DATAPACKS_2) == {
+        k: f"id-{v}" for k, v in cloud.DATAPACKS_2.items()}
+    short = _Datapacks(names[1:])
+    with pytest.raises(SystemExit, match="no datapack is created"):
+        cloud.ready(short, cloud.DATAPACKS_2, cloud.DATAPACKS_2)
+    assert short.made == []
+    with pytest.raises(SystemExit, match="is not empty"):
+        cloud.ready(_Datapacks(names, full=[cloud.DATAPACKS_2["audit"]]), cloud.DATAPACKS_2, cloud.DATAPACKS_2)
+
+
+def test_the_brakes_stop_the_run_at_once():
+    cloud = _script()
+    asked = []
+    client = type("Quick", (cloud.Patient,), {"WAITS": (0, 0, 0)})(
+        api_key="mko_tkn_test", transport=httpx.MockTransport(lambda request: asked.append(request) or
+                                                              httpx.Response(500, text="no request expected")))
+    client.brake, client.reads = 2, [{}, {}]
+    with pytest.raises(cloud.Brake, match="2 memory searches made"):         # stopped before it asks Meko
+        client.memory_search("dp", "conv", "agent", "a query")
+    assert asked == []
+    for answer in (httpx.Response(429, text="Too Many Requests"), httpx.Response(402, text="Payment Required"),
+                   httpx.Response(503, text="memory search quota exceeded")):
+        client = type("Quick", (cloud.Patient,), {"WAITS": (0, 0, 0)})(
+            api_key="mko_tkn_test", transport=httpx.MockTransport(lambda request, a=answer: a))
+        with pytest.raises(cloud.Brake):
+            client.ensure_datapack("sl-probe-c_code")
+        assert client.retries == []                                            # never tried again
+
+
+def test_the_second_accounts_run_replays_from_its_tape_as_its_summary_says(tmp_path):
+    """The period recorded on the second account (`recordings/round13_cloud/`), replayed with no key: the same
+    outcome as `data/round13/cloud_501_account2.json`, and the same verdicts against the simulator."""
+    cloud = _script()
+    summary_path = ROOT / "data" / "round13" / cloud.ACCOUNTS[2]["out"]
+    if not summary_path.exists():
+        pytest.skip("not run on the second account yet")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    kept = json.loads((ROOT / summary["tape"]).read_text(encoding="utf-8"))
+    assert kept["engine"] == "real Meko" and kept["round13_cloud"]["datapacks"] == cloud.DATAPACKS_2
+    assert kept["round13_cloud"]["account"] == summary["account"] == 2 and not kept["crashed"]
+    head = cloud.restored(kept, generate(cloud.SEED))
+    assert not cloud.PLACEHOLDER.search(json.dumps(head))
+    tape = tmp_path / "as_run.json"
+    tape.write_text(json.dumps(head), encoding="utf-8")
+    replayed = run(generate(cloud.SEED), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS_2,
+                   case_files=True)
+    real, sim = cloud.outcome(replayed), cloud.outcome(run_chain([cloud.SEED], "learning2", True, 0.7)[0])
+    assert real == summary["rows"]["meko_cloud"] and sim == summary["rows"]["simulator"]
+    assert cloud.verdicts_2(sim, real) == summary["verdicts"]
+    searches = sum(e["method"] == "memory_search" for e in head["entries"])
+    assert searches == summary["memory_searches"] == kept["memory_searches"] <= cloud.BRAKE
+    naming = cloud.writeup_reads(head["entries"])
+    assert naming == summary["reads_naming_more_than_one_supplier"]
+    assert summary["e22"]["case_file_reads"] + naming["reads"] == summary["memory_searches"]
+    assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it

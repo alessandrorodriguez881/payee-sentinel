@@ -1,11 +1,15 @@
-"""Round 13 on Meko Cloud (`docs/HYPOTHESES.md`, H72-H73 and E22): one period of round 4, seed 501, the first of
-chain 1, on Meko Cloud instead of Meko local.
+"""Round 13 on Meko Cloud (`docs/HYPOTHESES.md`, H72-H73 and E22; on the second account, H74-H75 and E23): one
+period of round 4, seed 501, the first of chain 1, on Meko Cloud instead of Meko local.
 
     python scripts/round13_cloud.py             # reads MEKO_API_KEY from .env; prints no key
+    python scripts/round13_cloud.py --account 2 # the same period on the second account (MEKO_API_KEY_2), H74-H75
 
 The Free plan gives an account 1,000 memory searches for its life and the period makes about 252, so it runs once. The
 account holds the 10 datapacks the plan allows, so the period writes into four of the account's datapacks that the demo
-does not read (`DATAPACKS`); it stops before any search if the two it reads approved memories from are not empty.
+does not read (`DATAPACKS`); it stops before any search if the two it reads approved memories from are not empty. On
+the second account (`DATAPACKS_2`) all four must be empty. Either way it creates no datapack and deletes nothing: it
+stops if one is missing. The brakes: it stops at once if Meko answers 402 or 429 or with an error about a limit or a
+quota, and before a 321st memory search (`BRAKE`); then there is no summary, only the tape.
 Recorded with the `Recorder` (`recordings/round13_cloud/`, which the demo does not pick from) and compared with the
 simulator on the same world. The simulator's worlds use IBANs, phones and domains that could be someone's, so the tape
 is kept as round 12 publishes them (`round12.public`): numbered placeholders and `.example` domains, numbered in a
@@ -14,11 +18,13 @@ that missed a memory the run had written or returned one it had not (E22), and M
 """
 from __future__ import annotations
 
+import argparse
 from collections import Counter
 import copy
 from dataclasses import asdict
 import importlib.util
 import json
+import os
 from pathlib import Path
 import re
 import statistics
@@ -38,14 +44,29 @@ from payee_sentinel.scenario import generate  # noqa: E402
 
 SEED = 501
 DATAPACKS = dict(signals="sentinel-smoke", audit="weller-patterns", patterns="sl-probe-a_case", legit="sl-probe-b_cards")
+DATAPACKS_2 = dict(signals="sl-probe-e_shared", audit="meko_default_datapack", patterns="sl-probe-c_code",
+                   legit="sl-probe-d_ids")       # the second account's, all four empty when listed on 17 Dec at 12:19
+ACCOUNTS = {1: dict(key="MEKO_API_KEY", datapacks=DATAPACKS, empty=("patterns", "legit"), tag="r13cloud",
+                    out=f"cloud_{SEED}.json"),
+            2: dict(key="MEKO_API_KEY_2", datapacks=DATAPACKS_2, empty=tuple(DATAPACKS_2), tag="r13cloud2",
+                    out=f"cloud_{SEED}_account2.json")}
 SIMULATOR = dict(stopped=8, money=0.0, frictions=4)        # worked out before the run (docs/HYPOTHESES.md)
-TRANSIENT = (429, 500, 502, 503, 504)
+LEARNED = dict(patterns_approved=8, lookalikes_approved=4)  # the same, for H74
+BRAKE = 320                     # the most memory searches a run may make (the simulator counts 252 for the period)
+TRANSIENT = (500, 502, 503, 504)
+STOP = (402, 429)               # a limit or a quota: the searches are for the account's life, so never tried again
+QUOTA = re.compile(r"quota|allowance|exceeded|upgrade|(?<![?&\"'\w])limit(?![=\"'\w])", re.I)  # not ?limit=100
 PLACEHOLDER = re.compile(r"\[(?:IBAN|phone) \d+, [^\]]+\]")      # as `round12.public` writes them
 
 
+class Brake(RuntimeError):
+    """The run stops: Meko answered with a limit or a quota, or the run has made the most memory searches it may."""
+
+
 class Patient(meko.MekoClient):
-    """Meko Cloud, with up to three more tries of a request that failed in transit or with 429 or 5xx (the period makes
-    about 700 calls; a story run about 200), and a note of what each case-file read asked for and got back (E22)."""
+    """Meko Cloud, with up to three more tries of a request that failed in transit or with 5xx (the period makes about
+    700 calls; a story run about 200), the brakes (`Brake`), and a note of what each case-file read asked for and got
+    back (E22, E23). Until 17 Dec a 429 was tried again too."""
     WAITS = (5, 15, 45)                     # seconds before each new try
 
     def __init__(self, *a, **kw):
@@ -53,6 +74,7 @@ class Patient(meko.MekoClient):
         self.retries: list[dict] = []
         self.writes: list[dict] = []       # each memory written: datapack, conversation, ids, when
         self.reads: list[dict] = []        # each memory search: datapack, the run_id it passed, the ids it got
+        self.brake: int | None = None      # the most memory searches this client may make
 
     def _again(self, fn, *a, **kw):
         for wait in (*self.WAITS, None):
@@ -63,6 +85,8 @@ class Patient(meko.MekoClient):
                 if status is None and isinstance(e, meko.MekoError):
                     m = re.search(r": (\d{3}) ", str(e))
                     status = int(m[1]) if m else None
+                if status in STOP or QUOTA.search(str(e)):
+                    raise Brake(f"Meko answered {status}: {str(e)[:200]}") from e
                 if wait is None or not (isinstance(e, httpx.TransportError) or status in TRANSIENT):
                     raise
                 self.retries.append(dict(at=meko.now_iso(), error=type(e).__name__, status=status))
@@ -80,6 +104,8 @@ class Patient(meko.MekoClient):
         return ids
 
     def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None):
+        if self.brake is not None and len(self.reads) >= self.brake:
+            raise Brake(f"{len(self.reads)} memory searches made, the most this run may make")
         hits = super().memory_search(datapack_id, conversation_id, agent_id, query, limit, run_id)
         self.reads.append(dict(datapack=datapack_id, run_id=run_id, query=query, limit=limit,
                                ids=[h.id for h in hits], t=time.time()))
@@ -214,46 +240,84 @@ def verdicts(sim: dict, real: dict) -> dict:
             "H73": dict(holds=abs(real["frictions"] - sim["frictions"]) <= 1, frictions=real["frictions"])}
 
 
-def main() -> None:
+def verdicts_2(sim: dict, real: dict) -> dict:
+    """H74 and H75 (docs/HYPOTHESES.md), for the second account's run: it learns as the simulator does, within one
+    pattern and one look-alike, and H72 and H73 hold again."""
+    v = verdicts(sim, real)
+    p, lk = real["patterns_approved"], real["lookalikes_approved"]
+    return {"H74": dict(holds=LEARNED["patterns_approved"] - 1 <= p <= LEARNED["patterns_approved"]
+                        and LEARNED["lookalikes_approved"] - 1 <= lk <= LEARNED["lookalikes_approved"],
+                        patterns=p, lookalikes=lk),
+            "H75": dict(holds=v["H72"]["holds"] and v["H73"]["holds"], stopped=real["stopped"], money=real["money"],
+                        frictions=real["frictions"])}
+
+
+def ready(inner, datapacks: dict[str, str], empty) -> dict[str, str]:
+    """The datapacks' ids, before anything is written or searched. The run stops if one is missing (it creates no
+    datapack) or if one of those that must be empty holds a memory, approved or not."""
+    listed = inner._rest("GET", "/datapacks?limit=100")
+    items = listed.get("items", []) if isinstance(listed, dict) else listed or []
+    missing = sorted(set(datapacks.values()) - {i.get("datapack_name") for i in items})
+    if missing:
+        sys.exit(f"not in this account: {', '.join(missing)}: stop, no datapack is created")
+    ids = {k: inner.ensure_datapack(name) for k, name in datapacks.items()}
+    for k in empty:
+        if inner.promoted_list(ids[k]) or inner.memory_list(ids[k]):
+            sys.exit(f"{datapacks[k]} is not empty: stop before any search")
+    return ids
+
+
+def main(argv: list[str] | None = None) -> None:
+    parser = argparse.ArgumentParser(description="Round 13 on Meko Cloud: one period of round 4")
+    parser.add_argument("--account", type=int, choices=sorted(ACCOUNTS), default=1)
+    n = parser.parse_args(argv).account
+    account = ACCOUNTS[n]
+    datapacks = account["datapacks"]
     load_env()
     assert not meko.LOCAL, "this is the Meko Cloud run: unset MEKO_MCP_URL and MEKO_API_URL"
-    inner = Patient(timeout=120.0, collective_window=20)
-    ids = {k: inner.ensure_datapack(name) for k, name in DATAPACKS.items()}
-    for k in ("patterns", "legit"):            # the agents read approved memories from these two: they must be empty
-        if inner.promoted_list(ids[k]) or inner.memory_list(ids[k]):
-            sys.exit(f"{DATAPACKS[k]} is not empty: stop before any search")
+    key = os.environ.get(account["key"], "")
+    if not key.startswith("mko_tkn_"):
+        sys.exit(f"{account['key']} is not in .env (it starts with mko_tkn_)")
+    inner = Patient(api_key=key, timeout=120.0, collective_window=20)
+    ids = ready(inner, datapacks, account["empty"])   # the agents read approved memories from patterns and legit
     before = {k: len(inner.memory_list(ids[k])) for k in ("signals", "audit")}
     inner.calls.clear()
-    began, tag = time.strftime("%Y-%m-%d %H:%M"), f"r13cloud-{int(time.time())}"
+    inner.brake = BRAKE
+    began, tag = time.strftime("%Y-%m-%d %H:%M"), f"{account['tag']}-{int(time.time())}"
     store, real, crashed = Recorder(inner, "real Meko"), None, None
     try:
-        real = run(generate(SEED), "learning2", store, True, 0.7, datapacks=DATAPACKS, case_files=True)
+        real = run(generate(SEED), "learning2", store, True, 0.7, datapacks=datapacks, case_files=True)
     except Exception as e:                     # keep the tape and say where it stopped
         crashed = f"{type(e).__name__}: {str(e)[:300]}"
         raise
     finally:
         tape = store.save(ROOT / "recordings" / "round13_cloud" / f"real-meko-{time.strftime('%Y-%m-%d')}-{tag}.json",
                           tag, round13_cloud=dict(seed=SEED, mode="learning2", best_practices=True, compliance=0.7,
-                                                  case_files=True, collective_window=20, datapacks=DATAPACKS),
-                          crashed=crashed, retries=inner.retries)
+                                                  case_files=True, collective_window=20, datapacks=datapacks,
+                                                  account=n, brake=BRAKE),
+                          crashed=crashed, retries=inner.retries, memory_searches=len(inner.reads))
         raw = json.loads(tape.read_text(encoding="utf-8"))
         tape.write_text(json.dumps(published(raw, generate(SEED)), indent=1, default=str), encoding="utf-8",
                         newline="\n")
-        print(f"tape: {tape.relative_to(ROOT)} ({len(store.entries)} calls; crashed: {crashed})", flush=True)
+        print(f"tape: {tape.relative_to(ROOT)} ({len(store.entries)} calls; {len(inner.reads)} memory searches; "
+              f"crashed: {crashed})", flush=True)
     sim = run_chain([SEED], "learning2", True, 0.7)[0]
     ms = [c.latency_ms for c in inner.calls if c.latency_ms is not None]
     by_tool = Counter(c.tool for c in inner.calls)
     rows = dict(meko_cloud=outcome(real), simulator=outcome(sim))
     summary = dict(began=began, ended=time.strftime("%Y-%m-%d %H:%M"), seed=SEED, engine="Meko Cloud (mcp.mekodata.ai)",
-                   tape=str(tape.relative_to(ROOT)).replace("\\", "/"), datapacks=DATAPACKS,
+                   account=n, tape=str(tape.relative_to(ROOT)).replace("\\", "/"), datapacks=datapacks,
                    memories_already_there=before, rows=rows, worked_out_before=SIMULATOR,
-                   verdicts=verdicts(rows["simulator"], rows["meko_cloud"]), differences=compare(sim, real),
-                   e22=case_file_reads(inner.writes, inner.reads), retries=inner.retries,
+                   verdicts=(verdicts_2 if n == 2 else verdicts)(rows["simulator"], rows["meko_cloud"]),
+                   differences=compare(sim, real), e22=case_file_reads(inner.writes, inner.reads),
+                   reads_naming_more_than_one_supplier=writeup_reads(raw["entries"]), retries=inner.retries,
                    memory_searches=by_tool.get("memory_search", 0), calls=sum(by_tool.values()),
                    calls_by_tool=dict(by_tool),
                    call_ms=dict(median=statistics.median(ms), p95=sorted(ms)[int(0.95 * len(ms)) - 1], max=max(ms))
                    if ms else None)
-    out = ROOT / "data" / "round13" / f"cloud_{SEED}.json"
+    if n == 2:
+        summary["worked_out_before"] = dict(SIMULATOR, **LEARNED)
+    out = ROOT / "data" / "round13" / account["out"]
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8", newline="\n")
     print(json.dumps({k: summary[k] for k in ("verdicts", "differences", "e22", "retries", "memory_searches", "calls",
