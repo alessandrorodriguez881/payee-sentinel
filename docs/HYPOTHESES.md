@@ -1081,3 +1081,44 @@ the periods that differed), the period stops all 8 attacks early, sends €0 to 
 
 **Run once.** One period is not forty: the scoreboard's figures stay those of round 4, and the README adds one line
 under them, whatever happens. If a hypothesis fails, that line and `docs/RESULTS.md` say so and why.
+
+## Round 13 on Meko Cloud, again: the same period on the second account, with the write-up read through the case file (written 2026-12-17 at about 12:21 CET, before any code; the commit time is the time of writing)
+
+**Why.** On 16 Dec the period ran on Meko Cloud and H72 and H73 held, but nothing was learned (`docs/RESULTS.md`,
+"Round 13 on Meko Cloud"): before writing up a case, the auditor read the supplier's signals as the top 30 of the
+whole signals datapack by meaning, and the signals written seconds before never ranked (0 of 420 results), while the
+165 reads through a case file each returned every memory written in it. Since then that read goes through the
+supplier's case file too (`writeup_case_file` in `evaluate.run`). The account that ran it has 249 memory searches
+left, fewer than the period needs, so it runs once more on the demo's second account, the one that plays Weller
+Maschinenbau in week 3. That account's searches can only be read in its portal: we recorded about 114 of them (the
+story recordings since 2 Dec, one probe on 5 Dec and the consortium check), and it holds 8 datapacks, more than the 5
+of the Free plan on the pricing page of 14 Dec, like the first account, whose portal shows 1,000 searches. So about
+800 should be left; if fewer, the brake below stops the run.
+
+**Setup.** As on 16 Dec: seed 501, the first period of round 4's first chain; Meko's lane (learning v2) with best
+practices, callbacks that follow the policy 70 % of the time, case files read with Meko's `run_id`, and the newest
+20 approved patterns and look-alikes. The one change is the write-up read, now through the case file. It writes into
+four of the second account's datapacks that the demo does not read, all four empty when listed at 12:19 (0 memories):
+`sl-probe-c_code` (approved patterns), `sl-probe-d_ids` (approved look-alikes), `sl-probe-e_shared` (signals) and
+`meko_default_datapack` (decisions). None is created or deleted, and the run stops before any search if one is
+missing or holds a memory. It is recorded with the `Recorder`, kept as round 12 publishes it, and a test replays it.
+
+**Brakes.** The searches are for the account's life, so the run stops at once if Meko answers 402 or 429 or with an
+error about a limit or a quota, and before a 321st memory search. Then there is no figure: the tape is kept, and
+`docs/RESULTS.md` says where it stopped. A request that fails in transit or with 5xx is tried again, up to three
+times, and counted.
+
+**What the simulator gives, worked out now** (as on 16 Dec): 8 of 8 attacks stopped early, €0 sent to the attackers,
+4 frictions, 8 patterns and 4 look-alikes approved, and 252 memory searches.
+
+- **H74 (Meko Cloud now learns):** the period approves 7 or 8 patterns and 3 or 4 look-alikes (the simulator, 8 and
+  4; on 16 Dec, 0 and 0).
+- **H75 (the rest still holds):** the same 8 attacks are stopped at the same stage as on the simulator, €0 is sent to
+  the attackers, and the frictions are within 1 of the simulator's 4 (H72 and H73 again).
+- **E23 (exploratory):** every decision that differs from the simulator's, with its reason; the case-file reads,
+  now with the write-up reads among them, that missed a memory written earlier in the same case file or returned one
+  this run did not write; the memory searches the run makes; Meko Cloud's calls and their times.
+
+**Run once.** On 16 Dec's run the README says "no pattern learned"; whatever this run gives replaces those words in
+the README and the presentation, and `docs/RESULTS.md` says what happened. If the brake stops it, there is no figure
+and the README stays as it is.
