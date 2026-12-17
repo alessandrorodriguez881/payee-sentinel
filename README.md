@@ -17,7 +17,15 @@ login, support and payment, from the side of the company that pays.
 | A known scam told again in German or Spanish: recognised, of 32 | — | keyword search 21 (8 false alarms), an exact table none | **31**, no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-**Notes.** Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
+**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 7) on real Meko; one
+period also ran on Meko Cloud and, on its second run, gave the simulator's result. Two limits: a shared table that also
+learns what a person approves acts as early, and a plain vector table comes close on rows 5 and 6. How each row was
+measured is just below.
+
+<details>
+<summary><b>How each row was measured</b></summary>
+
+Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
 column again on Meko local: the same 319). One period also ran on Meko Cloud: 8 of 8 attacks stopped, €0 lost, 4
 false positives and 8 patterns learned, every one as on our simulator, once one read stopped relying on Meko's
@@ -28,6 +36,8 @@ a shared table that also learns them acts at the same step on 238 of these 239 a
 other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is round 7, on real Meko; a plain vector table comes close, with 30 and 1 false
 alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
 period). Decisions explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
+
+</details>
 
 <details>
 <summary><b>More:</b> what a check at payment time cannot see, what Meko adds over a shared table, and round 4's world</summary>
@@ -71,7 +81,7 @@ over in pieces, and each piece reaches a different system:
 
 In weeks 1 and 2, agents that keep to their own system send **€85,250** to the thieves; the same agents sharing memory
 in Meko send **€0**. Neither team checks the payee's name with the bank here: the fair comparison, with best practices in both, is
-the second number below. In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko
+round 4, in the table at the top. In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko
 account. Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what
 the first company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from
 a fingerprint, while the account itself never leaves the company that confirmed it.
@@ -203,8 +213,10 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
   shared with the others. The [pilot](docs/PILOT.md) starts with an offline shadow run on three ERP exports, so a team
   sees what it would have held before it decides anything.
 - **Next to Verification of Payee:** since 9 October 2025 banks in the euro area must offer it before a credit
-  transfer, and it checks the payee's name against the IBAN; a payer that is not a consumer may waive it
+  transfer, and it checks the payee's name against the IBAN
   ([PwC Legal, 2025](https://legal.pwc.de/en/news/articles/verification-of-payee-requirements-vop-under-the-eus-instant-payments-regulation-ipr)).
+  A business that sends its transfers as a batch file of more than one, such as a payment run's bank file, may opt out of it
+  ([Commerzbank](https://www.commerzbank.com/research-insights/magazine/payments/vop/)).
   An account opened in the supplier's own name passes it: of the 15 attacks that silos with Verification of Payee and
   policy call-backs still missed in round 4, 9 came this way ([round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet)).
 - **Next to account-verification services:** [Trustpair](https://trustpair.com/products/account-validation/) verifies
@@ -233,7 +245,7 @@ pip install -r requirements.txt
 python -m pytest -q
 python -m payee_sentinel.verify                       # every headline number of this README, recomputed (~1 min)
 streamlit run app.py                                  # the demo: siloed agents vs Meko, then a consortium
-python -m payee_sentinel.evaluate --seeds 1-5         # the measurement
+python -m payee_sentinel.evaluate --seeds 1-5         # rounds 1-2's lanes on five invented periods, as a table
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports
 python -m payee_sentinel.mcp_server                   # check_bank_change for an assistant or an ERP (MCP, stdio)
 ```

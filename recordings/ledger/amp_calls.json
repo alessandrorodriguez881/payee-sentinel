@@ -1,0 +1,174 @@
+{
+ "what": "Meko AMP calls that made the ledger's Postgres cluster in the sentinel-audit datapack, made through Meko's MCP tools (amp_*) on Alessandro's account, each re-creation with his yes",
+ "removed": "every id, the endpoint's own name and port, the network address, the connectivity settings and all credentials; nothing else was changed",
+ "runs": [
+  {
+   "when": "2026-12-09, before the re-creation",
+   "why": "a look at the cluster created on 9 Nov",
+   "calls": [
+    {
+     "tool": "amp_core_budget",
+     "out": {
+      "tier": "free",
+      "next_tier": "standard",
+      "used_cores": 0.5,
+      "max_cores": 0.5,
+      "at_limit": true
+     }
+    },
+    {
+     "tool": "amp_cluster_list",
+     "out": [
+      {
+       "name": "payee-ledger",
+       "created_at": "2026-11-09T13:08:49.43227Z",
+       "default_branch": {
+        "name": "main",
+        "pg_version": 18,
+        "is_default": true,
+        "created_at": "2026-11-09T13:08:49.43227Z"
+       }
+      }
+     ]
+    },
+    {
+     "tool": "amp_branch_list",
+     "out": [
+      {
+       "name": "main",
+       "pg_version": 18,
+       "is_default": true,
+       "created_at": "2026-11-09T13:08:49.43227Z"
+      }
+     ]
+    },
+    {
+     "tool": "amp_compute_list",
+     "out": [
+      {
+       "role": "read_write",
+       "resources": {
+        "cpu": "500m",
+        "memory": "4Gi"
+       },
+       "created_at": "2026-11-09T13:08:49.557489Z",
+       "address": "ep-….db.mekodata.ai"
+      }
+     ]
+    },
+    {
+     "tool": "amp_compute_get",
+     "out": {
+      "role": "read_write",
+      "resources": {
+       "cpu": "500m",
+       "memory": "4Gi"
+      },
+      "created_at": "2026-11-09T13:08:49.557489Z",
+      "address": "ep-….db.mekodata.ai"
+     }
+    }
+   ]
+  },
+  {
+   "when": "2026-12-09",
+   "why": "re-created: the first cluster's credentials stayed on a laptop that broke",
+   "calls": [
+    {
+     "tool": "amp_cluster_list",
+     "out": []
+    },
+    {
+     "tool": "amp_cluster_create",
+     "args": {
+      "name": "payee-ledger",
+      "with_writer": true
+     },
+     "out": {
+      "name": "payee-ledger",
+      "created_at": "2026-12-09T17:54:19.028981Z",
+      "default_branch": {
+       "name": "main",
+       "pg_version": 18,
+       "is_default": true,
+       "created_at": "2026-12-09T17:54:19.028981Z"
+      }
+     }
+    },
+    {
+     "tool": "amp_compute_list",
+     "out": [
+      {
+       "role": "read_write",
+       "resources": {
+        "cpu": "500m",
+        "memory": "4Gi"
+       },
+       "created_at": "2026-12-09T17:54:19.184149Z",
+       "address": "ep-….db.mekodata.ai"
+      }
+     ]
+    }
+   ],
+   "server_version": "PostgreSQL 18.2"
+  },
+  {
+   "when": "2026-12-11",
+   "why": "re-created: the cluster lets one IP in, and the laptop's IP had changed",
+   "calls": [
+    {
+     "tool": "amp_cluster_list",
+     "out": [
+      {
+       "name": "payee-ledger",
+       "created_at": "2026-12-09T17:54:19.028981Z",
+       "default_branch": {
+        "name": "main",
+        "pg_version": 18,
+        "is_default": true,
+        "created_at": "2026-12-09T17:54:19.028981Z"
+       }
+      }
+     ]
+    },
+    {
+     "tool": "amp_cluster_delete",
+     "out": {
+      "deleted": true
+     }
+    },
+    {
+     "tool": "amp_cluster_create",
+     "args": {
+      "name": "payee-ledger",
+      "with_writer": true
+     },
+     "out": {
+      "name": "payee-ledger",
+      "created_at": "2026-12-11T14:47:07.028063Z",
+      "default_branch": {
+       "name": "main",
+       "pg_version": 18,
+       "is_default": true,
+       "created_at": "2026-12-11T14:47:07.028063Z"
+      }
+     }
+    },
+    {
+     "tool": "amp_compute_list",
+     "out": [
+      {
+       "role": "read_write",
+       "resources": {
+        "cpu": "500m",
+        "memory": "4Gi"
+       },
+       "created_at": "2026-12-11T14:47:07.139419Z"
+      }
+     ]
+    }
+   ],
+   "server_version": "PostgreSQL 18.2"
+  }
+ ]
+}

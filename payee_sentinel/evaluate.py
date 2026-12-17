@@ -26,6 +26,7 @@ from datetime import datetime, timedelta
 import json
 from pathlib import Path
 import statistics
+import sys
 
 from . import agents
 from .agents import (LEARNING_MODES, LOOKBACK, MODES, PATTERN_MIN_SHARED, Action, InboxAgent, Memory, PaymentAgent,
@@ -760,6 +761,33 @@ def _seeds(text: str) -> list[int]:
     return out
 
 
+LANES = {"siloed": "each agent in its own system", "shared": "agents sharing memory in Meko",
+         "learning": "shared, plus the patterns a person approves",
+         "learning2": "learning, plus the look-alikes a person finds honest"}
+
+
+def readable(table: dict) -> str:
+    """The measurement as a table, one line per lane, with a legend; `--json` prints every field instead."""
+    head = ("lane", "stopped", "early", "lost (€)", "held", "call-backs", "blocked", "frozen", "steps")
+    rows = [(mode, f"{t['stopped']} of {t['attacks']}", str(t["early"]), f"{t['loss_eur']:,.0f}",
+             f"{t['fp_holds_per_world']:.2f}", f"{t['fp_step_ups_per_world']:.2f}",
+             f"{t['blocked_legit_changes_per_world']:.2f}", f"{t['false_freezes_per_world']:.2f}",
+             "-" if t["mean_steps_before"] is None else f"{t['mean_steps_before']:.2f}") for mode, t in table.items()]
+    widths = [max(len(r[i]) for r in [head, *rows]) for i in range(len(head))]
+    lines = ["  ".join(c.ljust(w) for c, w in zip(r, widths)).rstrip() for r in [head, *rows]]
+    worlds = {t["worlds"] for t in table.values()}
+    return "\n".join(lines + [
+        "",
+        "stopped: attacks stopped before any money left · early: of them, before the payment run · "
+        "lost: money that reached the thieves",
+        "held, call-backs, blocked, frozen: honest payments held, call-backs asked on honest payments, honest bank "
+        "changes blocked and honest suppliers frozen, per invented six-week period",
+        "steps: steps before the theft, on average, over the attacks stopped · "
+        f"{', '.join(map(str, sorted(worlds)))} periods per lane",
+        "lanes: " + " · ".join(f"{m}: {LANES[m]}" for m in table if m in LANES),
+    ])
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--seeds", default="1-5")
@@ -775,7 +803,10 @@ def main() -> None:
     ap.add_argument("--reuse", default="0,0.25,0.5,0.75,1", help="round 5: rates of infrastructure reuse")
     ap.add_argument("--round8", action="store_true", help="round 8: a poisoned consortium, with and without "
                                                            "signatures (use --chains, e.g. 601-603,611-613)")
+    ap.add_argument("--json", action="store_true", help="one JSON line per lane with every field, instead of the table")
     args = ap.parse_args()
+    if hasattr(sys.stdout, "reconfigure"):
+        sys.stdout.reconfigure(encoding="utf-8")      # the table's "€" and "·" on a Windows console
     book = load_book(args.book) if args.book else None
     logins = load_logins(args.logins) if args.logins else None
     if args.as_built:
@@ -818,8 +849,11 @@ def main() -> None:
     results = [run(generate(s), m, None, args.best_practices, args.compliance) for s in _seeds(args.seeds)
                for m in args.modes.split(",")]
     table = summarize(results)
-    for mode, row in table.items():
-        print(mode.ljust(9), json.dumps(row))
+    if args.json:
+        for mode, row in table.items():
+            print(mode.ljust(9), json.dumps(row))
+    else:
+        print(readable(table))
     if args.out:
         Path(args.out).parent.mkdir(parents=True, exist_ok=True)
         Path(args.out).write_text(json.dumps(dict(summary=table, runs=[
