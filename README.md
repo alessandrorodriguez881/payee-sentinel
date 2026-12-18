@@ -100,12 +100,12 @@ in a collective memory every member reads.
 <img src="docs/media/meko_portal_trace.png" width="49%" alt="Meko's portal: the vendor-master agent's decision of 10 Dec to block Nordwind Logistik's bank change, kept as a decision trace with its reasoning (risk 19 from 10 signal types) and its three planned steps"> <img src="docs/media/meko_portal_consortium.png" width="49%" alt="Meko's portal: the consortium datapack, attacker infrastructure the member companies confirmed, with 82 memories in its collective memory">
 
 ## How it decides
-**The AI proposes and a fixed rule decides.** Each agent writes what looks risky to Meko, and Meko recognises a case
-it has seen, even when it is told again in another language (round 20, under «Four numbers»). A fixed score, published in
-[`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment, asks for a call-back to the phone the
-supplier had on file 60 days earlier, or lets it go. A model may ask a person to look at a doubtful payment, but it
-cannot release one, and it never sees a key. A person approves what becomes shared memory, and every decision is kept
-in Meko with its reasons.
+**A fixed rule decides; the AI reads, explains and can ask a person to look.** Each agent writes what looks risky to
+Meko, and Meko recognises a case it has seen, even when it is told again in another language (round 20, under «Four
+numbers»). A fixed score, published in [`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment,
+asks for a call-back to the phone the supplier had on file 60 days earlier, or lets it go. A model may ask a person to
+look at a doubtful payment, but it cannot release one, and it never sees a key. A person approves what becomes shared
+memory, and every decision is kept in Meko with its reasons.
 
 ## Ask it from an assistant or an ERP (MCP)
 Before new bank details are applied, the clerk's assistant or the ERP can ask the agents. `check_bank_change`, an MCP
