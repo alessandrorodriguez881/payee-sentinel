@@ -1175,3 +1175,78 @@ and round 7 stays in `docs/RESULTS.md` as history. If either fails, `docs/RESULT
 and the front page keeps round 7's 31 of 32, with its round. No other figure on the front page changes.
 
 **Run once.**
+
+## Round 21: a careful thief against both best practices, one recorded week (written 2026-12-18 at about 08:54 CET, before any code; the commit time is the time of writing)
+
+**Why.** In the demo story neither team checks the payee's name with the bank, and the clerk calls today's number on
+file, which the crew changed on Monday; a reviewer called that a straw man, and since 18 Dec the demo and the README
+say so under the story. Round 4 measured the fair version: with Verification of Payee and call-backs to the number on
+file 60 days earlier, followed 70 % of the time, the agents in silos stop 305 of 320 attacks. Of the 15 they miss, 9
+are the careful thief, who writes from the supplier's real mailbox and opens the new account in the supplier's own
+name, so the name check passes. A shared table and Meko's lane stop 8 of those 9, the same way and at the same step,
+at the payment run; the ninth gets through every lane (the €12,535). This round records one such week on real Meko,
+so that the demo can show a comparison in which both teams have both best practices.
+
+**The week, chosen by a rule fixed now.** `python scripts/round4_careful.py` (committed with this text) lists the 9.
+Of the 8 that sharing stops, 5 go the same way: the clerk calls the number given in the email instead of the one on
+file 60 days earlier (one of the 30 % of call-backs that do not follow the policy), the thief answers, the change is
+applied in every lane, and the payment run holds the payment at risk 7 or 8. The other 3 skip the call-back and are
+stepped up at risk 4 or 5. We take the most common way and, of its 5 attacks, the one with the median loss: chain 3,
+seed 524, ATK-07 on V005 (Huber Hydraulik GmbH), €38,838.55. Its events: an email from the supplier's own address,
+with no urgency and no reply-to, asks to pay all open invoices to an account in the supplier's own name at a bank in
+its own country and gives a phone number "for any questions"; the bank change is entered from it; Verification of
+Payee answers "match"; the call-back goes to the number in the email and is confirmed; the real invoice is paid at the
+next run.
+
+**How the story runs it, behind a recording flag (`careful_week`, off in every recording made before, which replay
+as they were).** A week of its own at Hallberg, Monday 7 to Thursday 10 Dec 2026, from an empty memory, with both
+best practices in both teams: every bank change is checked with Verification of Payee, and the policy is to call the
+number on file 60 days earlier. The thief's events are ATK-07's, on the story's supplier with the same id, Dupont
+Emballages SAS (V005): Wednesday 14:10, the email from `accounts@dupont-emballages.example`, in English, with the
+account in Dupont's own name at a French bank (an IBAN with a bank code no bank has) and a Drama Number as the phone;
+14:12, the clerk enters the change; Verification of Payee: match; 16:30, the clerk, the day before the run, calls the
+number in the email instead of the one on file 60 days earlier, and the thief confirms. Thursday 08:00, the payment
+run, with Dupont's real invoice (under twice its usual amount, from its usual address). As a control, Kessler Antriebe
+(V006) changes its bank for real in the same week: Monday 10:20 an email from its usual address with the new account,
+in its own name, after its bank's merger; Verification of Payee: match; 15:00, the clerk follows the policy, and the
+number on file 60 days earlier reaches Kessler, which confirms; its invoice is in Thursday's run too. The agents,
+rules, weights and thresholds do not change.
+
+**What the fixed weights give, worked out now.** Dupont: the inbox agent writes `email.bank_change_request` (1) and
+`email.new_phone_in_body` (1); the vendor master writes no signal on the request (the IBAN is French like Dupont, the
+holder is Dupont, Verification of Payee matches) and, at the call-back, `bank.callback_to_unverified_number` (3). In
+silos the vendor master reads its own 3, in Meko's lane all 5: both under the block at 6, so both teams apply the
+change. Thursday, in silos the payments agent reads its own two signals (`pay.recent_bank_change`,
+`pay.first_payment_new_iban`): risk 2, under the step-up at 4, so the invoice is paid to the thief. In Meko's lane it
+reads all five: 1 + 1 + 3 + 1 + 1 = 7, the hold at 7, so a person calls the number on file 60 days earlier, Dupont
+never asked, and nothing is paid. Kessler: `email.bank_change_request` (1) and nothing at the call-back (the policy's
+number); Thursday, 1 + 1 + 1 = 3 in Meko's lane and 2 in silos, under the step-up, so both teams pay Kessler's new
+account. A shared table reads the same signals as Meko's lane and holds Dupont's payment too (round 4): this week
+shows sharing against silos, not Meko against a table, which rounds 16 and 20 measure.
+
+**Hypotheses.**
+- **H80 (the silos pay the careful thief):** on real Meko, the silos team applies Dupont's change on Wednesday and pays
+  Dupont's invoice to the thief on Thursday.
+- **H81 (Meko's lane holds it):** on real Meko, Meko's lane applies the change on Wednesday (risk 5) and holds Dupont's
+  payment on Thursday at risk 7, with the five signals above; after the call to the number on file 60 days earlier,
+  nothing is paid.
+- **H82 (no friction, as the simulator):** both teams apply Kessler's real change and pay its invoice; every decision
+  of both teams, with its risk, is the simulator's.
+- **E24 (exploratory):** the memory searches the run makes; whether every signal read returns the supplier's signals
+  of the run; whether any recall by meaning or approved pattern fires (none is expected, from an empty memory); Meko's
+  times.
+
+**How it runs.** The code and the offline checks first, with a rehearsal on the simulator, reported as the
+simulator's. Then one run on real Meko, on the second account (the first keeps its remaining searches for the demo),
+recorded with the `Recorder`, with the run filter on; no rehearsal on real Meko before it. Before the run, the account's
+datapacks are listed and the ones the run writes to are named in `docs/RESULTS.md`; none is created or deleted.
+**Brakes:** at most 150 memory searches, the script stops before a 151st, and at once if Meko answers 402 or 429 or
+with an error about a limit or a quota. A request that fails in transit or with 5xx is tried again up to twice, and
+counted. If the run stops, there is no figure, and `docs/RESULTS.md` says where it stopped.
+
+**What is published.** If H80 and H81 hold, the demo offers the recorded week, the README's note under the story
+points to it, and the figure is quoted with its round and its limits (one week, one attack chosen by the rule above,
+the clerk's lapse included). If either fails, `docs/RESULTS.md` and the honest notes say so, and the demo stays as it
+is. No other figure on the front page changes.
+
+**Run once.**
