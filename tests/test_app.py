@@ -226,7 +226,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     table = next(d.value for d in at.dataframe if "fingerprint" in d.value.columns)   # fingerprints, not values
     assert "value" not in table.columns and table["fingerprint"].str.startswith("fp-").all()
     # one pattern a person promoted; the consortium's copy of it into Weller's datapacks is not a person's promotion
-    assert {m.label: m.value for m in at.metric}["Promoted by hand"] == "1"
+    assert {m.label: m.value for m in at.metric}["Promoted"] == "1"
     # the run was recorded signed: every record the members shared verifies, and a forged revocation is dropped here
     assert any("12 records verified." in c.value for c in at.caption)
     _button(at, "Forge a revocation").click()
@@ -243,7 +243,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     used = sum(a["usage"]["input_tokens"] + a["usage"]["output_tokens"] for a in rec["llm"]["answers"])
     tiles = {m.label: m.value for m in at.metric}
     assert tiles["Context Meko counted"] == f"{weighed:,}" and tiles["Sent back to the agents"] == f"{sent:,}"
-    assert tiles["Model tokens, tracked in Meko"] == f"{used:,}"
+    assert tiles["Model tokens in Meko"] == f"{used:,}"
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
     # the money: every model call of the run at the price Groq lists for gpt-oss-120b ($0.33 and $0.71 per million)
     assert any(f"the run's {len(rec['llm']['answers'])} model calls cost **\\${_groq_cost(rec):.4f}**; the recording "

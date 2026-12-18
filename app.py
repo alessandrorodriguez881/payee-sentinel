@@ -596,12 +596,13 @@ with meko_tab:
     counts[1].metric("Searches", sum(c.tool in ("memory_search", "memory_list", "memory_get_all", "context_search",
                                                 "knowledgebase_search", "selflearning_verify") for c in calls),
                      border=True)
-    # short labels: at 1,024 px st.metric cuts anything longer than "Memories written"
+    # short labels: at 1,024 px st.metric cuts anything longer than "Memories written", or than "Decision traces"
+    # with a help icon (measured on the public demo, 18 Dec: "Promoted by hand" was cut)
     counts[2].metric("Decision traces", sum(c.tool == "conversation_add_message" for c in calls), border=True,
                      help="Every decision saved in Meko with its reasoning, the allows included")
     # what a person approved here; the consortium's copy of an approved pattern into the next company is not counted
-    counts[3].metric("Promoted by hand", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
-                     border=True, help="Patterns a person promoted to Meko's collective memory")
+    counts[3].metric("Promoted", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
+                     border=True, help="Patterns a person promoted by hand to Meko's collective memory")
     weller_lane = story.act.get("consortium")
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
@@ -642,7 +643,7 @@ with meko_tab:
             tiles[1].metric("Sent back to the agents", f"{sent:,}", border=True,
                             help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
         if model_calls:
-            tiles[2].metric("Model tokens, tracked in Meko", f"{read + wrote:,}", border=True,
+            tiles[2].metric("Model tokens in Meko", f"{read + wrote:,}", border=True,
                             help="Read plus written, each call sent to Meko with `track_token_usage`")
         st.caption(
             (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it counted for "
