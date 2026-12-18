@@ -13,12 +13,21 @@ If the top-ranked case is a confirmed scam, the email is flagged.
 Round 15 adds `vectors`, a vector table as pgvector would hold it, on round 7's emails:
     python scripts/round6_meaning.py --round 7 --lanes exact,keywords,vectors --model <folder> \
         --out data/round15/results.json
+
+Round 20 (H76-H79): round 6's cases and 112 new emails in seven languages (`data/round20/rewrites.json`), on Meko Cloud's
+second account (MEKO_API_KEY_2, read from .env; no key is printed), in a datapack that must exist and be empty: it
+creates none and deletes nothing, and stops before a 121st memory search or at once on an error about a quota.
+    python scripts/round6_meaning.py --round 20 --account 2 --lanes exact,keywords,meko \
+        --datapack meko_default_datapack --out data/round20/results.json          # once
+    python scripts/round6_meaning.py --round 20 --lanes exact,keywords,vectors --model <folder> \
+        --out data/round20/vectors.json                                            # H79, after it, offline
 """
 from __future__ import annotations
 
 import argparse
 import json
 import math
+import os
 import pathlib
 import random
 import re
@@ -35,6 +44,8 @@ from payee_sentinel.scenario import fictional_iban  # noqa: E402
 ROOT = pathlib.Path(__file__).resolve().parents[1]
 DATA = ROOT / "data" / "round6"
 K1, B = 1.2, 0.75
+LANGUAGES_20 = ("de", "es", "fr", "it", "nl", "pl", "pt")   # round 20's seven languages (round 7: en, de, es)
+BRAKE_20 = 120                                              # round 20: the most memory searches the run may make
 # The confirmed cases' own values: no first name, trade or person here appears in a rewrite (round6_rewrite.py).
 CONFIRMED = {
     "S1": ("Nordwind Logistik GmbH", "Petra Albers"), "S2": ("Bergmann Verpackung GmbH", "Uwe Krenz"),
@@ -145,12 +156,54 @@ def vector_lane(cases: list[dict], model_dir: str):
 
 
 # ---------- lane: meko ----------
-def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False):
+def counted_client(key: str, brake: int, transport=None):
+    """Round 20: Meko Cloud on the second account, with round 13's brakes (`Patient`): it stops at once on 402, 429 or
+    an error about a limit or a quota; a request that fails in transit or with 5xx is tried again up to twice; and
+    every try of a search, those tries included, counts against `brake`: it stops before the next one."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("round13_cloud", ROOT / "scripts" / "round13_cloud.py")
+    cloud = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(cloud)
+    from payee_sentinel.context import meko
+
+    class Counted(cloud.Patient):
+        WAITS = (5, 15)
+
+        def __init__(self, *a, **kw):
+            super().__init__(*a, **kw)
+            self.searches = 0                   # tries of context_search and memory_search, retries included
+            self.brake = brake
+
+        def _rpc(self, method, params=None):
+            if method == "tools/call" and (params or {}).get("name") in ("context_search", "memory_search"):
+                return self._again(self._search_try, method, params)
+            return super()._rpc(method, params)
+
+        def _search_try(self, method, params):
+            if self.searches >= self.brake:
+                raise cloud.Brake(f"{self.searches} memory searches made, the most this run may make")
+            self.searches += 1
+            return meko.MekoClient._rpc(self, method, params)
+
+        def _tool(self, agent_id, name, args, summary=""):
+            try:
+                return super()._tool(agent_id, name, args, summary)
+            except meko.MekoError as e:         # a tool's own error about a limit or a quota stops the run too
+                if cloud.QUOTA.search(str(e)):
+                    raise cloud.Brake(f"Meko answered: {str(e)[:200]}") from e
+                raise
+
+    return Counted(api_key=key, timeout=120.0, transport=transport), cloud
+
+
+def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False, store=None, dp: str | None = None,
+              round_: int = 6):
     """`reuse` (round 7): the confirmed cases are already memories in the datapack (round 6 wrote them); they are
-    matched by their text, and nothing is written."""
+    matched by their text, and nothing is written. Round 20 passes its own client and a datapack it found empty."""
     from payee_sentinel.context.meko import MekoClient, _items
-    store = MekoClient()
-    dp = store.ensure_datapack(datapack, "Round 6: bank-change emails an analyst confirmed, searched by meaning")
+    if store is None:
+        store = MekoClient()
+        dp = store.ensure_datapack(datapack, "Round 6: bank-change emails an analyst confirmed, searched by meaning")
     ids: dict[str, str] = {}
     if reuse:
         by_text = {c["text"]: c["case"] for c in cases}
@@ -162,11 +215,11 @@ def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False):
         conv_i = store.conversation_create(dp, "inbox", "Round 7: the new emails")
         print(f"meko: reusing {len(ids)} memories for {len(cases)} cases", flush=True)
     else:
-        conv_a = store.conversation_create(dp, "auditor", "Round 6: the confirmed cases")
-        conv_i = store.conversation_create(dp, "inbox", "Round 6: the new emails")
+        conv_a = store.conversation_create(dp, "auditor", f"Round {round_}: the confirmed cases")
+        conv_i = store.conversation_create(dp, "inbox", f"Round {round_}: the new emails")
         for c in cases:
             for mid in store.memory_add(dp, conv_a, "auditor", c["text"],
-                                        metadata={"round": 6, "case": c["case"], "label": c["label"]}):
+                                        metadata={"round": round_, "case": c["case"], "label": c["label"]}):
                 ids[mid] = c["case"]
         print(f"meko: {len(ids)} memories written for {len(cases)} cases", flush=True)
 
@@ -196,12 +249,53 @@ def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False):
     return search, store
 
 
+def round20_meko(cases: list[dict], datapack: str, log: list, brake: int):
+    """Round 20 on Meko Cloud's second account: the datapack must exist and hold no memory, promoted or not (round
+    13's `ready`: it creates none), then the lane writes the cases and searches as in round 6."""
+    from payee_sentinel.context import load_env, meko
+    load_env()
+    assert not meko.LOCAL, "round 20 runs on Meko Cloud: unset MEKO_MCP_URL and MEKO_API_URL"
+    key = os.environ.get("MEKO_API_KEY_2", "")
+    if not key.startswith("mko_tkn_"):
+        raise SystemExit("MEKO_API_KEY_2 is not in .env (it starts with mko_tkn_)")
+    client, cloud = counted_client(key, brake)
+    dp = cloud.ready(client, {"cases": datapack}, ("cases",))["cases"]
+    return meko_lane(cases, datapack, log, store=client, dp=dp, round_=20)
+
+
+def flagged_20(rows: list[dict], lane: str, label: str) -> int:
+    return sum(r[lane]["flagged"] for r in rows if r["label"] == label)
+
+
+def verdicts_20(rows: list[dict], meko_rows: list[dict] | None = None) -> dict:
+    """H76-H78 from the Meko run's rows; H79 when the rows also hold the vector lane (`meko_rows`: the Meko run's
+    rows, for the vector lane run after it, offline)."""
+    meko_rows = meko_rows or rows
+    n = Counter(r["label"] for r in meko_rows)
+    assert n == {"scam": 56, "legitimate": 56}, n
+    m_s, m_l = flagged_20(meko_rows, "meko", "scam"), flagged_20(meko_rows, "meko", "legitimate")
+    out = {}
+    if "keywords" in meko_rows[0] and meko_rows is rows:
+        k_s = flagged_20(rows, "keywords", "scam")
+        out = {"H76": dict(holds=m_s >= 50, meko=m_s, of=56), "H77": dict(holds=m_l <= 3, meko=m_l, of=56),
+               "H78": dict(holds=m_s - k_s >= 10, meko=m_s, keywords=k_s)}
+    if "vectors" in rows[0]:
+        assert [r["id"] for r in rows] == [r["id"] for r in meko_rows]
+        v_s, v_l = flagged_20(rows, "vectors", "scam"), flagged_20(rows, "vectors", "legitimate")
+        out["H79"] = dict(holds=abs(v_s - m_s) <= 3 and abs(v_l - m_l) <= 3, vectors=dict(scams=v_s, legitimate=v_l),
+                          meko=dict(scams=m_s, legitimate=m_l))
+    return out
+
+
 def main() -> None:
     ap = argparse.ArgumentParser()
     ap.add_argument("--lanes", default="exact,keywords")
     ap.add_argument("--datapack", default="sentinel-meaning")
     ap.add_argument("--self-check", action="store_true", help="query with the confirmed emails themselves")
-    ap.add_argument("--round", type=int, default=6, choices=(6, 7), help="7: the new emails of round 7")
+    ap.add_argument("--round", type=int, default=6, choices=(6, 7, 20),
+                    help="7: the new emails of round 7; 20: those of round 20")
+    ap.add_argument("--account", type=int, default=1, choices=(1, 2), help="round 20 runs on the second account")
+    ap.add_argument("--brake", type=int, default=BRAKE_20, help="round 20: the most memory searches the run may make")
     ap.add_argument("--reuse", action="store_true", help="the cases are already memories in the datapack")
     ap.add_argument("--model", help="round 15: the folder with multilingual-e5-small's model.onnx and tokenizer.json")
     ap.add_argument("--out")
@@ -212,25 +306,41 @@ def main() -> None:
                 for c in cases] if args.self_check else new_emails(args.round))
     lanes = {"exact": exact_lane(cases), "keywords": keyword_lane(cases), "keywords_nostem": keyword_lane(cases, False)}
     meko_log: list = []
-    store = None
-    if "meko" in args.lanes.split(","):
-        lanes["meko"], store = meko_lane(cases, args.datapack, meko_log, reuse=args.reuse)
+    store, rows, stopped = None, [], None
     if "vectors" in args.lanes.split(","):
         lanes["vectors"] = vector_lane(cases, args.model)
-    rows = []
-    for q in queries:
-        row = {k: q.get(k) for k in ("id", "source", "label", "style", "overlap4")}
-        for name, search in lanes.items():
-            out = search(q["text"])
-            ranked, extra = out if isinstance(out, tuple) and len(out) == 2 and isinstance(out[1], dict) else (out, {})
-            top = ranked[0][0] if ranked else None
-            row[name] = dict(ranked=ranked[:5], top=top, flagged=bool(top and label[top] == "scam"),
-                             own_first=top == q["source"], **({"quality": extra.get("quality")} if extra else {}))
-        rows.append(row)
-        if "meko" in lanes:
-            print(q["id"], "meko:", row["meko"]["top"], row["meko"].get("quality"), flush=True)
+    if "meko" in args.lanes.split(",") and args.round == 20 and args.account != 2:
+        raise SystemExit("round 20 runs on the second account: --account 2")
+    try:
+        if "meko" in args.lanes.split(",") and args.round == 20:
+            lanes["meko"], store = round20_meko(cases, args.datapack, meko_log, args.brake)
+        elif "meko" in args.lanes.split(","):
+            lanes["meko"], store = meko_lane(cases, args.datapack, meko_log, reuse=args.reuse)
+        for q in queries:
+            row = {k: q.get(k) for k in ("id", "source", "label", "style", "overlap4")}
+            for name, search in lanes.items():
+                out = search(q["text"])
+                ranked, extra = out if isinstance(out, tuple) and len(out) == 2 and isinstance(out[1], dict) else (
+                    out, {})
+                top = ranked[0][0] if ranked else None
+                row[name] = dict(ranked=ranked[:5], top=top, flagged=bool(top and label[top] == "scam"),
+                                 own_first=top == q["source"], **({"quality": extra.get("quality")} if extra else {}))
+            rows.append(row)
+            if "meko" in lanes:
+                print(q["id"], "meko:", row["meko"]["top"], row["meko"].get("quality"), flush=True)
+    except Exception as e:
+        if not (args.round == 20 and store is not None):
+            raise
+        stopped = f"{type(e).__name__}: {str(e)[:300]}"   # no figure: keep what was asked and answered, and say where
+    if stopped:
+        if args.out:
+            pathlib.Path(args.out).write_text(json.dumps(dict(
+                ran_at=time.strftime("%Y-%m-%d %H:%M %Z"), datapack=args.datapack, account=args.account,
+                stopped=stopped, emails_searched=len(rows), memory_searches=store.searches, retries=store.retries,
+                rows=rows, meko_log=meko_log), ensure_ascii=False, indent=1), encoding="utf-8", newline="\n")
+        raise SystemExit(f"stopped after {len(rows)} emails and {store.searches} memory searches: {stopped}")
 
-    groups = [(s, lab) for s in ("heavy", "light", "self", "en", "de", "es") for lab in ("scam", "legitimate")]
+    groups = [(s, lab) for s in ("heavy", "light", "self", "en", *LANGUAGES_20) for lab in ("scam", "legitimate")]
     summary = {}
     for name in lanes:
         for style, lab in groups:
@@ -242,7 +352,14 @@ def main() -> None:
         print(f"{key:34s} n={v['n']:2d} flagged={v['flagged']:2d} own case first={v['own_first']:2d}")
     verdicts = {}
     g = lambda lane, style, lab, k: summary[f"{lane}/{style}/{lab}"][k]  # noqa: E731
-    if args.round == 7 and not args.self_check and "vectors" in lanes:
+    if args.round == 20 and not args.self_check and "meko" in lanes:
+        verdicts = verdicts_20(rows)
+        print(json.dumps(verdicts))
+    elif args.round == 20 and not args.self_check and "vectors" in lanes:
+        meko20 = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))["rows"]
+        verdicts = verdicts_20(rows, meko20)
+        print(json.dumps(verdicts))
+    elif args.round == 7 and not args.self_check and "vectors" in lanes:
         meko7 = json.loads((ROOT / "data" / "round7" / "results.json").read_text(encoding="utf-8"))["summary"]
         m = lambda style, lab, k: meko7[f"meko/{style}/{lab}"][k]  # noqa: E731
         both = lambda f, lab, k: f("de", lab, k) + f("es", lab, k)  # noqa: E731
@@ -283,6 +400,8 @@ def main() -> None:
         lat = [c.latency_ms for c in calls if c.tool == "context_search"]
         pathlib.Path(args.out).write_text(json.dumps(dict(
             ran_at=time.strftime("%Y-%m-%d %H:%M %Z"), datapack=args.datapack, summary=summary, verdicts=verdicts,
+            **(dict(account=args.account, memory_searches=store.searches, retries=store.retries)
+               if args.round == 20 and store is not None else {}),
             meko_calls=Counter(c.tool for c in calls), context_search_ms=dict(
                 median=statistics.median(lat), max=max(lat)) if lat else None,
             cases={c["case"]: dict(label=c["label"], kind=c["kind"], text=c["text"]) for c in cases},
