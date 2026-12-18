@@ -30,18 +30,19 @@ from __future__ import annotations
 import argparse
 import csv
 import io
+import math
 import random
 import unicodedata
 import xml.etree.ElementTree as ET
+from bisect import bisect_right
 from dataclasses import dataclass, field
-from datetime import datetime, timedelta
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
-from statistics import mean
 from types import SimpleNamespace
 
 from .agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, LOOKBACK, STEP_UP_AT, WEIGHTS
 from .ledger import FIELDS, SqliteLedger
-from .scenario import fictional_iban
+from .scenario import fictional_iban, iban_is_valid
 
 COLUMNS = {
     "vendors.csv": ("vendor_id", "name", "country", "iban", "phone", "email"),
@@ -53,6 +54,7 @@ EXAMPLE = Path(__file__).resolve().parents[1] / "data" / "pilot_example"
 EXAMPLE_DEBTOR_IBAN = fictional_iban(random.Random(1214), "DE")    # the example payer's: a bank code no bank has
 CALLBACK_AS_OF = timedelta(days=60)     # the policy: call the number that was on file 60 days before
 DECISIONS = ("hold", "call back first", "release")
+MAX_ROWS = 50_000     # per file: a shadow run in the demo answers in seconds; a longer export goes a quarter at a time
 
 
 NOT_CSV = {b"PK\x03\x04": "an Excel workbook (.xlsx)", b"\xd0\xcf\x11\xe0": "an old Excel workbook (.xls)",
@@ -112,11 +114,13 @@ def read(folder: Path, name: str, optional: bool = False) -> list[dict]:
 
 
 def when(text: str) -> datetime:
-    """ISO dates or date-times, as most ERPs export them (`2026-10-07` or `2026-10-07 14:05`)."""
+    """ISO dates or date-times, as most ERPs export them (`2026-10-07` or `2026-10-07 14:05`). One with a time zone
+    (`2026-10-07T14:05:00Z`, `+01:00`) is read in UTC, so that every date compares with every other."""
     try:
-        return datetime.fromisoformat(text.replace("T", " ").strip())
+        t = datetime.fromisoformat(text.replace("T", " ").strip())
     except ValueError:
         raise ValueError(f"not a date (expected 2026-10-07 or 2026-10-07 14:05): {text!r}") from None
+    return t.astimezone(timezone.utc).replace(tzinfo=None) if t.tzinfo is not None else t
 
 
 def to_amount(text: str) -> float:
@@ -127,9 +131,24 @@ def to_amount(text: str) -> float:
     elif "," in s:
         s = s.replace(",", ".")
     try:
-        return float(s)
+        x = float(s)
     except ValueError:
         raise ValueError(f"not an amount: {text!r}") from None
+    if not math.isfinite(x):
+        raise ValueError(f"not an amount: {text!r}")
+    return x
+
+
+def iban_looks_valid(text: str) -> bool:
+    """As a bank would take it: two letters, two check digits, then letters and digits, 15 to 34 in all, mod 97."""
+    s = "".join(text.split()).upper()
+    return (15 <= len(s) <= 34 and s.isascii() and s.isalnum() and s[:2].isalpha() and s[2:4].isdigit()
+            and iban_is_valid(s))
+
+
+def some(items: list[str], n: int = 3) -> str:
+    """The first few of a list, for a warning: «A, B, C and 7 more»."""
+    return ", ".join(items[:n]) + (f" and {len(items) - n} more" if len(items) > n else "")
 
 
 def squash(s: str) -> str:
@@ -210,6 +229,11 @@ def example_files() -> dict[str, bytes]:
 
 def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: list[dict],
              callback_rows: list[dict]) -> Report:
+    for name, rows in (("vendors.csv", vendor_rows), ("changes.csv", change_rows), ("payments.csv", payment_rows),
+                       ("callbacks.csv", callback_rows)):
+        if len(rows) > MAX_ROWS:
+            raise ValueError(f"{name}: {len(rows):,} rows; a shadow run reads up to {MAX_ROWS:,} rows per file: "
+                             f"export a quarter at a time")
     vendors = {r["vendor_id"]: r for r in vendor_rows}
     changes = sorted(change_rows, key=lambda r: when(r["changed_at"]))
     payments = sorted(payment_rows, key=lambda r: (when(r["run_at"]), r["invoice_no"]))
@@ -225,6 +249,26 @@ def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: lis
             warnings.append(f"changes.csv: field {r['field']!r} for vendor {r['vendor_id']} is not one of "
                             f"{', '.join(FIELDS)}: skipped")
     changes = [r for r in changes if r["field"] in FIELDS]
+    # What a bank would refuse, or a person should look at, before reading the rules' decisions.
+    not_paid = [p for p in payments if to_amount(p["amount"]) <= 0]
+    if not_paid:
+        warnings.append(f"payments.csv: {len(not_paid)} row(s) with an amount of zero or less, such as credit notes, "
+                        f"are not payments and are skipped: {some([p['invoice_no'] for p in not_paid])}")
+        payments = [p for p in payments if to_amount(p["amount"]) > 0]
+    for name, rows, key in (("vendors.csv", list(vendors.values()), "iban"),
+                            ("changes.csv", [r for r in changes if r["field"] == "iban"], "new_value"),
+                            ("payments.csv", payments, "iban")):
+        bad = [r[key] for r in rows if not iban_looks_valid(r[key])]
+        if bad:
+            warnings.append(f"{name}: {len(bad)} IBAN(s) that a bank would refuse (letters, length or check digits): "
+                            f"{some([repr(b) for b in bad])}")
+    seen: dict[tuple[str, str], int] = {}
+    for p in payments:
+        seen[p["vendor_id"], p["invoice_no"]] = seen.get((p["vendor_id"], p["invoice_no"]), 0) + 1
+    twice = [f"{inv} ({vid})" for (vid, inv), n in seen.items() if n > 1]
+    if twice:
+        warnings.append(f"payments.csv: {len(twice)} invoice(s) paid more than once to the same vendor; check for a "
+                        f"double payment: {some(twice)}")
 
     # The vendor master as it was before the first change in the log, then every change in order, into the ledger.
     start = {vid: dict(v) for vid, v in vendors.items()}
@@ -288,20 +332,25 @@ def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: lis
             blocked.append(dict(vendor_id=vid, vendor=vendors[vid]["name"], changed_at=at, new_iban=r["new_value"],
                                 risk=risk, reasons=reasons))
 
-    # The payment agent, run by run.
+    # The payment agent, run by run (each vendor's bank changes in date order, and a running total of its amounts, so
+    # that a long export takes seconds, not minutes).
     decisions, paid = [], {vid: {squash(start[vid]["iban"])} for vid in vendors}
-    amounts: dict[str, list[float]] = {vid: [] for vid in vendors}
+    totals: dict[str, list[float]] = {vid: [0.0, 0] for vid in vendors}
+    bank_changed: dict[str, list[datetime]] = {vid: [] for vid in vendors}
+    for c in changes:
+        if c["field"] == "iban":
+            bank_changed[c["vendor_id"]].append(when(c["changed_at"]))
     for p in payments:
         vid, run, iban, amount = p["vendor_id"], when(p["run_at"]), p["iban"], to_amount(p["amount"])
         v, own = vendors[vid], []
-        bank_changes = [when(c["changed_at"]) for c in changes
-                        if c["vendor_id"] == vid and c["field"] == "iban" and when(c["changed_at"]) <= run]
-        changed_at = bank_changes[-1] if bank_changes else None
+        before = bisect_right(bank_changed[vid], run)
+        changed_at = bank_changed[vid][before - 1] if before else None
         if changed_at and run - changed_at <= LOOKBACK:
             own.append(Signal("pay.recent_bank_change", run, f"bank details changed on {changed_at:%d %b}"))
         if squash(iban) not in paid[vid]:
             own.append(Signal("pay.first_payment_new_iban", run, f"first payment to {iban}"))
-        if len(amounts[vid]) >= 3 and amount > 2 * mean(amounts[vid]):
+        total, n = totals[vid]
+        if n >= 3 and amount > 2 * total / n:
             own.append(Signal("pay.amount_unusual", run, f"{amount:,.2f} EUR is over twice the usual"))
         sender, on_file = p.get("invoice_sender", ""), ledger.value_as_of(vid, "email", run) or ""
         if sender and "@" in on_file and sender.split("@")[-1].lower() != on_file.split("@")[-1].lower():
@@ -319,7 +368,8 @@ def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: lis
                 d.callback_note = f"not today's {today}, put on file after {as_of:%d %b}"
         decisions.append(d)
         paid[vid].add(squash(iban))
-        amounts[vid].append(amount)
+        totals[vid][0] += amount
+        totals[vid][1] += 1
     period = (min(d.run_at for d in decisions), max(d.run_at for d in decisions)) if decisions else None
     return Report(decisions, blocked, warnings, len(vendors), len(changes), period, len(ledger.queries))
 

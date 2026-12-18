@@ -636,12 +636,12 @@ with meko_tab:
                 + (wrote + sum(x["output_tokens"] for x in asked)) * GROQ_PRICE["written"]) / 1e6
         tiles = st.columns(3)
         if counted:
-            tiles[0].metric("Context Meko counted", f"{weighed:,} tokens", border=True,
+            tiles[0].metric("Context Meko counted", f"{weighed:,}", border=True,
                             help="The sum of `total_tokens` in the `token_savings` of every context_search")
-            tiles[1].metric("Sent back to the agents", f"{sent:,} tokens", border=True,
+            tiles[1].metric("Sent back to the agents", f"{sent:,}", border=True,
                             help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
         if model_calls:
-            tiles[2].metric("Model tokens, tracked in Meko", f"{read + wrote:,} tokens", border=True,
+            tiles[2].metric("Model tokens, tracked in Meko", f"{read + wrote:,}", border=True,
                             help="Read plus written, each call sent to Meko with `track_token_usage`")
         st.caption(
             (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it counted for "
@@ -1045,6 +1045,8 @@ with pilot_tab:
             pilot_rep = pilot.run_shadow_files(vendors, changes, payments, callbacks)
         except ValueError as e:
             st.error(str(e))
+        except Exception as e:      # anything else in a file, as a message and not a traceback
+            st.error(f"These files could not be read ({type(e).__name__}: {e}): export them again as CSV.")
         else:
             for w in pilot_rep.warnings:
                 st.warning(w)

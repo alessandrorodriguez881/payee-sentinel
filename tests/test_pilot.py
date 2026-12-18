@@ -181,3 +181,48 @@ def test_a_workbook_or_a_binary_file_says_to_export_csv():
     for junk in (bytes(range(256)), b"vendor_id,name\n\x81\x8d\x8f"):    # a NUL byte; bytes no code page has
         with pytest.raises(ValueError, match="not a text file in UTF-8, UTF-16 or Windows-1252: export it as CSV"):
             pilot.rows_from("vendors.csv", junk)
+
+
+def test_a_date_with_a_time_zone_is_read_in_utc_and_runs(report):
+    assert pilot.when("2026-06-04T08:00:00Z") == pilot.when("2026-06-04T10:00:00+02:00") == pilot.when("2026-06-04 08:00")
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    rep = pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"],
+                                 files["payments.csv"].replace("2026-06-04 08:00", "2026-06-04T08:00:00Z"),
+                                 files["callbacks.csv"])
+    assert [(d.invoice_no, d.decision) for d in rep.decisions] == [(d.invoice_no, d.decision) for d in report.decisions]
+
+
+def test_an_amount_that_is_not_a_finite_number_is_refused():
+    for text in ("nan", "inf", "-inf", "1e400"):
+        with pytest.raises(ValueError, match="not an amount"):
+            pilot.to_amount(text)
+
+
+def test_credit_notes_bad_ibans_and_double_payments_are_warned_once_each(report):
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    lines = files["payments.csv"].splitlines()
+    first = lines[1].split(",")
+    credit = ",".join(["CN-1", first[1], first[2], "-120.00"] + first[4:])
+    broken = ",".join(["INV-9", first[1], first[2], "100.00", "NL17 XXXX !!"] + first[5:])
+    payments = "\n".join(lines + [credit, broken, lines[1], ""])
+    rep = pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"], payments, files["callbacks.csv"])
+    assert len(rep.warnings) == 3
+    assert "zero or less" in rep.warnings[0] and "CN-1" in rep.warnings[0]
+    assert "IBAN(s) that a bank would refuse" in rep.warnings[1] and "NL17 XXXX !!" in rep.warnings[1]
+    assert "paid more than once" in rep.warnings[2] and first[0] in rep.warnings[2]
+    assert "CN-1" not in {d.invoice_no for d in rep.decisions}
+    assert len(rep.decisions) == len(report.decisions) + 2       # the broken IBAN and the double payment are decided
+
+
+def test_a_long_export_takes_seconds_and_one_too_long_says_so(monkeypatch):
+    import time
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+    lines = files["payments.csv"].splitlines()
+    row = lines[1].split(",")
+    many = [lines[0]] + [",".join([f"INV-{i}"] + row[1:]) for i in range(20_000)]
+    t0 = time.perf_counter()
+    rep = pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"], "\n".join(many) + "\n")
+    assert len(rep.decisions) == 20_000 and time.perf_counter() - t0 < 30
+    monkeypatch.setattr(pilot, "MAX_ROWS", 100)
+    with pytest.raises(ValueError, match=r"payments\.csv: 20,000 rows; a shadow run reads up to 100 rows per file"):
+        pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"], "\n".join(many) + "\n")
