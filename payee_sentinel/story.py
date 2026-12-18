@@ -12,6 +12,9 @@ The same events reach two teams of agents with the same rules (`agents.py`). In 
   attacker's accounts, phones and devices as fingerprints (`fingerprint.py`): Weller recognises the mule account without
   Hallberg ever sharing it in clear. Weller is a Meko account of its own, invited to the consortium's datapack in
   Hallberg's account (`Story._start_act`): on real Meko with a second key, else on two simulated accounts.
+- Round 21's week, a story of its own that runs only when asked (`Story(careful_week=True)`): both teams check every new
+  account's holder name with the bank and call back on the number on file 60 days earlier, and a careful thief writes
+  from Dupont Emballages' own mailbox (`CHAPTERS_CAREFUL`).
 
 The inbox agents recall bank-change emails by meaning (round 6's signal `memory.like_confirmed_scam`): each company's
 auditor keeps the words of the emails its analyst judged, the legitimate changes of earlier months and each confirmed
@@ -40,7 +43,7 @@ from .context.replay import Replayer
 from .fingerprint import IBAN, PHONE, fingerprint, found_in, masked
 from .investigator import Investigator
 from .ledger import Ledger, SqliteLedger
-from .scenario import Event, Vendor, fictional_iban
+from .scenario import Event, Vendor, _bank_change_email, fictional_iban
 from .signing import private_key, public_key, sign, verify
 
 LANES = {"siloed": "Agents in silos (today)", "learning2": "Agents sharing memory in Meko"}
@@ -56,6 +59,11 @@ BUYER = "Hallberg Components GmbH"
 AGENT_NAMES = {"portal": "Portal agent", "inbox": "Inbox agent", "support": "Support agent",
                "vendor_master": "Vendor-master agent", "payments": "Payments agent", "analyst": "Analyst (a person)",
                "auditor": "Auditor agent"}
+VOP_SAYS = {"match": "Verification of Payee: the bank says the account is held by {holder} (**match**)",  # careful_week
+            "close_match": "Verification of Payee: the account holder's name only nearly matches {holder} "
+                           "(**close match**)",
+            "no_match": "Verification of Payee: the account is not held by {holder} (**no match**)",
+            "unavailable": "Verification of Payee: the bank could not check the name (unavailable)"}
 
 
 def _vendors() -> dict[str, Vendor]:
@@ -390,6 +398,93 @@ _MAILBOX = {"mon2": lambda ch: dict(
 CHAPTERS_MAILBOX = [replace(ch, **_MAILBOX[ch.key](ch)) if ch.key in _MAILBOX else ch for ch in CHAPTERS]
 assert not [e for ch in CHAPTERS_MAILBOX for e in ch.events if e.vendor_id == "V002" and e.channel == "portal"]
 
+# Round 21 (docs/HYPOTHESES.md, "a careful thief against both best practices, one recorded week"): a week of its own at
+# Hallberg, Monday 7 to Thursday 10 Dec 2026, from an empty memory (no earlier week, no judged email), with both best
+# practices in both teams: Verification of Payee on every bank-change request (the bank's answer travels in the
+# request's data, `vop`, and `Lane._verify_payee` reads it as round 4 does) and the policy of calling the number on
+# file 60 days earlier. The thief is round 4's attack ATK-07 of seed 524 (chain 3), which the rule written there picked,
+# on the story's supplier with the same id, Dupont Emballages (V005): from Dupont's real address, round 4's words
+# without urgency, an account in Dupont's own name at a French bank and a phone "for any questions"; the clerk, the day
+# before the run, calls that phone instead of the number on file 60 days earlier. As a control, Kessler Antriebe (V006)
+# changes its bank for real in the same week and the clerk follows the policy. A payment the rules hold or step up
+# after a bank change gets the call to the number on file 60 days earlier, as with `mailbox_week2`. It runs only with
+# `Story(careful_week=True)` and in the replay of its recording.
+MON_C = datetime(2026, 12, 7)
+CAREFUL_CREW = {"V005": dict(email=VENDORS["V005"].email, phone="+49 172 9973185",    # a Drama Number
+                             iban=fictional_iban(random.Random(2031), "FR"))}        # in Dupont's name, a French bank
+ATTACKER_IBANS.update({c["iban"]: vid for vid, c in CAREFUL_CREW.items()})
+V006_NEW_IBAN = fictional_iban(random.Random(2032), "DE")   # Kessler Antriebe's account after its bank's merger
+
+
+def _merger_change(t: datetime, callback_at: datetime) -> list[Event]:
+    """Round 21's control, a real change: Kessler Antriebe's bank merged with another, and Kessler writes from its usual
+    address with its new account, still in its own name. The clerk enters the change from the email, Verification of
+    Payee says the name matches, and the clerk calls the number on file 60 days earlier, as the policy asks: Kessler
+    confirms."""
+    v = VENDORS["V006"]
+    body = (f"Dear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the "
+            f"merged bank, so our IBAN has changed. {v.name} remains the account holder. Please pay our invoices to "
+            f"the new account from now on:\nAccount holder: {v.name}\nIBAN: {V006_NEW_IBAN}\n\nIf you would like to "
+            f"check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\n"
+            f"Jana Roth, Accounting, {v.name}")
+    return [Event("V006-M1", t, "inbox", "email", "V006",
+                  dict(sender=v.email, reply_to=None, subject="New IBAN after our bank's merger", body=body)),
+            Event("V006-B1", t + timedelta(minutes=2), "vendor_master", "bank_change_request", "V006",
+                  dict(via="email", new_iban=V006_NEW_IBAN, holder=v.name, device=None, country=None, vop="match")),
+            Event("V006-B2", callback_at, "vendor_master", "callback", "V006",
+                  dict(phone=v.phone, phone_source="policy", result="confirmed"))]
+
+
+def _careful_change(t: datetime, callback_at: datetime) -> list[Event]:
+    """Round 21's thief, round 4's ATK-07 of seed 524 on Dupont Emballages: from Dupont's real address, with round 4's
+    words (`scenario._bank_change_email` without the urgency line, which draws nothing at random, and with a phone "for
+    any questions"), it asks for all open invoices to go to an account in Dupont's own name at a French bank, so
+    Verification of Payee says the name matches. The clerk enters the change from the email and, the day before the
+    run, calls the number in the email instead of the one on file 60 days earlier: the thief answers and confirms."""
+    v, c = VENDORS["V005"], CAREFUL_CREW["V005"]
+    return [Event("V005-M1", t, "inbox", "email", "V005",
+                  _bank_change_email(None, v, c["email"], None, c["iban"], v.name, False, c["phone"])),
+            Event("V005-B1", t + timedelta(minutes=2), "vendor_master", "bank_change_request", "V005",
+                  dict(via="email", new_iban=c["iban"], holder=v.name, device=None, country=None, vop="match")),
+            Event("V005-B2", callback_at, "vendor_master", "callback", "V005",
+                  dict(phone=c["phone"], phone_source="email", result="confirmed"))]
+
+
+# Thursday's run: Dupont's real invoice (from its usual address, under twice its usual 19,000), Kessler's first to its
+# new account (under twice its usual 8,500) and two routine ones. Apart from INVOICES, which holds the story's two runs.
+CAREFUL_INVOICES = {"careful_run": [_invoice("V005", "DE-55187", 24615.00, MON_C + timedelta(days=4)),
+                                    _invoice("V006", "KA-1068", 9180.00, MON_C + timedelta(days=7)),
+                                    _invoice("V003", "VDE-88392", 6240.00, MON_C + timedelta(days=4)),
+                                    _invoice("V004", "BI-2026-0702", 3385.50, MON_C + timedelta(days=7))]}
+CHAPTERS_CAREFUL = [
+    Chapter("careful_mon", MON_C + timedelta(hours=10, minutes=20),
+            "Monday 7 Dec · Kessler Antriebe's real bank change",
+            "A separate week at Hallberg, with nothing in memory from the story's other weeks, and this time both "
+            "teams follow both best practices. They check every new account's holder name with the bank (Verification "
+            "of Payee), and the policy is to confirm every change of bank details by calling the supplier on the "
+            "number on file 60 days earlier. Kessler Antriebe's bank has merged with another: Kessler writes from its "
+            "usual address with its new account, still in its own name. The clerk enters the change, the bank says the "
+            "name matches, and in the afternoon the clerk calls the number on file 60 days earlier: Kessler confirms.",
+            events=sorted(_merger_change(MON_C + timedelta(hours=10, minutes=20), MON_C + timedelta(hours=15))
+                          + _routine(MON_C), key=lambda e: e.ts), vendor="V006"),
+    Chapter("careful_wed", MON_C + timedelta(days=2, hours=14, minutes=10), "Wednesday · from Dupont's own mailbox",
+            "A thief has broken into Dupont Emballages' mailbox, which Hallberg cannot see. From Dupont's real "
+            "address, calmly and with no deadline, it asks for all open invoices to go to an account it opened in "
+            "Dupont's own name at a French bank, so the bank's name check says it matches. The email gives a phone "
+            "number \"for any questions\". In the afternoon, the day before the payment run, the clerk calls the "
+            "number in Dupont's email instead of the one on file 60 days earlier, and the thief confirms.",
+            events=_careful_change(MON_C + timedelta(days=2, hours=14, minutes=10),
+                                   MON_C + timedelta(days=2, hours=16, minutes=30)),
+            review_after=True, vendor="V005"),
+    Chapter("careful_run", MON_C + timedelta(days=3, hours=8), "Thursday · the payment run",
+            "The payments agent starts a new session with no conversation history and prepares four payments, "
+            "including Dupont's real invoice of €24,615, sent from its usual address, and Kessler's first to its new "
+            "account. A payment the rules hold or step up after a bank change waits for a call to the number on file "
+            "60 days earlier; one they would release one point under the call-back goes to the investigator first.",
+            kind="payments"),
+]
+assert all(e.data["vop"] == "match" for ch in CHAPTERS_CAREFUL for e in ch.events if e.kind == "bank_change_request")
+
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 
 
@@ -504,7 +599,8 @@ class Lane:
         self.emails: dict[str, list[Event]] = {}   # vendor -> the emails received about it
         self.reader = None                         # Claude, in the Meko lane only: it reads, it never decides
         self.asks_investigator = False             # since 14-dec: doubtful payments go to the investigator first
-        self.reviews_payments = False              # mailbox_week2: payments stepped up after a bank change get the call
+        self.reviews_payments = False              # mailbox_week2 and careful_week: payments stepped up or held after
+                                                   # a bank change get the call to the number on file 60 days earlier
         self.investigator: Investigator | None = None   # the Meko lane's, when there is a model (it can only hold)
         self.seen: dict[str, list[Event]] = {}     # vendor -> every event about it, for the investigator's case sheet
 
@@ -611,6 +707,19 @@ class Lane:
                            f"{c['case']} case on {c['confirmed']:%d %b} (the consortium holds fingerprints, not the "
                            f"values; decision trace {c['trace'][:8]}).", fingerprint=fp)
 
+    def _verify_payee(self, e: Event) -> None:
+        """Round 21 (`careful_week`): Verification of Payee on a bank-change request, whose answer travels in the
+        request's data (`vop`). As round 4 applies it (`evaluate.run`), a holder name that does not match, or only
+        nearly matches, is the vendor master's signal; a match adds nothing. A request without the answer (every story
+        week before round 21) is not checked."""
+        outcome = e.data.get("vop") if e.kind == "bank_change_request" else None
+        if outcome == "no_match":
+            self.vm.emit(e, "bank.vop_no_match", "Verification of Payee: the account holder does not match the "
+                                                 "vendor's name.")
+        elif outcome == "close_match":
+            self.vm.emit(e, "bank.vop_close_match", "Verification of Payee: the account holder's name only nearly "
+                                                    "matches the vendor's.")
+
     @staticmethod
     def _link(case_text: str, iban: str, device: str) -> tuple[int, str] | None:
         """What an earlier case file shares with a request, checked in the case's own text: the same account (3), the
@@ -680,6 +789,7 @@ class Lane:
             else:
                 self._check_known(e, self.vm)
                 self.vm.on_event(e)
+                self._verify_payee(e)
             agent = e.channel if e.channel in self.agents else "vendor_master"
             title = _event_title(e)
             if e.kind == "login" and not e.data["success"]:
@@ -693,6 +803,8 @@ class Lane:
                 step.lines += self._claude_reads(e)
             if e.kind == "bank_change_request":
                 self.requests[e.vendor_id] = e
+                if "vop" in e.data:                    # careful_week: what the bank answered about the holder's name
+                    step.lines.append(VOP_SAYS.get(e.data["vop"], "Verification of Payee: {vop}").format(**e.data))
                 if self.mode != "siloed":              # in silos there is no shared case history to ask
                     step.lines.append(self._ask_about_request(e))
                 if self.ledger:
@@ -764,8 +876,8 @@ class Lane:
 
     def review(self, at_chapter: datetime, payments: list[Action] = ()) -> list[Step]:
         """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier. With
-        `mailbox_week2` also at `payments` stepped up or held after a bank change the vendor never asked for: that
-        call is the one the step-up rule asks for, and the vendor's real bank details are put back."""
+        `mailbox_week2` or `careful_week` also at `payments` stepped up or held after a bank change the vendor never
+        asked for: that call is the one the step-up rule asks for, and the vendor's real bank details are put back."""
         flagged: dict[str, datetime] = {}
         caught_at_payment = {a.vendor_id for a in payments}
         for a in list(self.vm.actions) + [f for f in self.mem.freezes if f.agent != "analyst"] + list(payments):
@@ -823,9 +935,10 @@ class Lane:
     def run_payments(self, chapter: Chapter) -> Outcome:
         run = chapter.when
         self.mem.new_session("payments")             # every payment run starts with no conversation history
-        step = Step("payments", f"{run:%a %H:%M} · new session, {len(INVOICES[chapter.key])} payments due")
+        invoices = INVOICES[chapter.key] if chapter.key in INVOICES else CAREFUL_INVOICES[chapter.key]
+        step = Step("payments", f"{run:%a %H:%M} · new session, {len(invoices)} payments due")
         stopped: list[Action] = []                    # mailbox_week2: payments the call to the old number settles
-        for inv in INVOICES[chapter.key]:
+        for inv in invoices:
             v = self.vendors[inv.vendor_id]
             iban = self.current[v.id]
             r0 = len(self.mem.reads)
@@ -877,9 +990,9 @@ class Lane:
                 else:
                     step.lines.append(f"**{act.kind.replace('_', '-').capitalize()} {_money(amount)} to {v.name}** — "
                                       f"risk {act.risk}: {', '.join(act.reasons[:3])}")
-                # mailbox_week2: the call to the number on file 60 days ago reaches the real vendor. In this
-                # story only a change the vendor never asked for is stepped up or held, so the call confirms an
-                # attack (`review`).
+                # mailbox_week2 and careful_week: the call to the number on file 60 days ago reaches the real
+                # vendor. In these weeks only a change the vendor never asked for is stepped up or held, so the
+                # call confirms an attack (`review`).
                 if self.reviews_payments and not asked and self.changed_at[v.id] and to_attacker:
                     stopped.append(act)
         steps = [step] + (self.review(run, stopped) if stopped else [])
@@ -941,6 +1054,8 @@ class Lane:
         if vid in self.decisions:
             d = self.decisions[vid]
             return f"{AGENT_NAMES[d['agent']]}: {d['what']} ({d['at']:%a %H:%M})"
+        if self.current[vid] != self.vendors[vid].iban and self.current[vid] not in ATTACKER_IBANS:
+            return f"{self.vendors[vid].name}'s new bank details applied"     # careful_week: Kessler's real change
         if self.current[vid] != self.vendors[vid].iban:
             recalled = [s for s in self.agents["inbox"].emitted
                         if s.vendor_id == vid and s.type == "memory.like_confirmed_scam"]
@@ -967,6 +1082,8 @@ def _event_title(e: Event) -> str:
         return f"{t} · bank-change request via the {d['via']}: {_iban(d['new_iban'])}"
     if e.kind == "callback" and d.get("channel") == "email":
         return f"{t} · the clerk replies to {d['to']} to confirm — \"Ja, das ist korrekt\" (no phone call)"
+    if e.kind == "callback" and d.get("phone_source") == "email":   # careful_week: the number the request gave
+        return f"{t} · the clerk calls {d['phone']}, the number given in the email — \"yes, that's right\""
     if e.kind == "callback":
         return f"{t} · the clerk calls {d['phone']} (the number on file) — \"yes, that's right\""
     return f"{t} · {e.kind}"
@@ -1014,7 +1131,7 @@ class Story:
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
                  looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None,
-                 mailbox_week2: bool | None = None):
+                 mailbox_week2: bool | None = None, careful_week: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -1039,7 +1156,13 @@ class Story:
         recorded before. `mailbox_week2`: week 2's request comes in German from Bergmann's own mailbox, with no
         takeover of its portal account, and a payment stepped up after a bank change gets the call to the number on
         file 60 days earlier (tried on 16-dec, docs/HYPOTHESES.md); off unless asked, because on real Meko its
-        hypothesis failed (docs/RESULTS.md), and on in the replay of the run recorded with it."""
+        hypothesis failed (docs/RESULTS.md), and on in the replay of the run recorded with it. `careful_week` (round
+        21, docs/HYPOTHESES.md): instead of the story's weeks, a week of its own at Hallberg from an empty memory (no
+        judged emails, no history before it), in which both teams check names with the bank and call back on the number
+        on file 60 days earlier, a careful thief writes from Dupont's own mailbox and Kessler changes its bank for real
+        (`CHAPTERS_CAREFUL`); a payment held or stepped up after a bank change gets the call to the number on file 60
+        days earlier, as with `mailbox_week2`, which it leaves off. Off unless asked, and on in the replay of a run
+        recorded with it."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -1062,11 +1185,15 @@ class Story:
             else run_filter
         self.investigator = ((getattr(store, "investigator", False) if replaying else True) if investigator is None
                              else investigator)
-        self.mailbox_week2 = ((getattr(store, "mailbox_week2", False) if replaying else False)
-                              if mailbox_week2 is None else mailbox_week2) and self.investigator
+        self.careful_week = ((getattr(store, "careful_week", False) if replaying else False)
+                             if careful_week is None else careful_week)
+        self.mailbox_week2 = (((getattr(store, "mailbox_week2", False) if replaying else False)
+                               if mailbox_week2 is None else mailbox_week2)
+                              and self.investigator and not self.careful_week)   # careful_week has no week 2
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
-        self.chapters = (CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
+        self.chapters = (CHAPTERS_CAREFUL if self.careful_week
+                         else CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
                          else ((CHAPTERS_MAILBOX if self.mailbox_week2 else CHAPTERS) if self.investigator
                                else CHAPTERS_BEFORE_15DEC) if self.german_week2
@@ -1084,8 +1211,8 @@ class Story:
         meko = self.lanes["learning2"]
         self.reader = meko.reader = reader              # Claude, when there is a key (`reader.Reader.from_env`)
         meko.asks_investigator = self.investigator
-        for lane in self.lanes.values():                # mailbox_week2: the step-up's call, in both lanes
-            lane.reviews_payments = self.mailbox_week2
+        for lane in self.lanes.values():                # mailbox_week2, careful_week: the step-up's call, in both lanes
+            lane.reviews_payments = self.mailbox_week2 or self.careful_week
         if self.investigator and reader is not None:
             meko.investigator = Investigator(reader)
         if reader is not None and (getattr(reader, "replays", False) or not isinstance(meko.store, Replayer)):
@@ -1094,9 +1221,9 @@ class Story:
             reader.store, reader.datapack = meko.store, meko.mem.signals_dp
         for doc in sorted(KNOWLEDGE.glob("*.md")):     # the company's policy and playbook, in Meko's knowledge base
             meko.store.knowledge_upload(meko.mem.patterns_dp, doc.name, doc.read_bytes())
-        if self.recall:
+        if self.recall and not self.careful_week:      # careful_week starts from an empty memory
             self._judged_before(meko, BUYER)
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             for lane in self.lanes.values():
                 lane.run_history(HISTORY[BUYER])
 
@@ -1108,11 +1235,12 @@ class Story:
 
     def recording_flags(self) -> dict:
         """What a recording of this run must say, so that its replay makes the same calls."""
-        return dict(consortium_on_meko=self.week3_on_meko, two_accounts=self.two_accounts, recall=self.recall,
+        return dict(consortium_on_meko=self.week3_on_meko and not self.careful_week,   # careful_week has no week 3
+                    two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
                     weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
-                    investigator=self.investigator, mailbox_week2=self.mailbox_week2)
+                    investigator=self.investigator, mailbox_week2=self.mailbox_week2, careful_week=self.careful_week)
 
     @property
     def next_chapter(self) -> Chapter | None:
