@@ -424,6 +424,23 @@ period needs about 252, so it ran on the demo's second account, the one that pla
 | The service | 726 calls in 5 min 23 s; median 395 ms, 95th percentile 831 ms, slowest 1.3 s; no request failed. The same calls as the simulator's run of this period, in the same order: 66 new conversations, 153 memories written, 243 reads of the collective memory, 252 memory searches, 12 promotions |
 | Recording | `recordings/round13_cloud/real-meko-2026-12-17-r13cloud2-1797507062.json`, 730 entries, published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_501_account2.json` |
 
+## The MCP tool's check on real Meko, one run at a time (2026-12-18, 22:23-22:29 CET)
+`check_bank_change` asked of real Meko (first account), with the question of walkthrough 3: Nordwind's new IBAN on
+Tuesday 17 Nov at 16:40, after a call-back to the number the thief gave. `--source recording` answers BLOCK at risk 19,
+from 11 memories, as the decision `bd17ce0b` did.
+
+| Live check | Result |
+|---|---|
+| Run of 10 Dec (`PAYEE_SENTINEL_RUN=0df69c53-meko`), with the code of that day | APPLY at risk 5, from the request's own signals: none of Nordwind's |
+| Why, one search later | The 50 memories most like "risk signals for vendor V001 Nordwind Logistik GmbH run 0df69c53-meko" in `sentinel-signals`: 48 from four later runs of the same story (42 of them Nordwind's), 2 from the 10 Dec run, both Bergmann's. The 10 Dec run predates the run filter, so its memories can only be filtered after they come back: the failure of 9 Nov, above |
+| Run of 14 Dec (`8b5db54b-meko`), with the run filter | BLOCK at risk 19, from 10 signal types and 11 memories, as the recording. Its two searches went to the run's own conversation (29 and 18 memories) |
+
+Since then the check takes one run only if a tape recorded with the run filter (since 12 Dec) names that run's
+conversation, and searches that conversation alone; a run recorded before is refused with a message
+(`payee_sentinel/bank_check.py`, `run_conversation_of`; `tests/test_bank_check.py`). Without a run it reads every
+memory in the datapacks, as a company's own account would. The two checks and the search between them made 5
+memory searches, 2 reads of collective memory and 2 conversations named `check_bank_change`, and wrote nothing else.
+
 ## Consequences for the plan
 - A full six-week world on real Meko means hundreds of searches: minutes at best, hours at the first tests' latency,
   and a dent in the Free plan's 10,000 retrievals a month (as the plan read on 9 Nov; on 14 Dec its page lists 500 memory searches, 500 context searches, 500 knowledge-base searches and 500 conversation turns, which do not renew). The large evaluation stays on the simulator; real Meko

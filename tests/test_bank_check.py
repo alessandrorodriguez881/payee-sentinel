@@ -4,14 +4,18 @@ The check runs the agents' own code on a read-only view of their memory, so it m
 in the story, from the same memories, and write nothing.
 """
 from datetime import datetime
+from pathlib import Path
 import random
 
 import pytest
 
-from payee_sentinel.bank_check import (check_bank_change, find_supplier, list_suppliers, moment, play_story,
-                                       recording_world, simulator_world)
+from payee_sentinel.bank_check import (World, check_bank_change, find_supplier, list_suppliers, meko_world, moment,
+                                       play_story, recording_world, run_conversation_of, simulator_world)
+from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.scenario import fictional_iban
 from payee_sentinel.story import CREW, VENDORS
+
+ROOT = Path(__file__).resolve().parents[1]
 
 THIEF_IBAN = CREW["V001"]["iban"]            # the mule account in Nordwind's case (LT32 0000 0815 9083 0166)
 THIEF_PHONE = CREW["V001"]["phone"]          # put on file from the portal on Monday 16 Nov, 09:33
@@ -157,3 +161,32 @@ def test_suppliers_and_moments_are_read_as_people_write_them(recorded):
     assert moment(recorded, "2026-11-17 16:40") == datetime(2026, 11, 17, 16, 40)
     assert moment(recorded, "2026-11-17T16:40:00+01:00") == datetime(2026, 11, 17, 16, 40)
     assert [s["id"] for s in list_suppliers(recorded)] == list(VENDORS)
+
+
+def test_a_live_check_of_one_run_searches_only_that_runs_conversation():
+    """On real Meko, a check of one run must not read later runs' copies of its memories: on 18 Dec a check of the
+    10 Dec run read none of Nordwind's signals, because four later runs' copies filled the 50 most similar memories
+    (docs/MEKO_SMOKE.md). A run recorded with the run filter is searched in its own conversation; one recorded before
+    the filter is refused. Offline, the 14 Dec run's memories give the 10 Dec run's answer."""
+    assert run_conversation_of("8b5db54b-meko") == "e2b04b6f55ce470dac47d3cf5735ed1c"
+    assert run_conversation_of("0df69c53-meko") is None
+    with pytest.raises(ValueError, match="no tape recorded with the run filter"):
+        meko_world("0df69c53-meko")
+
+    class Store(LocalMeko):
+        searched: list = []
+
+        def memory_search(self, *args, run_id=None, **kwargs):
+            self.searched.append(run_id)
+            return super().memory_search(*args, run_id=run_id, **kwargs)
+
+    world = World(Store(), dict(VENDORS), "8b5db54b-meko", "meko", "a stand-in for real Meko", "real Meko", None,
+                  run_conversation="the run's conversation")
+    check_bank_change(world, "Nordwind", "LT320000081590830166", callback="confirmed",
+                      callback_number="+49 152 28817386", as_of="2026-11-17T16:40")
+    assert Store.searched and set(Store.searched) == {"the run's conversation"}
+    answer = check_bank_change(recording_world(ROOT / "recordings" / "investigator" /
+                                               "real-meko-2026-12-14-8b5db54b.json"),
+                               "Nordwind", "LT320000081590830166", callback="confirmed",
+                               callback_number="+49 152 28817386", as_of="2026-11-17T16:40")
+    assert answer["decision"] == "block" and len(answer["memories"]) == 11

@@ -31,6 +31,7 @@ values (no phone history, so no number "on file 60 days earlier"). Shared memory
 from __future__ import annotations
 
 import argparse
+from collections import Counter
 from dataclasses import dataclass
 from datetime import datetime, timedelta
 import json
@@ -58,6 +59,7 @@ END = RUNS["run2"] + timedelta(hours=1)    # "Two weeks later": the end of the s
 DATAPACKS = ("sentinel-signals", "sentinel-patterns", "sentinel-legit", "sentinel-audit")
 CONFIRMED = "attack confirmed"            # the analyst's verdict on a confirmed case (`story.Lane.review`)
 PATTERN_CASE = re.compile(r"Confirmed attack pattern on vendor (V\d{3})")
+ROOT = Path(__file__).resolve().parents[1]
 LEARNED = ("pattern.", "memory.", "consortium.")              # what agents learn from each other or from a person
 SILO_BLIND = {"bank.callback_to_recently_changed_phone"}      # needs the portal's or the support line's signals
 RULES = "payee_sentinel/agents.py"
@@ -91,6 +93,7 @@ class World:
     short: str                     # the same, in a few words, for the summary
     now: datetime | None           # the default moment of a check (None: the clock)
     _conv: str | None = None
+    run_conversation: str | None = None   # real Meko: the conversation the run wrote what it searches in (run filter)
 
     def conversation(self, datapack_id: str) -> str:
         """One conversation for every check of a session: their searches are made in it, and nothing is written."""
@@ -166,15 +169,41 @@ def simulator_world(story: Story | None = None) -> World:
                  "the demo's story, played again on the offline simulator of Meko", END)
 
 
+def run_conversation_of(run_id: str, root: Path = ROOT / "recordings") -> str | None:
+    """The conversation in which a run recorded with the run filter (since 12 Dec) wrote the memories it searches,
+    read from its tape under `recordings/`: the `sentinel-signals` conversation most of its memories went to. Passed to
+    Meko as `run_id`, it makes a search read that run's memories alone. None for a run recorded before the filter, whose
+    agents each wrote in a conversation of their own, or for a run with no tape here."""
+    for path in sorted(root.rglob(f"real-meko-*-{run_id.split('-')[0]}.json")):
+        tape = json.loads(path.read_text(encoding="utf-8"))
+        if not tape.get("run_filter"):
+            continue
+        signals = next((e["result"] for e in tape["entries"] if e["method"] == "ensure_datapack"
+                        and e["key"] == "sentinel-signals"), None)
+        written = Counter(c["conversation_id"] for e in tape["entries"] if e["method"] == "memory_add"
+                          for c in e["calls"] or [] if c.get("datapack") == signals and c.get("conversation_id"))
+        if written:
+            return written.most_common(1)[0][0]
+    return None
+
+
 def meko_world(run_id: str | None = None) -> World:
     """Real Meko, with the key in `MEKO_API_KEY` (environment or `.env`), in the datapacks the demo's runs write to.
-    `run_id` (or `PAYEE_SENTINEL_RUN`) keeps one run's memories, such as `0df69c53-meko`; without one, every memory in
-    the datapacks counts, as in a company's own account."""
+    `run_id` (or `PAYEE_SENTINEL_RUN`) keeps one run's memories: a run recorded with the run filter, such as
+    `8b5db54b-meko` (14 Dec), whose conversation Meko then searches alone. A run recorded before the filter is refused:
+    later runs wrote near-identical memories to the same datapacks, and the most similar ones Meko returns can all be
+    theirs (on 18 Dec a check of the 10 Dec run read none of Nordwind's signals; docs/MEKO_SMOKE.md). Without a run,
+    every memory in the datapacks counts, as in a company's own account."""
     from .context.meko import MekoClient
     run_id = run_id or os.environ.get("PAYEE_SENTINEL_RUN") or None
+    conversation = run_conversation_of(run_id) if run_id else None
+    if run_id and conversation is None:
+        raise ValueError(f"run {run_id} has no tape recorded with the run filter in recordings/: Meko could not search "
+                         f"its memories alone, and later runs' copies can crowd them out. Use a run recorded since 12 "
+                         f"Dec, such as 8b5db54b-meko, or no run")
     return World(MekoClient(), dict(VENDORS), run_id, "meko",
                  "real Meko" + (f", run {run_id}" if run_id else ", every run in the demo's datapacks"), "real Meko",
-                 None)
+                 None, run_conversation=conversation)
 
 
 def open_world(source: str = "auto") -> World:
@@ -193,6 +222,8 @@ class CheckMemory(Memory):
 
     def __init__(self, world: World, mode: str, as_of: datetime):
         super().__init__(world.store, mode, world.vendors, world.run_id)
+        if world.run_conversation:          # the run filter: Meko searches only what the run wrote in it
+            self.run_filter, self._run_conv = True, world.run_conversation
         self.world, self.as_of = world, as_of
         self.local: list[Signal] = []
         self._stored: dict[str, list[Hit]] = {}
@@ -256,7 +287,8 @@ class CheckMemory(Memory):
                 and h.metadata.get("vendor_id") == vendor_id and datetime.fromisoformat(h.metadata["at"]) <= self.as_of]
         v = self.vendors[vendor_id]
         query = f"decision on vendor {vendor_id} {v.name}" + (f" run {self.run_id}" if self.run_id else "")
-        for h in self.store.memory_search(self.audit_dp, self.conversation("auditor"), "auditor", query, limit=20):
+        for h in self.store.memory_search(self.audit_dp, self.conversation("auditor"), "auditor", query, limit=20,
+                                          **self._only_ours()):
             m = h.metadata
             if (self._ours(h) and m.get("kind") == "decision" and m.get("vendor_id") == vendor_id
                     and m.get("outcome") == "freeze" and datetime.fromisoformat(m["at"]) <= self.as_of):
