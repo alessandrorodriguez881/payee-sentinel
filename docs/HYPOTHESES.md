@@ -1250,3 +1250,75 @@ the clerk's lapse included). If either fails, `docs/RESULTS.md` and the honest n
 is. No other figure on the front page changes.
 
 **Run once.**
+
+## Round 22: a doubt near a confirmed scam, on emails told without their channel (written 2026-12-18 at about 09:23 CET, before any code; the commit time is the time of writing)
+
+**Why.** On 16 Dec, week 2 from Bergmann's own mailbox (above) failed H69: without the portal's words, Meko put a
+legitimate change first (Kessler, 0.6338) and the Nordwind scam second (0.6135), a margin of -0.020, and the inbox
+agent follows the nearest judged email. In round 20, on real Meko, the 56 legitimate changes had margins (nearest
+confirmed scam's similarity minus nearest legitimate change's, in Meko's top 5) from -0.326 to -0.0624, and the 56 scam
+versions +0.0101 or more, or no legitimate case in the top 5. Bergmann's email fell in that gap. Repeating week 2 as it
+was would give the same scores and the same failure. Round 22 tests a rule for the gap on emails nobody has seen, and
+only then shows it in the story.
+
+**The doubt, fixed now from round 20 alone.** In Meko's lane, the inbox agent recalls a new bank-change email as now,
+and the nearest judged email decides as now (`memory.like_confirmed_scam`, +3, when it is a confirmed scam). New: when
+the nearest is legitimate but a confirmed scam is also in the top 5 and the margin is above -0.0620, the agent raises
+`memory.near_confirmed_scam`. It carries no risk points, so it never blocks a change or holds a payment, alone or with
+other signals. Its only effect is at the payment run: a payment to bank details changed recently, with this signal, is
+stepped up even under 4, which is the call to the number on file 60 days earlier. Its cost is one call, not a stopped
+payment. The threshold sits on round 20's highest legitimate margin and is not tuned again. It runs behind a recording
+flag (`doubt_rule`), off in every recording made before, which replay as they were. The simulator scores by shared
+words, on another scale, so there the doubt is off.
+
+**Material.** Round 6's 16 confirmed cases (8 scams and 8 legitimate changes), as in round 20. gpt-oss-120b on Groq
+writes each case again for a new recipient, once in each of three languages: German (the language of 16 Dec's email),
+French and Italian, the languages of the three largest euro-area economies. The prompt is round 20's with one change:
+the email comes from the supplier's own mailbox, as the careful thief of 16 Dec wrote it, so it leaves out any portal,
+link, other email address or phone number, and keeps the same reason, request and tone (`scripts/round22_rewrite.py`,
+committed before it runs). The legitimate changes are told the same way. That gives 48 new emails: in each language, 8
+versions of scams and 8 of legitimate changes. Each gets a supplier, a signature and an IBAN (with a bank code no bank
+has) of its own. The emails are generated once, kept as written and committed before any search; nothing in them is
+changed after they are read.
+
+**Lanes and rules.** One `context_search` per email (`limit=5`), by the inbox agent, on the second account's
+`meko_default_datapack`, which holds round 20's 16 cases. Before searching, the script lists the account's datapacks
+and stops if that one is missing or holds anything but those 16 memories, so round 22 runs before any other run writes
+there (such as round 21's week). It creates, writes and deletes nothing. Both rules read the same answers: the nearest
+rule (round 20's: flagged when the nearest case is a scam) and the doubt rule (flagged, or doubtful as above). The
+local lanes, `exact` and `keywords`, run on the same emails at no Meko cost; the vector lane waits for H79's yes.
+
+**Brakes.** At most 54 memory searches in round 22 (48 and up to 2 retries each on transit errors or 5xx, all
+counted), and at most 60 in week 2 if it runs: 114 at most, under the 120 set aside for this improvement. The scripts
+stop before going over, and at once if Meko answers 402 or 429 or with an error about a limit or a quota. If a run
+stops, there is no figure, and `docs/RESULTS.md` says where it stopped. Nothing runs on Meko before Wed 23 Dec.
+
+**Hypotheses, and the rule they decide.**
+- **H83, the doubt costs at most one call in 24.** Of the 24 legitimate changes, the doubt fires on at most 1. The
+  threshold sits on round 20's highest legitimate margin, so if the new emails behave like round 20's, each lands above
+  all 56 with probability 1/57: about 0.4 of the 24 by chance alone, and at most 1 with probability 0.91. Legitimate
+  changes flagged by the nearest rule (false alarms) are counted apart, as in round 20.
+- **H84, it stops more scams than the nearest rule.** Of the 24 scam versions, the doubt rule (flagged or doubtful)
+  stops more than the nearest rule alone, that is, at least one version has a legitimate case nearest and a margin
+  above -0.0620.
+- **The rule stays only if H83 and H84 both hold.** If either fails, `docs/RESULTS.md` and the honest notes publish
+  it as a failure, the flag stays off and week 2 is not recorded again. Either way, both counts (the doubt on the 24
+  legitimate changes; the scams each rule stops, of 24) are published with their exact 95 % intervals
+  (Clopper-Pearson).
+- **H85, week 2 again, only if the rule stays.** One run of the story with week 2 from Bergmann's own mailbox, on real
+  Meko, as on 16 Dec, with `doubt_rule` on: Bergmann's email is doubtful, Thursday's payment is stepped up, the call to
+  the number on file 60 days earlier reaches the real Bergmann, which never asked, and Meko's lane pays nothing; the
+  analyst confirms the attack, so there are three confirmed cases and three self-learning loops. Silos lose €85,250 as
+  before. This run does not test the rule: Bergmann's margin, -0.020, was known on 16 Dec and lies in the gap the
+  threshold was set for. Round 22 is the test; the run only shows the rule at work, and `docs/RESULTS.md`, the demo
+  and the video say so. Any step before it that would delete something from a datapack is named to Alessandro first
+  and waits for his yes.
+- **E25 (exploratory).** Every email's margin, per language and kind; each rule per language; the margins of the same
+  cases in round 20, with their channel, against round 22, without it; the `keywords` lane; the searches each run
+  makes.
+
+**What is published.** Round 22's counts, whatever they are, go to `docs/RESULTS.md`. If the rule stays, the README
+and the demo say what it costs (one call to the number on file), with its counts and intervals; if it does not, only
+the honest notes change. No other figure on the front page changes.
+
+**Run once.**
