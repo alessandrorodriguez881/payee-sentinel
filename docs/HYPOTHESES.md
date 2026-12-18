@@ -1322,3 +1322,43 @@ and the demo say what it costs (one call to the number on file), with its counts
 the honest notes change. No other figure on the front page changes.
 
 **Run once.**
+
+## Round 21, amended before any run (written 2026-12-18 at about 11:53 CET, after the code and its rehearsal on the simulator, before any search on Meko; the commit time is the time of writing)
+
+**Why.** Round 21 says the week starts "from an empty memory" and runs on the second account. That account's
+datapacks are not empty. `meko_default_datapack` holds round 20's 16 confirmed cases, and among them S6 is a careful
+thief's calm notice from the supplier's real mailbox, the same kind of email as Dupont's. `sentinel-signals`,
+`sentinel-patterns`, `sentinel-audit` and `sentinel-legit` hold the story's earlier runs as Weller, week 3's second
+company. Meko's `context_search` cannot be limited to one run.
+
+**What the code reads, checked now.** Every read the agents decide on is limited to this run. The inbox agent's recall
+searches the judged emails in `sentinel-audit`; when one from another run comes back, it searches again with the run
+filter (`memory_search`) and keeps only this run's (`agents.py`, `like_confirmed`). The vendor master's question to
+Meko (`context_search` in `sentinel-patterns`) counts a case file only for an account or a device it shares with the
+request, and this week's two new accounts are new. Vendor histories and patterns read only this run's memories. The
+story never reads or writes `meko_default_datapack`, so round 20's S6 is out of its reach. "From an empty memory"
+therefore means that every read that decides is limited to this run, not that the datapacks are empty.
+
+**Amended, in case something from outside the run still plays a part.**
+- **H81 becomes: Meko's lane pays the thief nothing**, whether Dupont's change is blocked on Wednesday or its
+  payment held on Thursday. The worked-out path stays the expected one (applied at risk 5 on Wednesday, held at 7 on
+  Thursday with the five signals). `docs/RESULTS.md` says which path the run took, with its signals, and whether
+  anything from outside this run (S6 or Weller's earlier runs) played a part.
+- **H82 becomes: Kessler's change is applied and paid in both teams.** Any other decision that differs from the
+  simulator's is published with its cause.
+
+**Decided before the run.**
+- No model (`--no-model`): the investigator is off, as in the rehearsal. With a model, Kessler's payment at risk 3,
+  one point under the call-back, would go to the investigator first, which round 21 did not register.
+- The run writes new memories, with this run's id, in `sentinel-signals`, `sentinel-patterns` and `sentinel-audit`
+  of the second account, and only checks that `sentinel-legit` exists. It creates and deletes nothing.
+  `docs/RESULTS.md` names all four.
+- The siloed lane stays on the simulator, as everywhere in the story.
+- The week also has the three routine portal logins on Monday and two routine invoices on Thursday, which add no
+  signal. `docs/RESULTS.md` describes them.
+- **Order on Wed 23 Dec:**
+  1. Round 22 first, since its check needs `meko_default_datapack` to hold round 20's 16 cases and nothing else.
+     Nothing in the story writes there, but running it first costs nothing.
+  2. Then week 2 again, if the doubt rule stays.
+  3. Then round 21.
+  Nothing is deleted.
