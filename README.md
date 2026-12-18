@@ -292,7 +292,8 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
 - The siloed results assume the vendor master keeps only the *current* contact values: who changed a phone number,
   and from where, is known only to the portal and the support line.
   With a change log of its own, a siloed vendor master would block week 1 too (round 24, at risk 7), and in round 4
-  silos would stop 308 instead of 305; the careful attacker, who changes no contact data, still gets through.
+  silos would stop 308 instead of 305; the careful attacker, who changes no contact data, still gets through 9 times
+  in 52 (once with sharing).
 - Week 3 is one illustrative case, not the measurement; round 5 measured the consortium over 160 attacks.
 - The Meko MCP client follows the reference client in
   [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0; its licence and the data's are in
