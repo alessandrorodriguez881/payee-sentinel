@@ -162,3 +162,51 @@ def test_the_run_is_what_its_summary_says():
     assert d["account"] == 2 and d["datapack"] == "meko_default_datapack"
     assert d["memory_searches"] <= meaning.BRAKE_20
     assert d["verdicts"] == meaning.verdicts_20(d["rows"])
+
+
+class _FakeMeko:
+    """A made-up Meko Cloud for the whole lane: conversations, one memory per text written, and searches that return
+    the memories nearest by shared words; until `ready` searches have been made, only the first `partly` memories
+    come back (not indexed yet)."""
+
+    def __init__(self, ready=0, partly=10):
+        self.memories, self.searched, self.ready, self.partly = [], 0, ready, partly
+
+    def __call__(self, request):
+        body = json.loads(request.content or b"{}")
+        if body.get("method") == "initialize":
+            return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": {}})
+        if body.get("method") == "notifications/initialized":
+            return httpx.Response(202)
+        name, args = body["params"]["name"], body["params"]["arguments"]
+        if name == "conversation_create":
+            out = {"conversation_id": f"conv-{args['agent_id']}"}
+        elif name == "memory_add":
+            self.memories.append((f"m{len(self.memories)}", args["text"]))
+            out = {"results": [{"id": self.memories[-1][0]}]}
+        else:
+            assert name == "context_search"
+            self.searched += 1
+            seen = self.memories if self.searched > self.ready else self.memories[:self.partly]
+            words = set(args["query"].lower().split())
+            near = sorted(seen, key=lambda m: -len(words & set(m[1].lower().split())))[:args["limit"]]
+            out = {"results": {"memory": [{"id": i, "data": t, "score": 0.9} for i, t in near]},
+                   "match_quality": "high"}
+        text = json.dumps(out)
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"],
+                                         "result": {"content": [{"type": "text", "text": text}]}})
+
+
+@pytest.mark.parametrize("ready, checks", [(0, 1), (1, 2), (99, 3)])
+def test_the_lane_checks_the_cases_are_indexed_within_three_searches_then_searches(monkeypatch, ready, checks):
+    meaning = _script("round6_meaning")
+    monkeypatch.setattr(meaning.time, "sleep", lambda s: None)
+    fake = _FakeMeko(ready=ready)
+    client, cloud = meaning.counted_client("mko_tkn_test", meaning.BRAKE_20, httpx.MockTransport(fake))
+    cases, log = meaning.confirmed_cases(), []
+    search, store = meaning.meko_lane(cases, "meko_default_datapack", log, store=client, dp="dp", round_=20)
+    assert len(fake.memories) == 16 and client.searches == checks       # at most three searches before the emails
+    assert [e["check"] for e in log] == list(range(1, checks + 1))
+    assert log[-1]["ours"] == (16 if ready < 99 else 10)                 # never all: the run goes on, and says so
+    ranked, extra = search(cases[3]["text"])
+    assert ranked[0][0] == cases[3]["case"] and client.searches == checks + 1

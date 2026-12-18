@@ -238,6 +238,9 @@ def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False, 
 
     if reuse:
         return search, store
+    if round_ == 20:
+        indexed_20(store, dp, conv_i, cases[0]["text"], ids, log)
+        return search, store
     time.sleep(20)                                   # let Meko index the memories, then check at most 3 times
     for attempt in range(3):
         ranked, _ = search(cases[0]["text"])
@@ -247,6 +250,31 @@ def meko_lane(cases: list[dict], datapack: str, log: list, reuse: bool = False, 
     else:
         raise SystemExit("meko: the memories are not searchable yet; nothing else was searched")
     return search, store
+
+
+def indexed_20(store, dp: str, conv: str, query: str, ids: dict[str, str], log: list):
+    """Round 20's check that the cases are searchable, within the 3 searches written before the run: it waits 60 s,
+    then asks for as many memories as were written (30 at most) and looks for every one of them, up to three times,
+    30 s apart. If Meko refuses that size (not a quota: those stop the run), the next tries ask for 5, as round 6 did.
+    If not every case comes back, the run goes on and its log says so (E20): a case missing from the search could
+    only cost Meko recognitions and add false alarms, so it cannot make a hypothesis hold that would fail."""
+    import httpx
+    from payee_sentinel.context.meko import MekoError
+    time.sleep(60)
+    want, limit = set(ids), min(len(ids), 30)
+    for attempt in range(1, 4):
+        try:
+            got = {h.id for h in store.context_search(dp, conv, "inbox", query, limit=limit)["memory"]}
+        except (MekoError, httpx.HTTPStatusError) as e:
+            log.append(dict(check=attempt, limit=limit, error=str(e)[:200]))
+            limit = 5
+            continue
+        log.append(dict(check=attempt, limit=limit, returned=len(got), ours=len(got & want),
+                        cases=len({ids[i] for i in got & want}), **store.last_search))
+        if want <= got or (len(got) == limit and got <= want):
+            break                                    # every memory written, or as many as were asked for, all ours
+        if attempt < 3:
+            time.sleep(30)
 
 
 def round20_meko(cases: list[dict], datapack: str, log: list, brake: int):
