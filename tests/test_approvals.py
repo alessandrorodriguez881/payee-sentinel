@@ -188,7 +188,7 @@ def test_the_public_demo_keeps_the_changed_payment_out_and_nothing_else_moves(mo
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=60).run()
-    assert at.radio[0].value == "Replay of a recorded run"
+    assert next(r for r in at.radio if r.label == "Context engine").value == "Replay of a recorded run"
     _button(at, "Start on Monday morning").click()
     at.run()
     for _ in range(3):                                   # Tuesday, payment run, audit

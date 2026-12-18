@@ -126,13 +126,14 @@ def round18() -> dict:
 
 
 @st.cache_data
-def round7() -> tuple[dict, dict, dict]:
-    """Round 7 as it came out of its one run on real Meko: the confirmed cases, the new emails and each lane's ranking."""
+def recall(round_: int) -> tuple[dict, dict, dict]:
+    """Round 7 or 20 as it came out of its one run on real Meko: the confirmed cases (round 6's 16), the new emails and
+    each lane's ranking."""
     data = Path(__file__).resolve().parent / "data"
     load = lambda *p: json.loads(data.joinpath(*p).read_text(encoding="utf-8"))  # noqa: E731
     cases = {c["case"]: c for c in load("round6", "sources.json")["cases"]}
-    emails = {e["id"]: e for e in load("round7", "rewrites.json")["emails"]}
-    rows = {r["id"]: r for r in load("round7", "results.json")["rows"]}
+    emails = {e["id"]: e for e in load(f"round{round_}", "rewrites.json")["emails"]}
+    rows = {r["id"]: r for r in load(f"round{round_}", "results.json")["rows"]}
     return cases, emails, rows
 
 
@@ -846,14 +847,21 @@ with results_tab:
                "(multilingual-e5-small, round 15) came within one of Meko, with 1 false alarm; it has not been run on "
                "round 20's. Rounds 1-5 below use synthetic six-week periods with 60 vendors each and the offline "
                "simulator of Meko.")
-    with st.expander("Look inside round 7: a new email, and the nearest confirmed cases by keywords and by meaning",
-                     icon=":material/translate:"):
-        cases, emails, rows = round7()
-        language = {"en": "English", "de": "German", "es": "Spanish"}
-        order = sorted(emails, key=lambda i: ({"de": 0, "es": 1, "en": 2}[emails[i]["style"]], i))
-        pick = st.selectbox("A new email", order, index=order.index("S1-de1"), format_func=lambda i: (
-            f"{language[emails[i]['style']]}: {cases[emails[i]['source']]['kind']} "
-            f"({cases[emails[i]['source']]['label']}) · {i}"))       # two emails can share a case and a language
+    with st.expander("Look inside rounds 20 and 7: a new email, and the nearest confirmed cases by keywords and by "
+                     "meaning", icon=":material/translate:"):
+        r20 = "Round 20 · seven languages (18 Dec)"
+        rnd = 20 if st.radio("Round", (r20, "Round 7 · German and Spanish (1 Dec)"), horizontal=True) == r20 else 7
+        cases, emails, rows = recall(rnd)
+        language = {"en": "English", "de": "German", "es": "Spanish", "fr": "French", "it": "Italian", "nl": "Dutch",
+                    "pl": "Polish", "pt": "Portuguese"}
+        order = sorted(emails, key=lambda i: (list(language).index(emails[i]["style"]) if rnd == 20 else
+                                              {"de": 0, "es": 1, "en": 2}[emails[i]["style"]], i))
+        first = "S6-es" if rnd == 20 else "S1-de1"
+        case_of = lambda i: cases[emails[i]["source"]]  # noqa: E731
+        pick = st.selectbox("A new email", order, index=order.index(first), key=f"email_round{rnd}",
+                            format_func=lambda i: (f"{language[emails[i]['style']]}: {case_of(i)['kind']} "
+                                                   f"({case_of(i)['label']}) · {i}"))
+        # (two emails of round 7 can share a case and a language: the id tells them apart)
         mail, row = emails[pick], rows[pick]
         filled = lambda text: re.sub(r"\[([A-Z]+)\]", lambda m: mail["fill"].get(m.group(1), m.group(0)), text)  # noqa: E731
         with st.container(border=True, height=220):
@@ -868,9 +876,15 @@ with results_tab:
                 right = row[lane]["flagged"] == (mail["label"] == "scam")
                 st.markdown(("Flagged as like a confirmed scam" if row[lane]["flagged"] else "Not flagged")
                             + (": right." if right else ": **wrong**."))
-        st.caption("It opens on the demo's own trick, in German: one of the 11 scams keyword search missed (any of the "
-                   "96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. Scores do not "
-                   "compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 to 1.")
+        st.caption(("It opens on the careful thief's calm notice, in Spanish: one of the 15 scams keyword search "
+                    "missed (any of the 112 can be picked). Recorded once on 18 Dec 2026 (data/round20): nothing "
+                    "here calls Meko. In Polish and Portuguese, keyword search's nearest case is often L7, whose "
+                    "company form \"Sp. z o.o.\" matches one-letter words (see the note under the table above). "
+                    if rnd == 20 else
+                    "It opens on the demo's own trick, in German: one of the 11 scams keyword search missed (any of "
+                    "the 96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. ")
+                   + "Scores do not compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 "
+                     "to 1.")
     st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
                 "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
     st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",

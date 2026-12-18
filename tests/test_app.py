@@ -13,6 +13,11 @@ def _button(at, starts):
     return next(b for b in at.button if b.label.startswith(starts))
 
 
+def _engine(at):
+    """The sidebar's choice of context engine (the page has other radios, e.g. the round in «Measured results»)."""
+    return next(r for r in at.radio if r.label == "Context engine")
+
+
 def _groq_cost(rec) -> float:
     """A recorded run's model calls at the price Groq lists for gpt-oss-120b: $0.33 per million tokens read and $0.71
     per million written (console.groq.com/docs/model/openai/gpt-oss-120b, read on 14 Dec 2026)."""
@@ -121,7 +126,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=60).run()
     assert not at.exception
-    assert at.radio[0].value == "Replay of a recorded run"
+    assert _engine(at).value == "Replay of a recorded run"
     # the first screen says what a check at payment time cannot see, as the README's top does
     assert any(m.value.startswith("**What a check at payment time cannot see:**") for m in at.markdown)
     from payee_sentinel.context.replay import latest_recording
@@ -187,7 +192,13 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert insider.loc["Attempts that got money out (of 320)", "Silos with best practices"] == "48.7"
     assert any("24 of its 960 attempts" in c.value and "On all 4,160 attempts" in c.value
                and "1.5 steps earlier" in c.value for c in at.caption)
-    pick = next(s for s in at.selectbox if s.label == "A new email")          # the round 7 explorer
+    pick = next(s for s in at.selectbox if s.label == "A new email")          # the explorer opens on round 20
+    assert pick.value == "S6-es" and len(pick.options) == len(set(pick.options)) == 112
+    keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
+    assert keywords.startswith("L1 ·") and meko.startswith("S6 ·")    # the careful thief, in Spanish: only Meko
+    next(r for r in at.radio if r.label == "Round").set_value("Round 7 · German and Spanish (1 Dec)").run()
+    assert not at.exception
+    pick = next(s for s in at.selectbox if s.label == "A new email")          # round 7, as before
     assert pick.value == "S1-de1" and len(pick.options) == len(set(pick.options)) == 96   # each one tells apart
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
     assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
@@ -305,7 +316,7 @@ def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)
     at = AppTest.from_file(APP, default_timeout=60).run()
-    at.radio[0].set_value("Replay of a recorded run").run()
+    _engine(at).set_value("Replay of a recorded run").run()
     assert any("Replay of a simulator run recorded" in c.value for c in at.caption)
     for _ in range(4):                                   # Monday, Tuesday, payment run, audit
         _button(at, "Next:").click()
@@ -331,9 +342,9 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     week 2's doubtful payment goes to the investigator and its decision trace keeps the ledger's SQL."""
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=60).run()
-    assert at.radio[0].value == "Replay of a recorded run"
-    assert "Replay with the investigator (14 Dec)" in at.radio[0].options
-    at.radio[0].set_value("Replay with the investigator (14 Dec)").run()
+    assert _engine(at).value == "Replay of a recorded run"
+    assert "Replay with the investigator (14 Dec)" in _engine(at).options
+    _engine(at).set_value("Replay with the investigator (14 Dec)").run()
     assert not at.exception
     for i in range(7):                                   # Monday to week 2's Thursday
         if i == 4:                                       # in the recorded run a person promoted the pattern here
