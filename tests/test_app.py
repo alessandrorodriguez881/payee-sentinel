@@ -139,7 +139,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
     # «What Meko recorded» shows the run in Meko's own portal (docs/media, screenshots of 16 Dec)
     assert any(e.label.startswith("In Meko's own portal: the run recorded on 10 Dec") for e in at.expander)
-    # «Measured results» opens with the README's paragraph on what Meko adds over a shared table, word for word
+    # «Measured results» keeps the README's paragraph on what Meko adds over a shared table, word for word (folded)
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds over a shared table:**")]
     assert len(adds) == 1 and " ".join(adds[0].split()) in readme
@@ -172,9 +172,19 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         r4 = _round4()[lane]
         assert board.loc["Attacks stopped before the theft (of 320)", col] == r4["stopped"]
         assert board.loc["Money that reached the thieves", col] == r4["money"]
-        assert board.loc["Steps before the theft, on average", col] == r4["steps"]
         assert float(board.loc[next(i for i in board.index if i.startswith("False positives")), col]) == float(
             r4["frictions"])
+    # ... the steps before the theft in its caption, and rows 4 and 5 as the README's top has them
+    s4, t4, m4 = (_round4()[k]["steps"] for k in ("silos", "table", "meko"))
+    assert any(f"Meko also acts earlier: {m4} steps before the theft on average, against {s4} alone and {t4} with a "
+               "shared table" in " ".join(c.value.split()) for c in at.caption)
+    top = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    for label in ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
+                  "Money let through in 75 periods by a crew that keeps telling scams again"):
+        silos, table, meko = (board.loc[label, c] for c in ("Each agent in its own system", "A shared table",
+                                                            "Shared memory in Meko"))
+        first, _, rest = meko.partition(" ")       # the README bolds Meko's number
+        assert f"| {label} | {silos} | {table} | **{first}**{' ' + rest if rest else ''} |" in top
     # ... and round 11 as its one run came out (data/round11/summary.json)
     s11 = json.loads((ROOT / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))["lanes"]
     learns = next(t.value for t in at.table if "" in t.value.columns

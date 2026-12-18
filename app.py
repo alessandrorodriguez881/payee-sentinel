@@ -269,7 +269,11 @@ with story_tab:
         days[2].markdown("**Thursday · the payment run**\n\n€48,300 leaves for the attackers' account. Nobody notices "
                          "until Nordwind asks where its money is.")
         st.markdown("Two teams of agents watch the same events with the same rules: **one keeps each system's memory "
-                    "apart**, as tools do today; **the other shares it through Meko**. Where the story ends:")
+                    "apart**, as tools do today; **the other shares it through Meko**.")
+        st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), and the "
+                   "clerk calls today's number on file, not the one from 60 days earlier; with both in every team, see "
+                   "«Measured results», round 4.")
+        st.markdown("Where the story ends:")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
                 ("Agents in silos (today)", "€85,250", "sent to the attackers in two weeks"),
@@ -288,10 +292,7 @@ with story_tab:
                 "Week 3 too: the second company's team in Meko, next to the first one's, and the datapack they "
                 "share. " if story.week3_on_meko else "Week 3 runs on the offline simulator. "))
         st.caption(f"{recorded}{len(CHAPTERS)} steps; Next, in the sidebar or at the end of each step, moves on. All "
-                   f"data is invented. In this "
-                   f"story neither team checks the payee's name with the bank (Verification of Payee), and the clerk "
-                   f"calls today's number on file, not the one from 60 days earlier; with both in every team, see "
-                   f"«Measured results», round 4.")
+                   f"data is invented.")
         with st.expander("How it works, and who is who", icon=":material/groups:"):
             st.markdown("Every agent writes what looks risky to shared memory in Meko and searches it before it acts. "
                         "Rules decide (a bank change is blocked at risk 6); a person confirms cases and approves what "
@@ -800,33 +801,25 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("Hypotheses were written before each run, and the ones that failed are reported too.")
-    st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
-                "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %], with no false alarm on 56 "
-                "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
-                "20): 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
-                "seven languages. Against a crew that keeps doing it, "
-                "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "
-                "Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). On round 7's emails, a plain "
-                "vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more "
-                "frictions per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft, against "
-                "305 alone.")
-    st.markdown("**Theme 03's scoreboard (round 4):** 320 planted attacks in ten chains of four six-week periods, with "
-                "the same agents and the same best practices in every column: Verification of Payee, and a callback "
-                "that follows the payment policy.")
+    st.markdown("**The five numbers at the top of the README.** What Meko adds over a shared table is in rows 4 and 5: "
+                "it recognises a known scam told again in other words. Every hypothesis was written before its run, and "
+                "the ones that failed are reported too.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
     st.table([{"": label, **dict(zip(board, values))} for label, values in (
         ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
         ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
         ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
-        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")))])
-    st.caption("False positives and steps count periods 2-4 of each chain, about 160 payments a period. On the 239 "
-               "attacks the table and Meko both stop, Meko acts 1.37 steps earlier; a shared table that also learns what a "
-               "person approves acts as early (round 19). Offline simulator of Meko; round 13 "
-               "ran Meko's lane again on Meko local, with the same 319 stopped. Nine decisions explained from their "
-               "traces: docs/TRACES.md.")
-    st.markdown("Next, where the paragraph above the scoreboard comes from: recall by meaning on real Meko, then "
-                "round 7's verdicts counted in euros (round 16).")
+        ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
+         ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
+        ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
+    st.caption("Rows 1-3: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
+               "column (Verification of Payee, and a callback that follows the payment policy); false positives count "
+               "periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column again on Meko "
+               "local, with the same 319. Row 4: round 20, on real Meko (just below). Row 5: round 16, on the "
+               "simulator with real Meko's verdicts, at the same friction. Meko also acts earlier: 2.88 steps before "
+               "the theft on average, against 1.34 alone and 1.51 with a shared table. Two limits: a shared table that "
+               "also learns what a person approves acts as early (round 19), and a plain vector table came close on "
+               "round 7's emails (round 15); it has not been run on round 20's.")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
@@ -885,152 +878,173 @@ with results_tab:
                     "the 96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. ")
                    + "Scores do not compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 "
                      "to 1.")
-    st.markdown("**A fair comparison (round 4):** every lane gets Verification of Payee and a callback that follows the "
-                "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
-    st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
-               "Shared table": "319", "Meko": "319"},
-              {"": "Money sent to attackers", "Silos, no best practices": "€7,490,208",
-               "Silos with best practices": "€710,176", "Shared table": "€12,535", "Meko": "€12,535"},
-              {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
-               "Shared table": "3.83", "Meko": "4.20"},
-              {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
-               "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
-    st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
-               "hours earlier (a shared table that also learns what a person approves acts as early, round 19); "
-               "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
-               "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
-               "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
-    fam = round4_families()
-    cols = dict(zip(FAMILY_LANES, ("Each system alone, no best practices", "Each system alone, with them",
-                                   "A shared table", "Payee Sentinel (Meko)")))
-    st.markdown("**The attack bank, by family (round 4):** the same 320 attacks by how the thief gets in, and what each "
-                "lane stopped before any money moved. The honest ones stopped by mistake count periods 2-4: 30 periods "
-                f"and {fam['meko']['later_periods']['payments']:,} payments.")
-    st.table([{"": f"{name} ({fam['meko']['by_family'][k]['attacks']})",
-               **{cols[lane]: str(fam[lane]["by_family"][k]["stopped"]) for lane in FAMILY_LANES}}
-              for k, name in FAMILIES.items()]
-             + [{"": f"All {fam['meko']['attacks']} attacks",
-                 **{cols[lane]: str(fam[lane]["stopped"]) for lane in FAMILY_LANES}},
-                {"": "Money that reached the thieves",
-                 **{cols[lane]: euros(fam[lane]["money"]) for lane in FAMILY_LANES}}]
-             + [{"": label, **{cols[lane]: str(fam[lane]["later_periods"][key]) for lane in FAMILY_LANES}}
-                for key, label in (("honest_payments_held", "Honest payments held by mistake"),
-                                   ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
-                                   ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"))])
-    st.caption("Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose "
-               "account in the supplier's own name passes the name check. Sharing stops every attack but one careful "
-               "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
-               "that a table does not (scripts/round4_families.py, data/round4/families.json).")
-    r16 = round16()
-    lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
-               ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
-    st.markdown("**Known scams told again, in German and Spanish (round 16):** round 4's world, but every attack is a "
-                "careful thief in the supplier's real mailbox, every bank-change email is one of round 7's German or "
-                "Spanish rewrites, and the confirmed cases are in English. 25 chains, periods 2-4: 600 attacks.")
-    st.table([{"": "Attacks stopped (of 600)", **{name: str(r16[k]["stopped"]) for k, name in lanes16}},
-              {"": "Money sent to the crew", **{name: f"€{r16[k]['money']:,.0f}" for k, name in lanes16}},
-              {"": "Frictions per period", **{name: f"{r16[k]['frictions_per_period']:.2f}" for k, name in lanes16}}])
-    st.caption("Recognising the scam across languages is worth money here: the shared table lets €370,107 through and "
-               "Meko none, at the same friction. Meko, hosted, uses the verdicts real Meko gave on these emails in "
-               "round 7. The vector table also lets nothing through, at 0.51 more frictions per period, and Meko local "
-               "as it ships has an English embedding model (docs/RESULTS.md, round 16).")
-    r11 = round11()
-    lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
-    both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731
-    st.markdown("**Against a crew that learns (round 11):** round 10's world, and a crew that sees what stopped each "
-                "attempt and changes its way in, its account (down to one in the supplier's own name), its callback (a "
-                "call in the supplier's cloned voice), its login and its language. Static crew / crew that learns, the "
-                "mean of three replicates.")
-    st.table([{"": "Attacks stopped (of 320)", **{c: both(k, "stopped", lambda x: f"{round(x, 1):g}") for k, c in lanes11}},
-              {"": "Money sent to attackers", **{c: both(k, "loss", lambda x: f"€{x:,.0f}") for k, c in lanes11}},
-              {"": "Steps before the theft (periods 2-4)", **{c: both(k, "steps_2_4", lambda x: f"{x:.2f}")
-                                                             for k, c in lanes11}}])
-    h34, h35, h36 = r11["H34"], r11["H35"], r11["H36"]
-    st.caption(f"Against silos with best practices the crew that learns gets €{h34['mean_diff_per_period']:,.0f} more "
-               f"out per period. Meko still stops {h35['meko_stopped_mean']} of {h35['of']}, but 2 of its 960 attempts got "
-               f"€{h35['loss_meko']:,.0f} out where the shared table let none out, so that hypothesis failed; its lead "
-               f"over the table grew in steps ({h36['lead_static']:.2f} to {h36['lead_adaptive']:.2f}) and shrank in "
-               f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
-               "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
-               "docs/RESULTS.md.")
-    r17 = round17()
-    ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
-    st.markdown("**A crew that has read our code (round 17):** round 10's world, and a crew that holds a supplier's "
-                "company papers. It goes in through the portal on one of the supplier's own devices, asks for an "
-                "account in the supplier's own name, calls in the supplier's cloned voice and waits for the real "
-                "invoice. Per replicate, the mean of three:")
-    st.table([{"": "Attempts that got money out (of 320)",
-               **{c: f"{round(ins17[k]['paid_attempts'], 1):g}" for k, c in lanes11}},
-              {"": "Money sent to the crew", **{c: money(ins17[k]["loss"]) for k, c in lanes11}}])
-    by17, h55, h58 = r17["E17"]["insider_by_lane"]["meko"], r17["H55"], r17["H58"]
-    st.caption(f"It got {by17['paid']} of its {by17['attempts']} attempts paid by the shared table and by Meko alike, "
-               "every one where the clerk skipped the call-back after its call in the supplier's cloned voice. Those "
-               "cases leave too little to learn from, so Meko does no better than the table: that hypothesis failed. "
-               f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
-               "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
-               f"{h58['lead_steps']:.1f} steps earlier (docs/RESULTS.md, round 17).")
-    r18 = round18()
-    st.caption("Round 18 switches on the fix this points to: when a call to the support line announces a bank change, "
-               "the vendor-master agent asks for the policy's call-back instead of applying that supplier's change "
-               "with its call-back skipped. With the real suppliers calling first before half of their legitimate "
-               f"changes, the table and Meko let this crew out {money(r18['H59']['table']['loss'])} and "
-               f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
-               "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
-               "round 18; the demo runs without this rule).")
-    r12 = round12()
-    t12 = r12["summary"]["totals"]
-    st.markdown("**An investigator for the doubtful payments (round 12):** gpt-oss-120b on Groq reads the payments the "
-                "rules release one point under a call-back, after a recent bank change: what Meko holds on the supplier "
-                "(`context_search`) and the company's own records. It can only ask a person to look, never release a "
-                "payment. 40 new periods, Meko's lane with best practices:")
-    st.table([{"": "Attacks stopped (of 320)", "Rules alone": str(t12["stopped_rules"]),
-               "Rules + investigator": str(t12["stopped_investigator"])},
-              {"": "Money sent to attackers", "Rules alone": f"€{t12['loss_rules']:,.0f}",
-               "Rules + investigator": f"€{t12['loss_investigator']:,.0f}"},
-              {"": "Holds on legitimate payments", "Rules alone": str(t12["fp_holds_rules"]),
-               "Rules + investigator": str(t12["fp_holds_investigator"])}])
-    caught = next(c for c in r12["cases"] if c["attacker"] and c["held"])
-    st.caption(f"It read {t12['asked']} doubtful payments and held {t12['held_attacker'] + t12['held_legit']}: the one "
-               f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
-               f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
-               "so the round replays with no key. Details in docs/RESULTS.md.")
-    st.markdown("**A consortium of companies (round 5):** what one company confirms (accounts, phones, devices) and the "
-                "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
-                "a bank change, in the next companies (160 attacks):")
-    st.table([{"": f"Attackers reuse {r} of their infrastructure", "Each company alone": a, "Shared blacklist": b,
-               "Consortium (Meko)": c}
-              for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
-    st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
-                "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
-    st.markdown("**The first rounds (1 and 2):** twenty six-week periods per round, 160 planted attacks and 400 "
-                "legitimate look-alikes, with no best practices in any lane.")
-    cols =["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
-            "Round 2 · learning v2 (the demo's Meko lane)"]
-    rows = {"Attacks stopped (of 160)": ["81", "156", "82", "158", "158"],
-            "Money sent to attackers": ["€2.27M", "€0.13M", "€3.17M", "€7,274", "€7,274"],
-            "False holds per six weeks": ["0", "1.30", "0", "1.00", "1.10"],
-            "Step-up calls to real vendors": ["0", "4.50", "0", "4.15", "4.00"],
-            "Legitimate bank changes held for a call": ["0", "4.45", "0", "4.60", "3.45"],
-            "Vendors frozen by a wrong pattern match": ["0", "0", "0", "0", "1.60"]}
-    st.table([{"": name, **dict(zip(cols, values))} for name, values in rows.items()])
-    st.caption("Learning from people (version 2) cut wrong freezes by more than half and acted about 6 hours earlier, "
-               "and it nearly pays for itself, but not quite over six weeks (6.15 frictions per period against "
-               "5.60).")
-    st.markdown("**With experience (round 3):** ten chains of four six-week periods, each a new world, carrying only "
-                "Meko's collective memory from one period to the next.")
-    periods = ["Period 1", "Period 2", "Period 3", "Period 4"]
-    rows3 = {"Wrong freezes, learning v2": ["3.10", "0.80", "0.40", "0.60"],
-             "Frictions, learning v2": ["6.60", "6.10", "5.70", "6.00"],
-             "Frictions, shared memory alone": ["5.70", "5.90", "5.60", "5.80"],
-             "Hours earlier than shared memory, learning v2": ["4.7", "51.4", "43.7", "41.4"],
-             "Hours earlier than shared memory, learning v1 (attacks only)": ["11.0", "52.3", "50.8", "52.2"],
-             "Wrong freezes, learning v1": ["5.40", "6.90", "6.80", "6.50"],
-             "Frictions, learning v1": ["8.40", "8.80", "8.40", "8.10"]}
-    st.table([{"": name, **dict(zip(periods, values))} for name, values in rows3.items()])
-    st.caption("All three hypotheses of round 3 held. Both learning versions act earlier because they carry the attack "
-               "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
-               "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
-               "docs/RESULTS.md.")
+    st.markdown("**More rounds**, one per section:")
+    with st.expander("A fair comparison (round 4): best practices in every lane"):
+        st.markdown("Every lane gets Verification of Payee and a callback that follows the "
+                    "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
+        st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
+                   "Shared table": "319", "Meko": "319"},
+                  {"": "Money sent to attackers", "Silos, no best practices": "€7,490,208",
+                   "Silos with best practices": "€710,176", "Shared table": "€12,535", "Meko": "€12,535"},
+                  {"": "Frictions per period (periods 2-4)", "Silos, no best practices": "0", "Silos with best practices": "0",
+                   "Shared table": "3.83", "Meko": "4.20"},
+                  {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
+                   "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
+        st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
+                   "hours earlier (a shared table that also learns what a person approves acts as early, round 19); "
+                   "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
+                   "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
+                   "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
+    with st.expander("The attack bank, by family (round 4)"):
+        fam = round4_families()
+        cols = dict(zip(FAMILY_LANES, ("Each system alone, no best practices", "Each system alone, with them",
+                                       "A shared table", "Payee Sentinel (Meko)")))
+        st.markdown("The same 320 attacks by how the thief gets in, and what each "
+                    "lane stopped before any money moved. The honest ones stopped by mistake count periods 2-4: 30 periods "
+                    f"and {fam['meko']['later_periods']['payments']:,} payments.")
+        st.table([{"": f"{name} ({fam['meko']['by_family'][k]['attacks']})",
+                   **{cols[lane]: str(fam[lane]["by_family"][k]["stopped"]) for lane in FAMILY_LANES}}
+                  for k, name in FAMILIES.items()]
+                 + [{"": f"All {fam['meko']['attacks']} attacks",
+                     **{cols[lane]: str(fam[lane]["stopped"]) for lane in FAMILY_LANES}},
+                    {"": "Money that reached the thieves",
+                     **{cols[lane]: euros(fam[lane]["money"]) for lane in FAMILY_LANES}}]
+                 + [{"": label, **{cols[lane]: str(fam[lane]["later_periods"][key]) for lane in FAMILY_LANES}}
+                    for key, label in (("honest_payments_held", "Honest payments held by mistake"),
+                                       ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
+                                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"))])
+        st.caption("Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose "
+                   "account in the supplier's own name passes the name check. Sharing stops every attack but one careful "
+                   "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
+                   "that a table does not (scripts/round4_families.py, data/round4/families.json).")
+    with st.expander("Known scams told again, in German and Spanish (round 16)"):
+        r16 = round16()
+        lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
+                   ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
+        st.markdown("Round 4's world, but every attack is a "
+                    "careful thief in the supplier's real mailbox, every bank-change email is one of round 7's German or "
+                    "Spanish rewrites, and the confirmed cases are in English. 25 chains, periods 2-4: 600 attacks.")
+        st.table([{"": "Attacks stopped (of 600)", **{name: str(r16[k]["stopped"]) for k, name in lanes16}},
+                  {"": "Money sent to the crew", **{name: f"€{r16[k]['money']:,.0f}" for k, name in lanes16}},
+                  {"": "Frictions per period", **{name: f"{r16[k]['frictions_per_period']:.2f}" for k, name in lanes16}}])
+        st.caption("Recognising the scam across languages is worth money here: the shared table lets €370,107 through and "
+                   "Meko none, at the same friction. Meko, hosted, uses the verdicts real Meko gave on these emails in "
+                   "round 7. The vector table also lets nothing through, at 0.51 more frictions per period, and Meko local "
+                   "as it ships has an English embedding model (docs/RESULTS.md, round 16).")
+    with st.expander("Against a crew that learns (round 11)"):
+        r11 = round11()
+        lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
+        both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731
+        st.markdown("Round 10's world, and a crew that sees what stopped each "
+                    "attempt and changes its way in, its account (down to one in the supplier's own name), its callback (a "
+                    "call in the supplier's cloned voice), its login and its language. Static crew / crew that learns, the "
+                    "mean of three replicates.")
+        st.table([{"": "Attacks stopped (of 320)", **{c: both(k, "stopped", lambda x: f"{round(x, 1):g}") for k, c in lanes11}},
+                  {"": "Money sent to attackers", **{c: both(k, "loss", lambda x: f"€{x:,.0f}") for k, c in lanes11}},
+                  {"": "Steps before the theft (periods 2-4)", **{c: both(k, "steps_2_4", lambda x: f"{x:.2f}")
+                                                                 for k, c in lanes11}}])
+        h34, h35, h36 = r11["H34"], r11["H35"], r11["H36"]
+        st.caption(f"Against silos with best practices the crew that learns gets €{h34['mean_diff_per_period']:,.0f} more "
+                   f"out per period. Meko still stops {h35['meko_stopped_mean']} of {h35['of']}, but 2 of its 960 attempts got "
+                   f"€{h35['loss_meko']:,.0f} out where the shared table let none out, so that hypothesis failed; its lead "
+                   f"over the table grew in steps ({h36['lead_static']:.2f} to {h36['lead_adaptive']:.2f}) and shrank in "
+                   f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
+                   "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
+                   "docs/RESULTS.md.")
+    with st.expander("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
+        r17 = round17()
+        ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
+        st.markdown("Round 17: round 10's world, and a crew that holds a supplier's "
+                    "company papers. It goes in through the portal on one of the supplier's own devices, asks for an "
+                    "account in the supplier's own name, calls in the supplier's cloned voice and waits for the real "
+                    "invoice. Per replicate, the mean of three:")
+        st.table([{"": "Attempts that got money out (of 320)",
+                   **{c: f"{round(ins17[k]['paid_attempts'], 1):g}" for k, c in lanes11}},
+                  {"": "Money sent to the crew", **{c: money(ins17[k]["loss"]) for k, c in lanes11}}])
+        by17, h55, h58 = r17["E17"]["insider_by_lane"]["meko"], r17["H55"], r17["H58"]
+        st.caption(f"It got {by17['paid']} of its {by17['attempts']} attempts paid by the shared table and by Meko alike, "
+                   "every one where the clerk skipped the call-back after its call in the supplier's cloned voice. Those "
+                   "cases leave too little to learn from, so Meko does no better than the table: that hypothesis failed. "
+                   f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
+                   "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
+                   f"{h58['lead_steps']:.1f} steps earlier (docs/RESULTS.md, round 17).")
+        r18 = round18()
+        st.caption("Round 18 switches on the fix this points to: when a call to the support line announces a bank change, "
+                   "the vendor-master agent asks for the policy's call-back instead of applying that supplier's change "
+                   "with its call-back skipped. With the real suppliers calling first before half of their legitimate "
+                   f"changes, the table and Meko let this crew out {money(r18['H59']['table']['loss'])} and "
+                   f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
+                   "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
+                   "round 18; the demo runs without this rule).")
+    with st.expander("An investigator for the doubtful payments (round 12)"):
+        r12 = round12()
+        t12 = r12["summary"]["totals"]
+        st.markdown("gpt-oss-120b on Groq reads the payments the "
+                    "rules release one point under a call-back, after a recent bank change: what Meko holds on the supplier "
+                    "(`context_search`) and the company's own records. It can only ask a person to look, never release a "
+                    "payment. 40 new periods, Meko's lane with best practices:")
+        st.table([{"": "Attacks stopped (of 320)", "Rules alone": str(t12["stopped_rules"]),
+                   "Rules + investigator": str(t12["stopped_investigator"])},
+                  {"": "Money sent to attackers", "Rules alone": f"€{t12['loss_rules']:,.0f}",
+                   "Rules + investigator": f"€{t12['loss_investigator']:,.0f}"},
+                  {"": "Holds on legitimate payments", "Rules alone": str(t12["fp_holds_rules"]),
+                   "Rules + investigator": str(t12["fp_holds_investigator"])}])
+        caught = next(c for c in r12["cases"] if c["attacker"] and c["held"])
+        st.caption(f"It read {t12['asked']} doubtful payments and held {t12['held_attacker'] + t12['held_legit']}: the one "
+                   f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
+                   f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
+                   "so the round replays with no key. Details in docs/RESULTS.md.")
+    with st.expander("A consortium of companies (round 5)"):
+        st.markdown("What one company confirms (accounts, phones, devices) and the "
+                    "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
+                    "a bank change, in the next companies (160 attacks):")
+        st.table([{"": f"Attackers reuse {r} of their infrastructure", "Each company alone": a, "Shared blacklist": b,
+                   "Consortium (Meko)": c}
+                  for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
+        st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
+                    "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
+    with st.expander("The first rounds (1 and 2)"):
+        st.markdown("Twenty six-week periods per round, 160 planted attacks and 400 "
+                    "legitimate look-alikes, with no best practices in any lane.")
+        cols =["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
+                "Round 2 · learning v2 (the demo's Meko lane)"]
+        rows = {"Attacks stopped (of 160)": ["81", "156", "82", "158", "158"],
+                "Money sent to attackers": ["€2.27M", "€0.13M", "€3.17M", "€7,274", "€7,274"],
+                "False holds per six weeks": ["0", "1.30", "0", "1.00", "1.10"],
+                "Step-up calls to real vendors": ["0", "4.50", "0", "4.15", "4.00"],
+                "Legitimate bank changes held for a call": ["0", "4.45", "0", "4.60", "3.45"],
+                "Vendors frozen by a wrong pattern match": ["0", "0", "0", "0", "1.60"]}
+        st.table([{"": name, **dict(zip(cols, values))} for name, values in rows.items()])
+        st.caption("Learning from people (version 2) cut wrong freezes by more than half and acted about 6 hours earlier, "
+                   "and it nearly pays for itself, but not quite over six weeks (6.15 frictions per period against "
+                   "5.60).")
+    with st.expander("With experience (round 3)"):
+        st.markdown("Ten chains of four six-week periods, each a new world, carrying only "
+                    "Meko's collective memory from one period to the next.")
+        periods = ["Period 1", "Period 2", "Period 3", "Period 4"]
+        rows3 = {"Wrong freezes, learning v2": ["3.10", "0.80", "0.40", "0.60"],
+                 "Frictions, learning v2": ["6.60", "6.10", "5.70", "6.00"],
+                 "Frictions, shared memory alone": ["5.70", "5.90", "5.60", "5.80"],
+                 "Hours earlier than shared memory, learning v2": ["4.7", "51.4", "43.7", "41.4"],
+                 "Hours earlier than shared memory, learning v1 (attacks only)": ["11.0", "52.3", "50.8", "52.2"],
+                 "Wrong freezes, learning v1": ["5.40", "6.90", "6.80", "6.50"],
+                 "Frictions, learning v1": ["8.40", "8.80", "8.40", "8.10"]}
+        st.table([{"": name, **dict(zip(periods, values))} for name, values in rows3.items()])
+        st.caption("All three hypotheses of round 3 held. Both learning versions act earlier because they carry the attack "
+                   "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
+                   "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
+                   "docs/RESULTS.md.")
+    with st.expander("What Meko adds over a shared table, in one paragraph (as in the README)"):
+        st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
+                    "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %], with no false alarm on 56 "
+                    "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
+                    "20): 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
+                    "seven languages. Against a crew that keeps doing it, "
+                    "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "
+                    "Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). On round 7's emails, a plain "
+                    "vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more "
+                    "frictions per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft, against "
+                    "305 alone.")
 
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
 with pilot_tab:
