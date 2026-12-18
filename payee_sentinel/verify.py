@@ -252,6 +252,12 @@ def round20(c: Checks) -> None:
            f"{n_legit} rewrites of legitimate changes (keyword search {hit['keywords']}, with {false['keywords']} false "
            f"alarms; an exact table {none}; round 20): {source}.", src)
     c.interval("| Known scams sent again in seven languages, on real Meko (round 20) |", hit["meko"], n, src)
+    vec = json.loads((ROOT / "data" / "round20" / "vectors.json").read_text(encoding="utf-8"))["summary"]
+    v_hit, v_false = (sum(vec[f"vectors/{lang}/{label}"]["flagged"] for lang in ROUND20_LANGUAGES)
+                      for label in ("scam", "legitimate"))
+    c.says(f"a plain vector table comes close on rows 4 and 5 and on round 7's emails (row 4: {v_hit} of {n}, with "
+           f"{v_false} false alarm{'' if v_false == 1 else 's'})",
+           "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
 
 
 def rounds15_16(c: Checks) -> None:

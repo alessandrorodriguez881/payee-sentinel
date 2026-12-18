@@ -19,8 +19,8 @@ login, support and payment, from the side of the company that pays.
 **Notes.** Rows 1-3 (round 4) and 5 (round 16) ran on our offline simulator of Meko, row 4 (round 20) on real Meko; one
 period also ran on Meko Cloud and, on its second run, gave the simulator's result. Meko also acts earlier: 2.88 steps
 before the theft on average, against 1.34 alone and 1.51 with a shared table. Two limits: a shared table that also
-learns what a person approves acts as early, and a plain vector table comes close on row 5 and on round 7's emails (it
-has not been run on row 4's). How each row was measured is just below.
+learns what a person approves acts as early, and a plain vector table comes close on rows 4 and 5 and on round 7's
+emails (row 4: 54 of 56, with 1 false alarm). How each row was measured is just below.
 
 <details>
 <summary><b>How each row was measured</b></summary>

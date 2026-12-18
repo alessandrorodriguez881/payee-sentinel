@@ -1123,9 +1123,19 @@ created or deleted. Every email's five nearest cases are in `data/round20/result
   again offline without one-letter words, keyword search flags 52 scams, but with 13 false alarms; on round 7's German
   and Spanish emails it would have flagged 23 instead of 21, with the same 8 false alarms. Meko's lead in scams is
   smaller than the table shows; its 0 false alarms stand against 9 or 13.
-- **H79 is not tested.** The vector table's model (multilingual-e5-small) is no longer on this computer, and
-  downloading it again waits for a yes. Until it runs, nothing is said about it (on round 7's emails it came within one
-  of Meko: round 15).
+- **H79 holds** (run at 21:46 the same day, once Alessandro said yes to downloading the model again). A plain vector
+  table flags 54 of the 56 scams and 1 of the 56 legitimate changes, within 2 and 1 of Meko (the bar was 3 in each),
+  and puts the source case first for 104 of the 112 emails, against Meko's 111. It is round 15's lane:
+  `intfloat/multilingual-e5-small` ([model card](https://huggingface.co/intfloat/multilingual-e5-small), MIT), its
+  official ONNX export (`onnx/model.onnx` and `onnx/tokenizer.json` at revision `614241f`, both checked against
+  Hugging Face's SHA-256) run with onnxruntime on the CPU, after the same self-check (each of the 16 cases finds
+  itself). `python scripts/round6_meaning.py --round 20 --lanes exact,keywords,vectors --model <folder> --out
+  data/round20/vectors.json` took 7 seconds and reads nothing from Meko; its exact and keyword lanes give the same
+  five nearest cases as above for all 112 emails. Its two misses and its false alarm are near ties: the Polish portal
+  takeover lands on the zloty account (0.8866, against 0.8862 for another scam and 0.8812 for its own case), the German
+  careful thief on the new direct line and house bank (0.9060 against its own 0.9058), and the French new direct line
+  on "our phones are down" (0.8964 against its own 0.8950). Its similarities sit in a narrow band (0.869 to 0.934 for
+  the nearest case), so the median margin between the first and the second case is 0.019.
 - **E20 (exploratory).**
   - Meko puts the source case first for 111 of the 112 emails. The other is the Polish version of a legitimate change
     (the supplier's bank merged with another), whose nearest case was another legitimate one (the bank closes a branch,
@@ -1144,8 +1154,8 @@ created or deleted. Every email's five nearest cases are in `data/round20/result
   account: a known trick told again in another member's language is recognised from a case confirmed in English, with
   no false alarm. As pre-registered, round 20's figure replaces round 7's 31 of 32 in the README, the demo and the
   video; round 7 stays above as history. What it does not show: it is still 16 cases, rewritten by one model, not
-  emails real attackers wrote; and a plain vector table, which came within one of Meko on round 7's emails, has not
-  been run on these.
+  emails real attackers wrote; nor that Meko is far ahead of a plain vector table, which comes close on these too
+  (H79: 54 scams and 1 false alarm, against Meko's 56 and 0), as on round 7's.
 
 ## Round 24: silos with their own change log, and the rules' numbers moved one at a time (run on 2026-12-18, 17:46-17:51 CET)
 

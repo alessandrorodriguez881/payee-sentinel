@@ -820,7 +820,7 @@ with results_tab:
                "simulator with real Meko's verdicts, at the same friction. Meko also acts earlier: 2.88 steps before "
                "the theft on average, against 1.34 alone and 1.51 with a shared table. Two limits: a shared table that "
                "also learns what a person approves acts as early (round 19), and a plain vector table came close on "
-               "round 7's emails (round 15); it has not been run on round 20's.")
+               "round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
@@ -837,10 +837,10 @@ with results_tab:
                "French, Italian, Dutch, Polish and Portuguese) keyword search falls to 41, with 9 false alarms, and "
                "Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as pre-registered: it keeps one-letter words, "
                "which match the company form \"Sp. z o.o.\" in one legitimate case; without them it finds more scams "
-               "and raises more false alarms. On round 7's German and Spanish emails, a plain vector table "
-               "(multilingual-e5-small, round 15) came within one of Meko, with 1 false alarm; it has not been run on "
-               "round 20's. Rounds 1-5 below use synthetic six-week periods with 60 vendors each and the offline "
-               "simulator of Meko.")
+               "and raises more false alarms. A plain vector table (multilingual-e5-small) comes close: on round 20's "
+               "emails it flags 54 of 56, with 1 false alarm, and on round 7's German and Spanish emails it came "
+               "within one of Meko (round 15). Rounds 1-5 below use synthetic six-week periods with 60 vendors each "
+               "and the offline simulator of Meko.")
     with st.expander("Look inside rounds 20 and 7: a new email, and the nearest confirmed cases by keywords and by "
                      "meaning", icon=":material/translate:"):
         r20 = "Round 20 · seven languages (18 Dec)"
