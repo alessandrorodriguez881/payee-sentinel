@@ -288,3 +288,21 @@ def test_on_meko_it_stops_before_writing_if_a_datapack_is_missing(tmp_path):
         rr.record_careful_week(True, out=tmp_path / "careful.json", model=False, client=client)
     assert len(rest) == 1 and rest[0].endswith("/datapacks") and asked == []      # it listed, and asked nothing else
     assert not (tmp_path / "careful.json").exists()
+
+
+def test_a_real_change_applied_after_the_call_is_not_shown_as_a_failure(story):
+    """18-dic: a legitimate change applied after a call that follows the policy is not a failure on screen: Kessler
+    Antriebe's on Monday of this week, and Van Dijk Elektro's in the story's week 2, are shown as good."""
+    from payee_sentinel.story import V003_NEW_IBAN, _iban
+    for mode in story.lanes:
+        mon = next(out for ch, out in story.done if ch.key == "careful_mon")[mode]
+        applied = [s for s in mon.steps if any("new bank details applied" in line for line in s.lines)]
+        assert applied and all(s.tone == "good" for s in applied) and mon.tone != "bad"
+    usual = Story()
+    while usual.next_chapter is not None:
+        usual.advance()
+    steps = [s for _, outs in usual.done for out in outs.values() for s in out.steps
+             if any("new bank details applied" in line for line in s.lines)]
+    real = [s for s in steps if any(_iban(V003_NEW_IBAN) in line for line in s.lines)]
+    assert real and all(s.tone == "good" for s in real)
+    assert all(s.tone == "bad" for s in steps if s not in real)      # the attacker's account applied stays a failure

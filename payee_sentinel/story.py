@@ -850,7 +850,9 @@ class Lane:
             if e.kind == "callback" and applied and applied[1] == e.ts:
                 self.current[e.vendor_id], self.changed_at[e.vendor_id] = applied
                 risk, reasons = risk_of(own_reads[-1][1]) if own_reads else (0, [])
-                step.tone = "bad"
+                # the attacker's account applied is a failure; a real change applied after the call is not (Van Dijk
+                # Elektro in week 2, Kessler Antriebe in round 21's week)
+                step.tone = "bad" if applied[0] in ATTACKER_IBANS else "good"
                 how = "Confirmed by email" if e.data.get("channel") == "email" else "Callback confirmed"
                 step.lines.append(f"{how}, risk {risk} < {BLOCK_BANK_CHANGE_AT}: "
                                   f"**new bank details applied** ({_iban(applied[0])})")
