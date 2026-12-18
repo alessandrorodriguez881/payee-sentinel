@@ -4,13 +4,15 @@ What a team that pays suppliers would do to try Payee Sentinel, in three stages.
 files and an hour, and nothing leaves the team's machine.
 
 ## Week 0: a shadow run on your own exports (an hour, offline)
-Export from the ERP, as CSV files in one folder (columns below; commas, semicolons or tabs;
-UTF-8, UTF-16 or Windows-1252; up to 50,000 rows a file, so a longer export goes a quarter at a time):
-- the vendor master today: id, name, country, IBAN, phone, email;
-- its change log, with the old value, the new value, when and through which channel (portal, email, phone or a user
-  in the ERP). Most ERPs keep one; in SAP, for example, the change documents of the vendor master;
-- the payments of the last six months: invoice, vendor, payment run, amount, IBAN;
-- if the team logs its call-backs, that log too: who was called, on which number, and what they said.
+Export these 3 files from your system (SAP, Sage, NetSuite, Xero…), as CSV files in one folder (columns below; commas,
+semicolons or tabs; UTF-8, UTF-16 or Windows-1252; up to 50,000 rows a file, so a longer export goes a quarter at a
+time):
+- the supplier list, as the vendor master holds it today: id, name, country, IBAN, phone, email;
+- the log of changes to their details, with the old value, the new value, when and through which channel (portal,
+  email, phone or a user in the ERP). Most ERPs keep one; in SAP, for example, the change documents of the vendor
+  master;
+- the last 6 months of payments: invoice, vendor, payment run, amount, IBAN;
+- and, if the team logs its call-backs, that log too: who was called, on which number, and what they said.
 
 The first row of each file names its columns, in any order; other columns are ignored. An invented example of each
 file is in `data/pilot_example/`.
