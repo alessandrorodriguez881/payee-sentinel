@@ -13,32 +13,32 @@ login, support and payment, from the side of the company that pays.
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
-| [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
 | A known scam rewritten by another model in seven languages (16 cases): recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56** [93.6-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
-one period also ran on Meko Cloud and, on its second run, gave the simulator's result. Two limits: a shared table that
-also learns what a person approves acts as early, and a plain vector table comes close on row 6 and on round 7's emails
-(it has not been run on row 5's). How each row was measured is just below.
+**Notes.** Rows 1-3 (round 4) and 5 (round 16) ran on our offline simulator of Meko, row 4 (round 20) on real Meko; one
+period also ran on Meko Cloud and, on its second run, gave the simulator's result. Meko also acts earlier: 2.88 steps
+before the theft on average, against 1.34 alone and 1.51 with a shared table. Two limits: a shared table that also
+learns what a person approves acts as early, and a plain vector table comes close on row 5 and on round 7's emails (it
+has not been run on row 4's). How each row was measured is just below.
 
 <details>
 <summary><b>How each row was measured</b></summary>
 
-Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
+Rows 1-3 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
 column again on Meko local: the same 319). One period also ran on Meko Cloud: 8 of 8 attacks stopped, €0 lost, 4
 false positives and 8 patterns learned, every one as on our simulator, once one read stopped relying on Meko's
 ranking to find a memory written seconds before (the first run, on 16 Dec, learned none: [round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-again-the-same-period-on-a-second-account-run-on-2026-12-17-1231-1236-cet)).
-False positives and steps count periods 2-4 of each chain. On the same 239
+False positives and [steps](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
-other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English, each rewritten once by
+other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 4 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English, each rewritten once by
 another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
 pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
 and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds more scams and raises
 more false alarms). On round 7's
-German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
+German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 5 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
 period). Decisions explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
 
 </details>

@@ -50,7 +50,8 @@ def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
     assert f"| Money that reached the thieves | {s['money']} | {t['money']} | **{m['money']}** |" in readme
     assert (f"suppliers frozen | **{float(s['frictions']):.0f}** | {float(t['frictions']):.1f} | "
             f"{float(m['frictions']):.1f} |") in readme
-    assert f"on average | {s['steps']} | {t['steps']} | **{m['steps']}** |" in readme
+    assert (f"Meko also acts earlier: {m['steps']} steps before the theft on average, against {s['steps']} alone and "
+            f"{t['steps']} with a shared table") in " ".join(readme.split())
 
 
 def test_the_scoreboard_counts_the_events_of_round_4s_forty_periods():

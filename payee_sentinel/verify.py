@@ -185,7 +185,8 @@ def round4(c: Checks) -> None:
     c.says(f"| Money that reached the thieves | €{s['money']:,} | €{t['money']:,} | **€{m['money']:,}** |", src)
     c.says(f"suppliers frozen | **{fixed(s['frictions'], 0)}** | {fixed(t['frictions'], 1)} | "
            f"{fixed(m['frictions'], 1)} |", src + "; false positives per period, periods 2-4")
-    c.says(f"on average | {fixed(s['steps'], 2)} | {fixed(t['steps'], 2)} | **{fixed(m['steps'], 2)}** |",
+    c.says(f"Meko also acts earlier: {fixed(m['steps'], 2)} steps before the theft on average, against "
+           f"{fixed(s['steps'], 2)} alone and {fixed(t['steps'], 2)} with a shared table",
            src + "; steps before the theft, periods 2-4")
     # the attacks the table and Meko both stop before money moves, in periods 2-4: how much earlier Meko acts
     pairs = [(a, b) for ct, cm in zip(lanes["shared"], lanes["learning2"]) for rt, rm in zip(ct[1:], cm[1:])
