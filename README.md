@@ -58,8 +58,9 @@ rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact
 an analyst confirmed in English, each
 rewritten once by another model (gpt-oss-120b) in seven languages. Against a crew that keeps doing it, over 75 periods on the simulator with round 7's
 verdicts, a shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period;
-round 16). On round 7's emails, a plain vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing
-let through at 0.5 more frictions per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft,
+round 16). On round 7's emails, a plain vector table came within one email of Meko: 30 of 32 scams, with 1 false
+alarm (round 15); in round 16 it also let nothing through. In the scoreboard, sharing stops 319 of 320 attacks
+before the theft,
 against 305 alone.
 
 **Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
@@ -110,7 +111,8 @@ look at a doubtful payment, but it cannot release one, and it never sees a key. 
 memory, and every decision is kept in Meko with its reasons.
 
 ## Ask it from an assistant or an ERP (MCP)
-Before new bank details are applied, the clerk's assistant or the ERP can ask the agents. `check_bank_change`, an MCP
+Before new bank details are applied, an assistant, or an ERP through any MCP client, can ask the agents.
+`check_bank_change`, an MCP
 tool, answers **block**, **hold** the payment for a person, **call back first** or **apply**, with the risk, each
 signal behind it and the id of each Meko memory it read. It runs the agents' own code (`VendorMasterAgent`,
 `PaymentAgent`) on a read-only view of their memory, so it writes nothing, and the assistant explains the answer but
@@ -186,7 +188,8 @@ cannot do is recognise a known scam told again in other words. Against a careful
 confirmed again in German and Spanish, over 75 periods (round 16), a shared table lets **€370,107** through, keyword
 search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
-nothing through, at 0.5 more frictions per period, and Meko local as it ships, with an English embedding model, lets
+nothing through (on the same emails, round 15, it is one email from Meko each way), and Meko local as it ships,
+with an English embedding model, lets
 €222,441 through. Meko also acts about 56 hours before the shared table in round 4, because it
 learns the patterns a person approves (promotion and collective memory in Meko); a shared table that learns them
 too acts as early (round 19).
@@ -241,7 +244,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 | Criterion | Where to look |
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
-| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, the clerk's assistant or the ERP asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
+| Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, an assistant, or an ERP through any MCP client, asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
 | Technical execution (20 %) | Twenty rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |

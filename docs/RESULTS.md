@@ -742,7 +742,9 @@ In English, Meko local flags all 16 scams and 1 of the 16 legitimate changes.
 - **H52 holds.** Keyword search loses €261,681, at 4.27 frictions per period.
 - **H53 fails, in Meko's favour.** We predicted a near tie. In money it is one: both lose nothing and both stop 599.
   But the vector table calls 70 of the 1,050 legitimate emails scams (Meko: none), which costs 0.51 more frictions per
-  period, twice the bar of 0.25.
+  period, twice the bar of 0.25. *Added on 18 Dec 2026:* the comparison is not like for like. Meko's lane replays round
+  7's verdicts, given on other texts; on the same texts (round 15) the gap is one email each way: 31 of 32 scams and no
+  false alarm for Meko, 30 and 1 for the vector table.
 - **E16 (exploratory).**
   - **What the case memory adds.** Without it, Meko's lane stops 585 and loses as much as the table (€370,107). With
     hosted Meko's verdicts it stops 14 more, 44 more of them before the payment run, at no extra friction.

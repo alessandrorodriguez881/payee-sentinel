@@ -267,12 +267,17 @@ def rounds15_16(c: Checks) -> None:
     hit = sum(d[f"vectors/{lang}/scam"]["flagged"] for lang in other)
     n = sum(d[f"vectors/{lang}/scam"]["n"] for lang in other)
     false = sum(d[f"vectors/{lang}/legitimate"]["flagged"] for lang in other)
-    let_through = "nothing let through" if vectors["money"] == 0 else f"€{vectors['money']:,.0f} let through"
-    c.says(f"On round 7's emails, a plain vector table came close: {hit} of {n}, with {false} false "
-           f"alarm{'' if false == 1 else 's'} "
-           f"(round 15), and {let_through} at "
-           f"{fixed(vectors['frictions_per_period'] - meko['frictions_per_period'], 1)} more frictions per period",
-           "data/round15/results.json (the vector table on round 7's emails) and data/round16/test.json")
+    r7 = json.loads((ROOT / "data" / "round7" / "results.json").read_text(encoding="utf-8"))
+    r7 = r7.get("summary", r7)
+    meko_hit = sum(r7[f"meko/{lang}/scam"]["flagged"] for lang in other)
+    meko_false = sum(r7[f"meko/{lang}/legitimate"]["flagged"] for lang in other)
+    near = ("came within one email of Meko" if abs(meko_hit - hit) <= 1 and abs(meko_false - false) <= 1
+            else "did not come within one email of Meko")
+    let_through = "also let nothing through" if vectors["money"] == 0 else f"let €{vectors['money']:,.0f} through"
+    c.says(f"On round 7's emails, a plain vector table {near}: {hit} of {n} scams, with {false} false "
+           f"alarm{'' if false == 1 else 's'} (round 15); in round 16 it {let_through}.",
+           "data/round15/results.json (the vector table on round 7's German and Spanish emails), "
+           "data/round7/results.json (real Meko on the same emails) and data/round16/test.json")
 
 
 def round8(c: Checks) -> None:

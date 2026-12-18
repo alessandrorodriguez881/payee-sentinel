@@ -270,9 +270,9 @@ with story_tab:
                          "until Nordwind asks where its money is.")
         st.markdown("Two teams of agents watch the same events with the same rules: **one keeps each system's memory "
                     "apart**, as tools do today; **the other shares it through Meko**.")
-        st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), and the "
-                   "clerk calls today's number on file, not the one from 60 days earlier; with both in every team, see "
-                   "«Measured results», round 4.")
+        st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
+                   "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master "
+                   "keeps no change log; with the first two in every team, see «Measured results», round 4.")
         st.markdown("Where the story ends:")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
@@ -930,8 +930,9 @@ with results_tab:
                   {"": "Frictions per period", **{name: f"{r16[k]['frictions_per_period']:.2f}" for k, name in lanes16}}])
         st.caption("Recognising the scam across languages is worth money here: the shared table lets €370,107 through and "
                    "Meko none, at the same friction. Meko, hosted, uses the verdicts real Meko gave on these emails in "
-                   "round 7. The vector table also lets nothing through, at 0.51 more frictions per period, and Meko local "
-                   "as it ships has an English embedding model (docs/RESULTS.md, round 16).")
+                   "round 7. The vector table also lets nothing through (on the same emails, round 15, it is one email "
+                   "from Meko each way), and Meko local as it ships has an English embedding model "
+                   "(docs/RESULTS.md, round 16).")
     with st.expander("Against a crew that learns (round 11)"):
         r11 = round11()
         lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
@@ -1044,8 +1045,9 @@ with results_tab:
                     "seven languages. Against a crew that keeps doing it, "
                     "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "
                     "Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). On round 7's emails, a plain "
-                    "vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more "
-                    "frictions per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft, against "
+                    "vector table came within one email of Meko: 30 of 32 scams, with 1 false alarm (round 15); "
+                    "in round 16 it also let nothing through. In the scoreboard, sharing stops 319 of 320 attacks "
+                    "before the theft, against "
                     "305 alone.")
 
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
