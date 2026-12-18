@@ -1,11 +1,11 @@
 """The investigator of round 12 (`docs/HYPOTHESES.md`): a language model that reads, for the doubtful payments only,
 and can ask a person to look before the money goes.
 
-The rules decide every payment (`agents.py`, weights and thresholds fixed on 8 Nov). There is one kind of payment they
-cannot tell apart: one point under the step-up, to bank details changed within the look-back. In rounds 4 and 9 the only
-attacks Meko's lane still pays sit there, next to 123 (round 4) and 83 (round 9) legitimate payments with the same three
-signals. The investigator reads what Meko holds on the supplier (`context_search`) and the buyer's own records of it,
-and answers `hold_for_person` or `no_objection`.
+The rules decide every payment (`agents.py`, each weight fixed before the first run that used it). There is one kind of
+payment they cannot tell apart: one point under the step-up, to bank details changed within the look-back. In rounds 4
+and 9 the only attacks Meko's lane still pays sit there, next to 123 (round 4) and 83 (round 9) legitimate payments with
+the same three signals. The investigator reads what Meko holds on the supplier (`context_search`) and the buyer's own
+records of it, and answers `hold_for_person` or `no_objection`.
 
 Its guardrails are in code, not in the prompt:
 - it is asked only about a payment the rules release, so all it can do is add a hold for a person;

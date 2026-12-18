@@ -13,8 +13,8 @@ it searches Meko for the vendor's signals. How much it can see depends on the mo
               collective memory in `sentinel-legit`). A pattern match freezes the vendor only if it shows something no
               confirmed legitimate case has shown. What it learns can only add a freeze, never remove a check.
 
-Money decisions are rules in code (weights and thresholds below, fixed on 8-nov-2026 before any evaluation run, see
-`docs/HYPOTHESES.md`). A model may read emails and write explanations, never decide a payment. Since round 12, an
+Money decisions are rules in code (weights and thresholds below: the first ones fixed on 8-nov-2026, and each later one
+before the first run that used it, with its date beside it; see `docs/HYPOTHESES.md`). A model may read emails and write explanations, never decide a payment. Since round 12, an
 investigator (`investigator.py`) reads the doubtful payments after these rules and may only turn a release into a hold
 for a person.
 

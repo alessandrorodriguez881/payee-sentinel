@@ -451,7 +451,7 @@ def check_bank_change(world: World, supplier: str, new_iban: str, account_holder
                        number_changed_at=phones["changed_at"].isoformat(timespec="minutes") if phones["changed_at"]
                        else None, called=number, result=None if callback == "not_done" else callback),
         source=dict(kind=world.source, described=world.described, short=world.short, run=world.run_id),
-        decided_by=f"the fixed rule in {RULES} (weights and thresholds fixed on 8 Nov 2026, before any evaluation): "
+        decided_by=f"the fixed rule in {RULES} (each weight and threshold fixed before the first evaluation that used it): "
                    f"no model decides")
     result["summary"] = _summary(result, v)
     return result

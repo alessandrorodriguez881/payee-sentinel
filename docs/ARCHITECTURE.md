@@ -1,8 +1,8 @@
 # Architecture
 
 Payee Sentinel is a team of accounts-payable agents that share what they see through Meko, so that a vendor-account
-takeover is stopped before the money leaves. The money decisions are rules in code, fixed before any evaluation
-(`payee_sentinel/agents.py`). Meko holds everything the agents learn, why each decision was taken, and the company's
+takeover is stopped before the money leaves. The money decisions are rules in code, each fixed before the first
+evaluation that used it (`payee_sentinel/agents.py`). Meko holds everything the agents learn, why each decision was taken, and the company's
 own records. Feature by feature, with the code that uses each: `docs/MEKO_USAGE.md`.
 
 ## The pieces

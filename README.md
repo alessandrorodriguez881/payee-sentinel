@@ -139,7 +139,8 @@ the server as a client would and asks it this through the protocol: block, and i
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn | 1.46 to 1.65 steps |
 
 Rows 2-4 ran on our offline simulator of Meko; round 13 ran round 4 again on Meko local, with the same 319 stopped.
-Exact binomial intervals for the counts, and a bootstrap over the round's ten chains for the steps. To check them, and
+Exact binomial intervals for the counts (round 20's 56 versions come from 8 scams: counted by scam, all 8
+are recognised in every language, 63.1 % to 100 %), and a bootstrap over the round's ten chains for the steps. To check them, and
 the scoreboard above, with no key: `python -m payee_sentinel.verify` runs rounds 4 and 8 again from scratch and reads
 the rest from `data/` and `recordings/` (about two minutes; the CI runs it on every push). **What still gets through:** a
 patient thief inside the supplier's real mailbox, and a crew holding a supplier's own company papers whenever the clerk

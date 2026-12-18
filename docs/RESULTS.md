@@ -1111,7 +1111,8 @@ created or deleted. Every email's five nearest cases are in `data/round20/result
 | Portuguese | 4 | 1 | 8 | 0 |
 
 - **H76 holds.** Meko flags all 56 versions of scams (the bar was 50, and we expected 52 to 55). The exact 95 %
-  interval is 93.6 % to 100 %.
+  interval is 93.6 % to 100 %. The 56 are not 56 independent cases: they are 8 scams, each in seven languages.
+  Counted by scam, Meko recognises all 8 in every language, and the exact interval for 8 of 8 is 63.1 % to 100 %.
 - **H77 holds.** Meko flags none of the 56 legitimate changes (the bar was 3); keyword search flags 9.
 - **H78 holds, though most of the gap comes from a quirk of the keyword lane.** Meko flags 15 more scams than keyword
   search, 56 against 41 (the bar was 10 more). The lane drops English stop words only, so one-letter words stay: the
