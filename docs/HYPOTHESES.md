@@ -1369,3 +1369,10 @@ and fraud playbook (the two files in `payee_sentinel/knowledge/`); for a file wh
 answers `already_uploaded` and the file is not sent again. Nothing is promoted. The tape now names the datapacks the
 run wrote to (`datapacks_written`; on the simulator, `sentinel-audit`, `sentinel-patterns` and `sentinel-signals`),
 not all four it may use.
+
+*Added at about 16:45 CET the same day, before any run.* Both hypotheses were widened after the rehearsal on the
+simulator, so `docs/RESULTS.md` grades each of them twice, in one line: as registered at about 08:54 (H81: the change
+applied on Wednesday at risk 5, the payment held on Thursday at 7 with the five signals, nothing paid after the call;
+H82: every decision of both teams, with its risk, is the simulator's) and as amended above. "As registered: held / not
+held; as amended: held / not held." A reader sees both results, so the wider version cannot hide a failure of the
+registered one.
