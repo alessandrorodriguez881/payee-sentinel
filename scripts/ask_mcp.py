@@ -1,7 +1,7 @@
 """Ask Payee Sentinel through MCP, as an assistant or an ERP would: `check_bank_change`, over the protocol itself.
 
     python scripts/ask_mcp.py                  # Nordwind's new account, Tuesday 17 November 2026 16:40
-    python scripts/ask_mcp.py --source auto    # with MEKO_API_KEY in .env, real Meko (two memory searches)
+    python scripts/ask_mcp.py --source auto    # with MEKO_API_KEY in .env, real Meko (three memory searches)
 
 It starts the MCP server (`python -m payee_sentinel.mcp_server`) as a process of its own, as Claude Desktop does, and
 speaks JSON-RPC 2.0 to it over stdio, one message per line: `initialize`, then `tools/call` with `check_bank_change`,
