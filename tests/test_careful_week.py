@@ -306,3 +306,26 @@ def test_a_real_change_applied_after_the_call_is_not_shown_as_a_failure(story):
     real = [s for s in steps if any(_iban(V003_NEW_IBAN) in line for line in s.lines)]
     assert real and all(s.tone == "good" for s in real)
     assert all(s.tone == "bad" for s in steps if s not in real)      # the attacker's account applied stays a failure
+
+
+def test_on_meko_the_tape_names_only_the_datapacks_it_wrote_to(tmp_path):
+    """Round 21's amendment: new memories in sentinel-signals, sentinel-patterns and sentinel-audit, the company's
+    policy and playbook in sentinel-patterns' knowledge base, and sentinel-legit only checked; the tape says so."""
+    rr = _script("record_run")
+
+    class SecondAccount(LocalMeko):     # the second account, played by the simulator, with its four datapacks
+        def __init__(self):
+            super().__init__()
+            self.listed = [dict(datapack_name=name, datapack_id=LocalMeko.ensure_datapack(self, name))
+                           for name in rr.CAREFUL_DATAPACKS]
+
+        def _rest(self, method, path):
+            return {"items": self.listed}
+
+    story, path, stopped = rr.record_careful_week(True, out=tmp_path / "careful.json", model=False,
+                                                  client=SecondAccount())
+    head = json.loads(path.read_text(encoding="utf-8"))
+    assert stopped is None and head["engine"] == "real Meko"
+    assert head["datapacks_listed"] == sorted(rr.CAREFUL_DATAPACKS)
+    assert head["datapacks_written"] == ["sentinel-audit", "sentinel-patterns", "sentinel-signals"]
+    assert not any(e["method"] == "promote" for e in head["entries"])         # nothing promoted, nothing deleted

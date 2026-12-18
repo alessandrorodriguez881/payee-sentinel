@@ -1362,3 +1362,10 @@ therefore means that every read that decides is limited to this run, not that th
   2. Then week 2 again, if the doubt rule stays.
   3. Then round 21.
   Nothing is deleted.
+
+*Added at about 12:00 CET the same day, before any run.* Like every run, the week also opens its agents'
+conversations in `sentinel-signals` and gives the knowledge base of `sentinel-patterns` the company's payment policy
+and fraud playbook (the two files in `payee_sentinel/knowledge/`); for a file whose content it already holds, Meko
+answers `already_uploaded` and the file is not sent again. Nothing is promoted. The tape now names the datapacks the
+run wrote to (`datapacks_written`; on the simulator, `sentinel-audit`, `sentinel-patterns` and `sentinel-signals`),
+not all four it may use.

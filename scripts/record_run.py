@@ -31,13 +31,13 @@ With `--careful-week` (docs/HYPOTHESES.md, round 21) it records the week of its 
 with the bank and call back on the number on file 60 days earlier, and a careful thief writes from Dupont's own mailbox
 (`Story(careful_week=True)`). Meko's lane runs on the second account, `MEKO_API_KEY_2`'s (the one that plays Weller in
 week 3), so that the first keeps its memory searches for the demo; the siloed lane runs on the simulator, as in every
-run. Before anything is written it lists the account's datapacks and stops if one of the four Meko's lane writes to is
-missing; it creates none and deletes none. The brakes are round 20's (`careful_client`): at most 150 memory searches,
-every try counted, the run stops before a 151st and at once if Meko answers 402 or 429 or with an error about a limit
-or a quota; a request that fails in transit or with 5xx is tried again up to twice, and counted. The ledger is SQLite
-on this computer, and `--no-model` leaves the model out (no reading of the emails, no investigator). The tape goes to
-`recordings/careful/`, so the demo still opens on the run it opened on; it is kept when a brake stops the run, and says
-where it stopped.
+run. Before anything is written it lists the account's datapacks and stops if one of the four Meko's lane uses is
+missing; it creates none and deletes none, and the tape names the ones it wrote to. The brakes are round 20's
+(`careful_client`): at most 150 memory searches, every try counted, the run stops before a 151st and at once if Meko
+answers 402 or 429 or with an error about a limit or a quota; a request that fails in transit or with 5xx is tried
+again up to twice, and counted. The ledger is SQLite on this computer, and `--no-model` leaves the model out (no
+reading of the emails, no investigator). The tape goes to `recordings/careful/`, so the demo still opens on the run it
+opened on; it is kept when a brake stops the run, and says where it stopped.
 """
 from __future__ import annotations
 
@@ -101,6 +101,8 @@ def record(real: bool, out: Path | None = None, reader: Reader | None = None,
 CAREFUL_BRAKE = 150             # round 21 (docs/HYPOTHESES.md): the most memory searches the run may make
 CAREFUL_DATAPACKS = ("sentinel-signals", "sentinel-patterns", "sentinel-legit", "sentinel-audit")   # Meko's lane's
 SEARCHES = ("memory_search", "context_search")      # what the brake counts, on the tape of a run on the simulator
+WRITES = ("conversation_create", "add_message", "memory_add", "promote", "knowledge_upload", "artifact_put",
+          "track_tokens")       # the calls that leave something in a datapack, the datapack's id first
 
 
 def careful_client(key: str, brake: int = CAREFUL_BRAKE, transport=None):
@@ -127,7 +129,7 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
     """Round 21's week (`Story(careful_week=True)`), recorded call by call. With `real`, Meko's lane runs on the second
     account (`MEKO_API_KEY_2`, or `client`, a `careful_client`) with the brakes; the siloed lane runs on the simulator,
     as in every run. Before anything is written the account's datapacks are listed: the run stops if one of the four
-    Meko's lane writes to is missing, and it can create none (`ensure_datapack` answers those four only). The ledger is
+    Meko's lane uses is missing, and it can create none (`ensure_datapack` answers those four only). The ledger is
     SQLite on this computer; `model=False` leaves the model out. The tape is saved even when the run stops, with the
     brake, the datapacks listed and written to, the memory searches made, the tries again and where it stopped. Returns
     the story (None if it never started), the tape's path, and where it stopped (None when it ran to the end)."""
@@ -135,7 +137,7 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
         load_env()
     reader = (reader or Reader.from_env()) if model else None
     answers = AnswerRecorder(reader) if reader is not None else None
-    run_id, listed, store = uuid.uuid4().hex[:8], {}, None
+    run_id, listed, store, written = uuid.uuid4().hex[:8], {}, None, set()
     if real:
         if client is None:
             key = os.environ.get("MEKO_API_KEY_2", "")
@@ -154,6 +156,12 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
                 raise RuntimeError(f"the run asked for the datapack {name}, which it may not create")
             return known[name]
         store.ensure_datapack = no_new_datapack
+        by_id = {i: name for name, i in known.items()}
+        for method in WRITES:           # the tape names the datapacks the run wrote to, not all four it may write to
+            def noted(datapack_id, *args, _call=getattr(store, method), **kwargs):
+                written.add(by_id.get(datapack_id, str(datapack_id)))
+                return _call(datapack_id, *args, **kwargs)
+            setattr(store, method, noted)
         recorder = Recorder(store, "real Meko")
     else:
         recorder = Recorder(LocalMeko(), "simulator")
@@ -172,7 +180,7 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
             brake=brake, memory_searches=searches, memory_searches_on_tape=on_tape,
             retries=list(getattr(store, "retries", [])), stopped=stopped,
             chapters_done=[ch.key for ch, _ in story.done] if story is not None else [],
-            datapacks_listed=sorted(listed), datapacks_written=list(CAREFUL_DATAPACKS) if real else [])
+            datapacks_listed=sorted(listed), datapacks_written=sorted(written))
         if answers is not None:
             extra["llm"] = answers.dump()
         name = f"{'real-meko' if real else 'simulator'}-{date.today():%Y-%m-%d}-{run_id}.json"
