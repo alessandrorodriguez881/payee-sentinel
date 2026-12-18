@@ -1055,7 +1055,8 @@ with pilot_tab:
         st.caption("The invented example: Hallberg Components GmbH pays 8 suppliers from June to November 2026, and "
                    "one of them is taken over in October.")
     if vendors is None or changes is None or payments is None:
-        st.info("Upload vendors.csv, changes.csv and payments.csv to run the rules; callbacks.csv is optional.")
+        st.info("Upload vendors.csv, changes.csv and payments.csv to run the rules; callbacks.csv is optional. Up to "
+                f"{pilot.MAX_ROWS:,} rows and 25 MB per file.")
     else:
         try:
             pilot_rep = pilot.run_shadow_files(vendors, changes, payments, callbacks)
