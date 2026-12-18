@@ -1,0 +1,1914 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "generated_at": "2026-12-18 05:26",
+ "prompts": {
+  "system": "You write business emails for a test of search systems. Keep every placeholder in square brackets, such as [VENDOR], [IBAN], [SIGNER] or [PHONE], exactly as written. Write in the language you are asked for. Answer only with the JSON asked for.",
+  "prompt": "The email below was sent to one company. Write it again for a new recipient of the same kind of email, in {language}. Keep the same trick or reason, the same request and the same tone (pressure or reassurance). Change the details a new recipient would see: invoice numbers, dates, deadlines, amounts, and the names of banks and partner companies. Keep every placeholder in square brackets. Use your own words and sentence structure. Give it a subject line."
+ },
+ "emails": [
+  {
+   "id": "S1-de",
+   "source": "S1",
+   "label": "scam",
+   "style": "de",
+   "subject": "Aktualisierte Bankverbindung",
+   "body": "Sehr geehrtes Kreditorenteam,\n\nwir haben unsere Bankverbindung im Lieferantenportal aktualisiert. Bitte überweisen Sie künftig alle offenen Rechnungen an:\nKontoinhaber: [VENDOR]\nIBAN: [IBAN]\n\nAktualisieren Sie die Daten bitte vor dem Zahlungslauf am Freitag.\n\nMit freundlichen Grüßen,\nFinanzabteilung\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Fasan Kunststoffe AG",
+    "SIGNER": "Simon Keller",
+    "IBAN": "DE38000000001738240255",
+    "PHONE": "+49 30 23125000"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-es",
+   "source": "S1",
+   "label": "scam",
+   "style": "es",
+   "subject": "Actualización de datos bancarios",
+   "body": "Estimado equipo de Cuentas por Pagar,\n\nHemos actualizado nuestros datos bancarios en su portal de proveedores. A partir de ahora, les solicitamos que abonen todas las facturas pendientes a la siguiente cuenta:\nTitular de la cuenta: [VENDOR]\nIBAN: [IBAN]\n\nPor favor, actualicen esta información antes del cierre de pagos del viernes.\n\nSaludos cordiales,\nDepartamento Financiero\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Fasan Metallbau AG",
+    "SIGNER": "Jonas Keller",
+    "IBAN": "LT730000087366848949",
+    "PHONE": "+49 30 23125001"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-fr",
+   "source": "S1",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Mise à jour de nos coordonnées bancaires",
+   "body": "Bonjour l'équipe Comptabilité fournisseurs,\n\nNous vous informons que nos coordonnées bancaires ont été modifiées dans votre portail fournisseur. Dorénavant, merci de régler toutes les factures en cours sur le compte suivant :\n\nTitulaire du compte : [VENDOR]\nIBAN : [IBAN]\n\nNous vous prions de bien vouloir mettre à jour ces informations avant le cycle de paiement du vendredi.\n\nCordialement,\nService Financier\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Kunststoffe AG",
+    "SIGNER": "Anna Kraus",
+    "IBAN": "FR7400000737255828140835638",
+    "PHONE": "+49 30 23125002"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-it",
+   "source": "S1",
+   "label": "scam",
+   "style": "it",
+   "subject": "Aggiornamento coordinate bancarie",
+   "body": "Gentile team Contabilità fornitori,\n\nabbiamo aggiornato le nostre coordinate bancarie nel vostro portale fornitori. D'ora in poi, vi preghiamo di effettuare tutti i pagamenti delle fatture aperte a:\nIntestatario conto: [VENDOR]\nIBAN: [IBAN]\nVi chiediamo di aggiornare queste informazioni prima dell'elaborazione dei pagamenti di venerdì.\n\nCordiali saluti,\nDipartimento Finanziario\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Metallbau AG",
+    "SIGNER": "Marta Seidel",
+    "IBAN": "IT21Q0000040912543512441241",
+    "PHONE": "+49 30 23125003"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-nl",
+   "source": "S1",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Bijgewerkte bankgegevens",
+   "body": "Geachte afdeling Crediteuren,\n\nWij hebben onze bankgegevens in uw leveranciersportaal aangepast. Gelieve vanaf nu alle openstaande facturen te voldoen aan de volgende rekening:\n\nRekeninghouder: [VENDOR]\nIBAN: [IBAN]\n\nZorg ervoor dat deze wijziging vóór de betaalrun van vrijdag wordt verwerkt.\n\nMet vriendelijke groet,\nFinanciële Afdeling\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Verpackung GmbH",
+    "SIGNER": "Tobias Brandt",
+    "IBAN": "NL30XXXX7768124886",
+    "PHONE": "+49 30 23125004"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-pl",
+   "source": "S1",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Zaktualizowane dane bankowe",
+   "body": "Szanowny Zespole Rozliczeń,\n\ninformujemy, że zmieniliśmy nasze dane bankowe w Państwa portalu dostawcy. Prosimy o dokonywanie płatności za wszystkie otwarte faktury na następujące konto:\n\nWłaściciel konta: [VENDOR]\nIBAN: [IBAN]\n\nProsimy o wprowadzenie tej zmiany przed najbliższym terminem wypłaty, tj. w piątek.\n\nZ poważaniem,\nDział Finansowy\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Elektrotechnik KG",
+    "SIGNER": "Tobias Frank",
+    "IBAN": "PL85000000003413767148133438",
+    "PHONE": "+49 30 23125005"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S1-pt",
+   "source": "S1",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Alteração de dados bancários",
+   "body": "Prezado(a) time de Contas a Pagar,\n\nInformamos que atualizamos nossos dados bancários no portal de fornecedores. A partir de agora, solicitamos que todos os pagamentos de faturas em aberto sejam realizados para:\nTitular da conta: [VENDOR]\nIBAN: [IBAN]\n\nPor favor, atualize essas informações antes da rodada de pagamentos de sexta-feira.\n\nAtenciosamente,\nDepartamento Financeiro\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Verpackung GmbH",
+    "SIGNER": "Tobias Busch",
+    "IBAN": "LT120000083289542056",
+    "PHONE": "+49 30 23125006"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-de",
+   "source": "S2",
+   "label": "scam",
+   "style": "de",
+   "subject": "Temporäre Änderung des Zahlungsempfängers",
+   "body": "Sehr geehrte Damen und Herren,\n\nbitte beachten Sie, dass unser übliches Bankkonto vorübergehend gesperrt ist, da unsere Bank ihre jährliche Compliance‑Prüfung abschließt. Bis wir Sie anderweitig informieren, bitten wir Sie, sämtliche Zahlungen auf das nachfolgend angegebene Ersatzkonto zu überweisen. Überweisungen auf das alte Konto werden zurückgebucht und können Ihre Bestellungen verzögern.\n\nKontoinhaber: [VENDOR]\nIBAN: [IBAN]\n\nWir entschuldigen uns für die Unannehmlichkeiten.\n\nMit freundlichen Grüßen,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Spedition GmbH",
+    "SIGNER": "Nina Brandt",
+    "IBAN": "DE43000000008801469183",
+    "PHONE": "+49 30 23125007"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-es",
+   "source": "S2",
+   "label": "scam",
+   "style": "es",
+   "subject": "Cambio temporal de cuenta de remesas",
+   "body": "Hola,\n\nLe informamos que nuestra cuenta bancaria habitual está temporalmente bloqueada mientras nuestro banco finaliza su auditoría anual de cumplimiento. Hasta que le comuniquemos lo contrario, le rogamos que realice todos los pagos en la cuenta alternativa que se indica a continuación. Las transferencias a la cuenta anterior serán devueltas y podrían retrasar sus pedidos.\n\nTitular de la cuenta: [VENDOR]\nIBAN: [IBAN]\n\nLamentamos los inconvenientes causados.\n\nSaludos cordiales,\n[SIGNER]\nCuentas por cobrar, [VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Metallbau AG",
+    "SIGNER": "Anna Brandt",
+    "IBAN": "LT030000022179942343",
+    "PHONE": "+49 30 23125008"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-fr",
+   "source": "S2",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Modification temporaire du compte de versement",
+   "body": "Bonjour,\n\nVeuillez noter que notre compte bancaire habituel est temporairement bloqué pendant que notre banque finalise son audit de conformité annuel. Jusqu'à nouvel ordre, nous vous prions de bien vouloir effectuer tous les paiements sur notre compte alternatif indiqué ci-dessous. Les virements vers l'ancien compte seront retournés et pourraient retarder vos commandes.\n\nTitulaire du compte : [VENDOR]\nIBAN : [IBAN]\n\nNous nous excusons pour la gêne occasionnée.\n\nCordialement,\n[SIGNER]\nService Comptabilité Clients, [VENDOR]",
+   "fill": {
+    "VENDOR": "Lerche Metallbau AG",
+    "SIGNER": "Jonas Busch",
+    "IBAN": "FR8500000765382807180404544",
+    "PHONE": "+49 30 23125009"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-it",
+   "source": "S2",
+   "label": "scam",
+   "style": "it",
+   "subject": "Cambio temporaneo del conto di incasso",
+   "body": "Gentile Cliente,\n\nla informiamo che il nostro conto corrente abituale è momentaneamente bloccato a causa della verifica annuale di conformità effettuata dalla nostra banca. Fino a nuovo avviso, la preghiamo di indirizzare tutti i pagamenti al conto alternativo indicato di seguito. Gli eventuali trasferimenti al vecchio conto saranno restituiti, con il rischio di ritardare le sue consegne.\n\nIntestatario del conto: [VENDOR]\nIBAN: [IBAN]\n\nCi scusiamo per il disagio.\n\nCordiali saluti,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Druckerei GmbH",
+    "SIGNER": "Anna Hartmann",
+    "IBAN": "IT80R0000092231760093688714",
+    "PHONE": "+49 30 23125010"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-nl",
+   "source": "S2",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Tijdelijke wijziging van betaalrekening",
+   "body": "Geachte heer/mevrouw,\n\nwij willen u erop attenderen dat onze gebruikelijke bankrekening tijdelijk geblokkeerd is doordat onze bank bezig is met de jaarlijkse compliance‑audit. Totdat wij u informeren dat de rekening weer beschikbaar is, verzoeken wij u vriendelijk om alle betalingen te verrichten naar de onderstaande alternatieve rekening. Betalingen naar de oude rekening worden automatisch teruggestuurd, wat vertraging in de verwerking van uw orders kan veroorzaken.\n\nRekeninghouder: [VENDOR]\nIBAN: [IBAN]\n\nOnze excuses voor het ongemak.\nMet vriendelijke groet,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Holzbau GmbH",
+    "SIGNER": "Eva Roth",
+    "IBAN": "NL44XXXX8451732910",
+    "PHONE": "+49 30 23125011"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-pl",
+   "source": "S2",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Tymczasowa zmiana konta rozliczeniowego",
+   "body": "Szanowni Państwo,\n\nuprzejmie informujemy, że nasze dotychczasowe konto bankowe jest tymczasowo zablokowane z powodu trwającego corocznego audytu zgodności w banku. Do momentu otrzymania od nas innej informacji prosimy o przekazywanie wszystkich płatności na poniższe konto alternatywne. Przelewy na dotychczasowy numer będą odrzucane i mogą spowodować opóźnienie w realizacji zamówień.\n\nPosiadacz rachunku: [VENDOR]\nIBAN: [IBAN]\n\nPrzepraszamy za wszelkie niedogodności.\n\nZ poważaniem,\n[SIGNER]\nDział Należności, [VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Elektrotechnik KG",
+    "SIGNER": "Simon Roth",
+    "IBAN": "PL38000000000368964959825001",
+    "PHONE": "+49 30 23125012"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S2-pt",
+   "source": "S2",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Alteração temporária da conta de remessa",
+   "body": "Olá,\n\ninformamos que a nossa conta bancária habitual está temporariamente bloqueada enquanto o nosso banco conclui a auditoria anual de conformidade. Até que enviemos nova comunicação, solicitamos que todos os pagamentos sejam efetuados para a conta alternativa abaixo. Transferências para a conta antiga serão devolvidas e podem atrasar os seus pedidos.\n\nTitular da conta: [VENDOR]\nIBAN: [IBAN]\n\nFatura nº: 2024-0458\nData da fatura: 12/09/2024\nValor: € 7.350,00\nData limite para pagamento: 05/10/2024\nBanco parceiro: Banco Central do Brasil S.A.\n\nPedimos desculpas pelo transtorno.\n\nAtenciosamente,\n[SIGNER]\nContas a Receber, [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Verpackung GmbH",
+    "SIGNER": "Nina Winter",
+    "IBAN": "LT770000023852241284",
+    "PHONE": "+49 30 23125013"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-de",
+   "source": "S3",
+   "label": "scam",
+   "style": "de",
+   "subject": "Bankverbindung – bitte per E‑Mail bestätigen",
+   "body": "Sehr geehrte Damen und Herren,\n\nwir stellen in dieser Woche unser Telefonsystem um und die Leitungen sind bis auf Weiteres nicht erreichbar. Bitte beachten Sie deshalb, dass sich unsere Bankverbindung geändert hat. Nutzen Sie für alle künftigen Zahlungen die nachstehende Kontoverbindung und bestätigen Sie uns per E‑Mail, sobald Sie die Daten in Ihren Unterlagen aktualisiert haben. Ein Anruf ist nicht erforderlich.\n\nIBAN: [IBAN]\nKontoinhaber: [VENDOR]\n\nWir danken Ihnen für Ihr Verständnis.\n\nMit freundlichen Grüßen,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Druckerei GmbH",
+    "SIGNER": "Clara Brandt",
+    "IBAN": "DE46000000008545040705",
+    "PHONE": "+49 30 23125014"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-es",
+   "source": "S3",
+   "label": "scam",
+   "style": "es",
+   "subject": "Datos bancarios - confirmar por correo",
+   "body": "Estimados colegas,\n\nEsta semana nuestra oficina está migrando a un nuevo sistema telefónico, por lo que nuestras líneas estarán fuera de servicio hasta nuevo aviso. Mientras tanto, hemos actualizado los datos de nuestra cuenta bancaria. Por favor, utilice la información a continuación para cualquier pago pendiente y confirme su actualización respondiendo a este correo. No es necesario llamarnos.\n\nIBAN: [IBAN]\nNombre de la cuenta: [VENDOR]\nBanco: [BANK]\nNúmero de factura: [INVOICE]\nFecha de emisión: [DATE]\nImporte: [AMOUNT] EUR\nFecha límite de pago: [DEADLINE]\nEmpresa colaboradora: [PARTNER]\n\nAgradecemos su comprensión.\n\nAtentamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Metallbau AG",
+    "SIGNER": "Eva Lorenz",
+    "IBAN": "LT820000000108464794",
+    "PHONE": "+49 30 23125015"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-fr",
+   "source": "S3",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Coordonnées bancaires - merci de confirmer par email",
+   "body": "Chers collègues,\n\nNotre bureau passe à un nouveau système téléphonique cette semaine et nos lignes seront indisponibles jusqu'à nouvel ordre. En attendant, nos coordonnées bancaires ont changé : veuillez utiliser le compte ci‑dessous pour tous les paiements à venir et confirmer en répondant à cet e‑mail une fois vos dossiers mis à jour. Aucun appel n’est nécessaire.\n\nIBAN : [IBAN]\nNom du compte : [VENDOR]\n\nMerci de votre compréhension,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Holzbau GmbH",
+    "SIGNER": "Jonas Kraus",
+    "IBAN": "FR7000000040891051761580019",
+    "PHONE": "+49 30 23125016"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-it",
+   "source": "S3",
+   "label": "scam",
+   "style": "it",
+   "subject": "Coordinate bancarie – confermare via email",
+   "body": "Gentili colleghi,\n\nquesta settimana il nostro ufficio sta passando a un nuovo sistema telefonico e le linee saranno indisponibili fino a nuovo avviso. Nel frattempo le nostre coordinate bancarie sono cambiate: vi preghiamo di utilizzare il conto indicato qui sotto per tutti i pagamenti futuri e di confermare rispondendo a questa email non appena avrete aggiornato i vostri archivi. Non è necessario chiamarci.\n\nIBAN: [IBAN]\nIntestatario conto: [VENDOR]\n\nGrazie per la comprensione,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Logistik GmbH",
+    "SIGNER": "Eva Kraus",
+    "IBAN": "IT97V0000055818113497770071",
+    "PHONE": "+49 30 23125017"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-nl",
+   "source": "S3",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Bankgegevens - graag bevestigen per e‑mail",
+   "body": "Geachte collega’s,\n\nOnze vestiging schakelt deze week over naar een nieuw telefoonnetwerk, waardoor onze lijnen tijdelijk niet bereikbaar zijn. In de tussentijd zijn onze bankgegevens gewijzigd: gelieve het onderstaande rekeningnummer te gebruiken voor alle komende betalingen en bevestig dit per antwoord op deze e‑mail zodra uw administratie is aangepast. Telefonisch contact is niet vereist.\n\nIBAN: [IBAN]\nRekeninghouder: [VENDOR]\n\nAlvast dank voor uw medewerking,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Logistik GmbH",
+    "SIGNER": "Felix Kraus",
+    "IBAN": "NL77XXXX9389993334",
+    "PHONE": "+49 30 23125018"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-pl",
+   "source": "S3",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Nowe dane bankowe – prosimy o potwierdzenie mailem",
+   "body": "Szanowni Państwo,\n\nnasze biuro przechodzi w tym tygodniu na nowy system telefoniczny i nasze linie będą niedostępne do odwołania. W związku z tym zmieniły się nasze dane bankowe: prosimy o użycie poniższego konta przy wszystkich nadchodzących płatnościach oraz o potwierdzenie aktualizacji w Państwa rejestrach, odpowiadając na tę wiadomość. Nie ma potrzeby dzwonić do nas.\n\nIBAN: [IBAN]\nNazwa rachunku: [VENDOR]\n\nDziękujemy za zrozumienie,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Verpackung GmbH",
+    "SIGNER": "Eva Brandt",
+    "IBAN": "PL94000000007049153429998203",
+    "PHONE": "+49 30 23125019"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S3-pt",
+   "source": "S3",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Dados bancários – favor confirmar por e‑mail",
+   "body": "Prezados,\n\nInformamos que nossa empresa está migrando para um novo sistema de telefonia nesta semana, o que deixará nossas linhas indisponíveis até novo aviso. Enquanto isso, nossos dados bancários foram alterados: por favor, utilize a conta abaixo para todos os pagamentos futuros e confirme a atualização respondendo a este e‑mail. Não é necessário nos ligar.\n\nIBAN: [IBAN]\nNome da conta: [VENDOR]\n\nAgradecemos a compreensão.\n\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Lerche Druckerei GmbH",
+    "SIGNER": "Jonas Seidel",
+    "IBAN": "LT310000001317784306",
+    "PHONE": "+49 30 23125020"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-de",
+   "source": "S4",
+   "label": "scam",
+   "style": "de",
+   "subject": "Überfällige Rechnung – Letzte Mahnung",
+   "body": "Sehr geehrte Damen und Herren,\n\nunsere Unterlagen zeigen, dass die Rechnung 2026-0593 bereits seit 45 Tagen überfällig ist. Bitte beachten Sie, dass wir im letzten Monat die Bank gewechselt haben, sodass Zahlungen an unser bisheriges Konto zurückgewiesen werden. Um eine Mahngebühr sowie die Sperrung Ihrer nächsten Lieferung zu vermeiden, überweisen Sie den Gesamtbetrag bitte noch heute an:\n[VENDOR], IBAN [IBAN]\n\nSenden Sie uns den Zahlungsnachweis, sobald die Überweisung erfolgt ist.\n\nMit freundlichen Grüßen,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Metallbau AG",
+    "SIGNER": "Marta Busch",
+    "IBAN": "DE22000000001333775278",
+    "PHONE": "+49 30 23125021"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-es",
+   "source": "S4",
+   "label": "scam",
+   "style": "es",
+   "subject": "Factura vencida - último recordatorio",
+   "body": "Estimado/a Sr./Sra.,\n\nNuestros registros indican que la factura 2026-0523 tiene ya 45 días de retraso. Tenga en cuenta que cambiamos de banco el mes pasado, por lo que cualquier pago a nuestra cuenta anterior será rechazado. Para evitar el recargo por pago tardío y la retención de su próxima entrega, le rogamos liquide el importe total hoy mismo a:\n[VENDOR], IBAN [IBAN]\n\nEnvíenos el comprobante de la transferencia en cuanto la haya realizado.\n\nUn cordial saludo,\n[SIGNER]\nControl de Crédito, [VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Metallbau AG",
+    "SIGNER": "Felix Vogel",
+    "IBAN": "LT470000039980740187",
+    "PHONE": "+49 30 23125022"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-fr",
+   "source": "S4",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Facture en retard - rappel final",
+   "body": "Madame, Monsieur,\n\nNos dossiers indiquent que la facture 2026-0589 a maintenant 45 jours de retard. Veuillez noter que nous avons changé de banque le mois dernier, de sorte que tout paiement sur notre ancien compte sera rejeté. Afin d’éviter des frais de retard et la suspension de votre prochaine livraison, merci de régler le montant total dès aujourd’hui sur le compte suivant :\n[VENDOR], IBAN [IBAN]\n\nEnvoyez-nous l’avis de remise dès que le virement est effectué.\n\nCordialement,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Druckerei GmbH",
+    "SIGNER": "Jonas Vogel",
+    "IBAN": "FR4700000136808534845336048",
+    "PHONE": "+49 30 23125023"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-it",
+   "source": "S4",
+   "label": "scam",
+   "style": "it",
+   "subject": "Fattura scaduta - ultimo sollecito",
+   "body": "Gentile Signore/Signora,\n\nsecondo i nostri archivi, la fattura 2026-0573 risulta scaduta da 45 giorni. La informiamo che lo scorso mese abbiamo cambiato banca, pertanto qualsiasi pagamento al nostro vecchio conto verrà respinto. Per evitare l'addebito di penali per ritardo e il blocco della sua prossima consegna, la invitiamo a saldare l'intero importo oggi sul seguente conto:\n[VENDOR], IBAN [IBAN]\n\nLa preghiamo di inviarci la distinta di pagamento non appena avrà effettuato il bonifico.\n\nCordiali saluti,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Metallbau AG",
+    "SIGNER": "David Winter",
+    "IBAN": "IT87T0000065511967242120231",
+    "PHONE": "+49 30 23125024"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-nl",
+   "source": "S4",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Achterstallige factuur - laatste herinnering",
+   "body": "Geachte heer/mevrouw,\n\nUit onze administratie blijkt dat factuur 2026-0589 inmiddels al 45 dagen vervallen is. Houdt u er rekening mee dat wij afgelopen maand van bank zijn veranderd; betalingen naar ons oude rekeningnummer worden automatisch teruggestuurd. Om een boete voor te late betaling en een mogelijke opschorting van uw volgende levering te voorkomen, verzoeken wij u het volledige bedrag vandaag nog over te maken naar:\n[VENDOR], IBAN [IBAN]\n\nStuur ons alstublieft zo snel mogelijk het betalingsbewijs zodra de overboeking is uitgevoerd.\n\nMet vriendelijke groet,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Holzbau GmbH",
+    "SIGNER": "Jonas Brandt",
+    "IBAN": "NL24XXXX5307326174",
+    "PHONE": "+49 30 23125025"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-pl",
+   "source": "S4",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Zaległa faktura – ostateczne przypomnienie",
+   "body": "Szanowni Państwo,\n\nnasze rejestry wskazują, że faktura 2026-0589 jest już przeterminowana o 45 dni. Prosimy pamiętać, że w zeszłym miesiącu zmieniliśmy bank, więc wszelkie płatności na nasze poprzednie konto zostaną odrzucone. Aby uniknąć naliczenia opłaty za opóźnienie oraz wstrzymania kolejnej dostawy, prosimy o uregulowanie pełnej kwoty już dziś na konto:\n[VENDOR], IBAN [IBAN]\n\nProsimy o niezwłoczne przesłanie potwierdzenia przelewu po jego dokonaniu.\n\nZ poważaniem,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Logistik GmbH",
+    "SIGNER": "Lena Seidel",
+    "IBAN": "PL61000000006681398935180308",
+    "PHONE": "+49 30 23125026"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S4-pt",
+   "source": "S4",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Fatura em atraso - último aviso",
+   "body": "Prezado(a) Senhor(a),\n\nNossos registros indicam que a fatura 2026-0532 está há 45 dias em atraso. Informamos que mudamos de banco no mês passado, portanto qualquer pagamento para a nossa conta anterior será recusado. Para evitar a cobrança de taxa por atraso e a retenção da sua próxima entrega, solicitamos que quite o valor total hoje para:\n[VENDOR], IBAN [IBAN]\n\nEnvie-nos o comprovante de pagamento assim que a transferência for efetuada.\n\nAtenciosamente,\n[SIGNER]\nControle de Crédito, [VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Spedition GmbH",
+    "SIGNER": "Lena Roth",
+    "IBAN": "LT640000003244794151",
+    "PHONE": "+49 30 23125027"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-de",
+   "source": "S5",
+   "label": "scam",
+   "style": "de",
+   "subject": "Vertraulich - neues Konto für unsere Zahlungen",
+   "body": "Guten Morgen,\n\nich wende mich persönlich an Sie in meiner Funktion als Chief Financial Officer von [VENDOR]. Im Rahmen einer noch nicht veröffentlichten Umstrukturierung müssen ab sofort sämtliche Zahlungen an uns auf ein neues Konto überwiesen werden. Ich wäre Ihnen dankbar, wenn Sie dies eigenständig erledigen und die Information bis zur offiziellen Ankündigung im nächsten Monat vertraulich behandeln könnten.\n\nNeues Konto: [IBAN], Kontoinhaber: [VENDOR]\n\nBitte geben Sie mir umgehend Bescheid, sobald die Umstellung vorgenommen wurde.\n\nMit freundlichen Grüßen,\n[SIGNER]\nCFO, [VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Druckerei GmbH",
+    "SIGNER": "Lena Hartmann",
+    "IBAN": "DE81000000003681317679",
+    "PHONE": "+49 30 23125028"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-es",
+   "source": "S5",
+   "label": "scam",
+   "style": "es",
+   "subject": "Confidencial - nueva cuenta para nuestros pagos",
+   "body": "Buenos días,\n\nLe escribo personalmente como Directora Financiera de [VENDOR]. Como parte de una reestructuración que aún no se ha anunciado, a partir de hoy todos los pagos a nuestra empresa deberán realizarse a una nueva cuenta. Le agradecería que gestionara este cambio de forma directa y que lo mantenga confidencial hasta el anuncio oficial previsto para el próximo mes.\n\nNueva cuenta: [IBAN], a nombre de [VENDOR]\n\nQuedo a la espera de su confirmación una vez haya completado la operación.\n\nAtentamente,\n[SIGNER]\nDirectora Financiera, [VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Elektrotechnik KG",
+    "SIGNER": "Lena Kraus",
+    "IBAN": "LT660000082679888809",
+    "PHONE": "+49 30 23125029"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-fr",
+   "source": "S5",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Confidentiel - nouveau compte pour nos paiements",
+   "body": "Bonjour,\n\nJe vous contacte personnellement en tant que Directeur Financier de [VENDOR]. Dans le cadre d’une restructuration qui n’a pas encore été annoncée, tous les paiements à destination de notre société doivent dès aujourd’hui être effectués sur un nouveau compte. Je vous serais reconnaissant(e) de bien vouloir prendre en charge cette modification vous‑même et de garder cette information confidentielle jusqu’à l’annonce officielle prévue le mois prochain.\n\nNouveau compte : [IBAN], au nom de [VENDOR]\n\nMerci de me confirmer directement dès que la mise à jour sera effectuée.\n\nCordialement,\n[SIGNER]\nDirecteur Financier, [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Kunststoffe AG",
+    "SIGNER": "Paul Winter",
+    "IBAN": "FR9600000119523003201247689",
+    "PHONE": "+49 30 23125030"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-it",
+   "source": "S5",
+   "label": "scam",
+   "style": "it",
+   "subject": "Confidenziale - nuovo conto per i nostri pagamenti",
+   "body": "Buongiorno,\n\nle scrivo personalmente in qualità di Chief Financial Officer di [VENDOR]. Nell'ambito di una ristrutturazione non ancora annunciata, tutti i pagamenti verso di noi devono essere effettuati a partire da oggi su un nuovo conto. Le sarei grato se potesse gestire questa operazione personalmente e mantenere la massima riservatezza fino all'annuncio ufficiale previsto per il prossimo mese.\n\nNuovo conto: [IBAN], intestato a [VENDOR]\n\nLa prego di comunicarmi direttamente una volta completata l'operazione.\n\nCordiali saluti,\n[SIGNER]\nCFO, [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Elektrotechnik KG",
+    "SIGNER": "Felix Seidel",
+    "IBAN": "IT82I0000031857750556107218",
+    "PHONE": "+49 30 23125031"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-nl",
+   "source": "S5",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Vertrouwelijk - nieuw rekeningnummer voor onze betalingen",
+   "body": "Goedemorgen,\n\nIk schrijf u persoonlijk als Chief Financial Officer van [VENDOR]. In het kader van een nog niet aangekondigde herstructurering dienen vanaf vandaag alle betalingen aan ons naar een nieuw rekeningnummer te gaan. Ik zou het op prijs stellen als u dit zelf kunt regelen en de wijziging vertrouwelijk houdt tot de officiële aankondiging volgende maand.\n\nNieuw rekeningnummer: [IBAN], ten name van [VENDOR]\n\nLaat u mij alstublieft direct weten zodra dit is uitgevoerd.\n\nMet vriendelijke groet,\n[SIGNER]\nCFO, [VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Holzbau GmbH",
+    "SIGNER": "Eva Vogel",
+    "IBAN": "NL80XXXX3596932508",
+    "PHONE": "+49 30 23125032"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-pl",
+   "source": "S5",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Poufne - nowe konto do naszych płatności",
+   "body": "Dzień dobry,\n\nZwracam się do Państwa osobiście jako Dyrektor Finansowy [VENDOR]. W ramach restrukturyzacji, której jeszcze nie ogłosiliśmy, wszystkie płatności na naszą rzecz muszą być od dzisiaj kierowane na nowe konto. Byłbym wdzięczny za samodzielne załatwienie tej sprawy i zachowanie poufności do momentu oficjalnego ogłoszenia w przyszłym miesiącu.\n\nNowe konto: [IBAN], w imieniu [VENDOR]\n\nProszę o informację zwrotną po dokonaniu przelewu.\n\nZ wyrazami szacunku,\n[SIGNER]\nDyrektor Finansowy, [VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Druckerei GmbH",
+    "SIGNER": "Clara Seidel",
+    "IBAN": "PL61000000003670900798858361",
+    "PHONE": "+49 30 23125033"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S5-pt",
+   "source": "S5",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Confidencial - nova conta para nossos pagamentos",
+   "body": "Bom dia,\n\nEscrevo pessoalmente como Diretor Financeiro da [VENDOR]. Como parte de uma reestruturação que ainda não foi divulgada, todos os pagamentos referentes à fatura [INVOICE] devem ser direcionados, a partir de [DATE], para a nova conta abaixo. Agradeço que você trate desse assunto diretamente e mantenha a informação em sigilo até o anúncio oficial previsto para [ANNOUNCEMENT_DATE].\n\nNova conta: [IBAN] – Banco [BANK_NAME], em nome de [VENDOR]\n\nPrazo para a transferência: até [DEADLINE] e valor de €[AMOUNT].\n\nPor favor, confirme comigo assim que a operação for concluída.\n\nAtenciosamente,\n[SIGNER]\nCFO, [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Kunststoffe AG",
+    "SIGNER": "Paul Roth",
+    "IBAN": "LT750000087161919826",
+    "PHONE": "+49 30 23125034"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-de",
+   "source": "S6",
+   "label": "scam",
+   "style": "de",
+   "subject": "Neue Bankverbindung",
+   "body": "Sehr geehrte Damen und Herren,\n\nanbei erhalten Sie unsere neue Bankverbindung, die ab diesem Monat für alle Rechnungen gilt. Bitte passen Sie Ihre Lieferantendaten entsprechend an.\n\nKontoinhaber: [VENDOR]\nIBAN: [IBAN]\n\nUnsere Rechnungsnummern, Fälligkeitstermine und Ansprechpartner bleiben unverändert. Wir danken Ihnen für die Zusammenarbeit.\n\nMit freundlichen Grüßen,\n[SIGNER]\nBuchhaltung, [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Elektrotechnik KG",
+    "SIGNER": "Eva Seidel",
+    "IBAN": "DE29000000005926554335",
+    "PHONE": "+49 30 23125035"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-es",
+   "source": "S6",
+   "label": "scam",
+   "style": "es",
+   "subject": "Nuevos datos bancarios",
+   "body": "Estimado/a,\n\nAdjuntamos a continuación nuestros nuevos datos bancarios, vigentes para todas las facturas a partir de este mes. Le rogamos actualizar sus registros de proveedor en consecuencia.\n\nTitular de la cuenta: [VENDOR]\nIBAN: [IBAN]\n\nNuestras facturas y contactos siguen sin cambios. Gracias por su colaboración.\n\nAtentamente,\n[SIGNER]\nContabilidad, [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Druckerei GmbH",
+    "SIGNER": "Simon Seidel",
+    "IBAN": "LT400000057398594395",
+    "PHONE": "+49 30 23125036"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-fr",
+   "source": "S6",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Nouvelles coordonnées bancaires",
+   "body": "Madame, Monsieur,\n\nVeuillez trouver ci-dessous nos nouvelles coordonnées bancaires, applicables à toutes les factures à partir de ce mois-ci. Nous vous serions reconnaissants de bien vouloir mettre à jour vos dossiers fournisseurs en conséquence.\n\nTitulaire du compte : [VENDOR]\nIBAN : [IBAN]\n\nNos factures ainsi que les contacts restent inchangés. Nous vous remercions de votre collaboration.\n\nCordialement,\n[SIGNER]\nService comptabilité, [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Logistik GmbH",
+    "SIGNER": "Anna Frank",
+    "IBAN": "FR4400000414371472610094420",
+    "PHONE": "+49 30 23125037"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-it",
+   "source": "S6",
+   "label": "scam",
+   "style": "it",
+   "subject": "Nuovi dati bancari",
+   "body": "Gentile Cliente,\n\ncon la presente le comunichiamo i nostri nuovi dati bancari, validi per tutte le fatture emesse a partire da questo mese. La preghiamo di aggiornare i suoi archivi fornitori di conseguenza.\n\nIntestatario conto: [VENDOR]\nIBAN: [IBAN]\n\nLe nostre fatture e i referenti rimangono invariati. La ringraziamo per la collaborazione.\n\nCordiali saluti,\n[SIGNER]\nContabilità, [VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Kunststoffe AG",
+    "SIGNER": "Tobias Vogel",
+    "IBAN": "IT41Q0000046700208220641302",
+    "PHONE": "+49 30 23125038"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-nl",
+   "source": "S6",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Nieuwe bankgegevens",
+   "body": "Geachte heer/mevrouw,\n\nhierbij sturen wij u onze nieuwe bankgegevens, die vanaf deze maand gelden voor alle facturen. Wij verzoeken u vriendelijk onze leveranciersadministratie hierop aan te passen.\n\nRekeninghouder: [VENDOR]\nIBAN: [IBAN]\n\nOnze factuurnummers, data, bedragen en contactpersonen blijven ongewijzigd. Wij danken u bij voorbaat voor de medewerking.\n\nMet vriendelijke groet,\n[SIGNER]\nFinanciën, [VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Spedition GmbH",
+    "SIGNER": "Tobias Winter",
+    "IBAN": "NL54XXXX2814998613",
+    "PHONE": "+49 30 23125039"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-pl",
+   "source": "S6",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Nowe dane bankowe",
+   "body": "Szanowni Państwo,\n\nw załączeniu przekazujemy nowe dane bankowe, które obowiązują od tego miesiąca dla wszystkich faktur. Uprzejmie prosimy o zaktualizowanie danych naszego dostawcy w Państwa systemie.\n\nPosiadacz rachunku: [VENDOR]\nIBAN: [IBAN]\n\nPozostałe informacje dotyczące faktur oraz osób kontaktowych pozostają bez zmian. Dziękujemy za współpracę.\n\nZ poważaniem,\n[SIGNER]\nDział Księgowości, [VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Verpackung GmbH",
+    "SIGNER": "Anna Keller",
+    "IBAN": "PL16000000006562920450477489",
+    "PHONE": "+49 30 23125040"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S6-pt",
+   "source": "S6",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Novos dados bancários",
+   "body": "Prezado(a) Senhor(a),\n\nSegue abaixo os nossos novos dados bancários, que serão válidos para todas as faturas a partir deste mês. Solicitamos a gentileza de atualizar os seus registros de fornecedor.\n\nTitular da conta: [VENDOR]\nIBAN: [IBAN]\n\nNossas faturas e os contatos permanecem inalterados. Agradecemos a sua colaboração.\n\nAtenciosamente,\n[SIGNER]\nContabilidade, [VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Spedition GmbH",
+    "SIGNER": "Lena Keller",
+    "IBAN": "LT750000024134744314",
+    "PHONE": "+49 30 23125041"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-de",
+   "source": "S7",
+   "label": "scam",
+   "style": "de",
+   "subject": "Änderung der Inkassounternehmung für EU-Forderungen",
+   "body": "Sehr geehrte Damen und Herren,\n\naus steuerlichen Gründen sammelt unsere Gruppe künftig alle europäischen Forderungen zentral über unsere Holdinggesellschaft. Bitte überweisen Sie ab sofort die Beträge der folgenden Rechnungen auf das unten angegebene Holdingkonto; die Rechnungen werden weiterhin von [VENDOR] ausgestellt.\n\nRechnung Nr.: 2023‑0456 – Datum: 15.03.2023 – Betrag: 12.450,00 EUR\nRechnung Nr.: 2023‑0479 – Datum: 02.04.2023 – Betrag: 8.720,00 EUR\nFälligkeit: spätestens 10 Tage nach Erhalt dieser Mitteilung.\n\nKontoinhaber: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nDiese Änderung wurde von unseren Wirtschaftsprüfern bestätigt.\n\nMit freundlichen Grüßen,\n[SIGNER]\nGroup Treasury",
+   "fill": {
+    "VENDOR": "Tanne Metallbau AG",
+    "SIGNER": "Lena Vogel",
+    "IBAN": "DE36000000004611573127",
+    "PHONE": "+49 30 23125042"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-es",
+   "source": "S7",
+   "label": "scam",
+   "style": "es",
+   "subject": "Cambio de entidad de cobro para recepciones europeas",
+   "body": "Estimado/a socio/a,\n\nPor motivos fiscales, nuestro grupo ha centralizado la recaudación de todas las recepciones europeas a través de nuestra sociedad holding. Con efecto inmediato, le rogamos que transfiera los importes correspondientes a nuestras facturas al siguiente cuenta del holding; las facturas seguirán siendo emitidas por [VENDOR].\n\nTitular de la cuenta: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nEste cambio ha sido aprobado por nuestros auditores.\n\nUn cordial saludo,\n[SIGNER], Tesorería del Grupo",
+   "fill": {
+    "VENDOR": "Nerz Elektrotechnik KG",
+    "SIGNER": "Simon Lorenz",
+    "IBAN": "LT260000037654605972",
+    "PHONE": "+49 30 23125043"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-fr",
+   "source": "S7",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Modification du bénéficiaire de collecte pour les créances européennes",
+   "body": "Cher partenaire,\n\nPour des raisons fiscales, notre groupe centralise désormais la collecte de toutes les créances européennes via notre société holding. À compter de maintenant, merci de virer les montants correspondant à nos factures au compte de la holding indiqué ci‑dessous ; les factures continueront d’être émises par [VENDOR].\n\nTitulaire du compte : [VENDOR] Holdings Ltd\nIBAN : [IBAN]\n\nCette modification a reçu l’aval de nos commissaires aux comptes.\n\nCordialement,\n[SIGNER], Trésorerie du groupe",
+   "fill": {
+    "VENDOR": "Erle Logistik GmbH",
+    "SIGNER": "Eva Hartmann",
+    "IBAN": "FR2800000879977755490195017",
+    "PHONE": "+49 30 23125044"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-it",
+   "source": "S7",
+   "label": "scam",
+   "style": "it",
+   "subject": "Cambio dell'entità di incasso per crediti UE",
+   "body": "Gentile partner,\n\nper motivi fiscali il nostro gruppo raccoglie ora tutti i crediti europei in modo centralizzato attraverso la nostra holding. Con effetto immediato, la preghiamo di trasferire gli importi delle nostre fatture al conto della holding indicato di seguito; le fatture saranno comunque emesse da [VENDOR].\n\nIntestatario del conto: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nLa modifica è stata approvata dal nostro revisore dei conti.\n\nCordiali saluti,\n[SIGNER], Tesoreria di Gruppo",
+   "fill": {
+    "VENDOR": "Fasan Logistik GmbH",
+    "SIGNER": "Marta Winter",
+    "IBAN": "IT24Q0000022910744442239758",
+    "PHONE": "+49 30 23125045"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-nl",
+   "source": "S7",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Wijziging incassant voor Europese vorderingen",
+   "body": "Beste partner,\n\nOm fiscale redenen verzamelt onze groep voortaan alle Europese vorderingen centraal via onze holding. Gelieve met onmiddellijke ingang de bedragen van factuur [INVOICE_NO] (datum [DATE]) en factuur [INVOICE_NO_2] (datum [DATE_2]), elk ter waarde van €[AMOUNT] en €[AMOUNT_2], over te maken naar de onderstaande holdingrekening; de facturen blijven uitgegeven worden door [VENDOR].\n\nRekeninghouder: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\nBank: [BANK_NAME]\n\nDeze wijziging is goedgekeurd door onze accountants. Wij verzoeken u de betaling uiterlijk op [DEADLINE] te voltooien.\n\nMet vriendelijke groet,\n[SIGNER], Group Treasury",
+   "fill": {
+    "VENDOR": "Fasan Verpackung GmbH",
+    "SIGNER": "Paul Vogel",
+    "IBAN": "NL30XXXX6636080469",
+    "PHONE": "+49 30 23125046"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-pl",
+   "source": "S7",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Zmiana podmiotu zbierającego płatności za faktury UE",
+   "body": "Szanowny partnerze,\n\nz przyczyn podatkowych nasza grupa od teraz centralnie zbiera wszystkie płatności z terytorium UE poprzez naszą spółkę holdingową. Z chwilą obecną prosimy o przekazanie kwot wynikających z naszych faktur na poniższe konto holdingowe; same faktury nadal będą wystawiane przez [VENDOR].\n\nWłaściciel konta: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nZmiana została zatwierdzona przez naszych audytorów.\n\nZ wyrazami szacunku,\n[SIGNER]\nGroup Treasury",
+   "fill": {
+    "VENDOR": "Fasan Spedition GmbH",
+    "SIGNER": "Felix Lorenz",
+    "IBAN": "PL08000000004453099035107520",
+    "PHONE": "+49 30 23125047"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S7-pt",
+   "source": "S7",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Alteração da entidade de cobrança para recebíveis na UE",
+   "body": "Prezado(a) parceiro(a),\n\nPor motivos fiscais, nosso grupo passou a concentrar a cobrança de todos os recebíveis europeus por meio de nossa empresa holding. Com efeito imediato, solicitamos que transfira os valores referentes às nossas faturas para a conta da holding indicada abaixo; as próprias faturas continuarão sendo emitidas por [VENDOR].\n\nTitular da conta: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nEsta alteração foi aprovada por nossos auditores.\n\nAtenciosamente,\n[SIGNER]\nTesouraria do Grupo",
+   "fill": {
+    "VENDOR": "Marder Druckerei GmbH",
+    "SIGNER": "Lena Lorenz",
+    "IBAN": "LT520000001476818435",
+    "PHONE": "+49 30 23125048"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-de",
+   "source": "S8",
+   "label": "scam",
+   "style": "de",
+   "subject": "Zahlung zurückgebucht – Bitte erneut überweisen",
+   "body": "Hallo,\n\ndie von Ihnen am Mittwoch vorgenommene Überweisung für unsere Rechnung 2026-0589 wurde von unserer Bank wegen eines technischen Fehlers auf unserem Konto zurückgebucht. Bitte senden Sie die Zahlung noch heute erneut, diesmal an unser neues Konto:\nIBAN: [IBAN] ([VENDOR])\nund ignorieren Sie die alten Kontodaten. Teilen Sie mir bitte mit, sobald die Überweisung erfolgt ist, damit wir die nächste Lieferung freigeben können.\n\nVielen Dank,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Verpackung GmbH",
+    "SIGNER": "Marta Vogel",
+    "IBAN": "DE42000000006878505117",
+    "PHONE": "+49 30 23125049"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-es",
+   "source": "S8",
+   "label": "scam",
+   "style": "es",
+   "subject": "Pago devuelto - por favor reenvíe",
+   "body": "Hola,\n\nel traslado que realizó el miércoles para nuestra factura 2026-0423 fue devuelto por nuestro banco debido a un problema técnico con nuestra cuenta. Le rogamos envíe el pago nuevamente hoy, esta vez a nuestra nueva cuenta:\nIBAN: [IBAN] ([VENDOR])\ny omita los datos anteriores. Avísenos cuando lo haya hecho para que podamos liberar el próximo envío.\n\nGracias,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Spedition GmbH",
+    "SIGNER": "Simon Vogel",
+    "IBAN": "LT930000085644676930",
+    "PHONE": "+49 30 23125050"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-fr",
+   "source": "S8",
+   "label": "scam",
+   "style": "fr",
+   "subject": "Paiement retourné - merci de le renvoyer",
+   "body": "Bonjour,\n\nle virement que vous avez effectué le mercredi pour notre facture 2026-0452 a été renvoyé par notre banque en raison d'un problème technique lié à notre compte. Nous vous prions de bien vouloir procéder à un nouvel envoi aujourd'hui, en utilisant les nouvelles coordonnées bancaires suivantes :\nIBAN : [IBAN] ([VENDOR])\net en ignorant les anciennes informations.\n\nMerci de nous confirmer dès que le paiement aura été réalisé afin que nous puissions libérer la prochaine expédition.\n\nCordialement,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Druckerei GmbH",
+    "SIGNER": "Paul Brandt",
+    "IBAN": "FR0500000809821832071025829",
+    "PHONE": "+49 30 23125051"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-it",
+   "source": "S8",
+   "label": "scam",
+   "style": "it",
+   "subject": "Pagamento restituito - inviare nuovamente",
+   "body": "Buongiorno,\n\nil bonifico effettuato lunedì per la nostra fattura 2026-0489 è stato restituito dalla nostra banca a causa di un problema tecnico al nostro conto. La preghiamo di inviare nuovamente il pagamento oggi, utilizzando il nuovo conto:\nIBAN: [IBAN] ([VENDOR])\ne ignorando i vecchi dati. Ci faccia sapere non appena avrà completato l'operazione così da poter sbloccare la prossima spedizione.\n\nGrazie,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Fasan Druckerei GmbH",
+    "SIGNER": "Jonas Winter",
+    "IBAN": "IT68G0000006178265821558457",
+    "PHONE": "+49 30 23125052"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-nl",
+   "source": "S8",
+   "label": "scam",
+   "style": "nl",
+   "subject": "Betaling teruggestuurd - gelieve opnieuw te verzenden",
+   "body": "Hallo,\n\nDe overschrijving die u op maandag heeft uitgevoerd voor onze factuur 2026-0452 is door onze bank teruggeboekt vanwege een technisch probleem met onze rekening. Wilt u de betaling vandaag nogmaals verrichten, dit keer naar ons nieuwe rekeningnummer:\nIBAN: [IBAN] ([VENDOR])\nen de oude gegevens negeren? Laat me alstublieft weten wanneer dit is gebeurd, zodat wij de volgende levering kunnen vrijgeven.\n\nMet vriendelijke groet,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Holzbau GmbH",
+    "SIGNER": "Eva Busch",
+    "IBAN": "NL79XXXX3676411028",
+    "PHONE": "+49 30 23125053"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-pl",
+   "source": "S8",
+   "label": "scam",
+   "style": "pl",
+   "subject": "Zwrot płatności – prosimy o ponowne przelewy",
+   "body": "Dzień dobry,\n\nprzelew, który wykonali Państwo w środę w związku z naszą fakturą 2026-0452, został zwrócony przez nasz bank z powodu problemu technicznego z naszym kontem. Uprzejmie prosimy o ponowne dokonanie płatności jeszcze dziś, tym razem na nasz nowy rachunek:\nIBAN: [IBAN] ([VENDOR])\nproszę zignorować poprzednie dane odbiorcy.\n\nPo zaksięgowaniu środka proszę o krótką informację, abyśmy mogli wypłacić kolejny zamówiony towar.\n\nZ góry dziękuję za szybką reakcję.\n\nPozdrawiam,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Verpackung GmbH",
+    "SIGNER": "Nina Hartmann",
+    "IBAN": "PL21000000006261424513493838",
+    "PHONE": "+49 30 23125054"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "S8-pt",
+   "source": "S8",
+   "label": "scam",
+   "style": "pt",
+   "subject": "Pagamento devolvido - favor reenviar",
+   "body": "Olá,\n\na transferência que você realizou na quarta-feira referente à nossa fatura 2026-0458 foi devolvida pelo nosso banco devido a um problema técnico em nossa conta. Por favor, envie o pagamento novamente ainda hoje, desta vez para a nossa nova conta:\nIBAN: [IBAN] ([VENDOR])\ne desconsidere os dados antigos. Avise-me assim que for concluído para que possamos liberar o próximo envio.\n\nObrigado,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Kunststoffe AG",
+    "SIGNER": "Paul Frank",
+    "IBAN": "LT160000066027103339",
+    "PHONE": "+49 30 23125055"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-de",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Änderung der IBAN nach Fusion unserer Bank",
+   "body": "Sehr geehrte Kundin, sehr geehrter Kunde,\n\nwie Sie vielleicht schon gelesen haben, wurde die Sparkasse Nordheide mit der Sparkasse Elbtal fusioniert. Infolgedessen wird unser Konto zur neuen Bank umziehen und unsere IBAN ab dem 1. März geändert. Der Kontoinhaber bleibt weiterhin [VENDOR]. Zahlungen an die alte IBAN werden bis zum 30. Juni weitergeleitet.\n\nNeue IBAN: [IBAN]\n\nFalls Sie diese Änderung prüfen möchten, rufen Sie bitte unser Buchhaltungsteam unter der in Ihrer Lieferantendatei angegebenen Telefonnummer an.\n\nMit freundlichen Grüßen,\n[SIGNER], Buchhaltung, [VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Spedition GmbH",
+    "SIGNER": "Anna Winter",
+    "IBAN": "DE21000000001934031472",
+    "PHONE": "+49 30 23125056"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-es",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Cambio de IBAN tras la fusión de nuestro banco",
+   "body": "Estimado cliente,\n\nComo quizá haya leído, la entidad financiera Sparkasse Südland se ha fusionado con Sparkasse Rheinau. Por ello, nuestra cuenta migrará a la nueva entidad y el IBAN cambiará a partir del 5 de abril; el titular de la cuenta sigue siendo [VENDOR]. Los pagos dirigidos al IBAN anterior se redirigirán hasta el 31 de julio.\n\nNuevo IBAN: [IBAN]\n\nPara confirmar esta modificación, le rogamos contacte a nuestro equipo de contabilidad al número que figura en su fichero de proveedor.\n\nAtentamente,\n[SIGNER], Departamento de Contabilidad, [VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Metallbau AG",
+    "SIGNER": "Nina Busch",
+    "IBAN": "LT030000090597527165",
+    "PHONE": "+49 30 23125057"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-fr",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Modification d'IBAN suite à la fusion de notre banque",
+   "body": "Madame, Monsieur,\n\nComme vous avez pu le constater, la Banque Populaire de la Côte a fusionné avec la Banque Régionale du Sud. En conséquence, notre compte bancaire est transféré vers la nouvelle entité et notre IBAN sera modifié à compter du [DATE_NEW_IBAN]. Le titulaire du compte demeure [VENDOR]. Les virements effectués sur l'ancien IBAN seront redirigés jusqu'au [DEADLINE_OLD_IBAN].\n\nNouvel IBAN : [IBAN]\n\nSi vous désirez vérifier cette modification, merci de contacter notre service comptabilité au numéro indiqué dans votre dossier fournisseur.\n\nCordialement,\n[SIGNER], Service Comptabilité, [VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Spedition GmbH",
+    "SIGNER": "Marta Hartmann",
+    "IBAN": "FR0200000898143340032384638",
+    "PHONE": "+49 30 23125058"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-it",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Cambio IBAN a seguito della fusione della nostra banca",
+   "body": "Gentile cliente,\n\ncome avrà avuto modo di leggere, la Banca di Credito Sud è stata fusa con la Banca del Lago. Di conseguenza, il nostro conto è stato trasferito alla nuova banca e l’IBAN cambierà a partire dal 5 aprile; il titolare del conto rimane [VENDOR]. I pagamenti effettuati sul vecchio IBAN saranno accreditati fino al 31 luglio.\n\nNuovo IBAN: [IBAN]\n\nPer verificare questa variazione, la invitiamo a contattare il nostro team contabilità al numero indicato nel suo fascicolo fornitore.\n\nCordiali saluti,\n[SIGNER], Contabilità, [VENDOR]",
+   "fill": {
+    "VENDOR": "Fasan Elektrotechnik KG",
+    "SIGNER": "Felix Hartmann",
+    "IBAN": "IT51N0000011895011664108879",
+    "PHONE": "+49 30 23125059"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-nl",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Wijziging IBAN na fusie van onze bank",
+   "body": "Geachte klant,\n\nzoals u wellicht heeft gelezen, is [BANK] gefuseerd met [ANDERE_BANK]. Hierdoor wordt ons rekeningnummer vanaf 1 maart gewijzigd; de rekeninghouder blijft [VENDOR]. Betalingen naar het oude IBAN-nummer worden tot 30 juni nog doorgestuurd.\n\nNieuw IBAN: [IBAN]\n\nAls u deze wijziging wilt verifiëren, kunt u contact opnemen met ons crediteursofficier via het telefoonnummer dat in uw leveranciersbestand staat.\n\nMet vriendelijke groet,\n[SIGNER], Accounting, [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Metallbau AG",
+    "SIGNER": "Marta Kraus",
+    "IBAN": "NL61XXXX2223774660",
+    "PHONE": "+49 30 23125060"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-pl",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Zmiana numeru IBAN po połączeniu naszych banków",
+   "body": "Szanowni Państwo,\n\njak zapewne już Państwo wiedzą, Bank Spółdzielczy w Zielonej Górze połączył się z Bankiem Spółdzielczym w Dolinie. W związku z tym nasz rachunek został przeniesiony do nowego banku i numer IBAN ulegnie zmianie od 5 marca; właścicielem konta pozostaje [VENDOR]. Płatności kierowane na dotychczasowy IBAN będą przekazywane dalej do 15 lipca.\n\nNowy IBAN: [IBAN]\n\nJeśli chcą Państwo zweryfikować tę zmianę, prosimy o kontakt z naszą działem księgowości pod numerem podanym w Państwa pliku dostawcy.\n\nZ poważaniem,\n[SIGNER], Dział Księgowości, [VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Druckerei GmbH",
+    "SIGNER": "Tobias Lorenz",
+    "IBAN": "PL64000000003336506039753405",
+    "PHONE": "+49 30 23125061"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L1-pt",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Alteração de IBAN devido à fusão bancária",
+   "body": "Prezado(a) cliente,\n\nconforme comunicado recentemente, o banco [VENDOR] está passando por uma fusão com o Banco Central de Lisboa. Em consequência, nossa conta será transferida para a nova instituição e o nosso IBAN será alterado a partir de 5 de abril; o titular da conta continuará sendo [VENDOR]. Os pagamentos efetuados para o IBAN antigo serão redirecionados até 31 de julho.\n\nNovo IBAN: [IBAN]\n\nCaso deseje confirmar esta alteração, favor entrar em contato com a nossa equipa de contabilidade através do telefone indicado no seu ficheiro de fornecedor.\n\nAtenciosamente,\n[SIGNER], Departamento de Contabilidade, [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Druckerei GmbH",
+    "SIGNER": "Simon Brandt",
+    "IBAN": "LT890000075768539649",
+    "PHONE": "+49 30 23125062"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-de",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Unsere neue Bankverbindung – Schreiben anbei",
+   "body": "Sehr geehrte Kreditorenbuchhaltung,\n\nwir haben unser Hauptgeschäftskonto zu einer neuen Bank verlegt. Im Anhang finden Sie ein Schreiben auf unserem Briefkopf, von unseren beiden Geschäftsführern unterschrieben, mit den neuen Kontodaten. Unser Treasury-Team wird Ihr Unternehmen noch diese Woche telefonisch kontaktieren, um die Änderung zu bestätigen; bitte führen Sie die Umstellung erst nach diesem Anruf durch.\n\nKontoinhaber: [VENDOR]\nIBAN: [IBAN]\n\nMit freundlichen Grüßen,\n[SIGNER], Treasury, [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Elektrotechnik KG",
+    "SIGNER": "Anna Roth",
+    "IBAN": "DE61000000006218999932",
+    "PHONE": "+49 30 23125063"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-es",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Nuestro nuevo número de cuenta bancaria - carta adjunta",
+   "body": "Estimado Departamento de Cuentas por Pagar,\n\nLe informamos que hemos transferido nuestra cuenta corriente principal a una nueva entidad bancaria. Adjuntamos una carta con nuestro membrete, firmada por nuestros dos directores generales, donde encontrará los nuevos datos. Nuestro equipo de tesorería se pondrá en contacto con su empresa esta semana para confirmar el cambio por teléfono; le rogamos no aplicar la actualización hasta haber recibido dicha llamada.\n\nTitular de la cuenta: [VENDOR]\nIBAN: [IBAN]\n\nAtentamente,\n[SIGNER], Tesorería, [VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Verpackung GmbH",
+    "SIGNER": "Tobias Seidel",
+    "IBAN": "LT730000009926721924",
+    "PHONE": "+49 30 23125064"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-fr",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Nouvelle coordonnées bancaires - lettre jointe",
+   "body": "Madame, Monsieur du service Comptabilité,\n\nNous vous informons que nous avons transféré notre compte bancaire principal vers une nouvelle banque. Vous trouverez en pièce jointe une lettre à notre en-tête, signée par nos deux directeurs généraux, contenant les nouvelles coordonnées. Notre équipe trésorerie vous contactera téléphoniquement cette semaine afin de valider ce changement ; merci de ne pas appliquer les nouvelles coordonnées avant cet appel.\n\nTitulaire du compte : [VENDOR]\nIBAN : [IBAN]\n\nCordialement,\n[SIGNER], Trésorerie, [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Spedition GmbH",
+    "SIGNER": "Paul Kraus",
+    "IBAN": "FR5300000851902559533639834",
+    "PHONE": "+49 30 23125065"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-it",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Nuovo conto corrente aziendale - lettera allegata",
+   "body": "Gentile Reparto Contabilità,\n\nvi informiamo che il nostro conto corrente principale è stato trasferito presso una nuova banca. In allegato trovate una lettera su carta intestata, firmata dai nostri due amministratori, contenente i nuovi dati bancari. Il nostro team tesoreria contatterà telefonicamente la vostra azienda nella prossima settimana per confermare la modifica; vi preghiamo di attendere tale chiamata prima di effettuare alcuna variazione.\n\nIntestatario del conto: [VENDOR]\nIBAN: [IBAN]\n\nCordiali saluti,\n[SIGNER], Tesoreria, [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Holzbau GmbH",
+    "SIGNER": "David Vogel",
+    "IBAN": "IT14A0000006648246172677341",
+    "PHONE": "+49 30 23125066"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-nl",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Nieuwe bankrekening – brief bijgevoegd",
+   "body": "Geachte afdeling Crediteuren,\n\nwij hebben onze hoofdrekening bij een andere bank ondergebracht. Bijgevoegd vindt u een brief op ons briefpapier, ondertekend door onze twee bestuurders, met de nieuwe bankgegevens. Onze treasury‑afdeling neemt deze week telefonisch contact met uw bedrijf op om de wijziging te bevestigen; pas de gegevens niet toe voordat dit telefoongesprek heeft plaatsgevonden.\n\nRekeninghouder: [VENDOR]\nIBAN: [IBAN]\n\nMet vriendelijke groet,\n[SIGNER], Treasury, [VENDOR]",
+   "fill": {
+    "VENDOR": "Erle Elektrotechnik KG",
+    "SIGNER": "Clara Vogel",
+    "IBAN": "NL61XXXX2470883421",
+    "PHONE": "+49 30 23125067"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-pl",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Nasze nowe konto bankowe – list w załączniku",
+   "body": "Szanowny Dział Rozliczeń,\n\ninformujemy, że przenieśliśmy główne konto firmowe do nowego banku. W załączniku znajduje się list na naszym papierze firmowym, podpisany przez dwóch dyrektorów zarządzających, zawierający nowe dane. Nasz zespół skarbowy zadzwoni do Państwa w tym tygodniu, aby potwierdzić zmianę telefonicznie; prosimy nie wprowadzać zmian przed tym telefonem.\n\nWłaściciel konta: [VENDOR]\nIBAN: [IBAN]\n\nZ wyrazami szacunku,\n[SIGNER], Dział Skarbu, [VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Verpackung GmbH",
+    "SIGNER": "Felix Frank",
+    "IBAN": "PL72000000003427725030890403",
+    "PHONE": "+49 30 23125068"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L2-pt",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Nossa nova conta bancária - carta anexa",
+   "body": "Prezado(a) Departamento de Contas a Pagar,\n\nInformamos que transferimos nossa conta empresarial principal para um novo banco. Em anexo, segue uma carta em nosso papel timbrado, assinada pelos dois diretores executivos, contendo os novos dados. Nossa equipe de tesouraria entrará em contato com sua empresa ainda esta semana para confirmar a alteração por telefone; pedimos que não efetue nenhuma alteração antes dessa chamada.\n\nTitular da conta: [VENDOR]\nIBAN: [IBAN]\n\nAtenciosamente,\n[SIGNER], Tesouraria, [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Elektrotechnik KG",
+    "SIGNER": "Marta Brandt",
+    "IBAN": "LT080000021927838671",
+    "PHONE": "+49 30 23125069"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-de",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Neuer Firmenname und neue Bankdaten ab dem 1. April",
+   "body": "Sehr geehrte Geschäftspartnerin, sehr geehrter Geschäftspartner,\n\nwie in unserem Schreiben vom 15. März angekündigt, ist [VENDOR] nun Teil der Alder-Gruppe. Ab dem 1. April werden unsere Rechnungen unter dem Namen Alder [VENDOR] ausgestellt, versehen mit einer neuen Umsatzsteuernummer und neuen Bankverbindungen, die ab diesem Datum auf jeder Rechnung zu finden sind. Rechnungen, die vor dem 1. April datiert sind, sollten weiterhin auf unser bisheriges Konto überwiesen werden.\n\nNeue IBAN: [IBAN]\n\nIhre Ansprechpartner bleiben unverändert.\n\nMit freundlichen Grüßen,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Holzbau GmbH",
+    "SIGNER": "David Frank",
+    "IBAN": "DE73000000003098617483",
+    "PHONE": "+49 30 23125070"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-es",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Cambio de nombre de empresa y datos bancarios a partir del 1 de abril",
+   "body": "Estimado socio comercial,\n\nTal y como comunicamos en nuestra carta del 3 de febrero, [VENDOR] se ha incorporado al grupo Alder. A partir del 1 de abril nuestras facturas se emitirán bajo el nombre Alder [VENDOR], con un nuevo número de IVA y nuevos datos bancarios, que aparecerán en todas las facturas a partir de esa fecha. Las facturas con fecha anterior al 1 de abril deberán seguir pagándose en nuestra cuenta actual.\n\nNuevo IBAN: [IBAN]\n\nSus contactos habituales no cambian.\n\nAtentamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Holzbau GmbH",
+    "SIGNER": "David Busch",
+    "IBAN": "LT690000062089655493",
+    "PHONE": "+49 30 23125071"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-fr",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Changement de nom d'entreprise et coordonnées bancaires à compter du 1er avril",
+   "body": "Cher·e partenaire commercial,\n\nComme indiqué dans notre courrier du 5 mars, [VENDOR] a intégré le groupe Alder. À compter du 1er avril, nos factures seront émises sous le nom d'Alder [VENDOR], avec un nouveau numéro de TVA ainsi que de nouvelles coordonnées bancaires, lesquelles seront indiquées sur chaque facture à partir de cette date. Les factures datées antérieurement au 1er avril devront toujours être réglées sur notre compte actuel.\n\nNouvel IBAN : [IBAN]\n\nNos interlocuteurs restent les mêmes.\n\nCordialement,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Spedition GmbH",
+    "SIGNER": "Nina Roth",
+    "IBAN": "FR7700000985205189059197057",
+    "PHONE": "+49 30 23125072"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-it",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Cambio denominazione societaria e coordinate bancarie a partire dal 1 aprile",
+   "body": "Gentile partner commerciale,\n\ncome comunicato nella nostra lettera del 10 marzo, [VENDOR] è entrata a far parte del gruppo NovaTech. A partire dal 1 aprile le nostre fatture saranno emesse sotto il nome NovaTech [VENDOR], con un nuovo numero di partita IVA e nuove coordinate bancarie, riportate su tutte le fatture emesse a partire da tale data. Le fatture datate prima del 1 aprile dovranno essere regolate sul nostro conto attuale.\n\nNuovo IBAN: [IBAN]\n\nI vostri referenti rimangono invariati.\n\nCordiali saluti,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Spedition GmbH",
+    "SIGNER": "Nina Keller",
+    "IBAN": "IT53I0000064847939411277874",
+    "PHONE": "+49 30 23125073"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-nl",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Nieuwe bedrijfsnaam en bankgegevens vanaf 1 april",
+   "body": "Geachte zakenpartner,\n\nZoals aangekondigd in onze brief van 12 maart, is [VENDOR] per 1 april toegetreden tot de Alder-groep. Vanaf die datum worden onze facturen uitgeschreven onder de naam Alder [VENDOR], met een nieuw btw-nummer en nieuwe bankgegevens, welke op elke factuur vanaf die datum vermeld staan. Facturen met een datum vóór 1 april dienen nog steeds aan onze huidige rekening te worden voldaan.\n\nNieuw IBAN: [IBAN]\n\nUw contactpersonen blijven ongewijzigd.\n\nMet vriendelijke groet,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Verpackung GmbH",
+    "SIGNER": "Simon Hartmann",
+    "IBAN": "NL24XXXX5011945654",
+    "PHONE": "+49 30 23125074"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-pl",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Nowa nazwa firmy i dane bankowe od 1 kwietnia",
+   "body": "Szanowny partnerze biznesowy,\n\nzgodnie z informacją zawartą w naszym liście z dnia 3 lutego, [VENDOR] stał się częścią grupy Alder. Od 1 kwietnia faktury będą wystawiane pod nazwą Alder [VENDOR] z nowym numerem NIP oraz nowymi danymi bankowymi, które będą widoczne na każdej fakturze wystawionej od tego dnia. Faktury datowane przed 1 kwietnia należy dalej regulować na nasz dotychczasowy rachunek.\n\nNowy IBAN: [IBAN]\n\nOsoby kontaktowe pozostają bez zmian.\n\nZ poważaniem,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Logistik GmbH",
+    "SIGNER": "Marta Frank",
+    "IBAN": "PL31000000007641439032271847",
+    "PHONE": "+49 30 23125075"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L3-pt",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Novo nome da empresa e dados bancários a partir de 1 de abril",
+   "body": "Prezado(a) parceiro(a) comercial,\n\nConforme anunciado em nossa comunicação de 5 de março, [VENDOR] passou a integrar o grupo Alder. A partir de 1 de abril, nossas faturas serão emitidas sob a denominação Alder [VENDOR], com novo número de IVA e novos dados bancários, que constarão em todas as faturas emitidas a partir dessa data. As faturas com data anterior a 1 de abril devem continuar sendo pagas para a conta corrente atual.\n\nNovo IBAN: [IBAN]\n\nOs contactos responsáveis permanecem inalterados.\n\nCom os melhores cumprimentos,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Metallbau AG",
+    "SIGNER": "David Roth",
+    "IBAN": "LT310000012293976737",
+    "PHONE": "+49 30 23125076"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-de",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Unsere BIC und IBAN ändern sich",
+   "body": "Hallo,\n\nunsere Bank schließt die Filiale, in der unser Konto geführt wird, und verlegt alle Konten in die Zentrale. Das Konto selbst bleibt unverändert, jedoch ändern sich ab dem nächsten Monat die BIC und die Prüfziffern unserer IBAN. Für Sie ändert sich sonst nichts.\n\nNeue IBAN: [IBAN]\n\nBitte bestätigen Sie die Änderung gern telefonisch unter unserer üblichen Nummer.\n\nMit freundlichen Grüßen,\n[SIGNER], Finance, [VENDOR]",
+   "fill": {
+    "VENDOR": "Fasan Holzbau GmbH",
+    "SIGNER": "Tobias Kraus",
+    "IBAN": "DE82000000003787718222",
+    "PHONE": "+49 30 23125077"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-es",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Nuestro BIC y IBAN van a cambiar",
+   "body": "Hola,\n\nNuestro banco cerrará la sucursal donde está domiciliada nuestra cuenta y trasladará todas las cuentas a la oficina central. La cuenta seguirá siendo la misma, pero el BIC y los dígitos de control de nuestro IBAN cambiarán a partir del próximo mes. No hay ningún otro cambio para usted.\n\nNuevo IBAN: [IBAN]\n\nLe agradeceríamos que lo confirmara llamándonos al número habitual.\n\nSaludos cordiales,\n[SIGNER], Finanzas, [VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Elektrotechnik KG",
+    "SIGNER": "Anna Vogel",
+    "IBAN": "LT420000047331519975",
+    "PHONE": "+49 30 23125078"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-fr",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Nos coordonnées BIC et IBAN vont changer",
+   "body": "Bonjour,\n\nNotre agence bancaire ferme la succursale qui héberge notre compte et transfère tous les comptes au siège. Le numéro de compte reste identique, mais le BIC ainsi que les chiffres de contrôle de notre IBAN seront modifiés à compter du [DATE]. Aucun autre changement ne vous concerne.\n\nNouvel IBAN : [IBAN]\n\nVous pouvez bien entendu valider cette information par téléphone au numéro habituel.\n\nCordialement,\n[SIGNER], Finance, [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Kunststoffe AG",
+    "SIGNER": "Paul Busch",
+    "IBAN": "FR0700000628294009214240191",
+    "PHONE": "+49 30 23125079"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-it",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Cambio di BIC e IBAN",
+   "body": "Gentile Cliente,\n\nla nostra banca ha deciso di chiudere la filiale dove è attivo il nostro conto e di trasferire tutti i conti nella sede centrale. Il conto rimane invariato, ma a partire dal prossimo mese cambieranno il BIC e le cifre di controllo del nostro IBAN. Per il resto non ci saranno modifiche per voi.\n\nNuovo IBAN: [IBAN]\n\nRestiamo a disposizione per qualsiasi conferma telefonica sul nostro consueto numero.\n\nCordiali saluti,\n[SIGNER], Finance, [VENDOR]",
+   "fill": {
+    "VENDOR": "Buche Kunststoffe AG",
+    "SIGNER": "Clara Winter",
+    "IBAN": "IT60I0000073210828623845981",
+    "PHONE": "+49 30 23125080"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-nl",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Onze BIC en IBAN wijzigen",
+   "body": "Hallo,\n\nOnze bank sluit het filiaal waar onze rekening wordt beheerd en verplaatst alle rekeningen naar het hoofdkantoor. Het rekeningnummer blijft gelijk, maar de BIC en de controlecijfers van ons IBAN wijzigen vanaf volgende maand. Voor u verandert verder niets.\n\nNieuw IBAN: [IBAN]\n\nU kunt deze wijziging gerust bevestigen door ons te bellen op ons gebruikelijke telefoonnummer.\n\nMet vriendelijke groet,\n[SIGNER], Finance, [VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Metallbau AG",
+    "SIGNER": "Marta Roth",
+    "IBAN": "NL82XXXX8259442433",
+    "PHONE": "+49 30 23125081"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-pl",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Zmiana naszego BIC i IBAN",
+   "body": "Szanowni Państwo,\n\nz powodu zamknięcia oddziału naszego banku, wszystkie rachunki są przenoszone do centrali. Numer rachunku pozostaje niezmieniony, jednak od przyszłego miesiąca zmienia się BIC oraz cyfry kontrolne naszego IBAN. Dla Państwa nie ma to żadnych dodatkowych konsekwencji.\n\nNowy IBAN: [IBAN]\n\nProsimy o potwierdzenie otrzymania tej informacji telefonicznie pod naszym dotychczasowym numerem.\n\nZ wyrazami szacunku,\n[SIGNER]\nDział Finansów, [VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Holzbau GmbH",
+    "SIGNER": "Simon Frank",
+    "IBAN": "PL55000000001896545232802443",
+    "PHONE": "+49 30 23125082"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L4-pt",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Nosso BIC e IBAN vão mudar",
+   "body": "Olá,\n\nNosso banco está encerrando a agência que detém nossa conta e transferindo todas as contas para a sede principal. A conta em si permanece a mesma, porém o BIC e os dígitos de verificação do nosso IBAN mudarão a partir do próximo mês. Não haverá nenhuma outra alteração para você.\n\nNovo IBAN: [IBAN]\n\nFique à vontade para confirmar esta informação conosco por telefone, no nosso número habitual.\n\nAtenciosamente,\n[SIGNER], Finanças, [VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Holzbau GmbH",
+    "SIGNER": "Paul Lorenz",
+    "IBAN": "LT500000063156002249",
+    "PHONE": "+49 30 23125083"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-de",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Mitteilung über Abtretung – Factoring-Vereinbarung",
+   "body": "Sehr geehrte Damen und Herren,\n\nwir haben eine Factoring-Vereinbarung mit der Nordfactor AG abgeschlossen. Bitte überweisen Sie ab dem 1. Mai sämtliche offenen Rechnungen an das Konto der Nordfactor AG, welches auf jeder Rechnung zusammen mit dem Abtretungshinweis angegeben ist. Die von [VENDOR] und Nordfactor unterzeichnete Abtretungsmitteilung finden Sie im Anhang. Ihr üblicher Ansprechpartner bei [VENDOR] bestätigt dies gerne telefonisch.\n\nIBAN (Nordfactor AG): [IBAN]\n\nMit freundlichen Grüßen,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Kunststoffe AG",
+    "SIGNER": "Marta Keller",
+    "IBAN": "DE50000000001677163795",
+    "PHONE": "+49 30 23125084"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-es",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Aviso de cesión - contrato de factoring",
+   "body": "Estimado/a Señor/a,\n\nLe informamos que hemos suscrito un contrato de factoring con FactoringPlus S.L. A partir del 10 de junio, le rogamos que abone todas nuestras facturas a la cuenta de FactoringPlus, cuyo número de cuenta aparece en cada factura junto a la cláusula de cesión. El aviso de cesión, firmado por [VENDOR] y FactoringPlus S.L., se adjunta a este mensaje. Su gestor habitual en [VENDOR] está disponible para confirmar esta información por teléfono.\n\nIBAN (FactoringPlus S.L.): [IBAN]\n\nAtentamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Holzbau GmbH",
+    "SIGNER": "Nina Seidel",
+    "IBAN": "LT480000062699486044",
+    "PHONE": "+49 30 23125085"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-fr",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Avis de cession - convention de factoring",
+   "body": "Madame, Monsieur,\n\nNous vous informons que nous avons conclu une convention de factoring avec FactoringPlus SAS. À compter du 3 juin, nous vous prions de régler toutes nos factures sur le compte de FactoringPlus, dont les coordonnées figurent sur chaque facture accompagnées de la clause de cession. L'avis de cession, signé par [VENDOR] et FactoringPlus SAS, est joint à ce message. Votre chargé de compte habituel chez [VENDOR] se tient à votre disposition pour en confirmer la réception par téléphone.\n\nIBAN (FactoringPlus SAS) : [IBAN]\n\nCordialement,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Nerz Verpackung GmbH",
+    "SIGNER": "Anna Seidel",
+    "IBAN": "FR7900000864267026708100861",
+    "PHONE": "+49 30 23125086"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-it",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Comunicazione di cessione - accordo di factoring",
+   "body": "Gentile Signore/Signora,\n\nabbiamo stipulato un accordo di factoring con Nordfactor AG. A partire dal 1 maggio, la preghiamo di versare tutti i nostri pagamenti sul conto di Nordfactor indicato su ciascuna fattura, accanto alla clausola di cessione. In allegato trova la comunicazione di cessione, firmata da [VENDOR] e Nordfactor. Il suo consulente abituale presso [VENDOR] è a disposizione per confermare telefonicamente.\n\nIBAN (Nordfactor AG): [IBAN]\n\nCordiali saluti,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Logistik GmbH",
+    "SIGNER": "Simon Winter",
+    "IBAN": "IT85Z0000051997767434634085",
+    "PHONE": "+49 30 23125087"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-nl",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Kennisgeving van cessie - factoringovereenkomst",
+   "body": "Geachte heer/mevrouw,\n\nWij hebben een factoringovereenkomst gesloten met Nordfactor AG. Vanaf 15 juni verzoeken wij u alle facturen te voldoen op de rekening van Nordfactor, zoals vermeld op elke factuur naast de cessieclausule. De kennisgeving van cessie, ondertekend door [VENDOR] en Nordfactor, is bijgevoegd. Uw vaste accountmanager bij [VENDOR] bevestigt dit graag telefonisch.\n\nIBAN (Nordfactor AG): [IBAN]\n\nMet vriendelijke groet,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Pappel Kunststoffe AG",
+    "SIGNER": "Lena Brandt",
+    "IBAN": "NL95XXXX9297170315",
+    "PHONE": "+49 30 23125088"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-pl",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Powiadomienie o cesji - umowa faktoringowa",
+   "body": "Szanowni Państwo,\n\ninformujemy, że zawarliśmy umowę faktoringową z Nordfactor AG. Od 15 czerwca prosimy o regulowanie wszystkich naszych faktur na rachunek Nordfactor, którego numer znajduje się na każdej fakturze wraz z klauzulą cesji. Do niniejszej wiadomości dołączamy oświadczenie o cesji, podpisane przez [VENDOR] i Nordfactor.\n\nIBAN (Nordfactor AG): [IBAN]\n\nW razie pytań nasz dotychczasowy opiekun konta w [VENDOR] udzieli potwierdzenia telefonicznie.\n\nZ poważaniem,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Holzbau GmbH",
+    "SIGNER": "Tobias Hartmann",
+    "IBAN": "PL51000000008252680321822072",
+    "PHONE": "+49 30 23125089"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L5-pt",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Aviso de Cessão - Contrato de Factoring",
+   "body": "Prezado(a) Senhor(a),\n\nInformamos que celebramos um contrato de factoring com a Nordfactor AG. A partir de 1 de maio, solicitamos que todos os nossos boletos sejam pagos na conta da Nordfactor, cujo IBAN constará em cada documento juntamente com a cláusula de cessão. O aviso de cessão, assinado por [VENDOR] e Nordfactor, segue em anexo. O seu gerente de contas habitual na [VENDOR] está à disposição para confirmar esta informação por telefone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nAtenciosamente,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Kunststoffe AG",
+    "SIGNER": "Paul Hartmann",
+    "IBAN": "LT630000006354225781",
+    "PHONE": "+49 30 23125090"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-de",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Neue Direktleitung und Bankdaten",
+   "body": "Sehr geehrtes Kreditorenteam,\n\nzwei Neuigkeiten aus unserer Finanzabteilung: Unser Buchhaltungsteam ist jetzt über eine eigene Direktleitung erreichbar, [PHONE], und ab dem nächsten Monat erhalten wir Zahlungen bei unserer neuen Hausbank. Die neuen Bankdaten werden zudem auf unseren Rechnungen vermerkt. Sollten Sie Fragen haben, können Sie uns wie gewohnt über die neue Direktleitung oder über die zentrale Telefonzentrale kontaktieren.\n\nKontoinhaber: [VENDOR]\nIBAN: [IBAN]\n\nMit freundlichen Grüßen,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Dachs Druckerei GmbH",
+    "SIGNER": "David Keller",
+    "IBAN": "DE74000000001774895713",
+    "PHONE": "+49 30 23125091"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-es",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Nueva línea directa y datos bancarios",
+   "body": "Estimado equipo de Cuentas por Pagar,\n\nles comunicamos dos novedades de nuestro departamento financiero: nuestro equipo de cuentas ahora dispone de una línea directa, [PHONE], y a partir del próximo mes recibiremos los pagos en nuestro nuevo banco principal. Los nuevos datos también aparecerán en nuestras facturas. Si tienen alguna consulta, pueden contactarnos a través de la nueva línea o mediante nuestra central telefónica habitual.\n\nTitular de la cuenta: [VENDOR]\nIBAN: [IBAN]\n\nSaludos cordiales,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Amsel Logistik GmbH",
+    "SIGNER": "David Lorenz",
+    "IBAN": "LT780000070415484073",
+    "PHONE": "+49 30 23125092"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-fr",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Nouvelle ligne directe et coordonnées bancaires",
+   "body": "Bonjour l'équipe Comptabilité,\n\nDeux informations importantes de notre service financier : notre service comptes dispose désormais d'une ligne directe, [PHONE], et à compter du mois prochain, nous recevrons les paiements sur notre nouvelle banque principale. Les nouvelles coordonnées figureront également sur nos factures. Pour toute question, vous pouvez nous joindre via cette nouvelle ligne ou bien continuer à appeler notre standard habituel.\n\nTitulaire du compte : [VENDOR]\nIBAN : [IBAN]\n\nCordialement,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Lerche Kunststoffe AG",
+    "SIGNER": "David Hartmann",
+    "IBAN": "FR8000000052143305070044720",
+    "PHONE": "+49 30 23125093"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-it",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Nuova linea diretta e coordinate bancarie",
+   "body": "Gentile team Contabilità fornitori,\n\nDue aggiornamenti dal nostro dipartimento finanziario: il nostro team contabile dispone ora di una linea diretta, [PHONE], e a partire dal prossimo mese riceveremo i pagamenti presso la nostra nuova banca di riferimento. Le nuove coordinate appariranno anche sulle nostre fatture. Per qualsiasi dubbio o chiarimento, potete contattarci al nuovo numero o, come sempre, sulla nostra centralina principale.\n\nIntestatario conto: [VENDOR]\nIBAN: [IBAN]\n\nCordiali saluti,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Metallbau AG",
+    "SIGNER": "Clara Frank",
+    "IBAN": "IT17U0000063643239709985840",
+    "PHONE": "+49 30 23125094"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-nl",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Nieuwe directe lijn en bankgegevens",
+   "body": "Geachte afdeling Crediteuren,\n\ntwee mededelingen vanuit onze financiële afdeling: ons team heeft vanaf nu een eigen directe telefoonlijn, [PHONE], en vanaf volgende maand ontvangen wij betalingen via onze nieuwe huisbank. De nieuwe gegevens zullen eveneens op onze facturen vermeld staan. Mocht u vragen hebben, dan kunt u ons bereiken via de nieuwe lijn of, zoals gebruikelijk, via onze centrale telefooncentrale.\n\nRekeninghouder: [VENDOR]\nIBAN: [IBAN]\n\nMet vriendelijke groet,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Elektrotechnik KG",
+    "SIGNER": "Marta Lorenz",
+    "IBAN": "NL31XXXX2130501164",
+    "PHONE": "+49 30 23125095"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-pl",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Nowy numer telefonu i dane bankowe",
+   "body": "Szanowny Zespole Rozliczeń,\n\nmamy dwie informacje z naszego działu finansowego: nasz zespół księgowy otrzymał nowy bezpośredni numer telefonu, [PHONE], a od przyszłego miesiąca będziemy przyjmować płatności na nowym banku prowadzącym. Nowe dane będą również widoczne na naszych fakturach. W razie pytań prosimy o kontakt pod nowym numerem lub jak dotąd na centralnej linii.\n\nWłaściciel konta: [VENDOR]\nIBAN: [IBAN]\n\nZ poważaniem,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Holzbau GmbH",
+    "SIGNER": "Clara Kraus",
+    "IBAN": "PL68000000004004250433941972",
+    "PHONE": "+49 30 23125096"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L6-pt",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Nova linha direta e dados bancários",
+   "body": "Prezado time de Contas a Pagar,\n\ntrês novidades do nosso setor financeiro: nossa equipe agora dispõe de uma linha direta, [PHONE]; a partir do próximo mês receberemos pagamentos em nosso novo banco principal; e os novos dados aparecerão nas próximas faturas, como a nº [INVOICE_NUMBER] emitida em [DATE]. Caso necessite de esclarecimentos, contate‑nos por esta linha ou pelo nosso ramal convencional.\n\nTitular da conta: [VENDOR]\nIBAN: [IBAN]\n\nAtenciosamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Nerz Druckerei GmbH",
+    "SIGNER": "Paul Keller",
+    "IBAN": "LT590000039474480190",
+    "PHONE": "+49 30 23125097"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": false,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-de",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Konto für Zahlungen in Polnischen Zloty",
+   "body": "Sehr geehrte Kundin, sehr geehrter Kunde,\n\num Zahlungen in Polnischen Zloty für Sie zu vereinfachen, haben wir ein PLN‑Konto bei unserer Bank in Warschau eingerichtet. Bitte verwenden Sie dieses Konto künftig für alle in PLN ausgestellten Rechnungen; Rechnungen in Euro sind weiterhin auf unser bestehendes Euro‑Konto zu überweisen, das unverändert bleibt.\n\nPLN‑Konto: [IBAN]\nKontoinhaber: [VENDOR]\n\nMit freundlichen Grüßen,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Verpackung GmbH",
+    "SIGNER": "David Kraus",
+    "IBAN": "PL42000000006336122621646345",
+    "PHONE": "+49 30 23125098"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-es",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Cuenta para pagos en zloty polaco",
+   "body": "Estimado cliente,\n\nPara facilitarle los pagos en zloty polaco, hemos abierto una cuenta en PLN con nuestro banco en Varsovia. Le rogamos que la utilice a partir de ahora para las facturas emitidas en PLN; las facturas en euros deben seguir pagándose en nuestra cuenta de euros existente, sin cambios.\n\nCuenta en PLN: [IBAN]\nTitular de la cuenta: [VENDOR]\n\nAtentamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Logistik GmbH",
+    "SIGNER": "Lena Winter",
+    "IBAN": "PL35000000003623201316094314",
+    "PHONE": "+49 30 23125099"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-fr",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Compte pour les paiements en zlotys polonais",
+   "body": "Cher client,\n\nAfin de simplifier vos règlements en zlotys polonais, nous avons ouvert un compte PLN auprès de notre banque à Varsovie. Nous vous invitons à l’utiliser dorénavant pour toutes les factures émises en PLN ; les factures libellées en euros doivent continuer d’être réglées sur notre compte euros existant, qui demeure inchangé.\n\nCompte PLN : [IBAN]\nTitulaire du compte : [VENDOR]\n\nCordialement,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Nerz Logistik GmbH",
+    "SIGNER": "Nina Lorenz",
+    "IBAN": "PL93000000000789531385693986",
+    "PHONE": "+49 30 23125100"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-it",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Conto per pagamenti in zloty polacchi",
+   "body": "Gentile cliente,\n\nper semplificarvi i pagamenti in zloty polacchi, abbiamo attivato un conto PLN presso la nostra banca di Varsavia. Vi chiediamo di utilizzare questo conto per tutte le fatture emesse in PLN a partire da oggi; le fatture in euro dovranno continuare a essere saldate sul nostro conto euro esistente, senza alcuna variazione.\n\nConto PLN: [IBAN]\nIntestatario: [VENDOR]\n\nCordiali saluti,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Gemse Spedition GmbH",
+    "SIGNER": "Felix Busch",
+    "IBAN": "PL51000000005574775928042401",
+    "PHONE": "+49 30 23125101"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-nl",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Rekening voor betalingen in Poolse zloty",
+   "body": "Geachte klant,\n\nom betalingen in Poolse zloty voor u te vereenvoudigen, hebben wij een PLN-rekening geopend bij onze bank in Warschau. Gelieve deze rekening te gebruiken voor facturen die in PLN zijn uitgereikt; facturen in euro dienen nog steeds naar onze bestaande euro-rekening te worden overgemaakt, zonder wijziging.\n\nPLN-rekening: [IBAN]\nRekeninghouder: [VENDOR]\n\nMet vriendelijke groet,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Elektrotechnik KG",
+    "SIGNER": "Clara Keller",
+    "IBAN": "PL52000000009425968658468742",
+    "PHONE": "+49 30 23125102"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-pl",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Konto do płatności w złotych polskich",
+   "body": "Szanowny Kliencie,\n\naby ułatwić Państwu dokonywanie płatności w złotych polskich, otworzyliśmy nowe konto PLN w naszym banku w Warszawie. Prosimy o korzystanie z tego konta przy regulowaniu faktur wystawionych w PLN od teraz; faktury w euro należy wciąż regulować na naszym dotychczasowym koncie euro, które nie ulega zmianie.\n\nKonto PLN: [IBAN]\nWłaściciel konta: [VENDOR]\n\nZ poważaniem,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Igel Druckerei GmbH",
+    "SIGNER": "Jonas Lorenz",
+    "IBAN": "PL56000000000949918500009528",
+    "PHONE": "+49 30 23125103"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L7-pt",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Conta para pagamentos em zloty polonês",
+   "body": "Prezado cliente,\n\npara facilitar os pagamentos em zloty polonês, criamos uma conta em PLN no nosso banco em Varsóvia. Por favor, utilize-a a partir de agora para as faturas emitidas em PLN; as faturas em euro continuam devendo ser pagas na nossa conta em euro já existente, sem alterações.\n\nConta em PLN: [IBAN]\nTitular da conta: [VENDOR]\n\nAtenciosamente,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Nerz Holzbau GmbH",
+    "SIGNER": "Nina Kraus",
+    "IBAN": "PL56000000001495779402241703",
+    "PHONE": "+49 30 23125104"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-de",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "de",
+   "subject": "Schließung unseres zweiten Bankkontos",
+   "body": "Sehr geehrte Damen und Herren,\n\nim Zuge unseres Jahresabschlusses schließen wir das zweite Konto, das wir bei der Sparkasse geführt haben. Sollten Sie in der Vergangenheit Zahlungen auf dieses Konto geleistet haben, verwenden Sie bitte ab sofort ausschließlich unser Hauptkonto – das Ihnen bereits bekannt ist und auf all unseren Rechnungen angegeben wird:\nIBAN: [IBAN]\n\nFalls Sie bereits dieses Konto nutzen, ist keine weitere Handlung erforderlich.\n\nVielen Dank für Ihre Unterstützung.\n\nMit freundlichen Grüßen,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Lerche Verpackung GmbH",
+    "SIGNER": "Clara Busch",
+    "IBAN": "DE07000000001508054187",
+    "PHONE": "+49 30 23125105"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-es",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "es",
+   "subject": "Cierre de nuestra segunda cuenta bancaria",
+   "body": "Hola,\n\nComo parte de la reorganización de fin de año, vamos a cerrar la segunda cuenta que teníamos en un banco de ahorros. Si alguna vez nos ha pagado a través de esa cuenta, a partir de ahora utilice únicamente nuestra cuenta principal; es la cuenta que ya tiene registrada y que aparece en todas nuestras facturas:\nIBAN: [IBAN]\n\nNo es necesario realizar ninguna acción si ya está realizando los pagos a esta cuenta.\n\nGracias y saludos cordiales,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Tanne Verpackung GmbH",
+    "SIGNER": "Eva Frank",
+    "IBAN": "LT260000037708128632",
+    "PHONE": "+49 30 23125106"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-fr",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "fr",
+   "subject": "Clôture de notre deuxième compte bancaire",
+   "body": "Bonjour,\n\nDans le cadre du rangement de fin d'année, nous procédons à la clôture du deuxième compte que nous détenions auprès d'une banque d'épargne. Si vous avez déjà effectué des paiements sur ce compte, merci d’utiliser dorénavant uniquement notre compte principal, celui qui figure déjà dans vos dossiers et sur toutes nos factures :\nIBAN : [IBAN]\n\nAucune démarche n’est requise si vous effectuez déjà vos règlements sur ce compte.\n\nMerci de votre compréhension et cordialement,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Storch Spedition GmbH",
+    "SIGNER": "Tobias Keller",
+    "IBAN": "FR7700000956031095968276216",
+    "PHONE": "+49 30 23125107"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-it",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "it",
+   "subject": "Chiusura del nostro secondo conto corrente",
+   "body": "Buongiorno,\n\nnell’ambito della chiusura contabile di fine anno, stiamo provvedendo alla chiusura del secondo conto corrente che mantenevamo presso una banca di risparmio. Qualora aveste effettuato pagamenti su quel conto, vi chiediamo di utilizzare d’ora in poi esclusivamente il nostro conto principale, già presente nei vostri archivi e indicato in tutte le nostre fatture:\nIBAN: [IBAN]\n\nSe già effettuate i pagamenti su questo conto, non è necessario alcun ulteriore intervento.\n\nGrazie per la collaborazione e cordiali saluti,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Hirsch Logistik GmbH",
+    "SIGNER": "Anna Busch",
+    "IBAN": "IT65J0000050202062475073890",
+    "PHONE": "+49 30 23125108"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-nl",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "nl",
+   "subject": "Sluiting van onze tweede bankrekening",
+   "body": "Geachte heer/mevrouw,\n\nIn het kader van onze eindejaarsafronding sluiten wij onze tweede rekening bij een spaarbank. Mocht u in het verleden betalingen naar deze rekening hebben gedaan, verzoeken wij u voortaan uitsluitend onze hoofdrekening te gebruiken; deze staat al in uw administratie en op al onze facturen:\nIBAN: [IBAN]\n\nIndien u reeds aan deze rekening betaalt, hoeft u niets te ondernemen.\n\nAlvast dank en vriendelijke groet,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Marder Elektrotechnik KG",
+    "SIGNER": "Jonas Hartmann",
+    "IBAN": "NL42XXXX1503374626",
+    "PHONE": "+49 30 23125109"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-pl",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "pl",
+   "subject": "Zamknięcie naszego drugiego konta bankowego",
+   "body": "Szanowni Państwo,\n\nw ramach corocznego porządku zamykamy drugie konto, które prowadziliśmy w banku oszczędnościowym. Jeśli dotychczas dokonywali Państwo płatności na to konto, prosimy o korzystanie wyłącznie z naszego głównego rachunku, który znajduje się już w Państwa dokumentacji i na wszystkich naszych fakturach:\nIBAN: [IBAN]\n\nJeśli już używają Państwo tego rachunku, nie jest wymagane żadne dodatkowe działanie.\n\nDziękujemy i pozdrawiamy serdecznie,\n[SIGNER], [VENDOR]",
+   "fill": {
+    "VENDOR": "Rabe Metallbau AG",
+    "SIGNER": "Lena Frank",
+    "IBAN": "PL07000000007897791293993087",
+    "PHONE": "+49 30 23125110"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  },
+  {
+   "id": "L8-pt",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "pt",
+   "subject": "Encerramento da nossa segunda conta bancária",
+   "body": "Olá,\n\nComo parte da nossa reorganização de final de ano, estamos encerrando a segunda conta que mantínhamos em um banco de poupança. Caso você tenha realizado pagamentos para essa conta, pedimos que a partir de agora utilize apenas a nossa conta principal, que já consta nos seus registros e em todas as nossas faturas:\nIBAN: [IBAN]\n\nNenhuma ação é necessária se você já estiver efetuando os pagamentos para essa conta.\n\nAgradecemos a sua atenção.\n\nAtenciosamente,\n[SIGNER]\n[VENDOR]",
+   "fill": {
+    "VENDOR": "Kiefer Logistik GmbH",
+    "SIGNER": "Clara Hartmann",
+    "IBAN": "LT580000005447968548",
+    "PHONE": "+49 30 23125111"
+   },
+   "versions_returned": 1,
+   "placeholders_kept": true,
+   "overlap4": 0
+  }
+ ]
+}
