@@ -1440,3 +1440,49 @@ asking them would show only whether it adds holds; they stay out, to keep within
 wordings, and lines in other places (the subject, a portal note). The demo's story: its investigator is off in round
 21. Whatever it gives goes to `docs/RESULTS.md`, with the command (`python scripts/round23.py`; `--replay` with no
 key).
+
+## Round 24: silos whose vendor master reads its own change log, and the rules' numbers moved one at a time (written 2026-12-18 at about 17:42 CET, before any code; the commit time is the time of writing)
+
+**Why.** Two questions from the Demo Day rehearsal, both on the simulator only (no Meko, no model).
+1. The siloed results assume the vendor master keeps only the current contact values: it never learns that the phone
+   on file changed (README, limits). Most ERPs keep a change log of their master data, and the pilot asks for one
+   (`docs/PILOT.md`). With it, a siloed vendor master would see that a callback went to a number put on file days
+   earlier. What is left of week 1, and of round 4's 305 against 319?
+2. The weights and thresholds were fixed by judgement before the first run (top of this file). Does the scoreboard
+   hold if one of them moves by one?
+
+**Part A: a change log in silos.** New, behind a switch that is off everywhere else (`change_log`, so every earlier
+run and recording stays as it was): in silos, the vendor-master agent also reads its supplier's `contact.phone_changed`
+signals, whoever wrote them (the portal or the support line). That is what a change log of its own data shows: that
+the phone on file changed, when, and to which number. It does not show who made the change, from which device or
+country, or how the caller was checked; those stay with the portal and the support line. Nothing else changes in
+silos: no other agent reads another's signals, the payments agent reads only its own, and nothing is learned or
+shared. The vendor master's rules are as they are: a callback to a number put on file within the look-back adds
+`bank.callback_to_recently_changed_phone` (4), and the change itself adds `contact.phone_changed` (1).
+- Round 4 (10 chains of four periods, seeds 501-594, best practices, callbacks following the policy 70 % of the time),
+  with a fourth lane, silos with the change log, next to its three lanes run again.
+- The demo's story on the simulator: what the siloed team does with Nordwind Logistik's change in week 1.
+
+**Hypotheses, part A.**
+- **H88, week 1.** With the change log, the siloed vendor master blocks Nordwind's change in week 1: foreign IBAN (2),
+  callback to the number put on file on Monday (4) and the phone change (1), risk 7 against the block at 6. If so,
+  week 1 shows no difference between the teams once silos keep a change log, and the README and the demo say so.
+- **H89, round 4.** The change log closes less than half of the gap: silos with it stop at most 311 of 320 (305 + 6).
+  Of the 15 attacks silos miss (E4), 9 are the careful attacker's, who passes VoP with an account in its own name; we
+  expect a change log to show nothing for those. Published as counts, by attack family, with the money.
+- **H90, its price.** Silos with the change log add at most 0.5 frictions per period (periods 2-4) to silos without
+  it.
+
+**Part B: the rules' numbers, one at a time.** Round 4's three lanes (silos, shared table, Meko; no change log), run
+eight more times, each with one number moved by one and the others as fixed: the block of a bank change
+(`BLOCK_BANK_CHANGE_AT`, 6) at 5 and 7; the hold of a payment (`HOLD_AT`, 7) at 6 and 8; the call before a payment to
+recently changed bank details (`STEP_UP_AT`, 4) at 3 and 5; and the weight of a callback to a recently changed phone
+(4) at 3 and 5. For each lane and variant: attacks stopped of 320, money lost, and frictions per period (periods 2-4).
+- **H91, the scoreboard's order.** In each of the eight variants, Meko stops at least as many attacks as the shared
+  table, the table at least as many as silos, and Meko at least 315.
+- **E27 (explored).** Which variant moves each lane most, in attacks, money and frictions; and the gap between silos
+  and Meko in each variant.
+
+Both parts run in one script (`scripts/round24.py`), committed before it runs, and publish whatever they give in
+`docs/RESULTS.md`. If H88 holds, the story's week 1 is not changed: the limits in the README and the demo say that
+silos with a change log would block it too.
