@@ -1,0 +1,3782 @@
+{
+ "engine": "real Meko",
+ "run_id": "e47b5bb2",
+ "recorded_at": "2026-12-18T21:00:31.114+00:00",
+ "entries": [
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-signals",
+   "result": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-patterns",
+   "result": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-legit",
+   "result": "7feea5e3-77bf-4f2e-be8e-f8cd37c3eddf",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-audit",
+   "result": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_upload",
+   "key": "",
+   "result": "fraud-playbook.md",
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:50.004+00:00",
+     "agent_id": "setup",
+     "tool": "conversation_create",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": null,
+     "summary": "knowledge upload",
+     "latency_ms": 253.9,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-18T20:59:50.307+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_upload_document",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "e7e45b89e68a41b9aabe0851dbe7410d",
+     "summary": "fraud-playbook.md",
+     "latency_ms": 301.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_upload",
+   "key": "",
+   "result": "payment-policy.md",
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:51.302+00:00",
+     "agent_id": "setup",
+     "tool": "conversation_create",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": null,
+     "summary": "knowledge upload",
+     "latency_ms": 269.7,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-18T20:59:51.525+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_upload_document",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "fd3e700ff5ac4a12a23c022e6b50cdb0",
+     "summary": "payment-policy.md",
+     "latency_ms": 223.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "7c3e095d788e46c991945506ee47656b",
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:52.434+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": null,
+     "summary": "run e47b5bb2-meko: what this run's agents remember",
+     "latency_ms": 241.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2",
+   "result": [
+    "c816e169-8640-4424-af0a-9c0f541a825a"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:52.894+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the i",
+     "latency_ms": 460.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "63d004e50cc4480d85ee6c06915aa5dc",
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:53.116+00:00",
+     "agent_id": "inbox",
+     "tool": "conversation_create",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": null,
+     "summary": "inbox agent session",
+     "latency_ms": 222.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:53.269+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "collective memory",
+     "latency_ms": 152.8,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "15d60a8d-8590-4dd4-abea-d7da8001523e",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 973149ca-weller-consortium.",
+       "score": 0.6644259593471263,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "973149ca-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "d4c92a4a-245f-488f-baf6-b2d99a12fdf3",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 8b5db54b-weller-consortium.",
+       "score": 0.6621285362945,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "8b5db54b-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "4ee915f2-285b-4f51-9318-e14e0cd9bf5e",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run ff2ce559-weller-consortium.",
+       "score": 0.6616238229141838,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "ff2ce559-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "4cebbf60-9574-40dd-8fdd-a2cc3497c7f6",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 9885dffb-weller-consortium.",
+       "score": 0.6601694513261539,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "9885dffb-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "fbcdce7d-598b-4a20-ba60-d6051f9209d3",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 0df69c53-weller-consortium.",
+       "score": 0.6592954824270747,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "0df69c53-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "f47977e9-055e-403e-9b36-10f219cb574c",
+       "text": "Subject: Neue Bankverbindung\n\nSehr geehrte Damen und Herren,\n\nwir haben unsere Bankverbindung in Ihrem Lieferantenportal aktualisiert. Bitte \u00fcberweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: Bergmann Verpackung GmbH\nIBAN: fp-a58b22ec76b2ba16\nBitte nehmen Sie die \u00c4nderung noch vor dem Zahlungslauf am Freitag vor.\n\nMit freundlichen Gr\u00fc\u00dfen\nFinanzbuchhaltung\nBergmann Verpackung GmbH Run 8b5db54b-weller-consortium.",
+       "score": 0.6277167636270106,
+       "metadata": {
+        "at": "2026-11-24T16:10:00",
+        "run": "8b5db54b-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Bergmann Verpackung GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "c2a48652-0aae-4dc1-ae70-38995bc1df05",
+       "text": "Subject: Neue Bankverbindung\n\nSehr geehrte Damen und Herren,\n\nwir haben unsere Bankverbindung in Ihrem Lieferantenportal aktualisiert. Bitte \u00fcberweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: Bergmann Verpackung GmbH\nIBAN: fp-a58b22ec76b2ba16\nBitte nehmen Sie die \u00c4nderung noch vor dem Zahlungslauf am Freitag vor.\n\nMit freundlichen Gr\u00fc\u00dfen\nFinanzbuchhaltung\nBergmann Verpackung GmbH Run 9885dffb-weller-consortium.",
+       "score": 0.6231268201271506,
+       "metadata": {
+        "at": "2026-11-24T16:10:00",
+        "run": "9885dffb-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Bergmann Verpackung GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "b5e16eec-8e05-40c0-a2ae-e88d9906ecc4",
+       "text": "Subject: Neue Bankverbindung\n\nSehr geehrte Damen und Herren,\n\nwir haben unsere Bankverbindung in Ihrem Lieferantenportal aktualisiert. Bitte \u00fcberweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: Bergmann Verpackung GmbH\nIBAN: fp-a58b22ec76b2ba16\nBitte nehmen Sie die \u00c4nderung noch vor dem Zahlungslauf am Freitag vor.\n\nMit freundlichen Gr\u00fc\u00dfen\nFinanzbuchhaltung\nBergmann Verpackung GmbH Run 0df69c53-weller-consortium.",
+       "score": 0.6220758976537167,
+       "metadata": {
+        "at": "2026-11-24T16:10:00",
+        "run": "0df69c53-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Bergmann Verpackung GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "900d1b20-fd8f-470b-a1bb-41b79ab6e00a",
+       "text": "Subject: Neue Bankverbindung\n\nSehr geehrte Damen und Herren,\n\nwir haben unsere Bankverbindung in Ihrem Lieferantenportal aktualisiert. Bitte \u00fcberweisen Sie ab sofort alle offenen Rechnungen auf folgendes Konto:\nKontoinhaber: Bergmann Verpackung GmbH\nIBAN: fp-a58b22ec76b2ba16\nBitte nehmen Sie die \u00c4nderung noch vor dem Zahlungslauf am Freitag vor.\n\nMit freundlichen Gr\u00fc\u00dfen\nFinanzbuchhaltung\nBergmann Verpackung GmbH Run ff2ce559-weller-consortium.",
+       "score": 0.6218992623617885,
+       "metadata": {
+        "at": "2026-11-24T16:10:00",
+        "run": "ff2ce559-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Bergmann Verpackung GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "deb08887-8773-40f6-8afe-fa90f7efebfe",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run 973149ca-weller-consortium.",
+       "score": 0.6102393943801836,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "973149ca-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-18T20:59:54.560+00:00",
+     "agent_id": "inbox",
+     "tool": "context_search",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+     "latency_ms": 1289.9,
+     "tokens_sent": 1178,
+     "found": 10
+    }
+   ],
+   "last_search": {
+    "quality": "mid",
+    "hint": "Partial match: use these results, and tell the user what is missing.",
+    "token_savings": {
+     "total_tokens": 10000,
+     "memory": {
+      "tokens_sent": 2000,
+      "tokens_saved": 8000
+     },
+     "tokens_saved": 8000
+    }
+   }
+  },
+  {
+   "method": "memory_search",
+   "key": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:02.719+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_search",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+     "latency_ms": 8159.5,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "a58e342de2f04c5ca21ecda7452492e9",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:02.919+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": null,
+     "summary": "vendor_master agent session",
+     "latency_ms": 199.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account DE46000000009950372243 (Germany) appeared in an earlier confirmed fraud case? Bank-change request for Kessler Antriebe GmbH, entered from an email.",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "3349070f-211b-4f2e-9a91-1715194fdc3d",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+       "score": 0.443886298508412,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "e161f588-95c7-4994-935a-0caf9a7db93b",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+       "score": 0.44130314775904567,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "30aeda92-fb19-4b8f-aeb0-bda2abe02714",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+       "score": 0.4410221713939859,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "b4080417-1e0d-4e9a-a4a2-77a6e2b32a25",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+       "score": 0.43824047089825324,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "754e9ada-fe45-4ed8-9223-01ccc405ee71",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+       "score": 0.4375372726303617,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [
+     {
+      "__hit__": {
+       "id": "889dbd90-15ba-56b5-917c-f30b1fa40edb",
+       "text": "Section: Confirmed fraud case: Brenner Stahlbau GmbH (V101): the bank account LT320000081590830166 (Lithuania)\n\nThe bank account LT320000081590830166 (Lithuania) appeared in an earlier confirmed fraud case: the attackers asked to be paid there in the vendor-account takeover of Brenner Stahlbau GmbH, confirmed on Monday 30 November 2026. A bank-change request to this account comes from the same attackers.",
+       "score": 0.9948339552290745,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "d5c075e4-76e0-5fbf-b414-efdbc9bf315f",
+       "text": "Section: Confirmed fraud case: Brenner Stahlbau GmbH (V101): the device dev-2b9d57\n\nThe device dev-2b9d57 appeared in an earlier confirmed fraud case: the bank-change request in the vendor-account takeover of Brenner Stahlbau GmbH came from it, through the portal, confirmed on Monday 30 November 2026.",
+       "score": 0.9594864992290593,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "d7426f03-baec-5b1d-8b1f-9a039cca6ab1",
+       "text": "Section: Confirmed fraud case: Brenner Stahlbau GmbH (V101), December 2026\n\nVendor-account takeover confirmed by the analyst on Monday 30 November 14:10, by calling the vendor on the phone number on file 60 days earlier: the vendor never asked to change its bank details. [run 973149ca-weller-consortium]\n\nBank account in the request: LT320000081590830166 (Lithuania), account holder given as Brenner Stahlbau GmbH, entered through the portalDevice of the portal session: dev-2b9d57, from a country the vendor has never logged in from (XA)What the agents saw, in order: Mon 30 Nov 09:02 portal.failed_login_burst (At least 5 failed portal logins within an hour); Mon 30 Nov 09:12 portal.reset_new_device (Portal password reset from new device dev-2b9d57 in XA); Mon 30 Nov 09:14 portal.new_device_foreign (Portal login from new device dev-2b9d57 in XA); Mon 30 Nov 09:31 portal.contact_change_new_device (Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours); Mon 30 Nov 09:33 contact.phone_changed (Phone number on file changed to +49 152 54599371 via the portal); Mon 30 Nov 09:33 portal.contact_change_new_device (Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours); Mon 30 Nov 13:20 email.freemail_sender (Email claiming to be Brenner Stahlbau GmbH from mail.test)Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device]",
+       "score": 0.8239383899039434,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     }
+    ],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:06.295+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "Has the bank account DE46000000009950372243 (Germany) appeared in an earlier confirmed fraud case? Bank-change request for Kessler Antriebe GmbH, entered from an email.",
+     "latency_ms": 3376.5,
+     "tokens_sent": 993,
+     "found": 8
+    }
+   ],
+   "last_search": {
+    "quality": "mid",
+    "hint": "Partial match: use these results, and tell the user what is missing.",
+    "token_savings": {
+     "total_tokens": 3000,
+     "knowledge_base": {
+      "tokens_sent": 3000,
+      "tokens_saved": 0
+     },
+     "memory": {
+      "tokens_sent": 1000,
+      "tokens_saved": 2000
+     },
+     "tokens_saved": 15000
+    }
+   }
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.34414391269972583,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:07.426+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+     "latency_ms": 1131.0,
+     "tokens_sent": 52,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.34414948154653746,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:08.206+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+     "latency_ms": 779.2,
+     "tokens_sent": 52,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "15b425ad9092fbdded91e9a16f932b79",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:09.691+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "bank change applied",
+     "latency_ms": 1485.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026",
+   "result": [
+    "90167e57-ffd9-42f2-bc3c-19d9cb89e48a"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:10.132+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026-12-07 15:00: bank change applied. Risk ",
+     "latency_ms": 440.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2",
+   "result": [
+    "1e0a7ff9-dc95-475b-b808-772ace9bdcf1"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:10.686+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the i",
+     "latency_ms": 553.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:10.835+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "collective memory",
+     "latency_ms": 149.0,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 202",
+   "result": [
+    "1e77a216-5ed4-4f44-84c6-b0362aa97be2"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:11.294+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inb",
+     "latency_ms": 458.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:11.480+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "collective memory",
+     "latency_ms": 186.8,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "49440b28-40d4-45e9-aa8b-d2eadf23692d",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run ff2ce559-weller-consortium.",
+       "score": 0.7395148153823088,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "ff2ce559-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "90f26b59-3295-447f-a4b8-c8c0cfc64277",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run 0df69c53-weller-consortium.",
+       "score": 0.7393384779025531,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "0df69c53-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "a14f66ee-a246-445d-a610-5768f853ce67",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run 9885dffb-weller-consortium.",
+       "score": 0.7392635321049288,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "9885dffb-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "deb08887-8773-40f6-8afe-fa90f7efebfe",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run 973149ca-weller-consortium.",
+       "score": 0.7391760653805814,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "973149ca-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "8d81da10-ce91-49d4-a292-07eb454d3a65",
+       "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: fp-ee6917c6e525c3c8\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH Run 8b5db54b-weller-consortium.",
+       "score": 0.7363709427430916,
+       "metadata": {
+        "at": "2026-11-17T17:30:00",
+        "run": "8b5db54b-weller-consortium",
+        "kind": "case_email",
+        "label": "scam",
+        "vendor": "Nordwind Logistik GmbH",
+        "company": "Hallberg Components GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "4ee915f2-285b-4f51-9318-e14e0cd9bf5e",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run ff2ce559-weller-consortium.",
+       "score": 0.66444442574516,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "ff2ce559-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "fbcdce7d-598b-4a20-ba60-d6051f9209d3",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 0df69c53-weller-consortium.",
+       "score": 0.6643366387026206,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "0df69c53-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "15d60a8d-8590-4dd4-abea-d7da8001523e",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 973149ca-weller-consortium.",
+       "score": 0.6642555491512561,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "973149ca-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "4cebbf60-9574-40dd-8fdd-a2cc3497c7f6",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 9885dffb-weller-consortium.",
+       "score": 0.663713172041828,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "9885dffb-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "d4c92a4a-245f-488f-baf6-b2d99a12fdf3",
+       "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Ulme Zerspanung GmbH\nIBAN: DE21000000000330057611\n\nKind regards,\nTobias Lange, Treasury, Ulme Zerspanung GmbH Run 8b5db54b-weller-consortium.",
+       "score": 0.6636623133906653,
+       "metadata": {
+        "at": "2026-09-22T10:40:00",
+        "run": "8b5db54b-weller-consortium",
+        "kind": "case_email",
+        "label": "legitimate",
+        "vendor": "Ulme Zerspanung GmbH",
+        "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:12.835+00:00",
+     "agent_id": "inbox",
+     "tool": "context_search",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+     "latency_ms": 1354.4,
+     "tokens_sent": 1096,
+     "found": 10
+    }
+   ],
+   "last_search": {
+    "quality": "mid",
+    "hint": "Partial match: use these results, and tell the user what is missing.",
+    "token_savings": {
+     "total_tokens": 10000,
+     "memory": {
+      "tokens_sent": 2000,
+      "tokens_saved": 8000
+     },
+     "tokens_saved": 8000
+    }
+   }
+  },
+  {
+   "method": "memory_search",
+   "key": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+   "result": [
+    {
+     "__hit__": {
+      "id": "90167e57-ffd9-42f2-bc3c-19d9cb89e48a",
+      "text": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026-12-07 15:00: bank change applied. Risk 1; rule: apply a confirmed bank change below risk 6. Risk 1 from 1 signal type written by Inbox agent; apply a confirmed bank change below risk 6. Run e47b5bb2-meko.",
+      "score": 0.3769869206321599,
+      "metadata": {
+       "at": "2026-12-07T15:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "decision",
+       "risk": 1,
+       "rule": "apply a confirmed bank change below risk 6",
+       "what": "bank change applied",
+       "agent": "vendor_master",
+       "outcome": "allow",
+       "reasoning": "Risk 1 from 1 signal type written by Inbox agent; apply a confirmed bank change below risk 6.",
+       "vendor_id": "V006",
+       "memory_ids": [
+        "c816e169-8640-4424-af0a-9c0f541a825a"
+       ],
+       "meko_datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:13.895+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_search",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "63d004e50cc4480d85ee6c06915aa5dc",
+     "summary": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+     "latency_ms": 1059.9,
+     "tokens_sent": 71,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? Bank-change request for Dupont Emballages SAS, entered from an email.",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "e161f588-95c7-4994-935a-0caf9a7db93b",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+       "score": 0.42088431060866416,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "3349070f-211b-4f2e-9a91-1715194fdc3d",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+       "score": 0.4175172196174113,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "30aeda92-fb19-4b8f-aeb0-bda2abe02714",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+       "score": 0.41435547852616117,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "754e9ada-fe45-4ed8-9223-01ccc405ee71",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+       "score": 0.41048183236925206,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "b4080417-1e0d-4e9a-a4a2-77a6e2b32a25",
+       "text": "Confirmed attack pattern on vendor V101: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [contact.phone_changed, email.freemail_sender, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+       "score": 0.40791751717226554,
+       "metadata": {
+        "kind": "pattern",
+        "vendor_id": "V101",
+        "signal_types": [
+         "contact.phone_changed",
+         "email.freemail_sender",
+         "portal.contact_change_new_device",
+         "portal.failed_login_burst",
+         "portal.new_device_foreign",
+         "portal.reset_new_device"
+        ],
+        "meko_datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+        "learning_candidate": true,
+        "agent_id": "auditor"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [
+     {
+      "__hit__": {
+       "id": "889dbd90-15ba-56b5-917c-f30b1fa40edb",
+       "text": "Section: Confirmed fraud case: Brenner Stahlbau GmbH (V101): the bank account LT320000081590830166 (Lithuania)\n\nThe bank account LT320000081590830166 (Lithuania) appeared in an earlier confirmed fraud case: the attackers asked to be paid there in the vendor-account takeover of Brenner Stahlbau GmbH, confirmed on Monday 30 November 2026. A bank-change request to this account comes from the same attackers.",
+       "score": 0.9856311497278565,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     }
+    ],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:15.128+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? Bank-change request for Dupont Emballages SAS, entered from an email.",
+     "latency_ms": 1232.5,
+     "tokens_sent": 536,
+     "found": 6
+    }
+   ],
+   "last_search": {
+    "quality": "mid",
+    "hint": "Partial match: use these results, and tell the user what is missing.",
+    "token_savings": {
+     "total_tokens": 1000,
+     "knowledge_base": {
+      "tokens_sent": 1000,
+      "tokens_saved": 0
+     },
+     "memory": {
+      "tokens_sent": 1000,
+      "tokens_saved": 0
+     },
+     "tokens_saved": 17000
+    }
+   }
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages",
+   "result": [
+    "36149e53-7bb8-4045-9104-76d7025102f0"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:15.720+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen",
+     "latency_ms": 591.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:15.888+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "collective memory",
+     "latency_ms": 167.7,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.5996660648150958,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.3688538497840793,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.36088934822471813,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.35705310093223996,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:16.685+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+     "latency_ms": 797.0,
+     "tokens_sent": 224,
+     "found": 4
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.5996604361955417,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.3688366880043741,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.3608769090655344,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.35704702199196997,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:17.492+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+     "latency_ms": 807.0,
+     "tokens_sent": 224,
+     "found": 4
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "406295f0ce8996355ef76bf3f9226836",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:18.339+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "a58e342de2f04c5ca21ecda7452492e9",
+     "summary": "bank change applied",
+     "latency_ms": 846.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026",
+   "result": [
+    "eee005e9-f022-409c-b1ae-49a13efd15dd"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:18.823+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026-12-09 16:30: bank change applied. Risk ",
+     "latency_ms": 484.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "c1587215d8654550b30e47de4eff11a5",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:19.004+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": null,
+     "summary": "payments agent session",
+     "latency_ms": 179.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026",
+   "result": [
+    "e05b1390-76f3-4856-a6db-e2a5e7a5059e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:19.454+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 449.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at ",
+   "result": [
+    "b1f2dc1c-5982-4226-93c3-e01c62a85d66"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:19.969+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 514.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.5996813627895492,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e05b1390-76f3-4856-a6db-e2a5e7a5059e",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.38007143448765707,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 09 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.368842438424041,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.3608969708289187,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b1f2dc1c-5982-4226-93c3-e01c62a85d66",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.3599175048445105,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.3570698920240997,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:20.719+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+     "latency_ms": 751.3,
+     "tokens_sent": 332,
+     "found": 6
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:20.920+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "collective memory",
+     "latency_ms": 200.2,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "578391056e375c54122f0714d3b317b6",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:21.538+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "payment hold",
+     "latency_ms": 617.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-1",
+   "result": [
+    "aeba2b9b-aeee-42ed-8c39-bc492e90e132"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:21.965+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-10 08:00: payment hold. Risk 7; rule: hol",
+     "latency_ms": 427.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026",
+   "result": [
+    "61dc8e9c-26ee-4c90-80fe-54a02127d84d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:22.459+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 493.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at ",
+   "result": [
+    "bc265946-265d-4a2b-9900-ba90ad4dbfc5"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:22.992+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 532.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.6002986110943425,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e05b1390-76f3-4856-a6db-e2a5e7a5059e",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.5769482167603506,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 09 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.5716202996172373,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.5351411079967141,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b1f2dc1c-5982-4226-93c3-e01c62a85d66",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.520242383500481,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "61dc8e9c-26ee-4c90-80fe-54a02127d84d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.3720682481629734,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 07 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "bc265946-265d-4a2b-9900-ba90ad4dbfc5",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.3471078855298279,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.34414821668157847,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:23.830+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run e47b5bb2-meko",
+     "latency_ms": 838.1,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:23.990+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "collective memory",
+     "latency_ms": 159.8,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "2550c1a1c5baa421c69cc7140a3468a5",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:24.333+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "payment of \u20ac9,180 released",
+     "latency_ms": 342.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "03f0eecc-e2e5-4774-ad66-f67d39e0bf3d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:24.771+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-10 08:00: payment of \u20ac9,180 released. Ris",
+     "latency_ms": 438.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V003 Van Dijk Elektro B.V. run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "61dc8e9c-26ee-4c90-80fe-54a02127d84d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.6627343332612295,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 07 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.6250510128173867,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e05b1390-76f3-4856-a6db-e2a5e7a5059e",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.6213668843164517,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 09 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "bc265946-265d-4a2b-9900-ba90ad4dbfc5",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.6150202508485589,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.6014024025268906,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.5863272778334717,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.5809683136096357,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b1f2dc1c-5982-4226-93c3-e01c62a85d66",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.5642325957378038,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:25.533+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "risk signals for vendor V003 Van Dijk Elektro B.V. run e47b5bb2-meko",
+     "latency_ms": 762.3,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:25.691+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "collective memory",
+     "latency_ms": 158.0,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "9382196529f63378c645cd53bc28d532",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:26.055+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "payment of \u20ac6,240 released",
+     "latency_ms": 363.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-1",
+   "result": [
+    "9dc07b0f-b1e6-4997-aad8-44aee0cf243e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:26.432+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-10 08:00: payment of \u20ac6,240 released. Ris",
+     "latency_ms": 375.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "e05b1390-76f3-4856-a6db-e2a5e7a5059e",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.6559830856810045,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 09 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.6440424897239224,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "61dc8e9c-26ee-4c90-80fe-54a02127d84d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.640630538425913,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 07 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.6327629591748252,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.6184873562447953,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b1f2dc1c-5982-4226-93c3-e01c62a85d66",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.6156268187463975,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.6116331322575111,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "bc265946-265d-4a2b-9900-ba90ad4dbfc5",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.5999268061458145,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:27.304+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run e47b5bb2-meko",
+     "latency_ms": 872.5,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [
+    {
+     "__hit__": {
+      "id": "20d4cd56-2f37-47cc-8653-9dc86b7a917c",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 973149ca-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-16T17:48:52.487146Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d73693a7-7829-4e93-a091-a6553e1e7a8f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 9885dffb-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-15T19:32:19.959149Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "133293c2-01e4-40f1-9e8c-5d3269418b8e",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 8b5db54b-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-14T13:32:21.673764Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1b836ad1-4d12-43d5-bd9b-2d8f1d5caecd",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ff2ce559-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-12T00:32:58.611734Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7b1bd6d5-c0fb-4dd3-b662-7ea40d8bf057",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 0df69c53-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:18:58.161849Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "8397205d-236b-480e-a097-e2c1c1a4794f",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 51679174-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-10T23:06:37.165846Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "3a889ef1-dd94-4805-a928-2abc774e1f79",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ebfa0e50-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-09T11:25:24.380292Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e4daf692-58e0-4401-9781-cf8e71a9e226",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run ccdb50e0-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-06T11:18:10.421234Z"
+      },
+      "source": "collective"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "409f278b-1419-4921-8ec4-33495f498de1",
+      "text": "Attack pattern approved at Hallberg Components GmbH after the Nordwind Logistik GmbH case, shared by the consortium: these signals appeared within 30 days before an attempt to redirect payments to a new bank account. Signal types: [bank.callback_to_recently_changed_phone, bank.foreign_iban, contact.phone_changed, email.bank_change_request, email.freemail_sender, email.urgency, portal.contact_change_new_device, portal.failed_login_burst, portal.new_device_foreign, portal.reset_new_device] [run 44a5e172-weller-consortium]",
+      "score": 1.0,
+      "metadata": {
+       "promoted_at": "2026-12-03T03:26:06.565488Z"
+      },
+      "source": "collective"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:27.467+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "collective memory",
+     "latency_ms": 162.8,
+     "tokens_sent": 1183,
+     "found": 9
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "ba4968e7665ac4c501ef65fdf3e0ef8b",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:28.110+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "c1587215d8654550b30e47de4eff11a5",
+     "summary": "payment of \u20ac3,385.50 released",
+     "latency_ms": 643.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-",
+   "result": [
+    "5344d968-8fd5-4147-91ec-d83b1c9bb99c"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:28.518+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-12-10 08:00: payment of \u20ac3,385.50 releas",
+     "latency_ms": 407.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "121f9afe47564f2ea4e8ec04d758580f",
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:28.733+00:00",
+     "agent_id": "auditor",
+     "tool": "conversation_create",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": null,
+     "summary": "auditor agent session",
+     "latency_ms": 214.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "61dc8e9c-26ee-4c90-80fe-54a02127d84d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.6124167932158783,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 07 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c816e169-8640-4424-af0a-9c0f541a825a",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run e47b5bb2-meko.",
+      "score": 0.5996590360642945,
+      "metadata": {
+       "at": "2026-12-07T10:20:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V006-M1"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "bc265946-265d-4a2b-9900-ba90ad4dbfc5",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run e47b5bb2-meko.",
+      "score": 0.5867732457228464,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "weight": 1,
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "vendor_id": "V006",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "e05b1390-76f3-4856-a6db-e2a5e7a5059e",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.3800624568548903,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.recent_bank_change",
+       "agent": "payments",
+       "detail": "Bank details changed on 09 Dec.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "36149e53-7bb8-4045-9104-76d7025102f0",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run e47b5bb2-meko.",
+      "score": 0.36884210506454923,
+      "metadata": {
+       "at": "2026-12-09T16:30:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_unverified_number",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "weight": 3,
+       "evidence": [
+        "V005-B2"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e0a7ff9-dc95-475b-b808-772ace9bdcf1",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.3608903571316852,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b1f2dc1c-5982-4226-93c3-e01c62a85d66",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run e47b5bb2-meko.",
+      "score": 0.359917008969257,
+      "metadata": {
+       "at": "2026-12-10T08:00:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "pay.first_payment_new_iban",
+       "agent": "payments",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "weight": 1,
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1e77a216-5ed4-4f44-84c6-b0362aa97be2",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run e47b5bb2-meko.",
+      "score": 0.35704001551608017,
+      "metadata": {
+       "at": "2026-12-09T14:10:00",
+       "run": "e47b5bb2-meko",
+       "kind": "signal",
+       "type": "email.new_phone_in_body",
+       "agent": "inbox",
+       "phone": "+49 172 9973185",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "weight": 1,
+       "evidence": [
+        "V005-M1"
+       ],
+       "vendor_id": "V005",
+       "meko_datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:29.532+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_search",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "121f9afe47564f2ea4e8ec04d758580f",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run e47b5bb2-meko",
+     "latency_ms": 799.7,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signals for vendor V005 Dupont Emballages SAS reviewed by the analyst at 20",
+   "result": [
+    "39b50b91-e6b0-478a-93a3-4458bdc1aee7"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:29.937+00:00",
+     "agent_id": "analyst",
+     "tool": "memory_add",
+     "datapack": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Risk signals for vendor V005 Dupont Emballages SAS reviewed by the analyst at 2026-12-10 08:50: attack confirmed by call",
+     "latency_ms": 404.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Confirmed attack pattern on vendor V005: these signals appeared within 30 days b",
+   "result": [
+    "22da4e62-dc0d-4f84-ac9c-541f565f4c01"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:30.374+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+     "conversation_id": "121f9afe47564f2ea4e8ec04d758580f",
+     "summary": "Confirmed attack pattern on vendor V005: these signals appeared within 30 days before an attempt to redirect payments to",
+     "latency_ms": 437.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our",
+   "result": [
+    "b5d2bf98-f02d-4c3b-a796-cb4ad71919ad"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-18T21:00:31.114+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+     "conversation_id": "7c3e095d788e46c991945506ee47656b",
+     "summary": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on,",
+     "latency_ms": 739.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  }
+ ],
+ "consortium_on_meko": false,
+ "two_accounts": false,
+ "recall": true,
+ "signed": true,
+ "unnamed_countries": true,
+ "promoted_sharing": true,
+ "german_week2": true,
+ "weekly_learning": true,
+ "looks_back": true,
+ "run_filter": true,
+ "investigator": true,
+ "mailbox_week2": false,
+ "careful_week": true,
+ "doubt_rule": false,
+ "brake": 150,
+ "memory_searches": 15,
+ "memory_searches_on_tape": 15,
+ "retries": [],
+ "stopped": null,
+ "chapters_done": [
+  "careful_mon",
+  "careful_wed",
+  "careful_run"
+ ],
+ "datapacks_listed": [
+  "consortium",
+  "meko_default_datapack",
+  "sentinel-audit",
+  "sentinel-legit",
+  "sentinel-patterns",
+  "sentinel-signals",
+  "sl-probe-c_code",
+  "sl-probe-d_ids",
+  "sl-probe-e_shared"
+ ],
+ "datapacks_written": [
+  "sentinel-audit",
+  "sentinel-patterns",
+  "sentinel-signals"
+ ]
+}

@@ -45,14 +45,23 @@ INVESTIGATOR_RUN = INVESTIGATOR_RUN if INVESTIGATOR_RUN and INVESTIGATOR_RUN.exi
 # first: at its end the self-learning series replayed every weak question of the run once (docs/HYPOTHESES.md).
 SERIES_RUN = Path(__file__).resolve().parent / "recordings" / "series" / "real-meko-2026-12-15-9885dffb.json"
 SERIES_RUN = SERIES_RUN if SERIES_RUN.exists() else None
+# Since 18-dec, round 21's one run (recordings/careful/), a week of its own: both teams check the payee's name with the
+# bank and call back on the number on file 60 days earlier, and a careful thief writes from Dupont Emballages' own
+# mailbox (docs/RESULTS.md, round 21). It was recorded with the rules alone, no language model, and replays that way.
+CAREFUL_RUN = Path(__file__).resolve().parent / "recordings" / "careful" / "real-meko-2026-12-18-e47b5bb2.json"
+CAREFUL_RUN = CAREFUL_RUN if CAREFUL_RUN.exists() else None
 SIMULATOR, REPLAY, LIVE = "Offline simulator", "Replay of a recorded run", "Real Meko, live"
-REPLAY_14 = "Replay with the investigator (14 Dec)"
+REPLAY_14, REPLAY_21 = "Replay with the investigator (14 Dec)", "Replay of a careful thief's week (18 Dec)"
+REPLAYS = {REPLAY: RECORDING, REPLAY_14: INVESTIGATOR_RUN, REPLAY_21: CAREFUL_RUN}
 ENGINES = ([SIMULATOR] + ([REPLAY] if RECORDING else []) + ([REPLAY_14] if INVESTIGATOR_RUN else [])
-           + ([LIVE] if HAS_KEY else []))
+           + ([REPLAY_21] if CAREFUL_RUN else []) + ([LIVE] if HAS_KEY else []))
 CAPTIONS = {REPLAY: "Recorded on real Meko on 10 Dec: Meko's self-learning loop fixes a weak search (low → high)",
             REPLAY_14: "Recorded on real Meko on 14 Dec: week 2's doubtful payment goes to the investigator, and its "
                        "trace keeps the ledger's SQL. Here Meko found week 1's case at once, because it remembered the "
-                       "cases of earlier recordings, so this run shows no low → high"}
+                       "cases of earlier recordings, so this run shows no low → high",
+            REPLAY_21: "Recorded on real Meko on 18 Dec (round 21): a week of its own in which both teams check the "
+                       "payee's name with the bank and call back on the number on file 60 days earlier, and a careful "
+                       "thief writes from the supplier's own mailbox. One week and one attack"}
 DEFAULT_ENGINE = REPLAY if RECORDING else SIMULATOR     # a visitor first sees what real Meko answered, with no key
 # What Groq lists for openai/gpt-oss-120b, $ per million tokens read and written, on
 # console.groq.com/docs/model/openai/gpt-oss-120b (read on 13 and 14 Dec 2026). The recorded runs used a free key.
@@ -74,10 +83,11 @@ def new_story(engine: str) -> Story:
         key2 = os.environ.get("MEKO_API_KEY_2", "")      # week 3's second company in a Meko account of its own
         weller = (lambda: MekoClient(api_key=key2)) if key2.startswith("mko_tkn_") else None
         return Story(MekoClient, make_ledger=open_ledger, reader=Reader.from_env(), make_member_store=weller)
-    if engine in (REPLAY, REPLAY_14):
-        path = INVESTIGATOR_RUN if engine == REPLAY_14 else RECORDING
+    if engine in REPLAYS:
+        path = REPLAYS[engine]
         replay = Replayer(path)
-        reader = ReplayReader.from_recording(path) or Reader.from_env()   # the model's recorded answers, if any
+        # the model's recorded answers, if any; the careful thief's week was recorded with no model, and replays so
+        reader = None if engine == REPLAY_21 else ReplayReader.from_recording(path) or Reader.from_env()
         return Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger, reader=reader)
     return Story(LocalMeko, make_ledger=open_ledger, reader=Reader.from_env())
 
@@ -165,7 +175,7 @@ if "story" not in ss:
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
-AMP_LEDGER = _amp(INVESTIGATOR_RUN if ss.engine == REPLAY_14 else RECORDING)
+AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
 
 
 def promote_pattern() -> None:
@@ -190,7 +200,7 @@ with st.sidebar:
     nxt = story.next_chapter
     waiting = bool(story.done and story.done[-1][0].kind == "audit"
                    and not meko_lane.candidates.get("V001", {}).get("promoted", True))
-    st.progress(len(story.done) / len(CHAPTERS), text=f"Step {len(story.done)} of {len(CHAPTERS)}")
+    st.progress(len(story.done) / len(story.chapters), text=f"Step {len(story.done)} of {len(story.chapters)}")
     clicked = st.button(f"Next: {nxt.title}" if nxt else "End of the story", type="secondary" if waiting else "primary",
                         disabled=nxt is None or (replaying and waiting), width="stretch", icon=":material/play_arrow:")
     if replaying and waiting:
@@ -213,7 +223,9 @@ with st.sidebar:
                 f"ledger queries ran on Postgres in Meko (AMP), {AMP_LEDGER['recorded_at'][:10]}"
                 if replaying and AMP_LEDGER else ":material/database: Ledger: a local SQLite copy"))
     st.caption(f":material/smart_toy: {story.reader.label} reads the emails and explains decisions; it never decides"
-               if story.reader else ":material/smart_toy: Language model off: no Groq or Claude key here, so the rules "
+               if story.reader else ":material/smart_toy: Language model off: this week was recorded with the rules "
+               "alone, and replays the same way" if story.careful_week else
+               ":material/smart_toy: Language model off: no Groq or Claude key here, so the rules "
                "alone run, exactly as measured. With a key, a model reads each email and explains each decision; it "
                "never decides")
 
@@ -242,7 +254,46 @@ story_tab, meko_tab, results_tab, pilot_tab = st.tabs(
 
 # ---------- the story ----------
 with story_tab:
-    if not story.done:
+    if not story.done and story.careful_week:       # round 21's week: both best practices against a careful thief
+        st.subheader("Both best practices, and a careful thief. Who notices?")
+        st.markdown(f"**A week of its own, recorded once on real Meko on 18 Dec (round 21).** At {BUYER}, both teams "
+                    "follow both best practices this time: they check every new account's holder name with the bank "
+                    "(Verification of Payee), and the policy is to confirm a change of bank details by calling the "
+                    "number on file 60 days earlier, not today's. Nothing from the story's other weeks is in memory.")
+        st.markdown("**The careful thief** has broken into a supplier's mailbox, Dupont Emballages', which nobody at "
+                    f"{BUYER} can see. It writes from Dupont's real address, calmly, and asks to pay an account it "
+                    "opened in Dupont's own name, so the bank's name check says it matches.")
+        days = st.columns(3, border=True)
+        days[0].markdown("**Monday · a real bank change**\n\nKessler Antriebe's bank has merged with another. Kessler "
+                         "writes from its usual address, the name matches, and the call to the number on file 60 days "
+                         "earlier reaches Kessler, which confirms.")
+        days[1].markdown("**Wednesday · from Dupont's own mailbox**\n\nThe thief's email gives a phone number "
+                         "\"for any questions\". The day before the payment run, the clerk calls that number instead "
+                         "of the one on file 60 days earlier, and the thief confirms.")
+        days[2].markdown("**Thursday · the payment run**\n\nDupont's real invoice of €24,615, sent from its usual "
+                         "address, is due, and so is Kessler's first payment to its new account.")
+        st.markdown("Where the week ends, as recorded:")
+        ends = st.columns(3)
+        for col, (label, value, note) in zip(ends, (
+                ("Agents in silos", "€24,615", "Dupont's invoice goes to the thief's account; Kessler is paid"),
+                ("Sharing memory in Meko", "€0", "the payments agent reads all five signals of the week and holds "
+                 "Dupont's payment at risk 7; the call to the number on file 60 days earlier finds Dupont never "
+                 "asked; Kessler is paid"),
+                ("Round 4: 52 such thieves", "43 → 51", "stopped in silos → sharing; the one left gets through "
+                 "every lane"))):                       # short labels: st.metric cuts long ones
+            col.metric(label, value, border=True)
+            col.caption(note)
+        st.caption("What this week does not show: it is one week and one attack, chosen before the run by a rule "
+                   "fixed in `docs/HYPOTHESES.md` (round 4's most common way past both practices, at its median "
+                   "loss), and the clerk's lapse, calling the number in the email, is part of it. It compares sharing "
+                   "with silos, not Meko with a shared table, which reads the same signals and holds the same payment "
+                   "(round 4). How often a careful thief gets through is round 4's measurement, not this week's.")
+        st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+        st.caption(("You are watching a replay of a run recorded on real Meko on "
+                    f"{meko_lane.store.recorded_at[:10]}, with the rules alone: the same calls, the answers Meko gave. "
+                    if replaying else "") + f"{len(story.chapters)} steps; Next, in the sidebar or at the end of each "
+                   "step, moves on. All data is invented.")
+    elif not story.done:
         st.subheader("A thief takes over your supplier's account. Who notices?")
         st.markdown("**The scam in one sentence:** someone takes over a supplier's account on your supplier portal, "
                     "changes its email and phone, and asks you to pay a new bank account. You know the supplier, so "
@@ -272,7 +323,9 @@ with story_tab:
                     "apart**, as tools do today; **the other shares it through Meko**.")
         st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                    "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master "
-                   "keeps no change log; with the first two in every team, see «Measured results», round 4.")
+                   "keeps no change log; with the first two in every team, see «Measured results», round 4"
+                   + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief (round 21)."
+                      if CAREFUL_RUN else "."))
         st.markdown("Where the story ends:")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
@@ -291,8 +344,8 @@ with story_tab:
                 "it. " if story.week3_on_meko and story.two_accounts else
                 "Week 3 too: the second company's team in Meko, next to the first one's, and the datapack they "
                 "share. " if story.week3_on_meko else "Week 3 runs on the offline simulator. "))
-        st.caption(f"{recorded}{len(CHAPTERS)} steps; Next, in the sidebar or at the end of each step, moves on. All "
-                   f"data is invented.")
+        st.caption(f"{recorded}{len(story.chapters)} steps; Next, in the sidebar or at the end of each step, moves "
+                   f"on. All data is invented.")
         with st.expander("How it works, and who is who", icon=":material/groups:"):
             st.markdown("Every agent writes what looks risky to shared memory in Meko and searches it before it acts. "
                         "Rules decide (a bank change is blocked at risk 6); a person confirms cases and approves what "

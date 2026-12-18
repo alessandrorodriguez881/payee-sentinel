@@ -329,3 +329,26 @@ def test_on_meko_the_tape_names_only_the_datapacks_it_wrote_to(tmp_path):
     assert head["datapacks_listed"] == sorted(rr.CAREFUL_DATAPACKS)
     assert head["datapacks_written"] == ["sentinel-audit", "sentinel-patterns", "sentinel-signals"]
     assert not any(e["method"] == "promote" for e in head["entries"])         # nothing promoted, nothing deleted
+
+
+REAL_TAPE = ROOT / "recordings" / "careful" / "real-meko-2026-12-18-e47b5bb2.json"   # round 21's one run (18 Dec)
+
+
+def test_the_run_on_real_meko_replays_with_no_key_and_the_simulators_decisions(story):
+    """Round 21's one run on real Meko, on the second account (docs/RESULTS.md): replayed with no key, every decision
+    of both teams, with its risk and signals, is the simulator's (H82 as registered), and the thief gets €24,615 from
+    the silos and nothing from Meko's lane (H80, H81). The tape names the three datapacks it wrote to."""
+    head = json.loads(REAL_TAPE.read_text(encoding="utf-8"))
+    assert head["engine"] == "real Meko" and head["careful_week"] is True and head["stopped"] is None
+    assert head["memory_searches"] == head["memory_searches_on_tape"] == 15 and not head["retries"]
+    assert head["datapacks_written"] == ["sentinel-audit", "sentinel-patterns", "sentinel-signals"]
+    replayer = Replayer(REAL_TAPE)
+    again = Story(lambda: replayer, run_id=replayer.run_id, make_ledger=SqliteLedger)
+    assert again.careful_week and again.chapters is CHAPTERS_CAREFUL
+    while again.next_chapter is not None:
+        again.advance()
+    for mode in story.lanes:
+        assert [(d["at"], d["agent"], d["vendor_id"], d["what"], d["risk"], d["signal_types"])
+                for d in again.lanes[mode].log] == [(d["at"], d["agent"], d["vendor_id"], d["what"], d["risk"],
+                                                     d["signal_types"]) for d in story.lanes[mode].log]
+    assert {mode: s["lost"] for mode, s in again.summary().items()} == {"siloed": 24615.0, "learning2": 0}

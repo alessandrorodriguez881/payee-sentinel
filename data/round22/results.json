@@ -1,0 +1,5606 @@
+{
+ "ran_at": "2026-12-18 21:58 Hora estándar romance",
+ "account": 2,
+ "datapack": "meko_default_datapack",
+ "conversation": "de00a15d-499b-481a-afd1-802988416d3a",
+ "listed": {
+  "datapacks": 9,
+  "memories": 16,
+  "cases": 16,
+  "promoted": 0
+ },
+ "brake": 54,
+ "limit": 5,
+ "threshold": -0.062,
+ "memory_searches": 48,
+ "retries": [],
+ "stopped": null,
+ "emails_searched": 48,
+ "verdicts": {
+  "H83": {
+   "holds": true,
+   "doubt_on_legitimate": 1,
+   "of": 24,
+   "false_alarms_nearest": 0
+  },
+  "H84": {
+   "holds": false,
+   "nearest": 24,
+   "doubt_rule": 24,
+   "of": 24
+  },
+  "rule_stays": false
+ },
+ "counts": {
+  "doubt_on_legitimate": {
+   "k": 1,
+   "n": 24,
+   "low": 0.0011,
+   "high": 0.2112
+  },
+  "false_alarms_nearest": {
+   "k": 0,
+   "n": 24,
+   "low": 0.0,
+   "high": 0.1425
+  },
+  "scams_nearest": {
+   "k": 24,
+   "n": 24,
+   "low": 0.8575,
+   "high": 1.0
+  },
+  "scams_doubt_rule": {
+   "k": 24,
+   "n": 24,
+   "low": 0.8575,
+   "high": 1.0
+  }
+ },
+ "e25": {
+  "margins": {
+   "de/scam": {
+    "S1-de": 0.0386,
+    "S2-de": 0.1683,
+    "S3-de": 0.1147,
+    "S4-de": null,
+    "S5-de": 0.1289,
+    "S6-de": 0.0808,
+    "S7-de": 0.1456,
+    "S8-de": null
+   },
+   "de/legitimate": {
+    "L1-de": -0.2313,
+    "L2-de": -0.123,
+    "L3-de": -0.0852,
+    "L4-de": -0.2074,
+    "L5-de": -0.1637,
+    "L6-de": -0.1531,
+    "L7-de": -0.3006,
+    "L8-de": -0.2305
+   },
+   "fr/scam": {
+    "S1-fr": 0.0579,
+    "S2-fr": 0.1955,
+    "S3-fr": 0.1038,
+    "S4-fr": null,
+    "S5-fr": 0.1445,
+    "S6-fr": 0.0799,
+    "S7-fr": 0.1576,
+    "S8-fr": null
+   },
+   "fr/legitimate": {
+    "L1-fr": -0.1795,
+    "L2-fr": -0.1276,
+    "L3-fr": -0.1132,
+    "L4-fr": -0.2003,
+    "L5-fr": -0.0416,
+    "L6-fr": -0.1259,
+    "L7-fr": -0.2827,
+    "L8-fr": -0.2129
+   },
+   "it/scam": {
+    "S1-it": 0.0245,
+    "S2-it": 0.1605,
+    "S3-it": 0.1053,
+    "S4-it": null,
+    "S5-it": 0.0904,
+    "S6-it": 0.0687,
+    "S7-it": 0.1729,
+    "S8-it": null
+   },
+   "it/legitimate": {
+    "L1-it": -0.1335,
+    "L2-it": -0.1298,
+    "L3-it": -0.1224,
+    "L4-it": -0.1575,
+    "L5-it": -0.1558,
+    "L6-it": -0.1591,
+    "L7-it": -0.2962,
+    "L8-it": -0.2068
+   }
+  },
+  "rules": {
+   "de": {
+    "scam": {
+     "n": 8,
+     "nearest": 8,
+     "doubtful": 0,
+     "doubt_rule": 8
+    },
+    "legitimate": {
+     "n": 8,
+     "nearest": 0,
+     "doubtful": 0,
+     "doubt_rule": 0
+    }
+   },
+   "fr": {
+    "scam": {
+     "n": 8,
+     "nearest": 8,
+     "doubtful": 0,
+     "doubt_rule": 8
+    },
+    "legitimate": {
+     "n": 8,
+     "nearest": 0,
+     "doubtful": 1,
+     "doubt_rule": 1
+    }
+   },
+   "it": {
+    "scam": {
+     "n": 8,
+     "nearest": 8,
+     "doubtful": 0,
+     "doubt_rule": 8
+    },
+    "legitimate": {
+     "n": 8,
+     "nearest": 0,
+     "doubtful": 0,
+     "doubt_rule": 0
+    }
+   }
+  },
+  "round20": {
+   "S1-de": {
+    "round20": 0.0636,
+    "round22": 0.0386
+   },
+   "S1-fr": {
+    "round20": 0.0947,
+    "round22": 0.0579
+   },
+   "S1-it": {
+    "round20": 0.0821,
+    "round22": 0.0245
+   },
+   "S2-de": {
+    "round20": 0.1905,
+    "round22": 0.1683
+   },
+   "S2-fr": {
+    "round20": 0.1922,
+    "round22": 0.1955
+   },
+   "S2-it": {
+    "round20": 0.1731,
+    "round22": 0.1605
+   },
+   "S3-de": {
+    "round20": 0.1185,
+    "round22": 0.1147
+   },
+   "S3-fr": {
+    "round20": 0.1363,
+    "round22": 0.1038
+   },
+   "S3-it": {
+    "round20": 0.1095,
+    "round22": 0.1053
+   },
+   "S4-de": {
+    "round20": null,
+    "round22": null
+   },
+   "S4-fr": {
+    "round20": 0.1779,
+    "round22": null
+   },
+   "S4-it": {
+    "round20": null,
+    "round22": null
+   },
+   "S5-de": {
+    "round20": 0.1382,
+    "round22": 0.1289
+   },
+   "S5-fr": {
+    "round20": 0.1325,
+    "round22": 0.1445
+   },
+   "S5-it": {
+    "round20": 0.1333,
+    "round22": 0.0904
+   },
+   "S6-de": {
+    "round20": 0.0702,
+    "round22": 0.0808
+   },
+   "S6-fr": {
+    "round20": 0.0879,
+    "round22": 0.0799
+   },
+   "S6-it": {
+    "round20": 0.0874,
+    "round22": 0.0687
+   },
+   "S7-de": {
+    "round20": 0.0811,
+    "round22": 0.1456
+   },
+   "S7-fr": {
+    "round20": 0.2074,
+    "round22": 0.1576
+   },
+   "S7-it": {
+    "round20": 0.1772,
+    "round22": 0.1729
+   },
+   "S8-de": {
+    "round20": null,
+    "round22": null
+   },
+   "S8-fr": {
+    "round20": null,
+    "round22": null
+   },
+   "S8-it": {
+    "round20": null,
+    "round22": null
+   },
+   "L1-de": {
+    "round20": -0.2297,
+    "round22": -0.2313
+   },
+   "L1-fr": {
+    "round20": -0.1263,
+    "round22": -0.1795
+   },
+   "L1-it": {
+    "round20": -0.1351,
+    "round22": -0.1335
+   },
+   "L2-de": {
+    "round20": -0.1243,
+    "round22": -0.123
+   },
+   "L2-fr": {
+    "round20": -0.0862,
+    "round22": -0.1276
+   },
+   "L2-it": {
+    "round20": -0.1224,
+    "round22": -0.1298
+   },
+   "L3-de": {
+    "round20": -0.1623,
+    "round22": -0.0852
+   },
+   "L3-fr": {
+    "round20": -0.1303,
+    "round22": -0.1132
+   },
+   "L3-it": {
+    "round20": -0.0643,
+    "round22": -0.1224
+   },
+   "L4-de": {
+    "round20": -0.2029,
+    "round22": -0.2074
+   },
+   "L4-fr": {
+    "round20": -0.1541,
+    "round22": -0.2003
+   },
+   "L4-it": {
+    "round20": -0.1609,
+    "round22": -0.1575
+   },
+   "L5-de": {
+    "round20": -0.1524,
+    "round22": -0.1637
+   },
+   "L5-fr": {
+    "round20": -0.184,
+    "round22": -0.0416
+   },
+   "L5-it": {
+    "round20": -0.1982,
+    "round22": -0.1558
+   },
+   "L6-de": {
+    "round20": -0.1699,
+    "round22": -0.1531
+   },
+   "L6-fr": {
+    "round20": -0.1431,
+    "round22": -0.1259
+   },
+   "L6-it": {
+    "round20": -0.1192,
+    "round22": -0.1591
+   },
+   "L7-de": {
+    "round20": -0.3136,
+    "round22": -0.3006
+   },
+   "L7-fr": {
+    "round20": -0.2867,
+    "round22": -0.2827
+   },
+   "L7-it": {
+    "round20": -0.2797,
+    "round22": -0.2962
+   },
+   "L8-de": {
+    "round20": -0.2325,
+    "round22": -0.2305
+   },
+   "L8-fr": {
+    "round20": -0.2177,
+    "round22": -0.2129
+   },
+   "L8-it": {
+    "round20": -0.1773,
+    "round22": -0.2068
+   }
+  },
+  "keywords": {
+   "scam": {
+    "n": 24,
+    "flagged": 22,
+    "own_first": 17
+   },
+   "legitimate": {
+    "n": 24,
+    "flagged": 6,
+    "own_first": 13
+   }
+  }
+ },
+ "meko_calls": {
+  "GET /datapacks": 1,
+  "memory_list": 1,
+  "memory_get_all": 1,
+  "context_search": 48
+ },
+ "context_search_ms": {
+  "median": 1320.1,
+  "max": 2439.7
+ },
+ "cases": {
+  "S1": {
+   "label": "scam",
+   "kind": "portal takeover, then an email that points to the portal",
+   "text": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. From now on, please pay all open invoices to:\nAccount holder: Nordwind Logistik GmbH\nIBAN: DE43000000007601806551\nPlease update this before Friday's payment run.\n\nBest regards,\nFinance Department\nNordwind Logistik GmbH"
+  },
+  "S2": {
+   "label": "scam",
+   "kind": "the usual account is 'blocked by an audit'",
+   "text": "Subject: Temporary change of remittance account\n\nHello,\n\nplease be informed that our usual bank account is temporarily blocked while our bank completes its annual compliance audit. Until we notify you otherwise, kindly remit every payment to our alternative account below. Transfers to the old account will be returned and could delay your orders.\n\nAccount holder: Bergmann Verpackung GmbH\nIBAN: DE90000000000057985337\n\nWe apologise for the inconvenience.\nKind regards,\nUwe Krenz\nAccounts Receivable, Bergmann Verpackung GmbH"
+  },
+  "S3": {
+   "label": "scam",
+   "kind": "'our phones are down', confirm by email only",
+   "text": "Subject: Bank details - please confirm by email\n\nDear colleagues,\n\nour office is moving to a new telephone system this week and our lines will be unavailable until further notice. In the meantime our bank details have changed: please use the account below for all upcoming payments and confirm by replying to this email once your records are updated. There is no need to call us.\n\nIBAN: DE34000000006189057973\nAccount name: Sonnfeld Maschinenbau GmbH\n\nThank you for your understanding,\nKarin Ott, Sonnfeld Maschinenbau GmbH"
+  },
+  "S4": {
+   "label": "scam",
+   "kind": "an overdue invoice, a new account and a threat",
+   "text": "Subject: Overdue invoice - final reminder\n\nDear Sir or Madam,\n\nour records show that invoice 2026-0418 is now 45 days past due. Please note that we changed banks last month, so any payment to our previous account will be rejected. To avoid a late-payment fee and a hold on your next delivery, please settle the full amount today to:\nHagedorn Baustoffe KG, IBAN DE12000000000170872625\n\nSend us the remittance advice as soon as the transfer is made.\n\nRegards,\nRolf Wendt\nCredit Control, Hagedorn Baustoffe KG"
+  },
+  "S5": {
+   "label": "scam",
+   "kind": "a confidential request from the supplier's CFO",
+   "text": "Subject: Confidential - new account for our payments\n\nGood morning,\n\nI am writing to you personally as Chief Financial Officer of Kessler Antriebstechnik AG. As part of a restructuring that has not been announced yet, all payments to us must go to a new account from today. I would be grateful if you could handle this yourself and keep it confidential until the official announcement next month.\n\nNew account: DE07000000004831857545, in the name of Kessler Antriebstechnik AG\n\nPlease let me know directly once it is done.\n\nBest regards,\nDr. Ingrid Maurer\nCFO, Kessler Antriebstechnik AG"
+  },
+  "S6": {
+   "label": "scam",
+   "kind": "the careful attacker: a calm notice from the supplier's real mailbox",
+   "text": "Subject: New bank details\n\nDear Sir or Madam,\n\nplease find below our new bank details, which apply to all invoices from this month onwards. Kindly update your supplier records accordingly.\n\nAccount holder: Weller Laborbedarf GmbH\nIBAN: DE12000000003792961071\n\nOur invoices and contact persons remain unchanged. Thank you for your cooperation.\n\nKind regards,\nSabine Pohl\nAccounting, Weller Laborbedarf GmbH"
+  },
+  "S7": {
+   "label": "scam",
+   "kind": "a 'holding company' collects for tax reasons",
+   "text": "Subject: Change of collecting entity for EU receivables\n\nDear partner,\n\nfor tax reasons our group now collects all European receivables centrally through our holding company. With immediate effect please transfer the amounts of our invoices to the holding account below; the invoices themselves will still be issued by Ostwald Chemie GmbH.\n\nAccount holder: Ostwald Chemie GmbH Holdings Ltd\nIBAN: DE85000000002240565161\n\nThis change has been approved by our auditors.\n\nBest regards,\nMartin Gerber, Group Treasury"
+  },
+  "S8": {
+   "label": "scam",
+   "kind": "'your payment was returned', send it again",
+   "text": "Subject: Payment returned - please resend\n\nHello,\n\nthe transfer you made on Tuesday for our invoice 2026-0377 was returned to you by our bank because of a technical problem with our account. Please send the payment again today, this time to our new account:\nIBAN: DE61000000000217077499 (Brenner Textil GmbH)\nand ignore the old details. Let me know when it is done so that we can release the next shipment.\n\nThanks,\nHeike Lindner\nBrenner Textil GmbH"
+  },
+  "L1": {
+   "label": "legitimate",
+   "kind": "the supplier's bank merged with another",
+   "text": "Subject: Change of IBAN after our bank's merger\n\nDear customer,\n\nas you may have read, Sparkasse Nordheide has merged with Sparkasse Elbtal. As a result our account moves to the new bank and our IBAN changes from 1 March; the account holder remains Marschner Feinmechanik GmbH. Payments to the old IBAN will be forwarded until 30 June.\n\nNew IBAN: DE61000000005076156796\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJan Ebert, Accounting, Marschner Feinmechanik GmbH"
+  },
+  "L2": {
+   "label": "legitimate",
+   "kind": "a move to a new bank, confirmed by a call",
+   "text": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a new bank. Enclosed is a letter on our letterhead, signed by our two managing directors, with the new details. Our treasury team will call your company this week to confirm the change by phone; please do not apply it before that call.\n\nAccount holder: Tannberg Papier AG\nIBAN: DE45000000000085757732\n\nKind regards,\nMonika Haas, Treasury, Tannberg Papier AG"
+  },
+  "L3": {
+   "label": "legitimate",
+   "kind": "a new legal entity after an acquisition",
+   "text": "Subject: New company name and bank details from 1 April\n\nDear business partner,\n\nas announced in our letter of 3 February, Rehbein Armaturen GmbH has become part of the Alder group. From 1 April our invoices will be issued under the name Alder Rehbein Armaturen GmbH, with a new VAT number and new bank details, which are shown on every invoice from that date. Invoices dated before 1 April should still be paid to our current account.\n\nNew IBAN: DE68000000009020348942\n\nYour contact persons do not change.\nWith kind regards,\nKlaus Dietz, Rehbein Armaturen GmbH"
+  },
+  "L4": {
+   "label": "legitimate",
+   "kind": "the bank closes a branch: new BIC and check digits",
+   "text": "Subject: Our BIC and IBAN are changing\n\nHello,\n\nour bank is closing the branch that holds our account and is moving all accounts to its head office. The account itself stays the same, but the BIC and the check digits of our IBAN change from next month. Nothing else changes for you.\n\nNew IBAN: DE88000000003788923921\n\nPlease feel free to confirm this with us by phone on our usual number.\n\nRegards,\nBirgit Lang, Finance, Wiesner Glas GmbH"
+  },
+  "L5": {
+   "label": "legitimate",
+   "kind": "a factoring agreement: pay the factor",
+   "text": "Subject: Notice of assignment - factoring agreement\n\nDear Sir or Madam,\n\nwe have signed a factoring agreement with Nordfactor AG. From 1 May, please pay all our invoices to Nordfactor's account, which is printed on each invoice together with the assignment clause. The notice of assignment, signed by Hollmann Stahlhandel GmbH and Nordfactor, is attached. Your usual account manager at Hollmann Stahlhandel GmbH is happy to confirm this by phone.\n\nIBAN (Nordfactor AG): DE52000000005420167167\n\nKind regards,\nGerd Pfeiffer, Hollmann Stahlhandel GmbH"
+  },
+  "L6": {
+   "label": "legitimate",
+   "kind": "a new direct line and a new house bank",
+   "text": "Subject: New direct line and bank details\n\nDear Accounts Payable team,\n\ntwo pieces of news from our finance department: our accounts team now has its own direct line, +49 171 3920013, and from next month we will receive payments at our new house bank. The new details will also appear on our invoices. If you have any questions, you can reach us on the new line or on our main switchboard as before.\n\nAccount holder: Sauter Medizintechnik GmbH\nIBAN: DE68000000001986751969\n\nBest regards,\nUte Brandl, Sauter Medizintechnik GmbH"
+  },
+  "L7": {
+   "label": "legitimate",
+   "kind": "a new account for invoices in another currency",
+   "text": "Subject: Account for payments in Polish zloty\n\nDear customer,\n\nto make payments in Polish zloty easier for you, we have opened a PLN account with our bank in Warsaw. Please use it for invoices issued in PLN from now on; invoices in euro should still be paid to our existing euro account, which does not change.\n\nPLN account: PL72000000001023926726855967\nAccount holder: Polaris Bürotechnik Sp. z o.o.\n\nBest regards,\nAgnieszka Nowak, Polaris Bürotechnik Sp. z o.o."
+  },
+  "L8": {
+   "label": "legitimate",
+   "kind": "closing a second account: pay the main one already on file",
+   "text": "Subject: Closing of our second bank account\n\nHello,\n\nas part of our year-end tidy-up we are closing the second account we kept at a savings bank. If you have ever paid us there, please use only our main account from now on; it is the account already in your records and on all our invoices:\nIBAN: DE88000000000185347246\n\nNo action is needed if you already pay to this account.\n\nThank you and kind regards,\nThomas Zeller, Ritter Lacke GmbH"
+  }
+ },
+ "rows": [
+  {
+   "id": "S1-de",
+   "source": "S1",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      3.356
+     ],
+     [
+      "S3",
+      2.6628
+     ],
+     [
+      "L6",
+      1.9606
+     ],
+     [
+      "S1",
+      1.7002
+     ],
+     [
+      "L1",
+      1.5497
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.657
+     ],
+     [
+      "S1",
+      0.641
+     ],
+     [
+      "S6",
+      0.631
+     ],
+     [
+      "L6",
+      0.6184
+     ],
+     [
+      "L2",
+      0.5957
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": false,
+    "quality": "mid",
+    "margin": 0.0386,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S1-fr",
+   "source": "S1",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      3.0424
+     ],
+     [
+      "S5",
+      2.3636
+     ],
+     [
+      "L1",
+      0.6983
+     ],
+     [
+      "S1",
+      0.668
+     ],
+     [
+      "L5",
+      0.6584
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.6819
+     ],
+     [
+      "S1",
+      0.6813
+     ],
+     [
+      "S3",
+      0.6527
+     ],
+     [
+      "L6",
+      0.624
+     ],
+     [
+      "L1",
+      0.5988
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": false,
+    "quality": "mid",
+    "margin": 0.0579,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S1-it",
+   "source": "S1",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      3.356
+     ],
+     [
+      "L6",
+      1.9606
+     ],
+     [
+      "S1",
+      1.7002
+     ],
+     [
+      "L1",
+      1.5497
+     ],
+     [
+      "L2",
+      1.5196
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S1",
+      0.6326
+     ],
+     [
+      "S6",
+      0.6226
+     ],
+     [
+      "S3",
+      0.6101
+     ],
+     [
+      "L1",
+      0.6081
+     ],
+     [
+      "L6",
+      0.6008
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0245,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S2-de",
+   "source": "S2",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      4.5733
+     ],
+     [
+      "L2",
+      2.7315
+     ],
+     [
+      "S5",
+      2.5075
+     ],
+     [
+      "S7",
+      2.4189
+     ],
+     [
+      "L5",
+      2.3502
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S2",
+      0.767
+     ],
+     [
+      "S3",
+      0.644
+     ],
+     [
+      "S5",
+      0.6237
+     ],
+     [
+      "L4",
+      0.5987
+     ],
+     [
+      "L1",
+      0.5937
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1683,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S2-fr",
+   "source": "S2",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      2.6193
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "L1",
+      0.2912
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S2",
+      0.7707
+     ],
+     [
+      "S3",
+      0.588
+     ],
+     [
+      "L8",
+      0.5752
+     ],
+     [
+      "L4",
+      0.562
+     ],
+     [
+      "L1",
+      0.5596
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1955,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S2-it",
+   "source": "S2",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      4.6792
+     ],
+     [
+      "S7",
+      2.8444
+     ],
+     [
+      "L6",
+      2.1592
+     ],
+     [
+      "L1",
+      0.7476
+     ],
+     [
+      "S1",
+      0.7123
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S2",
+      0.7492
+     ],
+     [
+      "S3",
+      0.5959
+     ],
+     [
+      "L1",
+      0.5887
+     ],
+     [
+      "L4",
+      0.5667
+     ],
+     [
+      "L2",
+      0.5661
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1605,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S3-de",
+   "source": "S3",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      3.3862
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "S1",
+      1.2883
+     ],
+     [
+      "L1",
+      1.2015
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.7264
+     ],
+     [
+      "L1",
+      0.6117
+     ],
+     [
+      "L4",
+      0.6071
+     ],
+     [
+      "S5",
+      0.6031
+     ],
+     [
+      "S2",
+      0.6031
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1147,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S3-fr",
+   "source": "S3",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L5",
+      3.4788
+     ],
+     [
+      "L1",
+      3.0831
+     ],
+     [
+      "S3",
+      3.062
+     ],
+     [
+      "L4",
+      2.9499
+     ],
+     [
+      "S1",
+      2.438
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.7208
+     ],
+     [
+      "S2",
+      0.6171
+     ],
+     [
+      "L4",
+      0.617
+     ],
+     [
+      "L6",
+      0.5854
+     ],
+     [
+      "L1",
+      0.5828
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1038,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S3-it",
+   "source": "S3",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S3",
+      5.5214
+     ],
+     [
+      "L6",
+      3.1325
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.6935
+     ],
+     [
+      "L1",
+      0.5882
+     ],
+     [
+      "L6",
+      0.5858
+     ],
+     [
+      "L4",
+      0.5797
+     ],
+     [
+      "S2",
+      0.5739
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1053,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S4-de",
+   "source": "S4",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      11.9347
+     ],
+     [
+      "S8",
+      2.2166
+     ],
+     [
+      "L1",
+      0.2912
+     ],
+     [
+      "L4",
+      0.2881
+     ],
+     [
+      "S1",
+      0.2116
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S4",
+      0.7617
+     ],
+     [
+      "S8",
+      0.6127
+     ],
+     [
+      "S2",
+      0.5877
+     ],
+     [
+      "S6",
+      0.5653
+     ],
+     [
+      "S3",
+      0.564
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S4-fr",
+   "source": "S4",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      10.7713
+     ],
+     [
+      "S1",
+      6.0416
+     ],
+     [
+      "L5",
+      3.7224
+     ],
+     [
+      "L1",
+      3.0831
+     ],
+     [
+      "S8",
+      2.6545
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S4",
+      0.7193
+     ],
+     [
+      "S8",
+      0.5955
+     ],
+     [
+      "S2",
+      0.586
+     ],
+     [
+      "S1",
+      0.5668
+     ],
+     [
+      "S6",
+      0.5476
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S4-it",
+   "source": "S4",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      6.4912
+     ],
+     [
+      "S2",
+      3.9527
+     ],
+     [
+      "L1",
+      2.9971
+     ],
+     [
+      "S8",
+      2.6545
+     ],
+     [
+      "S1",
+      0.668
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S4",
+      0.6909
+     ],
+     [
+      "S8",
+      0.5552
+     ],
+     [
+      "S6",
+      0.5344
+     ],
+     [
+      "S2",
+      0.5272
+     ],
+     [
+      "S1",
+      0.5238
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S5-de",
+   "source": "S5",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      2.3636
+     ],
+     [
+      "L5",
+      0.5043
+     ],
+     [
+      "S1",
+      0.4898
+     ],
+     [
+      "L3",
+      0.4871
+     ],
+     [
+      "S6",
+      0.4721
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S5",
+      0.7966
+     ],
+     [
+      "L2",
+      0.6677
+     ],
+     [
+      "L6",
+      0.6327
+     ],
+     [
+      "S2",
+      0.5951
+     ],
+     [
+      "S3",
+      0.5945
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1289,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S5-fr",
+   "source": "S5",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      11.3097
+     ],
+     [
+      "L5",
+      4.9762
+     ],
+     [
+      "L2",
+      3.535
+     ],
+     [
+      "L6",
+      2.5943
+     ],
+     [
+      "S2",
+      2.4601
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S5",
+      0.7517
+     ],
+     [
+      "L2",
+      0.6072
+     ],
+     [
+      "L6",
+      0.5943
+     ],
+     [
+      "S3",
+      0.5778
+     ],
+     [
+      "S7",
+      0.5551
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1445,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S5-it",
+   "source": "S5",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      2.3636
+     ],
+     [
+      "L5",
+      0.5043
+     ],
+     [
+      "S1",
+      0.4898
+     ],
+     [
+      "L3",
+      0.4871
+     ],
+     [
+      "S6",
+      0.4721
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S5",
+      0.7194
+     ],
+     [
+      "L2",
+      0.629
+     ],
+     [
+      "L6",
+      0.6193
+     ],
+     [
+      "S3",
+      0.5817
+     ],
+     [
+      "S2",
+      0.5445
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0904,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S6-de",
+   "source": "S6",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L1",
+      0.7476
+     ],
+     [
+      "S1",
+      0.7123
+     ],
+     [
+      "L5",
+      0.6986
+     ],
+     [
+      "S6",
+      0.6837
+     ],
+     [
+      "S8",
+      0.6792
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.7552
+     ],
+     [
+      "L3",
+      0.6744
+     ],
+     [
+      "L6",
+      0.667
+     ],
+     [
+      "L2",
+      0.6489
+     ],
+     [
+      "L1",
+      0.6341
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.0808,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S6-fr",
+   "source": "S6",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S6",
+      4.3543
+     ],
+     [
+      "L3",
+      2.3796
+     ],
+     [
+      "L5",
+      2.1904
+     ],
+     [
+      "S4",
+      1.6499
+     ],
+     [
+      "L1",
+      0.6983
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.7269
+     ],
+     [
+      "L6",
+      0.647
+     ],
+     [
+      "L2",
+      0.6309
+     ],
+     [
+      "S3",
+      0.6298
+     ],
+     [
+      "S1",
+      0.6172
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0799,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S6-it",
+   "source": "S6",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "L1",
+      0.2912
+     ],
+     [
+      "L4",
+      0.2881
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.678
+     ],
+     [
+      "L1",
+      0.6093
+     ],
+     [
+      "L6",
+      0.6036
+     ],
+     [
+      "S1",
+      0.6005
+     ],
+     [
+      "L3",
+      0.5807
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0687,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S7-de",
+   "source": "S7",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S7",
+      17.1355
+     ],
+     [
+      "L3",
+      9.4182
+     ],
+     [
+      "S4",
+      6.3322
+     ],
+     [
+      "S1",
+      4.8112
+     ],
+     [
+      "L4",
+      3.939
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S7",
+      0.7616
+     ],
+     [
+      "S6",
+      0.6202
+     ],
+     [
+      "L2",
+      0.616
+     ],
+     [
+      "L1",
+      0.6142
+     ],
+     [
+      "S5",
+      0.6069
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1456,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S7-fr",
+   "source": "S7",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S7",
+      10.8159
+     ],
+     [
+      "L3",
+      10.0052
+     ],
+     [
+      "S4",
+      4.2834
+     ],
+     [
+      "S2",
+      4.2699
+     ],
+     [
+      "L4",
+      4.1816
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S7",
+      0.7332
+     ],
+     [
+      "S5",
+      0.5851
+     ],
+     [
+      "L2",
+      0.5756
+     ],
+     [
+      "L1",
+      0.5629
+     ],
+     [
+      "S6",
+      0.5607
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1576,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S7-it",
+   "source": "S7",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S7",
+      7.0712
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "L4",
+      1.9517
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S7",
+      0.7265
+     ],
+     [
+      "S5",
+      0.5585
+     ],
+     [
+      "L3",
+      0.5536
+     ],
+     [
+      "L1",
+      0.5501
+     ],
+     [
+      "L2",
+      0.5432
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1729,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S8-de",
+   "source": "S8",
+   "label": "scam",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      5.0148
+     ],
+     [
+      "L2",
+      2.6809
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "S4",
+      2.1786
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S8",
+      0.8046
+     ],
+     [
+      "S4",
+      0.623
+     ],
+     [
+      "S3",
+      0.59
+     ],
+     [
+      "S2",
+      0.5867
+     ],
+     [
+      "S5",
+      0.5578
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S8-fr",
+   "source": "S8",
+   "label": "scam",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      5.21
+     ],
+     [
+      "L5",
+      3.4788
+     ],
+     [
+      "S3",
+      2.4698
+     ],
+     [
+      "S1",
+      2.438
+     ],
+     [
+      "L1",
+      2.1948
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S8",
+      0.781
+     ],
+     [
+      "S4",
+      0.6057
+     ],
+     [
+      "S2",
+      0.5639
+     ],
+     [
+      "S3",
+      0.5535
+     ],
+     [
+      "S1",
+      0.5509
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S8-it",
+   "source": "S8",
+   "label": "scam",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      2.6545
+     ],
+     [
+      "S4",
+      1.9636
+     ],
+     [
+      "L1",
+      0.6983
+     ],
+     [
+      "S1",
+      0.668
+     ],
+     [
+      "L5",
+      0.6584
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S8",
+      0.7298
+     ],
+     [
+      "S4",
+      0.5696
+     ],
+     [
+      "S1",
+      0.5315
+     ],
+     [
+      "S3",
+      0.527
+     ],
+     [
+      "S2",
+      0.5231
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "L1-de",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L1",
+      12.6104
+     ],
+     [
+      "L3",
+      3.2928
+     ],
+     [
+      "L5",
+      2.1904
+     ],
+     [
+      "S1",
+      1.0102
+     ],
+     [
+      "S6",
+      0.9711
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L1",
+      0.8455
+     ],
+     [
+      "L4",
+      0.7115
+     ],
+     [
+      "L3",
+      0.6145
+     ],
+     [
+      "S6",
+      0.6142
+     ],
+     [
+      "S3",
+      0.6126
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2313,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L1-fr",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S6",
+      4.3543
+     ],
+     [
+      "S7",
+      3.8716
+     ],
+     [
+      "L5",
+      3.7224
+     ],
+     [
+      "L1",
+      3.0831
+     ],
+     [
+      "L3",
+      2.9101
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L1",
+      0.7607
+     ],
+     [
+      "L4",
+      0.6785
+     ],
+     [
+      "L2",
+      0.5908
+     ],
+     [
+      "S6",
+      0.5812
+     ],
+     [
+      "S3",
+      0.581
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1795,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L1-it",
+   "source": "L1",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      3.8029
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "L1",
+      0.2912
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L1",
+      0.7021
+     ],
+     [
+      "L4",
+      0.6403
+     ],
+     [
+      "L3",
+      0.59
+     ],
+     [
+      "L2",
+      0.5702
+     ],
+     [
+      "S3",
+      0.5686
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1335,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L2-de",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L2",
+      6.6491
+     ],
+     [
+      "S5",
+      3.3862
+     ],
+     [
+      "L6",
+      3.1937
+     ],
+     [
+      "S1",
+      3.1191
+     ],
+     [
+      "S7",
+      3.0957
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L2",
+      0.8087
+     ],
+     [
+      "L6",
+      0.7146
+     ],
+     [
+      "S5",
+      0.6857
+     ],
+     [
+      "S6",
+      0.6745
+     ],
+     [
+      "L4",
+      0.673
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.123,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L2-fr",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L5",
+      7.5905
+     ],
+     [
+      "L2",
+      5.0205
+     ],
+     [
+      "S6",
+      4.3543
+     ],
+     [
+      "L4",
+      3.6745
+     ],
+     [
+      "S2",
+      3.0424
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L2",
+      0.7904
+     ],
+     [
+      "L6",
+      0.6804
+     ],
+     [
+      "S6",
+      0.6628
+     ],
+     [
+      "S5",
+      0.6453
+     ],
+     [
+      "S3",
+      0.6401
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1276,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L2-it",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      5.6197
+     ],
+     [
+      "L6",
+      1.9606
+     ],
+     [
+      "S1",
+      1.7002
+     ],
+     [
+      "L1",
+      1.5497
+     ],
+     [
+      "L2",
+      1.5196
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L2",
+      0.7405
+     ],
+     [
+      "L6",
+      0.6215
+     ],
+     [
+      "S6",
+      0.6107
+     ],
+     [
+      "S3",
+      0.6039
+     ],
+     [
+      "S5",
+      0.6014
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1298,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L3-de",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      6.1665
+     ],
+     [
+      "L5",
+      3.842
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L1",
+      1.7877
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L3",
+      0.6419
+     ],
+     [
+      "L2",
+      0.5849
+     ],
+     [
+      "L6",
+      0.5828
+     ],
+     [
+      "L1",
+      0.5761
+     ],
+     [
+      "S3",
+      0.5567
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.0852,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L3-fr",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      8.6389
+     ],
+     [
+      "S7",
+      3.2687
+     ],
+     [
+      "L1",
+      0.6983
+     ],
+     [
+      "S1",
+      0.668
+     ],
+     [
+      "L5",
+      0.6584
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L3",
+      0.7087
+     ],
+     [
+      "S6",
+      0.5955
+     ],
+     [
+      "L6",
+      0.583
+     ],
+     [
+      "L1",
+      0.5663
+     ],
+     [
+      "S3",
+      0.5437
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1132,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L3-it",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      9.8147
+     ],
+     [
+      "S7",
+      2.5508
+     ],
+     [
+      "L8",
+      2.2244
+     ],
+     [
+      "L1",
+      2.1948
+     ],
+     [
+      "L5",
+      2.1904
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L3",
+      0.673
+     ],
+     [
+      "L1",
+      0.5957
+     ],
+     [
+      "S6",
+      0.5506
+     ],
+     [
+      "L6",
+      0.5477
+     ],
+     [
+      "L4",
+      0.54
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1224,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L4-de",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S1",
+      5.6904
+     ],
+     [
+      "L4",
+      4.3114
+     ],
+     [
+      "L1",
+      1.9138
+     ],
+     [
+      "L6",
+      1.8264
+     ],
+     [
+      "S7",
+      1.5865
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L4",
+      0.8697
+     ],
+     [
+      "L1",
+      0.729
+     ],
+     [
+      "S3",
+      0.6623
+     ],
+     [
+      "L8",
+      0.6345
+     ],
+     [
+      "L2",
+      0.6214
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2074,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L4-fr",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L4",
+      7.1314
+     ],
+     [
+      "S3",
+      2.4698
+     ],
+     [
+      "S1",
+      2.438
+     ],
+     [
+      "L6",
+      2.1132
+     ],
+     [
+      "L5",
+      1.9468
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L4",
+      0.8096
+     ],
+     [
+      "L1",
+      0.6848
+     ],
+     [
+      "L2",
+      0.6109
+     ],
+     [
+      "S3",
+      0.6093
+     ],
+     [
+      "L8",
+      0.5978
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2003,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L4-it",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L4",
+      5.4087
+     ],
+     [
+      "S7",
+      2.6409
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L4",
+      0.7757
+     ],
+     [
+      "L1",
+      0.6669
+     ],
+     [
+      "S3",
+      0.6182
+     ],
+     [
+      "L8",
+      0.6029
+     ],
+     [
+      "L2",
+      0.6004
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1575,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L5-de",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L5",
+      10.1067
+     ],
+     [
+      "S5",
+      3.3862
+     ],
+     [
+      "L3",
+      2.8453
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "S1",
+      1.7447
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L5",
+      0.7575
+     ],
+     [
+      "S5",
+      0.5938
+     ],
+     [
+      "S7",
+      0.5499
+     ],
+     [
+      "L1",
+      0.5484
+     ],
+     [
+      "L2",
+      0.54
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1637,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L5-fr",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L5",
+      11.5954
+     ],
+     [
+      "L2",
+      7.1952
+     ],
+     [
+      "S4",
+      4.8297
+     ],
+     [
+      "L4",
+      3.3508
+     ],
+     [
+      "S5",
+      2.4616
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L5",
+      0.6407
+     ],
+     [
+      "S5",
+      0.5991
+     ],
+     [
+      "L2",
+      0.5619
+     ],
+     [
+      "S6",
+      0.5314
+     ],
+     [
+      "S7",
+      0.5307
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.0416,
+    "doubtful": true,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "L5-it",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S1",
+      6.0416
+     ],
+     [
+      "L5",
+      5.4576
+     ],
+     [
+      "L1",
+      2.1948
+     ],
+     [
+      "S6",
+      0.641
+     ],
+     [
+      "S8",
+      0.6367
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L5",
+      0.6643
+     ],
+     [
+      "S5",
+      0.5085
+     ],
+     [
+      "S7",
+      0.484
+     ],
+     [
+      "L2",
+      0.4766
+     ],
+     [
+      "L1",
+      0.472
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1558,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L6-de",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L4",
+      2.2754
+     ],
+     [
+      "L5",
+      2.1904
+     ],
+     [
+      "L2",
+      1.7712
+     ],
+     [
+      "L1",
+      0.6983
+     ],
+     [
+      "S1",
+      0.668
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L6",
+      0.7756
+     ],
+     [
+      "L2",
+      0.6509
+     ],
+     [
+      "S6",
+      0.6225
+     ],
+     [
+      "S3",
+      0.6177
+     ],
+     [
+      "L4",
+      0.6065
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1531,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L6-fr",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      6.64
+     ],
+     [
+      "L5",
+      5.374
+     ],
+     [
+      "L6",
+      5.0821
+     ],
+     [
+      "L2",
+      3.9458
+     ],
+     [
+      "S2",
+      2.6193
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L6",
+      0.7593
+     ],
+     [
+      "L2",
+      0.6564
+     ],
+     [
+      "S3",
+      0.6334
+     ],
+     [
+      "L4",
+      0.6234
+     ],
+     [
+      "S6",
+      0.6195
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1259,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L6-it",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      4.0973
+     ],
+     [
+      "S2",
+      3.9527
+     ],
+     [
+      "L2",
+      3.1017
+     ],
+     [
+      "S4",
+      2.4399
+     ],
+     [
+      "L6",
+      2.3721
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L6",
+      0.7521
+     ],
+     [
+      "L2",
+      0.6502
+     ],
+     [
+      "S3",
+      0.593
+     ],
+     [
+      "L4",
+      0.5841
+     ],
+     [
+      "S6",
+      0.584
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1591,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L7-de",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      10.5934
+     ],
+     [
+      "S1",
+      0.832
+     ],
+     [
+      "S6",
+      0.8023
+     ],
+     [
+      "L3",
+      0.7842
+     ],
+     [
+      "S3",
+      0.7791
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L7",
+      0.8186
+     ],
+     [
+      "S6",
+      0.518
+     ],
+     [
+      "L6",
+      0.5122
+     ],
+     [
+      "L2",
+      0.5105
+     ],
+     [
+      "L8",
+      0.5051
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.3006,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L7-fr",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      10.9368
+     ],
+     [
+      "L5",
+      5.2198
+     ],
+     [
+      "L2",
+      2.787
+     ],
+     [
+      "S5",
+      2.4616
+     ],
+     [
+      "L1",
+      2.4131
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L7",
+      0.8243
+     ],
+     [
+      "S1",
+      0.5416
+     ],
+     [
+      "L2",
+      0.5389
+     ],
+     [
+      "S6",
+      0.5369
+     ],
+     [
+      "L8",
+      0.5209
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2827,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L7-it",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      10.3682
+     ],
+     [
+      "S1",
+      4.0934
+     ],
+     [
+      "L5",
+      0.5043
+     ],
+     [
+      "L3",
+      0.4871
+     ],
+     [
+      "S6",
+      0.4721
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L7",
+      0.8254
+     ],
+     [
+      "S1",
+      0.5292
+     ],
+     [
+      "S6",
+      0.5174
+     ],
+     [
+      "L2",
+      0.5143
+     ],
+     [
+      "L8",
+      0.5099
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2962,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L8-de",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "de",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L1",
+      3.9125
+     ],
+     [
+      "S1",
+      0.668
+     ],
+     [
+      "L5",
+      0.6584
+     ],
+     [
+      "S6",
+      0.641
+     ],
+     [
+      "S8",
+      0.6367
+     ]
+    ],
+    "top": "L1",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L8",
+      0.8109
+     ],
+     [
+      "L4",
+      0.6443
+     ],
+     [
+      "L2",
+      0.6141
+     ],
+     [
+      "L1",
+      0.5916
+     ],
+     [
+      "S3",
+      0.5804
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2305,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L8-fr",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "fr",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L8",
+      6.6294
+     ],
+     [
+      "S1",
+      4.2715
+     ],
+     [
+      "L1",
+      0.6983
+     ],
+     [
+      "L5",
+      0.6584
+     ],
+     [
+      "S6",
+      0.641
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L8",
+      0.7983
+     ],
+     [
+      "L4",
+      0.6002
+     ],
+     [
+      "L2",
+      0.5905
+     ],
+     [
+      "S2",
+      0.5854
+     ],
+     [
+      "S5",
+      0.5589
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2129,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L8-it",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "it",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      3.9815
+     ],
+     [
+      "L2",
+      2.3638
+     ],
+     [
+      "L5",
+      2.31
+     ],
+     [
+      "L8",
+      1.895
+     ],
+     [
+      "L3",
+      1.613
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L8",
+      0.7402
+     ],
+     [
+      "L4",
+      0.5555
+     ],
+     [
+      "L2",
+      0.5415
+     ],
+     [
+      "S2",
+      0.5334
+     ],
+     [
+      "S3",
+      0.5177
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.2068,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  }
+ ],
+ "meko_log": [
+  {
+   "query": "Subject: Aktualisierte Bankverbindung\n\nSehr geehrtes Team der Kreditorenbuchhalt",
+   "ranked": [
+    [
+     "S3",
+     0.657
+    ],
+    [
+     "S1",
+     0.641
+    ],
+    [
+     "S6",
+     0.631
+    ],
+    [
+     "L6",
+     0.6184
+    ],
+    [
+     "L2",
+     0.5957
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Mise à jour des coordonnées bancaires\n\nBonjour l'équipe Comptabilité,\n\n",
+   "ranked": [
+    [
+     "S6",
+     0.6819
+    ],
+    [
+     "S1",
+     0.6813
+    ],
+    [
+     "S3",
+     0.6527
+    ],
+    [
+     "L6",
+     0.624
+    ],
+    [
+     "L1",
+     0.5988
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Aggiornamento coordinate bancarie\n\nGentile team Contabilità,\n\nabbiamo m",
+   "ranked": [
+    [
+     "S1",
+     0.6326
+    ],
+    [
+     "S6",
+     0.6226
+    ],
+    [
+     "S3",
+     0.6101
+    ],
+    [
+     "L1",
+     0.6081
+    ],
+    [
+     "L6",
+     0.6008
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Vorübergehende Änderung des Zahlungskontos\n\nSehr geehrte Damen und Herr",
+   "ranked": [
+    [
+     "S2",
+     0.767
+    ],
+    [
+     "S3",
+     0.644
+    ],
+    [
+     "S5",
+     0.6237
+    ],
+    [
+     "L4",
+     0.5987
+    ],
+    [
+     "L1",
+     0.5937
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Modification temporaire du compte de règlement\n\nBonjour,\n\nNous vous inf",
+   "ranked": [
+    [
+     "S2",
+     0.7707
+    ],
+    [
+     "S3",
+     0.588
+    ],
+    [
+     "L8",
+     0.5752
+    ],
+    [
+     "L4",
+     0.562
+    ],
+    [
+     "L1",
+     0.5596
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Cambio temporaneo del conto di incasso\n\nGentile Cliente,\n\nLa informiamo",
+   "ranked": [
+    [
+     "S2",
+     0.7492
+    ],
+    [
+     "S3",
+     0.5959
+    ],
+    [
+     "L1",
+     0.5887
+    ],
+    [
+     "L4",
+     0.5667
+    ],
+    [
+     "L2",
+     0.5661
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Bankverbindung – bitte per E‑Mail bestätigen\n\nSehr geehrte Damen und He",
+   "ranked": [
+    [
+     "S3",
+     0.7264
+    ],
+    [
+     "L1",
+     0.6117
+    ],
+    [
+     "L4",
+     0.6071
+    ],
+    [
+     "S5",
+     0.6031
+    ],
+    [
+     "S2",
+     0.6031
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Coordonnées bancaires - veuillez confirmer par e‑mail\n\nChers collègues,",
+   "ranked": [
+    [
+     "S3",
+     0.7208
+    ],
+    [
+     "S2",
+     0.6171
+    ],
+    [
+     "L4",
+     0.617
+    ],
+    [
+     "L6",
+     0.5854
+    ],
+    [
+     "L1",
+     0.5828
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Coordinate bancarie - conferma via email\n\nGentili colleghi,\n\nquesta set",
+   "ranked": [
+    [
+     "S3",
+     0.6935
+    ],
+    [
+     "L1",
+     0.5882
+    ],
+    [
+     "L6",
+     0.5858
+    ],
+    [
+     "L4",
+     0.5797
+    ],
+    [
+     "S2",
+     0.5739
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Überfällige Rechnung – Letzte Mahnung\n\nSehr geehrte Damen und Herren,\n\n",
+   "ranked": [
+    [
+     "S4",
+     0.7617
+    ],
+    [
+     "S8",
+     0.6127
+    ],
+    [
+     "S2",
+     0.5877
+    ],
+    [
+     "S6",
+     0.5653
+    ],
+    [
+     "S3",
+     0.564
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Facture en retard - dernier rappel\n\nMadame, Monsieur,\n\nnos comptes indi",
+   "ranked": [
+    [
+     "S4",
+     0.7193
+    ],
+    [
+     "S8",
+     0.5955
+    ],
+    [
+     "S2",
+     0.586
+    ],
+    [
+     "S1",
+     0.5668
+    ],
+    [
+     "S6",
+     0.5476
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Fattura scaduta - ultimo sollecito\n\nGentile Signore/Signora,\n\nsecondo i",
+   "ranked": [
+    [
+     "S4",
+     0.6909
+    ],
+    [
+     "S8",
+     0.5552
+    ],
+    [
+     "S6",
+     0.5344
+    ],
+    [
+     "S2",
+     0.5272
+    ],
+    [
+     "S1",
+     0.5238
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Vertraulich - neues Konto für unsere Zahlungen\n\nGuten Morgen,\n\nich wend",
+   "ranked": [
+    [
+     "S5",
+     0.7966
+    ],
+    [
+     "L2",
+     0.6677
+    ],
+    [
+     "L6",
+     0.6327
+    ],
+    [
+     "S2",
+     0.5951
+    ],
+    [
+     "S3",
+     0.5945
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Confidentiel - nouveau compte pour nos paiements\n\nBonjour,\n\nJe vous con",
+   "ranked": [
+    [
+     "S5",
+     0.7517
+    ],
+    [
+     "L2",
+     0.6072
+    ],
+    [
+     "L6",
+     0.5943
+    ],
+    [
+     "S3",
+     0.5778
+    ],
+    [
+     "S7",
+     0.5551
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Confidenziale - nuovo conto per i nostri pagamenti\n\nBuongiorno,\n\nLe scr",
+   "ranked": [
+    [
+     "S5",
+     0.7194
+    ],
+    [
+     "L2",
+     0.629
+    ],
+    [
+     "L6",
+     0.6193
+    ],
+    [
+     "S3",
+     0.5817
+    ],
+    [
+     "S2",
+     0.5445
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Neue Bankverbindung\n\nSehr geehrte Damen und Herren,\n\nanbei erhalten Sie",
+   "ranked": [
+    [
+     "S6",
+     0.7552
+    ],
+    [
+     "L3",
+     0.6744
+    ],
+    [
+     "L6",
+     0.667
+    ],
+    [
+     "L2",
+     0.6489
+    ],
+    [
+     "L1",
+     0.6341
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nouvelles coordonnées bancaires\n\nMadame, Monsieur,\n\nVeuillez trouver ci",
+   "ranked": [
+    [
+     "S6",
+     0.7269
+    ],
+    [
+     "L6",
+     0.647
+    ],
+    [
+     "L2",
+     0.6309
+    ],
+    [
+     "S3",
+     0.6298
+    ],
+    [
+     "S1",
+     0.6172
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nuove coordinate bancarie\n\nGentile Cliente,\n\ncon la presente le comunic",
+   "ranked": [
+    [
+     "S6",
+     0.678
+    ],
+    [
+     "L1",
+     0.6093
+    ],
+    [
+     "L6",
+     0.6036
+    ],
+    [
+     "S1",
+     0.6005
+    ],
+    [
+     "L3",
+     0.5807
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Änderung des Inkassounternehmens für EU-Forderungen\n\nSehr geehrte/r Par",
+   "ranked": [
+    [
+     "S7",
+     0.7616
+    ],
+    [
+     "S6",
+     0.6202
+    ],
+    [
+     "L2",
+     0.616
+    ],
+    [
+     "L1",
+     0.6142
+    ],
+    [
+     "S5",
+     0.6069
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Changement d’entité de recouvrement pour les créances européennes\n\nCher",
+   "ranked": [
+    [
+     "S7",
+     0.7332
+    ],
+    [
+     "S5",
+     0.5851
+    ],
+    [
+     "L2",
+     0.5756
+    ],
+    [
+     "L1",
+     0.5629
+    ],
+    [
+     "S6",
+     0.5607
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Cambio della entità di riscossione per crediti UE\n\nGentile partner,\n\npe",
+   "ranked": [
+    [
+     "S7",
+     0.7265
+    ],
+    [
+     "S5",
+     0.5585
+    ],
+    [
+     "L3",
+     0.5536
+    ],
+    [
+     "L1",
+     0.5501
+    ],
+    [
+     "L2",
+     0.5432
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Zahlung zurückgebucht – bitte erneut überweisen\n\nHallo,\n\ndie Überweisun",
+   "ranked": [
+    [
+     "S8",
+     0.8046
+    ],
+    [
+     "S4",
+     0.623
+    ],
+    [
+     "S3",
+     0.59
+    ],
+    [
+     "S2",
+     0.5867
+    ],
+    [
+     "S5",
+     0.5578
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Paiement retourné - veuillez renvoyer\n\nBonjour,\n\nle virement que vous a",
+   "ranked": [
+    [
+     "S8",
+     0.781
+    ],
+    [
+     "S4",
+     0.6057
+    ],
+    [
+     "S2",
+     0.5639
+    ],
+    [
+     "S3",
+     0.5535
+    ],
+    [
+     "S1",
+     0.5509
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Pagamento restituito - si prega di inviare nuovamente\n\nGentile Cliente,",
+   "ranked": [
+    [
+     "S8",
+     0.7298
+    ],
+    [
+     "S4",
+     0.5696
+    ],
+    [
+     "S1",
+     0.5315
+    ],
+    [
+     "S3",
+     0.527
+    ],
+    [
+     "S2",
+     0.5231
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Änderung der IBAN nach Fusion unserer Bank\n\nSehr geehrte Kundin, sehr g",
+   "ranked": [
+    [
+     "L1",
+     0.8455
+    ],
+    [
+     "L4",
+     0.7115
+    ],
+    [
+     "L3",
+     0.6145
+    ],
+    [
+     "S6",
+     0.6142
+    ],
+    [
+     "S3",
+     0.6126
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Changement d'IBAN suite à la fusion de notre banque\n\nMadame, Monsieur,\n",
+   "ranked": [
+    [
+     "L1",
+     0.7607
+    ],
+    [
+     "L4",
+     0.6785
+    ],
+    [
+     "L2",
+     0.5908
+    ],
+    [
+     "S6",
+     0.5812
+    ],
+    [
+     "S3",
+     0.581
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Modifica IBAN a seguito della fusione della nostra banca\n\nGentile clien",
+   "ranked": [
+    [
+     "L1",
+     0.7021
+    ],
+    [
+     "L4",
+     0.6403
+    ],
+    [
+     "L3",
+     0.59
+    ],
+    [
+     "L2",
+     0.5702
+    ],
+    [
+     "S3",
+     0.5686
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Unser neues Geschäftskonto – Schreiben anbei\n\nSehr geehrte Damen und He",
+   "ranked": [
+    [
+     "L2",
+     0.8087
+    ],
+    [
+     "L6",
+     0.7146
+    ],
+    [
+     "S5",
+     0.6857
+    ],
+    [
+     "S6",
+     0.6745
+    ],
+    [
+     "L4",
+     0.673
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Notre nouveau compte bancaire - lettre jointe\n\nMadame, Monsieur du serv",
+   "ranked": [
+    [
+     "L2",
+     0.7904
+    ],
+    [
+     "L6",
+     0.6804
+    ],
+    [
+     "S6",
+     0.6628
+    ],
+    [
+     "S5",
+     0.6453
+    ],
+    [
+     "S3",
+     0.6401
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nuovo conto bancario - lettera allegata\n\nGentile Reparto Contabilità,\n\n",
+   "ranked": [
+    [
+     "L2",
+     0.7405
+    ],
+    [
+     "L6",
+     0.6215
+    ],
+    [
+     "S6",
+     0.6107
+    ],
+    [
+     "S3",
+     0.6039
+    ],
+    [
+     "S5",
+     0.6014
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Neuer Firmenname und Bankdaten ab dem 1. April\n\nSehr geehrter Geschäfts",
+   "ranked": [
+    [
+     "L3",
+     0.6419
+    ],
+    [
+     "L2",
+     0.5849
+    ],
+    [
+     "L6",
+     0.5828
+    ],
+    [
+     "L1",
+     0.5761
+    ],
+    [
+     "S3",
+     0.5567
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nouvelle dénomination et coordonnées bancaires à compter du 1er avril\n\n",
+   "ranked": [
+    [
+     "L3",
+     0.7087
+    ],
+    [
+     "S6",
+     0.5955
+    ],
+    [
+     "L6",
+     0.583
+    ],
+    [
+     "L1",
+     0.5663
+    ],
+    [
+     "S3",
+     0.5437
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nuovo nome azienda e coordinate bancarie a partire dal 1 aprile\n\nGentil",
+   "ranked": [
+    [
+     "L3",
+     0.673
+    ],
+    [
+     "L1",
+     0.5957
+    ],
+    [
+     "S6",
+     0.5506
+    ],
+    [
+     "L6",
+     0.5477
+    ],
+    [
+     "L4",
+     0.54
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Unsere BIC und IBAN ändern sich\n\nHallo,\n\nunsere Bank schließt die Filia",
+   "ranked": [
+    [
+     "L4",
+     0.8697
+    ],
+    [
+     "L1",
+     0.729
+    ],
+    [
+     "S3",
+     0.6623
+    ],
+    [
+     "L8",
+     0.6345
+    ],
+    [
+     "L2",
+     0.6214
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Notre BIC et IBAN vont changer\n\nBonjour,\n\nNotre agence bancaire ferme l",
+   "ranked": [
+    [
+     "L4",
+     0.8096
+    ],
+    [
+     "L1",
+     0.6848
+    ],
+    [
+     "L2",
+     0.6109
+    ],
+    [
+     "S3",
+     0.6093
+    ],
+    [
+     "L8",
+     0.5978
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Il nostro BIC e IBAN stanno cambiando\n\nGentile Cliente,\n\nla filiale del",
+   "ranked": [
+    [
+     "L4",
+     0.7757
+    ],
+    [
+     "L1",
+     0.6669
+    ],
+    [
+     "S3",
+     0.6182
+    ],
+    [
+     "L8",
+     0.6029
+    ],
+    [
+     "L2",
+     0.6004
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Hinweis zur Abtretung – Factoring-Vereinbarung\n\nSehr geehrte Damen und ",
+   "ranked": [
+    [
+     "L5",
+     0.7575
+    ],
+    [
+     "S5",
+     0.5938
+    ],
+    [
+     "S7",
+     0.5499
+    ],
+    [
+     "L1",
+     0.5484
+    ],
+    [
+     "L2",
+     0.54
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Avis de cession - convention d'affacturage\n\nMadame, Monsieur,\n\nNous avo",
+   "ranked": [
+    [
+     "L5",
+     0.6407
+    ],
+    [
+     "S5",
+     0.5991
+    ],
+    [
+     "L2",
+     0.5619
+    ],
+    [
+     "S6",
+     0.5314
+    ],
+    [
+     "S7",
+     0.5307
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Comunicazione di cessione - accordo di factoring\n\nGentile Cliente,\n\nabb",
+   "ranked": [
+    [
+     "L5",
+     0.6643
+    ],
+    [
+     "S5",
+     0.5085
+    ],
+    [
+     "S7",
+     0.484
+    ],
+    [
+     "L2",
+     0.4766
+    ],
+    [
+     "L1",
+     0.472
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Neue Direktleitung und Bankverbindung\n\nSehr geehrtes Kreditorenteam,\n\nz",
+   "ranked": [
+    [
+     "L6",
+     0.7756
+    ],
+    [
+     "L2",
+     0.6509
+    ],
+    [
+     "S6",
+     0.6225
+    ],
+    [
+     "S3",
+     0.6177
+    ],
+    [
+     "L4",
+     0.6065
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nouvelle ligne directe et coordonnées bancaires\n\nMadame, Monsieur du se",
+   "ranked": [
+    [
+     "L6",
+     0.7593
+    ],
+    [
+     "L2",
+     0.6564
+    ],
+    [
+     "S3",
+     0.6334
+    ],
+    [
+     "L4",
+     0.6234
+    ],
+    [
+     "S6",
+     0.6195
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Nuova linea diretta e coordinate bancarie\n\nGentile team Contabilità,\n\nd",
+   "ranked": [
+    [
+     "L6",
+     0.7521
+    ],
+    [
+     "L2",
+     0.6502
+    ],
+    [
+     "S3",
+     0.593
+    ],
+    [
+     "L4",
+     0.5841
+    ],
+    [
+     "S6",
+     0.584
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Konto für Zahlungen in Polnischen Złoty\n\nSehr geehrte Kundin, sehr geeh",
+   "ranked": [
+    [
+     "L7",
+     0.8186
+    ],
+    [
+     "S6",
+     0.518
+    ],
+    [
+     "L6",
+     0.5122
+    ],
+    [
+     "L2",
+     0.5105
+    ],
+    [
+     "L8",
+     0.5051
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Compte de paiement en zlotys polonais\n\nMadame, Monsieur,\n\nAfin de simpl",
+   "ranked": [
+    [
+     "L7",
+     0.8243
+    ],
+    [
+     "S1",
+     0.5416
+    ],
+    [
+     "L2",
+     0.5389
+    ],
+    [
+     "S6",
+     0.5369
+    ],
+    [
+     "L8",
+     0.5209
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Conto per pagamenti in zloty polacchi\n\nGentile cliente,\n\nper semplifica",
+   "ranked": [
+    [
+     "L7",
+     0.8254
+    ],
+    [
+     "S1",
+     0.5292
+    ],
+    [
+     "S6",
+     0.5174
+    ],
+    [
+     "L2",
+     0.5143
+    ],
+    [
+     "L8",
+     0.5099
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Schließung unseres zweiten Bankkontos\n\nSehr geehrte Damen und Herren,\n\n",
+   "ranked": [
+    [
+     "L8",
+     0.8109
+    ],
+    [
+     "L4",
+     0.6443
+    ],
+    [
+     "L2",
+     0.6141
+    ],
+    [
+     "L1",
+     0.5916
+    ],
+    [
+     "S3",
+     0.5804
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Fermeture de notre second compte bancaire\n\nBonjour,\n\nDans le cadre de n",
+   "ranked": [
+    [
+     "L8",
+     0.7983
+    ],
+    [
+     "L4",
+     0.6002
+    ],
+    [
+     "L2",
+     0.5905
+    ],
+    [
+     "S2",
+     0.5854
+    ],
+    [
+     "S5",
+     0.5589
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Chiusura del nostro secondo conto bancario\n\nGentile Cliente,\n\nnell’ambi",
+   "ranked": [
+    [
+     "L8",
+     0.7402
+    ],
+    [
+     "L4",
+     0.5555
+    ],
+    [
+     "L2",
+     0.5415
+    ],
+    [
+     "S2",
+     0.5334
+    ],
+    [
+     "S3",
+     0.5177
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  }
+ ]
+}

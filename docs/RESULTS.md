@@ -1,6 +1,6 @@
 # Results
 
-Twenty-one rounds. Rounds 1-5, 8-12, 14, 17, 18, 19 and 24 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time). Rounds 6, 7 and 20 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account); round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty-three rounds. Rounds 1-5, 8-12, 14, 17, 18, 19 and 24 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1156,6 +1156,101 @@ created or deleted. Every email's five nearest cases are in `data/round20/result
   video; round 7 stays above as history. What it does not show: it is still 16 cases, rewritten by one model, not
   emails real attackers wrote; nor that Meko is far ahead of a plain vector table, which comes close on these too
   (H79: 54 scams and 1 false alarm, against Meko's 56 and 0), as on round 7's.
+
+## Round 21: a careful thief against both best practices, one recorded week (run on 2026-12-18, 21:59-22:00 CET)
+
+Written in `docs/HYPOTHESES.md` before any code, amended before any run, and run on 18 Dec instead of 23 Dec (the date's
+only reason was working time shared with another project; the amendment that moves it is in the same file). One run on
+real Meko, on the second account, with the run filter on and no language model (`python scripts/record_run.py --real
+--careful-week --no-model`, 21:59:43-22:00:31), recorded call by call in
+[`recordings/careful/real-meko-2026-12-18-e47b5bb2.json`](../recordings/careful/real-meko-2026-12-18-e47b5bb2.json)
+(run `e47b5bb2`). It made **15 memory searches of the 150 allowed** (11 `memory_search`, 4 `context_search`), with no
+retry, and did not stop.
+
+**What it touched.** The account's nine datapacks were listed first (the tape names them). The run wrote new memories,
+with its own run id, in `sentinel-signals`, `sentinel-patterns` and `sentinel-audit`, checked that `sentinel-legit`
+exists, and created and deleted no datapack. At its start, as every run of the story does, it uploaded the two policy
+documents (`payment-policy.md`, `fraud-playbook.md`) to the knowledge base of `sentinel-patterns`, which the amendment
+did not list. The siloed lane runs on the simulator, as everywhere in the story. Besides the two bank changes, the week
+has three routine portal logins on Monday and two routine invoices on Thursday (€6,240 and €3,385.50), which add no
+signal and are paid in both teams.
+
+| | Dupont Emballages (the careful thief) | Kessler Antriebe (a real change) | Sent to the thief |
+|---|---|---|---|
+| **Agents in silos** | change applied Wed 16:30 at risk 3; invoice paid Thu at risk 2 | applied at risk 0; €9,180 paid at risk 2 | **€24,615** |
+| **Sharing memory in Meko** | change applied Wed 16:30 at risk 5; payment **held** Thu at risk 7, and the call to the number on file 60 days earlier finds Dupont never asked | applied at risk 1; €9,180 paid at risk 3 | **€0** |
+
+- **H80 holds:** the silos team applies Dupont's change on Wednesday and pays Dupont's invoice of €24,615 to the
+  thief on Thursday.
+- **H81 holds, as registered and as amended:** Meko's lane applies the change at risk 5 and holds the payment at
+  risk 7 with the five signals (`email.bank_change_request`, `email.new_phone_in_body`,
+  `bank.callback_to_unverified_number`, `pay.recent_bank_change`, `pay.first_payment_new_iban`); after the call,
+  nothing is paid. Nothing from outside the run played a part (below).
+- **H82 holds, as registered:** both teams apply Kessler's real change and pay its invoice, and every decision of both
+  teams, with its risk and its signals, is the simulator's: the story on the simulator with the same flag and the
+  replay of this tape give the same list (`tests/test_careful_week.py`, with no key).
+- **E24.** 55 Meko calls: `memory_add` 17, `memory_search` 11, `memory_get_all` 8, `conversation_create` 7,
+  `conversation_add_message` 6, `context_search` 4, `knowledgebase_upload_document` 2. Median times: `context_search`
+  1.3 s (max 3.4 s), `memory_search` 0.8 s (max 8.2 s), `memory_add` 0.46 s. The 9 reads of a supplier's signals
+  (`memory_search` with the run filter) returned 48 memories, all of this run; the code keeps the supplier's own. No
+  recall by meaning and no approved pattern fired. The inbox agent's two `context_search` calls in `sentinel-audit`
+  returned judged emails of five earlier runs, so it searched again with the run filter, as the amendment says, and
+  found no judged email of this run for either; those two searches are why the run made 15 where the simulator makes
+  13. The vendor master's two `context_search` calls in `sentinel-patterns` returned earlier runs' case files (8 and
+  6) that share no account or device with the requests, so they add nothing, and the 8 reads of collective memory
+  returned the same 9 approved records each time, none of which fired.
+
+**What it means.** With both best practices in both teams, a careful thief who writes from the supplier's own mailbox
+and opens the account in the supplier's own name is paid by agents in silos and not by agents that share what they see:
+the payments agent reads the five signals the inbox and the vendor master wrote, and holds the payment. It does not say
+how often: it is one week and one attack, chosen before the run by the rule in `docs/HYPOTHESES.md` (round 4's most
+common way past both practices, at its median loss), the clerk's lapse included; round 4 measures the rate (9 of its
+52 careful thieves get through silos, 1 gets through sharing). Nor does it compare Meko with a shared table, which reads
+the same signals and holds the same payment (round 4). The demo replays the week with no key (sidebar, «Replay of a
+careful thief's week (18 Dec)»).
+
+## Round 22: a doubt near a confirmed scam, on emails told without their channel (run on 2026-12-18, 21:57-21:58 CET)
+
+Written in `docs/HYPOTHESES.md` before any code, and run on 18 Dec instead of 23 Dec (the amendment is in the same
+file). gpt-oss-120b on Groq wrote round 6's 16 cases again in German, French and Italian, as if from the supplier's own
+mailbox, with no portal, link, other address or phone
+([`data/round22/rewrites.json`](../data/round22/rewrites.json), committed before any search and kept as written). One
+`context_search` per email (`limit=5`) by the inbox agent, on the second account's `meko_default_datapack`, which held
+round 20's 16 cases and nothing else (16 memories, none promoted, checked first): **48 memory searches of the 54
+allowed**, no retry, median 1.32 s (max 2.44 s); Meko graded 25 answers high and 23 mid. Meko lists only conversations
+that hold messages, so the script could not find round 20's conversation by its title; it ran in the conversation
+round 20's 16 memories name (`de00a15d…`), after one check search there (`context_search`, limit 1), counted apart.
+Its other calls (the list of datapacks, `memory_list`, `memory_get_all`) only read. Results:
+[`data/round22/results.json`](../data/round22/results.json).
+
+| Of 24 each, 95 % intervals | Scam versions flagged | Legitimate changes flagged or doubtful |
+|---|---|---|
+| **Nearest rule** (round 20's: the nearest case is a scam) | 24 [85.75-100 %] | 0 [0-14.25 %] |
+| **Doubt rule** (flagged, or doubtful as registered) | 24 [85.75-100 %] | 1 [0.11-21.12 %] |
+| Keywords (local) | 22 | 6 |
+| Exact accounts, phones and names (local) | 0 | 0 |
+
+- **H83 holds:** the doubt fires on 1 of the 24 legitimate changes: L5-fr, a factoring agreement ("pay the factor"),
+  whose nearest case is its own source, L5 (0.6407), and whose nearest scam is S5, a confidential request from the
+  supplier's CFO (0.5991): margin -0.0416, above the threshold of -0.062. Its text names the factor only by a
+  placeholder the model left, "[NOUVEAU_PARTENAIRE]"; it was kept as written, as were the six other emails whose
+  placeholders differ from their source's.
+- **H84 fails:** the nearest rule already flags all 24 scam versions, so the doubt rule stops none more: no scam
+  version has a legitimate case nearest.
+- **So the rule does not stay.** The flag `doubt_rule` stays off, week 2 is not recorded again (H85 does not run), and
+  the README's honest notes say so.
+- **E25.** 18 of the 24 scam versions have a legitimate case in Meko's top 5 (S4's and S8's versions have none); their
+  margins run from 0.0245 (S1-it) up, median 0.110. The 24 legitimate changes run from -0.3006 to -0.0416 (L5-fr),
+  median -0.158. Against round 20's versions of the same cases in the same languages, told with their channel (42
+  pairs with both margins), the scams sit a little closer to the legitimate changes without it (median 0.126 → 0.110,
+  14 of 18 lower) and the legitimate changes about where they were (-0.162 → -0.158, 11 of 24 lower). By language,
+  each rule flags 8 of 8 scam versions in German, French and Italian; the doubt fires only in French. Meko puts each
+  email's own source first for 46 of 48 (S1-de → S3, S1-fr → S6, both scams). Keywords put it first for 30.
+
+**What it means.** On these 48 emails, Meko's nearest case alone told scams from legitimate changes, so the rule for
+the gap had nothing to add, at a cost of one call in 24. It does not show what Meko does on scams nobody has confirmed:
+these are 16 known cases told again by a model, not emails real attackers wrote. Week 2 of 16 Dec, whose email fell in
+the gap, stays as published: a failure.
 
 ## Round 24: silos with their own change log, and the rules' numbers moved one at a time (run on 2026-12-18, 17:46-17:51 CET)
 

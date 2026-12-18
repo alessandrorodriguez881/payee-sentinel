@@ -394,3 +394,30 @@ def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
     assert "**2 transfers go in this run's bank file" in text and "1 stays out of it.**" in text
     assert "EUR 42,180.00 to `LT370000083813256149`" in text and "Call back +49 69 90009 102" in text
     assert not tab.error
+
+
+def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypatch):
+    """Round 21's one run on real Meko (docs/RESULTS.md), a week of its own with both best practices in both teams,
+    replayed with no key and no model: silos pay the careful thief €24,615 and Meko's lane holds the payment. Its first
+    screen gives the figure with its round and its limits (one week, one attack, the clerk's lapse included)."""
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=60).run()
+    assert "Replay of a careful thief's week (18 Dec)" in _engine(at).options
+    _engine(at).set_value("Replay of a careful thief's week (18 Dec)").run()
+    assert not at.exception
+    assert at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
+    said = " ".join(c.value for c in at.caption)
+    assert "it is one week and one attack, chosen before the run by a rule" in said
+    assert "the clerk's lapse, calling the number in the email, is part of it" in said
+    assert "Language model off: this week was recorded with the rules alone" in said
+    assert "recorded on real Meko on 2026-12-18, with the rules alone" in said and "3 steps" in said
+    assert [m.value for m in at.metric][:3] == ["€24,615", "€0", "43 → 51"]
+    for title in ("Monday 7 Dec · Kessler Antriebe's real bank change", "Wednesday · from Dupont's own mailbox",
+                  "Thursday · the payment run"):
+        _button(at, "Next:").click()
+        at.run()
+        assert not at.exception and at.subheader[0].value == title
+    said = " ".join(m.value for m in at.markdown)
+    assert "**Paid €24,615 to FR81 0000 0793 3746 1823 6043 950**" in said
+    assert "**Hold €24,615 to Dupont Emballages SAS** — risk 7" in said and "Paid €9,180 to Kessler Antriebe GmbH" in said
+    assert _button(at, "End of the story").disabled

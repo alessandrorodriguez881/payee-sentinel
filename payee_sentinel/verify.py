@@ -395,6 +395,22 @@ def series(c: Checks) -> None:
            f"{fixed(s.mean('after'), 2)} on average)", "the same tape, through payee_sentinel/learning_series.py")
 
 
+def careful_week(c: Checks) -> None:
+    """Round 21's week on real Meko, replayed call by call with no key and no model: what each team sends the thief."""
+    from .context.replay import Replayer
+    from .ledger import SqliteLedger
+    from .story import Story
+    path = ROOT / "recordings" / "careful" / "real-meko-2026-12-18-e47b5bb2.json"
+    replay = Replayer(path)
+    story = Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger)
+    while story.next_chapter is not None:
+        story.advance()
+    lost = story.summary()
+    c.says(f"Agents in silos pay the thief **€{lost['siloed']['lost']:,.0f}**; sharing memory in Meko pays "
+           f"**€{lost['learning2']['lost']:,.0f}**",
+           f"{path.relative_to(ROOT).as_posix()}, round 21's week on real Meko, replayed call by call")
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--quick", action="store_true", help="skip the reruns of rounds 4 and 8 (data/ and recordings/ only)")
@@ -402,11 +418,11 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round4_families, round20, rounds15_16, round13, round17, round18, round19, demo, mcp_tool,
-             series]
+    steps = [stream_size, round4_families, round20, rounds15_16, round13, round17, round18, round19, demo,
+             careful_week, mcp_tool, series]
     if not args.quick:
-        steps = [stream_size, round4, round20, rounds15_16, round8, round13, round17, round18, round19, demo, mcp_tool,
-                 series]
+        steps = [stream_size, round4, round20, rounds15_16, round8, round13, round17, round18, round19, demo,
+                 careful_week, mcp_tool, series]
     for step in steps:
         step(c)
     return c.report()
