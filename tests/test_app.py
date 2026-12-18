@@ -145,18 +145,20 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         fam["silos_no_best_practices"]["stopped"])
     assert bank.loc["Honest suppliers frozen by mistake", "A shared table"] == str(
         fam["shared_table"]["later_periods"]["honest_suppliers_frozen"])
-    # «Measured results» shows rounds 6 and 7 as they came out of their runs on real Meko (data/round6, data/round7)
-    s6, s7 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
-              for r in ("round6", "round7"))
+    # «Measured results» shows rounds 6, 7 and 20 as they came out of their runs on real Meko (data/round6, 7 and 20)
+    s6, s7, s20 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
+                   for r in ("round6", "round7", "round20"))
+    seven = ("de", "es", "fr", "it", "nl", "pl", "pt")
+    n20 = lambda lane, kind: sum(s20[f"{lane}/{lang}/{kind}"]["flagged"] for lang in seven)  # noqa: E731
     meaning = next(t.value for t in at.table if "Meko (by meaning)" in t.value.columns).set_index("")
     for lane, col in (("keywords", "Keyword search (full text)"), ("meko", "Meko (by meaning)")):
         f = lambda key: (s6 if key.startswith(("heavy", "light")) else s7)[f"{lane}/{key}"]["flagged"]  # noqa: E731
         assert meaning.loc["In English: scams recognised (of 40)", col] == str(f("heavy/scam") + f("en/scam"))
         assert meaning.loc["In English: legitimate changes flagged (of 40)", col] == str(
             f("heavy/legitimate") + f("en/legitimate"))
-        assert meaning.loc["In German or Spanish: scams recognised (of 32)", col] == str(f("de/scam") + f("es/scam"))
-        assert meaning.loc["In German or Spanish: legitimate changes flagged (of 32)", col] == str(
-            f("de/legitimate") + f("es/legitimate"))
+        assert meaning.loc["In seven other languages: scams recognised (of 56)", col] == str(n20(lane, "scam"))
+        assert meaning.loc["In seven other languages: legitimate changes flagged (of 56)", col] == str(
+            n20(lane, "legitimate"))
     # ... theme 03's scoreboard on top, round 4 as docs/RESULTS.md reports it
     board = next(t.value for t in at.table if "Shared memory in Meko" in t.value.columns).set_index("")
     for lane, col in (("silos", "Each agent in its own system"), ("table", "A shared table"),
@@ -215,10 +217,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
             assert sorted(m.value for m in at.metric if m.label == "Sent to the attackers") == ["€0", "€85,250"]
         if at.subheader[0].value == {True: "Week 2, Tuesday · the same request",       # why memory and not a table
                                      False: "Week 3, Tuesday · the same mule account"}[german_week2]:
-            n = lambda lane, kind: s7[f"{lane}/de/{kind}"]["flagged"] + s7[f"{lane}/es/{kind}"]["flagged"]  # noqa: E731
-            assert n("meko", "legitimate") == 0 and any(
-                f"recognised by meaning {n('meko', 'scam')} times out of 32, with no false alarm, against "
-                f"{n('keywords', 'scam')} with {n('keywords', 'legitimate')} false alarms" in c.value for c in at.caption)
+            assert n20("meko", "legitimate") == 0 and any(
+                f"recognised by meaning {n20('meko', 'scam')} times out of 56, with no false alarm, against "
+                f"{n20('keywords', 'scam')} with {n20('keywords', 'legitimate')} false alarms for keyword search (round 20"
+                in c.value for c in at.caption)
     assert at.subheader[0].value == "What the consortium shares"
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     table = next(d.value for d in at.dataframe if "fingerprint" in d.value.columns)   # fingerprints, not values

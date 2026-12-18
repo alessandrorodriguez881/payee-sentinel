@@ -214,21 +214,28 @@ def round4_families(c: Checks) -> None:
     families(c, lanes, "data/round4/families.json, round 4 by attack family (scripts/round4_families.py)")
 
 
-def round7(c: Checks) -> None:
-    d = json.loads((ROOT / "data" / "round7" / "results.json").read_text(encoding="utf-8"))["summary"]
-    other = ("de", "es")
-    hit = {e: sum(d[f"{e}/{lang}/scam"]["flagged"] for lang in other) for e in ("meko", "keywords", "exact")}
-    n = sum(d[f"meko/{lang}/scam"]["n"] for lang in other)
-    false = sum(d[f"meko/{lang}/legitimate"]["flagged"] for lang in other)
+ROUND20_LANGUAGES = ("de", "es", "fr", "it", "nl", "pl", "pt")
+
+
+def round20(c: Checks) -> None:
+    """Recall by meaning in seven languages (round 20, on real Meko), which replaced round 7's figure on 18 Dec 2026 as
+    pre-registered (docs/HYPOTHESES.md, round 20); round 7 stays in docs/RESULTS.md as history."""
+    d = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))["summary"]
+    total = lambda lane, label, k="flagged": sum(d[f"{lane}/{lang}/{label}"][k] for lang in ROUND20_LANGUAGES)  # noqa: E731
+    hit = {e: total(e, "scam") for e in ("meko", "keywords", "exact")}
+    n = total("meko", "scam", "n")
+    false = {e: total(e, "legitimate") for e in ("meko", "keywords")}
     none = "none" if hit["exact"] == 0 else str(hit["exact"])
-    src = "data/round7/results.json, real Meko's verdicts of 1 Dec on the German and Spanish emails"
-    c.says(f"Meko recognises **{hit['meko']} of {n}** from cases confirmed in English, with "
-           f"{'no false alarm' if false == 0 else f'{false} false alarms'}; keyword search {hit['keywords']}; an exact "
-           f"table of accounts, phones and names, {none}", src)
-    c.says(f"On real Meko, {hit['meko']} of {n} German and Spanish rewrites of scams confirmed in English were "
-           f"recognised, with {'no false alarm' if false == 0 else f'{false} false alarms'} (keyword search "
-           f"{hit['keywords']}, an exact table {none}; round 7)", src)
-    c.interval("| Known scams sent again in German or Spanish, on real Meko (rounds 6-7) |", hit["meko"], n, src)
+    meko_false = "no false alarm" if false["meko"] == 0 else f"{false['meko']} false alarms"
+    src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
+    c.says(f"| A known scam told again in seven languages: recognised, of {n} | — | keyword search {hit['keywords']} "
+           f"({false['keywords']} false alarms), an exact table {none} | **{hit['meko']}**, {meko_false} |", src)
+    c.says(f"Meko recognises **{hit['meko']} of {n}** from cases confirmed in English, with {meko_false}; keyword "
+           f"search {hit['keywords']}; an exact table of accounts, phones and names, {none}", src)
+    c.says(f"On real Meko, {hit['meko']} of {n} rewrites of scams confirmed in English, in seven languages, were "
+           f"recognised, with {meko_false} (keyword search {hit['keywords']}, an exact table {none}; round 20)", src)
+    c.says(f"({hit['meko']} of {n} in seven languages on real Meko, round 20)", src)
+    c.interval("| Known scams sent again in seven languages, on real Meko (round 20) |", hit["meko"], n, src)
 
 
 def rounds15_16(c: Checks) -> None:
@@ -245,7 +252,8 @@ def rounds15_16(c: Checks) -> None:
     n = sum(d[f"vectors/{lang}/scam"]["n"] for lang in other)
     false = sum(d[f"vectors/{lang}/legitimate"]["flagged"] for lang in other)
     let_through = "nothing let through" if vectors["money"] == 0 else f"€{vectors['money']:,.0f} let through"
-    c.says(f"A plain vector table comes close: {hit} of {n}, with {false} false alarm{'' if false == 1 else 's'} "
+    c.says(f"On round 7's emails, a plain vector table came close: {hit} of {n}, with {false} false "
+           f"alarm{'' if false == 1 else 's'} "
            f"(round 15), and {let_through} at "
            f"{fixed(vectors['frictions_per_period'] - meko['frictions_per_period'], 1)} more frictions per period",
            "data/round15/results.json (the vector table on round 7's emails) and data/round16/test.json")
@@ -367,10 +375,10 @@ def main(argv: list[str] | None = None) -> int:
     if hasattr(sys.stdout, "reconfigure"):
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
-    steps = [stream_size, round4_families, round7, rounds15_16, round13, round17, round18, round19, demo, mcp_tool,
+    steps = [stream_size, round4_families, round20, rounds15_16, round13, round17, round18, round19, demo, mcp_tool,
              series]
     if not args.quick:
-        steps = [stream_size, round4, round7, rounds15_16, round8, round13, round17, round18, round19, demo, mcp_tool,
+        steps = [stream_size, round4, round20, rounds15_16, round8, round13, round17, round18, round19, demo, mcp_tool,
                  series]
     for step in steps:
         step(c)

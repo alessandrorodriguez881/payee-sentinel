@@ -14,13 +14,13 @@ login, support and payment, from the side of the company that pays.
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 | [Steps before the theft](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05), on average | 1.34 | 1.51 | **2.88** |
-| A known scam told again in German or Spanish: recognised, of 32 | — | keyword search 21 (8 false alarms), an exact table none | **31**, no false alarm |
+| A known scam told again in seven languages: recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56**, no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 7) on real Meko; one
-period also ran on Meko Cloud and, on its second run, gave the simulator's result. Two limits: a shared table that also
-learns what a person approves acts as early, and a plain vector table comes close on rows 5 and 6. How each row was
-measured is just below.
+**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
+one period also ran on Meko Cloud and, on its second run, gave the simulator's result. Two limits: a shared table that
+also learns what a person approves acts as early, and a plain vector table comes close on row 6 and on round 7's emails
+(it has not been run on row 5's). How each row was measured is just below.
 
 <details>
 <summary><b>How each row was measured</b></summary>
@@ -33,8 +33,11 @@ ranking to find a memory written seconds before (the first run, on 16 Dec, learn
 False positives and steps count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
-other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is round 7, on real Meko; a plain vector table comes close, with 30 and 1 false
-alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
+other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko, in German, Spanish, French, Italian, Dutch, Polish and Portuguese,
+with keyword search as pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
+and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds more scams and raises
+more false alarms). On round 7's
+German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
 period). Decisions explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
 
 </details>
@@ -48,12 +51,13 @@ takeover away is the pattern across days (a sign-in from a new device abroad, ne
 details) and across suppliers and companies (an account, phone or device already in a confirmed case). The agents
 keep that pattern in a shared memory in Meko.
 
-**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real Meko, 31 of 32
-German and Spanish rewrites of scams confirmed in English were recognised, with no false alarm (keyword search 21, an
-exact table none; round 7). Against a crew that keeps doing it, over 75 periods on the simulator with those verdicts, a
-shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). A
-plain vector table comes close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more frictions
-per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft, against 305 alone.
+**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real Meko, 56 of 56
+rewrites of scams confirmed in English, in seven languages, were recognised, with no false alarm (keyword search 41, an
+exact table none; round 20). Against a crew that keeps doing it, over 75 periods on the simulator with round 7's
+verdicts, a shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period;
+round 16). On round 7's emails, a plain vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing
+let through at 0.5 more frictions per period. In the scoreboard, sharing stops 319 of 320 attacks before the theft,
+against 305 alone.
 
 **Theme 03's scoreboard:** forty six-week periods, each an invented stream of about 1,400 events (1,334 to 1,490) on
 five channels: the supplier portal (logins, password resets, contact changes), the inbox, the support line, the vendor
@@ -95,7 +99,7 @@ in a collective memory every member reads.
 
 ## How it decides
 **The AI proposes and a fixed rule decides.** Each agent writes what looks risky to Meko, and Meko recognises a case
-it has seen, even when it is told again in another language (31 of 32 on real Meko, round 7). A fixed score, published in
+it has seen, even when it is told again in another language (56 of 56 in seven languages on real Meko, round 20). A fixed score, published in
 [`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment, asks for a call-back to the phone the
 supplier had on file 60 days earlier, or lets it go. A model may ask a person to look at a doubtful payment, but it
 cannot release one, and it never sees a key. A person approves what becomes shared memory, and every decision is kept
@@ -127,7 +131,7 @@ the server as a client would and asks it this through the protocol: block, and i
 ## Four numbers
 | What was tested | Result | 95 % interval |
 |---|---|---|
-| Known scams sent again in German or Spanish, on real Meko (rounds 6-7) | Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search 21; an exact table of accounts, phones and names, none | 84 % to 99.9 % |
+| Known scams sent again in seven languages, on real Meko (round 20) | Meko recognises **56 of 56** from cases confirmed in English, with no false alarm; keyword search 41; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
 | 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, about 56 hours later unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn | 1.46 to 1.65 steps |

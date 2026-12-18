@@ -4,7 +4,7 @@ The [README](../README.md) is the short version. This page keeps the rest of wha
 2026, word for word (only the note on full datapacks is the one of 12 Dec): the key numbers in full, where each judging criterion is answered, how Meko is used, why it
 matters, the demo's story, every round, what is different and all the honest notes. How to run it is in the README.
 
-**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. In our test on real Meko, a known scam that a new crew sends again in German or Spanish is recognised **31 times out of 32** from cases confirmed in English, with no false alarm. Every record the companies share in memory is signed, so a stolen Meko key cannot forge one (the demo's last step tries). The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
+**In one line:** agents that remember across channels, and across companies, stop a supplier-account takeover before the payment run. In our test on real Meko, a known scam that a new crew sends again in any of seven languages is recognised **56 times out of 56** from cases confirmed in English, with no false alarm. Every record the companies share in memory is signed, so a stolen Meko key cannot forge one (the demo's last step tries). The other measurements are under [Key numbers](#key-numbers); what they do not prove yet, under [Honest notes](#honest-notes).
 
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
@@ -33,12 +33,12 @@ the new one, and a person sends it.
 | A crew that has read our code and holds a supplier's company papers, 960 attempts (round 17) | It gets paid on 24 of its 960 attempts by the shared table and by Meko alike, €2.96M per 40 periods (silos: €6.21M), each time the clerk skipped the call-back after a call in the supplier's cloned voice. Its paid cases leave one signal, too little to learn from, so Meko does no better than the table: that hypothesis failed. On round 11's crew, played on the same attempts in every lane, Meko never lets out more than the table and acts **1.55 steps** earlier | `docs/RESULTS.md`, round 17 |
 | The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee): the fair comparison is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3, 6, 9 and 10 Dec 2026) |
-| What Meko adds over a table, on real Meko (rounds 6-7) | A known trick sent again by a new crew, in German or Spanish: Meko recognises **31 of 32** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 21, with 8 false alarms; an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
+| What Meko adds over a table, on real Meko (round 20; in English, rounds 6-7) | A known trick sent again by a new crew, in German, Spanish, French, Italian, Dutch, Polish or Portuguese: Meko recognises **56 of 56** from cases confirmed in English, with no false alarm; keyword search (a full-text table) 41, with 9 false alarms, as pre-registered (it keeps one-letter words, which match a Polish company form in one legitimate case); an exact table of accounts, phones and names, none. In English, keyword search does as well as Meko | `docs/RESULTS.md` |
 | A fair comparison, 320 attacks (round 4) | With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 hours and 1.4 steps earlier (a shared table that also learns what a person approves acts as early, round 19); money lost falls from €710,176 to **€12,535**, at about 4 frictions per six-week period | `docs/RESULTS.md` |
 | A consortium, 160 attacks (round 5) | **41-61** stopped before the attacker asks for new bank details, against 27 for a company on its own | `docs/RESULTS.md` |
 | The consortium under attack, 160 attacks (round 8) | With one member's Meko key stolen and nothing signed, forged revocations cut those early stops from 61 to **34** and €55,661 is lost; with every shared record signed (Ed25519, keys kept out of Meko): **61**, €0, and **0 of 373** forged records acted on | `docs/RESULTS.md` |
 
-Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised); round 10 adds real login fingerprints (the RBA dataset, CC BY 4.0), round 11 gives the attackers a crew that learns from what stopped it, round 12 adds an investigator (gpt-oss-120b on Groq) and round 14 lets the ledger choose the call-back's number; rounds 6 and 7 ran on real Meko, round 13 runs rounds 4 and 9 again on real Meko's engine (Meko local), round 15 sets a plain vector table against Meko on round 7's emails, round 16 counts that recognition in euros against a careful crew, with each engine's verdicts, and round 17 plays
+Rounds 1-5 and 8 use invented data on the offline simulator of Meko; round 9 runs the same simulator on a real payer's supplier book (the City of Madrid's 2025 payments, CC BY 4.0, pseudonymised); round 10 adds real login fingerprints (the RBA dataset, CC BY 4.0), round 11 gives the attackers a crew that learns from what stopped it, round 12 adds an investigator (gpt-oss-120b on Groq) and round 14 lets the ledger choose the call-back's number; rounds 6, 7 and 20 ran on real Meko (round 20 is round 7's test again, in seven languages), round 13 runs rounds 4 and 9 again on real Meko's engine (Meko local), round 15 sets a plain vector table against Meko on round 7's emails, round 16 counts that recognition in euros against a careful crew, with each engine's verdicts, and round 17 plays
 round 11's crew on the same attempts in every lane, next to a crew that has read this repository. Hypotheses were
 written before each run, and the ones that failed are reported too.
 
@@ -47,7 +47,7 @@ written before each run, and the ones that failed are reported too.
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: `docs/MEKO_USAGE.md` |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
-| Technical execution (20 %) | [What is measured](#what-is-measured): nineteen rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
+| Technical execution (20 %) | [What is measured](#what-is-measured): twenty rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in `docs/TRACES.md` |
 
@@ -123,7 +123,7 @@ decision in plain words; code drops any quote not in the email and any number no
 carry no weight. All of it, word for word as it was here until 5 Dec: `docs/DEMO.md`.
 
 ## What is measured
-Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers, round 10 with real login fingerprints as well, round 11 with a crew that learns, round 12 with an investigator and round 14 with the ledger choosing the call-back's number; rounds 6-7 on real Meko, round 13 on real Meko's engine (Meko local), round 15 a vector table against round 7's Meko figures, round 16 the money that recognition saves, on the simulator with each engine's verdicts, round 17 round 11's crew on the same attempts in every lane, next to a crew that has read this repository. `docs/HYPOTHESES.md` was written
+Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers, round 10 with real login fingerprints as well, round 11 with a crew that learns, round 12 with an investigator and round 14 with the ledger choosing the call-back's number; rounds 6-7 and 20 on real Meko, round 13 on real Meko's engine (Meko local), round 15 a vector table against round 7's Meko figures, round 16 the money that recognition saves, on the simulator with each engine's verdicts, round 17 round 11's crew on the same attempts in every lane, next to a crew that has read this repository. `docs/HYPOTHESES.md` was written
 before each run; `docs/RESULTS.md` has everything, including what failed. Round 1: 20 six-week periods, 60 vendors
 each, 160 planted attacks and 400 legitimate look-alike cases:
 
@@ -150,7 +150,7 @@ in silos, and €7,274 lost against €3.17M.
 | 10 | Round 9 again with real login fingerprints: each portal attacker copies one of 87 real account takeovers (57 % on a device the account already used) and suppliers log in at real legitimate rates; the portal agent as built against one that remembers each supplier's login countries | As built, Meko acts 2.29 steps before the theft on portal attacks (round 9: 3.47); with the memory, 2.85, for 0.13 more frictions per period; 320 of 320 stopped, one of them by luck |
 | 11 | Round 10's world against a crew that learns from what stopped it (three replicates): it changes its way in, its account, its callback (a call in the supplier's cloned voice), its login and its language; and a red team that writes the crew's likely next moves from Meko's own patterns | Against silos it gets €72,597 more out per period than the static crew; Meko stops 319 of 320 but lets €32,414 out over the three replicates, the table none (fails); Meko's lead over the table grows in steps (1.18 to 1.37) and shrinks in hours (34.8 to 13.5); the red team adds nothing (fails). Played on the same attempts in every lane (round 17), Meko and the table let out exactly the same, and Meko acts 1.55 steps earlier |
 
-All nineteen rounds, with their failed hypotheses and the corrections made after independent reviews, are in
+All twenty rounds, with their failed hypotheses and the corrections made after independent reviews, are in
 `docs/RESULTS.md`.
 
 ## What is different
@@ -184,7 +184,7 @@ All nineteen rounds, with their failed hypotheses and the corrections made after
   holds a supplier's company papers got 24 of 960 attempts paid by the table and by Meko alike, each time the clerk
   skipped the call-back after a call in the supplier's cloned voice: against it, only the call-back holds (round 17).
 - **Recall by meaning, measured where it matters.** On real Meko, Meko's search beats keyword search across languages
-  and not within one (rounds 6-7); both results are reported.
+  and not within one (rounds 6, 7 and 20); both results are reported.
 - **A self-learning loop that is checked, not assumed.** Meko grades the agent's question and replays it after the
   auditor adds a confirmed case; when the replay stopped at mid, a probe on real Meko found why and changed the case
   file (`docs/MEKO_SMOKE.md`).

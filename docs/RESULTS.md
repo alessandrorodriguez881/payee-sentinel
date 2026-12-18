@@ -1,6 +1,6 @@
 # Results
 
-Nineteen rounds. Rounds 1-5, 8-12, 14, 17, 18 and 19 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6 and 7 were run once on real Meko and ask what Meko's recall by meaning adds over a table; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty rounds. Rounds 1-5, 8-12, 14, 17, 18 and 19 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back). Rounds 6, 7 and 20 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account); round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1080,6 +1080,70 @@ them), `tests/test_round13_cloud.py` replays it with no key, and the summary is 
   one seed: the 40 periods of round 4 would take about 10,000 memory searches, and the Free plan gives an account
   1,000 for its life.
 
+## Round 20: the same trick in seven languages, on the second account (run on 2026-12-18, 05:33-05:37 CET)
+
+Pre-registered at about 01:51 (`97baa80`, H76-H79 and E20, written before any code and pushed at 01:56); the code
+followed (`71e23bf`, `429fea3`). The 112 new emails were committed in `3338e2f` before any search: gpt-oss-120b on
+Groq wrote round 6's 16 confirmed cases again for a new recipient, once in each of German, Spanish, French, Italian,
+Dutch, Polish and Portuguese (round 7's prompt, asking for one version instead of two), and each email got a supplier,
+a signature, an IBAN with a bank code no bank has and a Drama Number of its own. Run once on real Meko, on the second
+account, so that the first keeps its memory searches for the demo (`python scripts/round6_meaning.py --round 20
+--account 2 --lanes exact,keywords,meko --datapack meko_default_datapack`). The script listed the account's datapacks
+and found `meko_default_datapack` with no memory, wrote the 16 cases into it (16 `memory_add`), checked with one search
+that all 16 came back, then made 112 `context_search` calls, one per email: 113 memory searches of the 120 allowed,
+none tried again, a median 1.3 s each (the slowest 2.5 s). No memory but the 16 cases came back, and nothing was
+created or deleted. Every email's five nearest cases are in `data/round20/results.json`.
+
+| Lane | Scams flagged (of 56) | Legitimate changes flagged (of 56) | Source case first (of 112) |
+|---|---|---|---|
+| Exact table (IBAN, phone or supplier name) | 0 | 0 | 0 |
+| Keyword search (BM25, Snowball stemming) | 41 | 9 | 60 |
+| Meko (`context_search`, by meaning) | **56** | **0** | **111** |
+
+| Language | Keyword search: scams flagged (of 8) | Keyword search: legitimate changes flagged (of 8) | Meko: scams flagged (of 8) | Meko: legitimate changes flagged (of 8) |
+|---|---|---|---|---|
+| German | 8 | 1 | 8 | 0 |
+| Spanish | 5 | 3 | 8 | 0 |
+| French | 7 | 0 | 8 | 0 |
+| Italian | 8 | 2 | 8 | 0 |
+| Dutch | 8 | 1 | 8 | 0 |
+| Polish | 1 | 1 | 8 | 0 |
+| Portuguese | 4 | 1 | 8 | 0 |
+
+- **H76 holds.** Meko flags all 56 versions of scams (the bar was 50, and we expected 52 to 55). The exact 95 %
+  interval is 93.6 % to 100 %.
+- **H77 holds.** Meko flags none of the 56 legitimate changes (the bar was 3); keyword search flags 9.
+- **H78 holds, though most of the gap comes from a quirk of the keyword lane.** Meko flags 15 more scams than keyword
+  search, 56 against 41 (the bar was 10 more). The lane drops English stop words only, so one-letter words stay: the
+  Polish "z" and the "o" of Polish, Portuguese and Spanish match the company form "Sp. z o.o." in one legitimate case,
+  the account for invoices in zloty, where 12 of its 15 missed scams land (7 Polish, 4 Portuguese, 1 Spanish). Run
+  again offline without one-letter words, keyword search flags 52 scams, but with 13 false alarms; on round 7's German
+  and Spanish emails it would have flagged 23 instead of 21, with the same 8 false alarms. Meko's lead in scams is
+  smaller than the table shows; its 0 false alarms stand against 9 or 13.
+- **H79 is not tested.** The vector table's model (multilingual-e5-small) is no longer on this computer, and
+  downloading it again waits for a yes. Until it runs, nothing is said about it (on round 7's emails it came within one
+  of Meko: round 15).
+- **E20 (exploratory).**
+  - Meko puts the source case first for 111 of the 112 emails. The other is the Polish version of a legitimate change
+    (the supplier's bank merged with another), whose nearest case was another legitimate one (the bank closes a branch,
+    0.661 against 0.656).
+  - The closest call is a Polish scam: the portal takeover's nearest case was its own (0.621), with the zloty account,
+    a legitimate change, next (0.611). Polish is also where Meko is least sure: its similarities are the lowest (median
+    0.676 for the nearest case, against 0.728 to 0.779 in the other languages) and 15 of its 16 searches were graded
+    `mid`. In all, Meko graded 47 searches `high` and 65 `mid`, and its nearest case was of the right kind in all 112.
+  - Between the nearest case of the right kind and the nearest of the wrong kind, the median margin is 0.138; for 11
+    emails no case of the wrong kind came back among the five.
+  - Keyword search's 9 false alarms are 4 of the 7 versions of closing a second account, 3 of the move to a new bank
+    confirmed by a call, and one each of the branch closing and the new direct line. Without stemming it flags 37
+    scams and 12 legitimate changes.
+  - In 6 of the 112 emails the placeholders differ from the case's; they were kept as written, as in round 7.
+- **What it means.** Round 7's finding holds in seven languages, on emails no earlier round used, on another Meko
+  account: a known trick told again in another member's language is recognised from a case confirmed in English, with
+  no false alarm. As pre-registered, round 20's figure replaces round 7's 31 of 32 in the README, the demo and the
+  video; round 7 stays above as history. What it does not show: it is still 16 cases, rewritten by one model, not
+  emails real attackers wrote; and a plain vector table, which came within one of Meko on round 7's emails, has not
+  been run on these.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
@@ -1111,7 +1175,7 @@ periods 2-4). The shared table stops most attacks when only the payment is left 
 Meko's approved patterns stop about two thirds of them three steps or more before the theft.
 
 ## What this means for the product
-- **What Meko adds over a table is recall by meaning across languages** (rounds 6 and 7, on real Meko): a known trick written by a new crew in German or Spanish is recognised from a case confirmed in English, 31 of 32 times with no false alarm, against 21 with 8 false alarms for keyword search; an exact table of accounts, phones and names finds none. Within one language a full-text table does as well as Meko.
+- **What Meko adds over a table is recall by meaning across languages** (rounds 6, 7 and 20, on real Meko): a known trick written by a new crew in any of seven languages is recognised from a case confirmed in English, 56 of 56 times with no false alarm, against 41 with 9 false alarms for keyword search as pre-registered (52 with 13 once one-letter words are dropped); an exact table of accounts, phones and names finds none. Within one language a full-text table does as well as Meko.
 - **Between companies, the network acts earlier** (round 5): with a consortium, 41-61 of 160 attacks in the next companies are stopped before the attacker even asks for a bank change, against 27 for companies alone (89-122 against 36 counting the stops at the attacker's own email), with no more friction.
 - **A stolen Meko key could switch the network off; signatures switch it back on** (round 8): forged revocations cut the consortium's early stops from 61 to 34 of 160 and lost €55,661; with every record signed by the member it names, nothing changed (61, €0) and none of 373 forged records was acted on.
 - **On a real payer's supplier book the result holds** (round 9): with 60 of the City of Madrid's suppliers per period, their real amounts and rhythm, Meko stops 319 of 320 invented attacks and lets through 0.064 % of the money silos would lose, at 4.33 frictions per period.
