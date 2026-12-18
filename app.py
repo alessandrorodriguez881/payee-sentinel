@@ -335,9 +335,9 @@ with story_tab:
         if ch.key == ("tue2" if story.german_week2 else "tue3"):   # why memory, and not a table that learns?
             st.caption(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
                        "matches only exact accounts, phones and names, so it misses every rewritten email. On real "
-                       "Meko, scams rewritten in seven languages were recognised by meaning 56 times out of 56, with "
-                       "no false alarm, against 41 with 9 false alarms for keyword search (round 20, «Measured "
-                       "results»).")
+                       "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
+                       "languages, were recognised by meaning 56 times out of 56 [93.6-100 %], with no false alarm, "
+                       "against 41 with 9 false alarms for keyword search (round 20, «Measured results»).")
         if ch.kind in ("events", "payments"):
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
                 with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller
@@ -799,8 +799,10 @@ with meko_tab:
 with results_tab:
     st.markdown("Hypotheses were written before each run, and the ones that failed are reported too.")
     st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
-                "Meko, 56 of 56 rewrites of scams confirmed in English, in seven languages, were recognised, with no "
-                "false alarm (keyword search 41, an exact table none; round 20). Against a crew that keeps doing it, "
+                "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %], with no false alarm on 56 "
+                "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
+                "20): 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
+                "seven languages. Against a crew that keeps doing it, "
                 "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "
                 "Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). On round 7's emails, a plain "
                 "vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing let through at 0.5 more "
@@ -824,7 +826,8 @@ with results_tab:
                 "round 7's verdicts counted in euros (round 16).")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
-                "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language. "
+                "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
+                "20: once in each of seven languages). "
                 "The nearest confirmed case decides; one search per email.")
     st.table([{"": label, "Exact table (account, phone, name)": "0", "Keyword search (full text)": kw,
                "Meko (by meaning)": meko}
@@ -835,7 +838,7 @@ with results_tab:
     st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
                "hypothesis, that Meko would be ahead, failed. In seven other languages (round 20: German, Spanish, "
                "French, Italian, Dutch, Polish and Portuguese) keyword search falls to 41, with 9 false alarms, and "
-               "Meko recognises all 56, with none. Keyword search ran as pre-registered: it keeps one-letter words, "
+               "Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as pre-registered: it keeps one-letter words, "
                "which match the company form \"Sp. z o.o.\" in one legitimate case; without them it finds more scams "
                "and raises more false alarms. On round 7's German and Spanish emails, a plain vector table "
                "(multilingual-e5-small, round 15) came within one of Meko, with 1 false alarm; it has not been run on "

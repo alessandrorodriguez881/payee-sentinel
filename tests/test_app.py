@@ -218,7 +218,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         if at.subheader[0].value == {True: "Week 2, Tuesday · the same request",       # why memory and not a table
                                      False: "Week 3, Tuesday · the same mule account"}[german_week2]:
             assert n20("meko", "legitimate") == 0 and any(
-                f"recognised by meaning {n20('meko', 'scam')} times out of 56, with no false alarm, against "
+                f"recognised by meaning {n20('meko', 'scam')} times out of 56 [93.6-100 %], with no false alarm, against "
                 f"{n20('keywords', 'scam')} with {n20('keywords', 'legitimate')} false alarms for keyword search (round 20"
                 in c.value for c in at.caption)
     assert at.subheader[0].value == "What the consortium shares"

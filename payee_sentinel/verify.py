@@ -219,22 +219,31 @@ ROUND20_LANGUAGES = ("de", "es", "fr", "it", "nl", "pl", "pt")
 
 def round20(c: Checks) -> None:
     """Recall by meaning in seven languages (round 20, on real Meko), which replaced round 7's figure on 18 Dec 2026 as
-    pre-registered (docs/HYPOTHESES.md, round 20); round 7 stays in docs/RESULTS.md as history."""
-    d = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))["summary"]
+    pre-registered (docs/HYPOTHESES.md, round 20); round 7 stays in docs/RESULTS.md as history. The figure always comes
+    with where it comes from (the cases, rewritten once by another model), its exact interval and keyword search's."""
+    data = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))
+    d, cases = data["summary"], len(data["cases"])
     total = lambda lane, label, k="flagged": sum(d[f"{lane}/{lang}/{label}"][k] for lang in ROUND20_LANGUAGES)  # noqa: E731
     hit = {e: total(e, "scam") for e in ("meko", "keywords", "exact")}
-    n = total("meko", "scam", "n")
+    n, n_legit = total("meko", "scam", "n"), total("meko", "legitimate", "n")
     false = {e: total(e, "legitimate") for e in ("meko", "keywords")}
     none = "none" if hit["exact"] == 0 else str(hit["exact"])
     meko_false = "no false alarm" if false["meko"] == 0 else f"{false['meko']} false alarms"
+    pct = lambda v: f"{100 * v:.1f}".removesuffix(".0")  # noqa: E731
+    lo, hi = exact_interval(hit["meko"], n)
+    iv = f"[{pct(lo)}-{pct(hi)} %]"
+    source = (f"{cases} cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
+              f"seven languages")
     src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
-    c.says(f"| A known scam told again in seven languages: recognised, of {n} | — | keyword search {hit['keywords']} "
-           f"({false['keywords']} false alarms), an exact table {none} | **{hit['meko']}**, {meko_false} |", src)
-    c.says(f"Meko recognises **{hit['meko']} of {n}** from cases confirmed in English, with {meko_false}; keyword "
-           f"search {hit['keywords']}; an exact table of accounts, phones and names, {none}", src)
-    c.says(f"On real Meko, {hit['meko']} of {n} rewrites of scams confirmed in English, in seven languages, were "
-           f"recognised, with {meko_false} (keyword search {hit['keywords']}, an exact table {none}; round 20)", src)
-    c.says(f"({hit['meko']} of {n} in seven languages on real Meko, round 20)", src)
+    c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases): recognised, of {n} | — | "
+           f"keyword search {hit['keywords']} ({false['keywords']} false alarms), an exact table {none} | "
+           f"**{hit['meko']}** {iv}, {meko_false} |", src)
+    c.says(f"{source}: Meko recognises **{hit['meko']} of {n}** rewrites of the scams, with {meko_false} on the "
+           f"{n_legit} of legitimate changes; keyword search {hit['keywords']}, with {false['keywords']} false alarms; "
+           f"an exact table of accounts, phones and names, {none}", src)
+    c.says(f"On real Meko, {hit['meko']} of {n} rewrites of known scams were recognised {iv}, with {meko_false} on "
+           f"{n_legit} rewrites of legitimate changes (keyword search {hit['keywords']}, with {false['keywords']} false "
+           f"alarms; an exact table {none}; round 20): {source}.", src)
     c.interval("| Known scams sent again in seven languages, on real Meko (round 20) |", hit["meko"], n, src)
 
 
