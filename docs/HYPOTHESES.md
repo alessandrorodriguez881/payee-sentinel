@@ -1122,3 +1122,56 @@ times, and counted.
 **Run once.** On 16 Dec's run the README says "no pattern learned"; whatever this run gives replaces those words in
 the README and the presentation, and `docs/RESULTS.md` says what happened. If the brake stops it, there is no figure
 and the README stays as it is.
+
+## Round 20: the same trick in seven languages, on the second account (written 2026-12-18 at about 01:51 CET, before any code; the commit time is the time of writing)
+
+**Why.** Round 7's figure, the one the README and the video quote, rests on two languages: Meko flags 31 of the 32
+German and Spanish versions of known scams, and none of the 32 legitimate changes. A consortium that pays across the
+euro area receives the same trick in more languages than two. Round 20 measures it again, once, in seven languages of
+the SEPA area, on emails no earlier round used.
+
+**Material.** Round 6's 16 confirmed cases (8 scams and 8 legitimate changes, in English, with the invented values
+they carry since 13 Dec). gpt-oss-120b on Groq writes each case again for a new recipient, once in each of seven
+languages: German, Spanish, French, Italian, Dutch, Polish and Portuguese. The prompt is round 7's, asking for one
+version instead of two (`scripts/round20_rewrite.py`, committed before it runs). That gives 112 new emails: in each
+language, 8 versions of scams and 8 of legitimate changes. German and Spanish are written anew, so none of round 7's
+emails is used again. Each email gets a supplier, a signature, an IBAN (with a bank code no bank has) and a phone (a
+Drama Number) of its own. The emails are generated once, kept as written and committed before any search.
+
+**Lanes and rule:** as in rounds 7 and 15, one search per email: `exact`, `keywords` (BM25 with English Snowball
+stemming), `meko` (one `context_search` with `limit=5`) and `vectors` (multilingual-e5-small, exact cosine). The
+nearest confirmed case decides, and the email is flagged when that case is a scam. No threshold is tuned.
+
+**Meko, on the second account.** The first account keeps its remaining memory searches (249 or fewer) for the demo;
+the second has about 550 left by our count (only its portal counts exactly). It holds no datapack with the cases, and
+none may be created, so the 16 cases are written into `meko_default_datapack`. The demo does not read it, and it held
+no memory when the second account's datapacks were listed at about 01:50 (it holds the conversations of 17 Dec's run,
+which the lane does not read: it ranks only memories). Before writing, the script lists the account's datapacks and
+stops if that one is missing (it creates none) or if it holds a memory, promoted or not. Then come 16 `memory_add`
+calls (the cases, written by the auditor agent), at most 3 searches to check that they are indexed, as in round 6,
+and 112 `context_search` calls (one per email, by the inbox agent).
+
+**Brakes.** At most 120 memory searches: the script stops before a 121st, and at once if Meko answers 402 or 429 or
+with an error about a limit or a quota. A request that fails in transit or with 5xx is tried again up to twice, and
+each try counts against the 120. If the run stops, there is no figure: `docs/RESULTS.md` says where it stopped, and
+the front page keeps round 7's. Nothing is created or deleted.
+
+- **H76, the trick in seven languages.** Of the 56 versions of scams, `meko` flags at least 50. We expect 52 to 55
+  (round 7: 31 of 32).
+- **H77, without false alarms.** Of the 56 legitimate changes, `meko` flags at most 3. We expect 0 to 2 (round 7: 0
+  of 32).
+- **H78, a table of words is not enough.** Of the 56 versions of scams, `meko` flags at least 10 more than `keywords`
+  (round 7: 10 more, of 32).
+- **H79, a vector table, again.** multilingual-e5-small is within 3 of Meko in scams flagged and within 3 in
+  legitimate changes flagged (round 15: within 1 in both). Its model is no longer on this computer: the folder has to
+  be downloaded again from Hugging Face (`intfloat/multilingual-e5-small`), and that waits for a yes. The lane reads
+  nothing from Meko, so it may run after the Meko run, on the same emails; until it runs, nothing is said about it.
+- **E20 (exploratory).** Each lane per language; how often the source case comes first; Meko's `match_quality`; the
+  margin between the first and the second case; which kinds are confused; Meko's times; the searches the run makes.
+
+**What is published.** If H76 and H77 hold, the README, the demo, the presentation and the video quote round 20
+instead of round 7: "N of the 56 versions of known scams, in seven languages, on real Meko", with its false alarms,
+and round 7 stays in `docs/RESULTS.md` as history. If either fails, `docs/RESULTS.md` and the honest notes say so,
+and the front page keeps round 7's 31 of 32, with its round. No other figure on the front page changes.
+
+**Run once.**
