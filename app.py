@@ -1054,8 +1054,9 @@ with pilot_tab:
         "payment agents would have done: which payments they hold for a person, which wait for a call-back to the "
         "phone the supplier had on file 60 days earlier, and the bank file of a payment run without them. The rules "
         "and weights are the agents' own (`payee_sentinel/agents.py`); this page runs them offline, with no Meko and no "
-        "model, and stores nothing. Please use invented or anonymised data. The columns, and the pilot this is the "
-        "first step of: `docs/PILOT.md`.")
+        "model, and stores nothing. Please use invented or anonymised data: on your own machine, `python -m "
+        "payee_sentinel.anonymize` makes an anonymised copy of your exports that gets the same decisions. The columns, "
+        "and the pilot this is the first step of: `docs/PILOT.md`.")
     if st.toggle("Upload my own files", value=False, key="pilot_own"):
         cols = st.columns(4)
         vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")

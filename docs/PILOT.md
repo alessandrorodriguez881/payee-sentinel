@@ -4,13 +4,32 @@ What a team that pays suppliers would do to try Payee Sentinel, in three stages.
 files and an hour, and nothing leaves the team's machine.
 
 ## Week 0: a shadow run on your own exports (an hour, offline)
-Export from the ERP, as CSV files in one folder (columns in `payee_sentinel/pilot.py`; commas, semicolons or tabs;
+Export from the ERP, as CSV files in one folder (columns below; commas, semicolons or tabs;
 UTF-8, UTF-16 or Windows-1252; up to 50,000 rows a file, so a longer export goes a quarter at a time):
 - the vendor master today: id, name, country, IBAN, phone, email;
 - its change log, with the old value, the new value, when and through which channel (portal, email, phone or a user
   in the ERP). Most ERPs keep one; in SAP, for example, the change documents of the vendor master;
 - the payments of the last six months: invoice, vendor, payment run, amount, IBAN;
 - if the team logs its call-backs, that log too: who was called, on which number, and what they said.
+
+The first row of each file names its columns, in any order; other columns are ignored. An invented example of each
+file is in `data/pilot_example/`.
+
+| File | Columns | Optional columns |
+|---|---|---|
+| `vendors.csv` | vendor_id, name, country, iban, phone, email | |
+| `changes.csv` | vendor_id, field (`iban`, `phone` or `email`), old_value, new_value, changed_at, channel (`portal`, `email`, `phone` or `erp`) | holder: the account holder a bank change names |
+| `payments.csv` | invoice_no, vendor_id, run_at, amount, iban | invoice_sender: the address the invoice came from |
+| `callbacks.csv`, if any | vendor_id, at, number, result (`confirmed`, `denied` or `no_answer`) | number_source (`file`, `policy` or `request`): where the clerk took the number |
+
+Dates are read as `2026-10-07` or `2026-10-07 14:05`; amounts in euros, with a decimal point or a decimal comma.
+
+**Before you share a run, or try the public demo on real exports, anonymize them** on your own machine:
+`python -m payee_sentinel.anonymize <folder> <out>`. Every name, IBAN, phone number, e-mail address, vendor id and
+invoice number becomes a stand-in, the same one in every file; the countries, dates, channels, call-back results and
+amounts stay as they are (`--scale 0.5` multiplies every amount by one factor). It then runs the shadow run on both
+folders and checks that every payment gets the same decision. The key back to the real values is written next to the
+out folder, not in it: share only the folder.
 
 Then run `python -m payee_sentinel.pilot <folder> --out report` and read `report/pilot_report.md`. It needs no key, no
 Meko and no network. It shows:
