@@ -242,8 +242,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     sent = sum((t.get(b) or {}).get("tokens_sent") or 0 for t in counts for b in ("memory", "knowledge_base"))
     used = sum(a["usage"]["input_tokens"] + a["usage"]["output_tokens"] for a in rec["llm"]["answers"])
     tiles = {m.label: m.value for m in at.metric}
-    assert tiles["Context Meko counted"] == f"{weighed:,} tokens" and tiles["Sent back to the agents"] == f"{sent:,} tokens"
-    assert tiles["Model tokens, tracked in Meko"] == f"{used:,} tokens"
+    assert tiles["Context Meko counted"] == f"{weighed:,}" and tiles["Sent back to the agents"] == f"{sent:,}"
+    assert tiles["Model tokens, tracked in Meko"] == f"{used:,}"
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
     # the money: every model call of the run at the price Groq lists for gpt-oss-120b ($0.33 and $0.71 per million)
     assert any(f"the run's {len(rec['llm']['answers'])} model calls cost **\\${_groq_cost(rec):.4f}**; the recording "
