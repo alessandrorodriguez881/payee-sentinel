@@ -1376,3 +1376,24 @@ applied on Wednesday at risk 5, the payment held on Thursday at 7 with the five 
 H82: every decision of both teams, with its risk, is the simulator's) and as amended above. "As registered: held / not
 held; as amended: held / not held." A reader sees both results, so the wider version cannot hide a failure of the
 registered one.
+
+## Round 22, before its emails are written (written 2026-12-18 at about 17:03 CET, after its code, before any email is generated and before any search; the commit time is the time of writing)
+
+- **The system message.** Round 20's names [PHONE] among the placeholders to keep, which round 22's prompt asks to
+  leave out. Round 22's names [VENDOR], [IBAN] and [SIGNER] only, so that the two messages agree: the same change,
+  carried into the system message. The rest of both messages is round 20's. A version that still keeps [PHONE], or
+  drops another placeholder, is kept as written and marked, as in round 20 (6 of its 112), and `docs/RESULTS.md` lists
+  it.
+- **The invented values** are drawn as round 20's, with round 22's own seed and no phone: each email's supplier,
+  signer and IBAN are its own, and none is one of the 16 cases' (`tests/test_round22.py`).
+- **The conversation.** Meko's tools need one, and the run opens none: the searches run in round 20's inbox
+  conversation in `meko_default_datapack` ("Round 20: the new emails"), found by Meko's `conversation_list`, a read.
+  If Meko lists none, the run stops before any search, and one that already exists there is named instead
+  (`--conversation`).
+- **"Changed recently"** means within the 30 days in which the payments agent already marks a recent bank change
+  (`pay.recent_bank_change`). The step-up is the call to the number on file 60 days earlier, as for any step-up.
+- **H85's run** (`scripts/record_run.py --real --mailbox-doubt`) is week 2 from the mailbox as on 16 Dec: Hallberg on
+  the first account, Weller on the second, the ledger on Postgres in Meko, the model and the investigator, with the
+  doubt on. It runs only from Wed 23 Dec and only if `data/round22/results.json` says the rule stayed. The brake of 60
+  counts both accounts' searches together. On the simulator, answering Bergmann's email as real Meko did on 16 Dec,
+  the run makes 43 memory searches; the run of 16 Dec made 48.

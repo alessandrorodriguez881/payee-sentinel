@@ -71,6 +71,18 @@ WEIGHTS = {
 }
 ANNOUNCED = "support.bank_change_announced"
 NOTES = frozenset({ANNOUNCED})   # round 18: types with no weight that only their own rule reads
+# Round 22 (docs/HYPOTHESES.md, written on 18-dec before any code): a doubt near a confirmed scam. When the judged email
+# nearest to a bank-change email is a legitimate change, but a confirmed scam is also among the five nearest and the
+# margin (the nearest scam's similarity minus the nearest legitimate change's) is above DOUBT_MARGIN, the inbox agent
+# leaves this note (`InboxAgent.on_event`). It carries no risk points, so it never blocks a change or holds a payment,
+# alone or with other signals, and takes no part in a pattern. Its one reader is the payments agent: a payment to bank
+# details changed within 30 days that carries it is stepped up, even under STEP_UP_AT, to the call to the number on file
+# 60 days earlier (`PaymentAgent.decide`). Off unless a run asks for it (`Memory.doubt`). It stays out of WEIGHTS and
+# NOTES, the tables round 18's checks hold as they were; `weight_of` gives it 0 and `UNSCORED` lists it.
+DOUBT = "memory.near_confirmed_scam"
+DOUBT_MARGIN = -0.0620         # round 20's highest margin on a legitimate change was -0.0624 (real Meko, 18-dec)
+DOUBT_AMONG = 5                # the nearest judged emails it reads: Meko's top 5, as rounds 20 and 22 measured them
+UNSCORED = NOTES | {DOUBT}     # no weight: they add nothing to a risk, are no reason and take no part in a pattern
 LOOKBACK = timedelta(days=30)
 NEW_DEVICE_WINDOW = timedelta(hours=72)
 COUNTRY_MEMORY = True          # round 10: the portal remembers each supplier's login countries (False: as built)
@@ -101,6 +113,26 @@ def observable(types) -> set[str]:
     return {t for t in types if not t.startswith(OWN_REACTION) and t not in NOTES}
 
 
+def weight_of(type_: str) -> int:
+    """A signal type's weight, from WEIGHTS; 0 for round 22's doubt, which stays out of that table."""
+    return 0 if type_ == DOUBT else WEIGHTS[type_]
+
+
+def doubt(nearest) -> tuple[bool, float | None]:
+    """Round 22's rule on the judged emails nearest to a new one, given as (label, similarity) in the order the search
+    ranked them. Among the first DOUBT_AMONG, the margin is the nearest confirmed scam's similarity minus the nearest
+    legitimate change's, on similarities rounded to four places as rounds 20 and 22 keep them; None unless both kinds
+    are there. The email is doubtful when the nearest is legitimate and the margin is above DOUBT_MARGIN. Returns
+    (doubtful, margin)."""
+    top = [(label, round(score, 4)) for label, score in list(nearest)[:DOUBT_AMONG]]
+    scam = next((s for label, s in top if label == "scam"), None)
+    legit = next((s for label, s in top if label == "legitimate"), None)
+    if scam is None or legit is None:
+        return False, None
+    margin = round(scam - legit, 4)
+    return top[0][0] == "legitimate" and margin > DOUBT_MARGIN, margin
+
+
 @dataclass
 class Signal:
     type: str
@@ -114,7 +146,7 @@ class Signal:
 
     @property
     def weight(self) -> int:
-        return WEIGHTS[self.type]
+        return weight_of(self.type)
 
     def text(self, vendor: Vendor) -> str:
         return (f"Risk signal {self.type} for vendor {self.vendor_id} {vendor.name} at {self.at:%Y-%m-%d %H:%M}, "
@@ -154,12 +186,17 @@ class Memory:
 
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
                  patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
-                 datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None):
+                 datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None,
+                 doubt: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
         self.recall = recall or recall_engine is not None   # round 6: recognise a bank-change email by its meaning
         # round 16: where the nearest confirmed case is found, when not in Meko's audit datapack (`like_confirmed`)
         self.recall_engine = recall_engine
+        # round 22: after a recall, the doubt near a confirmed scam (`near_confirmed`); the story turns it on only where
+        # the similarities are real Meko's (`story.meko_scores`)
+        self.doubt = doubt
+        self.nearest: list[Hit] = []          # the judged emails the last recall found, nearest first (at most 5)
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.run_filter = run_filter and run_id is not None     # see `run_conversation` (since 12-dec)
         self._run_conv: str | None = None
@@ -267,7 +304,9 @@ class Memory:
         confirmed case decides, as in rounds 6-7). A case with nothing in common (score 0: the offline simulator
         matches by shared words, so an email in another language shares none) is not a nearest case. Round 16: with
         a `recall_engine`, that engine finds the nearest case instead (keyword search, a vector table, Meko local, or
-        hosted Meko's verdicts from round 7), with the same rule."""
+        hosted Meko's verdicts from round 7), with the same rule. The judged emails it found, nearest first, stay in
+        `nearest` for round 22's doubt, which makes no search of its own."""
+        self.nearest = []
         if self.recall_engine is not None:
             return self.recall_engine.like_confirmed(text, event)
         hits = self.store.context_search(self.audit_dp, self.conversation(agent), agent, text, limit=10)["memory"]
@@ -277,7 +316,20 @@ class Memory:
             hits = self.store.memory_search(self.audit_dp, self.conversation(agent), agent, text, limit=10,
                                             **self._only_ours())
         cases = [h for h in hits if h.metadata.get("kind") == "case_email" and self._ours(h) and h.score > 0]
+        self.nearest = cases[:DOUBT_AMONG]
         return cases[0] if cases and cases[0].metadata.get("label") == "scam" else None
+
+    def near_confirmed(self) -> tuple[Hit, Hit, float] | None:
+        """Round 22, with `doubt` on: after a recall whose nearest judged email is a legitimate change, that email, the
+        nearest confirmed scam among the five nearest and the margin between them, when the margin is above
+        DOUBT_MARGIN (`doubt`); else None. It reads what the recall found and searches nothing."""
+        if not self.doubt:
+            return None
+        doubtful, margin = doubt((h.metadata.get("label"), h.score) for h in self.nearest)
+        if not doubtful:
+            return None
+        scam = next(h for h in self.nearest if h.metadata.get("label") == "scam")
+        return self.nearest[0], scam, margin
 
     def query(self, vendor_id: str) -> str:
         """The search an agent runs for a vendor's signals; each decision's trace keeps it."""
@@ -374,18 +426,18 @@ class Memory:
 
 def risk_of(signals: list[Signal]) -> tuple[int, list[str]]:
     """Sum of weights, counting each signal type once (repeats of the same thing do not add up). A note with no weight
-    (round 18) adds nothing and is no reason."""
+    (round 18's, and round 22's doubt) adds nothing and is no reason."""
     best: dict[str, Signal] = {}
     for s in signals:
         best.setdefault(s.type, s)
-    reasons = sorted((t for t in best if t not in NOTES), key=lambda t: -WEIGHTS[t])
+    reasons = sorted((t for t in best if t not in UNSCORED), key=lambda t: -WEIGHTS[t])
     return sum(WEIGHTS[t] for t in reasons), reasons
 
 
 def pattern_match(types: set[str], patterns: list[Hit]) -> Hit | None:
-    types = set(types) - NOTES                   # round 18: a note takes no part in a match, on either side
+    types = set(types) - UNSCORED                # rounds 18 and 22: a note takes no part in a match, on either side
     for p in patterns:
-        ptypes = set(p.metadata.get("signal_types", [])) - NOTES
+        ptypes = set(p.metadata.get("signal_types", [])) - UNSCORED
         shared = types & ptypes
         if ptypes and len(shared) >= PATTERN_MIN_SHARED and len(shared) / len(ptypes) >= PATTERN_MIN_COVER:
             return p
@@ -463,9 +515,9 @@ class Agent:
         return sig
 
     def note(self, e: Event, type_: str, detail: str, **extra) -> Signal:
-        """Round 18: a note with no weight (`NOTES`), for the one rule that reads it. It is written to memory like a
-        signal, but no pattern check follows it, since a note takes no part in any pattern."""
-        assert type_ in NOTES and WEIGHTS[type_] == 0, type_
+        """Round 18: a note with no weight (`NOTES`, and round 22's doubt), for the one rule that reads it. It is written
+        to memory like a signal, but no pattern check follows it, since a note takes no part in any pattern."""
+        assert type_ in UNSCORED and weight_of(type_) == 0, type_
         sig = Signal(type_, e.vendor_id, e.ts, self.name, [e.id], detail, extra)
         self.mem.write(sig)
         self.emitted.append(sig)
@@ -609,6 +661,18 @@ class InboxAgent(Agent):
                                      f"The email reads like the confirmed scam in the {hit.metadata.get('vendor')} case"
                                      + (f", shared by {shared} through the consortium" if shared else "")
                                      + f" (similarity {hit.score:.2f}).", case_memory=hit.id))
+            elif self.mem.recall and (near := self.mem.near_confirmed()):     # round 22, off unless asked
+                legit, scam, margin = near
+                shared = scam.metadata.get("company")
+                out.append(self.note(e, DOUBT,
+                                     f"The nearest judged email is the legitimate change in the "
+                                     f"{legit.metadata.get('vendor')} case (similarity {legit.score:.2f}), but the "
+                                     f"confirmed scam in the {scam.metadata.get('vendor')} case"
+                                     + (f", shared by {shared} through the consortium" if shared else "")
+                                     + f", is close behind ({scam.score:.2f}, a margin of {margin:+.3f}, above "
+                                       f"{DOUBT_MARGIN:+.3f}): no risk points, but a payment to new bank details waits "
+                                       f"for a call to the number on file 60 days earlier.",
+                                     case_memory=scam.id, legitimate_memory=legit.id, margin=margin))
         if RECON_WORDS.search(body):
             out.append(self.emit(e, "email.open_items_request", "Email asks for the list of open invoices."))
         return out
@@ -702,4 +766,8 @@ class PaymentAgent(Agent):
             return Action(run, self.name, "hold", v.id, risk, reasons, ref)
         if risk >= STEP_UP_AT and changed_at is not None:
             return Action(run, self.name, "step_up", v.id, risk, reasons, ref)
+        if DOUBT in types and changed_at is not None and run - changed_at <= LOOKBACK:
+            # round 22: a payment to recently changed bank details, after a doubt near a confirmed scam, is stepped up
+            # even under STEP_UP_AT; the doubt adds no risk, so it never holds a payment
+            return Action(run, self.name, "step_up", v.id, risk, [DOUBT] + reasons, ref)
         return None

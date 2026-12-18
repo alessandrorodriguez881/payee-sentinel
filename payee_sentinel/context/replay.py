@@ -140,6 +140,7 @@ class Replayer:
         self.investigator = bool(data.get("investigator"))             # the investigator in week 2's payment run (14-dec)
         self.mailbox_week2 = bool(data.get("mailbox_week2"))           # week 2 from Bergmann's own mailbox (16-dec)
         self.careful_week = bool(data.get("careful_week"))             # round 21's week of its own (18-dec)
+        self.doubt_rule = bool(data.get("doubt_rule"))                 # round 22's doubt near a confirmed scam (18-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []

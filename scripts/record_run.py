@@ -38,6 +38,19 @@ answers 402 or 429 or with an error about a limit or a quota; a request that fai
 again up to twice, and counted. The ledger is SQLite on this computer, and `--no-model` leaves the model out (no
 reading of the emails, no investigator). The tape goes to `recordings/careful/`, so the demo still opens on the run it
 opened on; it is kept when a brake stops the run, and says where it stopped.
+
+    python scripts/record_run.py --real --mailbox-doubt   # round 22's H85: week 2 from the mailbox again, once
+
+With `--mailbox-doubt` (docs/HYPOTHESES.md, round 22, H85) it records week 2 from Bergmann's own mailbox again, as on
+16 Dec, with round 22's doubt near a confirmed scam on (`Story(mailbox_week2=True, doubt_rule=True)`): Hallberg on the
+first account (`MEKO_API_KEY`), Weller on the second (`MEKO_API_KEY_2`), the ledger on Postgres in Meko when it answers,
+the investigator and the model. It runs on real Meko only from Wed 23 Dec and only if round 22's rule stayed (H83 and
+H84 held in `data/round22/results.json`). Before anything is written it lists each account's datapacks and stops if one
+the run uses is missing; it creates none and deletes none, and the tape names the ones it wrote to. The brakes are the
+careful week's, on both accounts together: at most 60 memory searches in all, every try counted, the run stopping
+before a 61st and at once if Meko answers 402 or 429 or with an error about a limit or a quota; a request that fails in
+transit or with 5xx is tried again up to twice, and counted. The tape goes to `recordings/mailbox/`, kept apart from the
+demo's, and is kept when a brake stops the run, with where it stopped.
 """
 from __future__ import annotations
 
@@ -124,6 +137,34 @@ def _datapacks(client) -> dict[str, str]:
     return {i.get("datapack_name"): i.get("datapack_id") for i in items}
 
 
+def _guard(client, names, written: set, account: str = "", labels: dict | None = None) -> dict[str, str]:
+    """Before anything is written: the account's datapacks, listed (name -> id, returned). The run stops (`SystemExit`)
+    if one of `names` is missing; then the client can create none (`ensure_datapack` answers `names` only), and every
+    call that writes notes its datapack's name in `written`, after the account's name when one is given. `labels`
+    (id -> name), shared by both accounts' guards, names a datapack the other account lists, such as the consortium."""
+    listed = _datapacks(client)
+    missing = [name for name in names if name not in listed]
+    if missing:
+        raise SystemExit(f"not in the {account or 'second'} account: {', '.join(missing)}: stop before anything is "
+                         f"written; no datapack is created")
+    known = {name: listed[name] for name in names}
+
+    def no_new_datapack(name: str, description: str = "") -> str:
+        if name not in known:
+            raise RuntimeError(f"the run asked for the datapack {name}, which it may not create")
+        return known[name]
+    client.ensure_datapack = no_new_datapack
+    by_id = labels if labels is not None else {}
+    by_id.update({i: name for name, i in listed.items()})
+    for method in WRITES:           # the tape names the datapacks the run wrote to, not all it may write to
+        def noted(datapack_id, *args, _call=getattr(client, method), **kwargs):
+            name = by_id.get(datapack_id, str(datapack_id))
+            written.add(f"{account}: {name}" if account else name)
+            return _call(datapack_id, *args, **kwargs)
+        setattr(client, method, noted)
+    return listed
+
+
 def record_careful_week(real: bool, out: Path | None = None, reader: Reader | None = None, model: bool = True,
                         brake: int = CAREFUL_BRAKE, client=None) -> tuple[Story | None, Path, str | None]:
     """Round 21's week (`Story(careful_week=True)`), recorded call by call. With `real`, Meko's lane runs on the second
@@ -144,24 +185,7 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
             if not key.startswith("mko_tkn_") or key == os.environ.get("MEKO_API_KEY"):
                 raise SystemExit("MEKO_API_KEY_2 (the second account, Weller's in week 3) is not in .env")
             client = careful_client(key, brake)[0]
-        store, listed = client, _datapacks(client)
-        missing = [name for name in CAREFUL_DATAPACKS if name not in listed]
-        if missing:
-            raise SystemExit(f"not in the second account: {', '.join(missing)}: stop before anything is written; "
-                             f"no datapack is created")
-        known = {name: listed[name] for name in CAREFUL_DATAPACKS}
-
-        def no_new_datapack(name: str, description: str = "") -> str:
-            if name not in known:
-                raise RuntimeError(f"the run asked for the datapack {name}, which it may not create")
-            return known[name]
-        store.ensure_datapack = no_new_datapack
-        by_id = {i: name for name, i in known.items()}
-        for method in WRITES:           # the tape names the datapacks the run wrote to, not all four it may write to
-            def noted(datapack_id, *args, _call=getattr(store, method), **kwargs):
-                written.add(by_id.get(datapack_id, str(datapack_id)))
-                return _call(datapack_id, *args, **kwargs)
-            setattr(store, method, noted)
+        store, listed = client, _guard(client, CAREFUL_DATAPACKS, written)
         recorder = Recorder(store, "real Meko")
     else:
         recorder = Recorder(LocalMeko(), "simulator")
@@ -208,9 +232,124 @@ def careful_main(real: bool, model: bool) -> int:
     return 0
 
 
+MAILBOX_BRAKE = 60              # round 22's H85: the most memory searches week 2 again may make, both accounts together
+MAILBOX_DATAPACKS = {"hallberg": CAREFUL_DATAPACKS + ("consortium",), "weller": CAREFUL_DATAPACKS}   # as on 16 Dec
+ROUND22_RESULTS = ROOT / "data" / "round22" / "results.json"         # written once by scripts/round22_search.py
+FIRST_DAY = date(2026, 12, 23)                                       # nothing runs on Meko before Wed 23 Dec
+
+
+def rule_stayed(path: Path = ROUND22_RESULTS) -> bool:
+    """Whether round 22's doubt rule stayed: its run went to the end and H83 and H84 both held."""
+    if not path.exists():
+        return False
+    found = json.loads(path.read_text(encoding="utf-8"))
+    return found.get("stopped") is None and bool(found.get("verdicts", {}).get("rule_stays"))
+
+
+def one_brake(clients: list, brake: int, cloud) -> None:
+    """Round 22's H85: one brake for both accounts' clients (`careful_client`). Every try of a search on either counts,
+    and the run stops before the one over `brake` (`cloud.Brake`); each client's other brakes stay as they are."""
+    from payee_sentinel.context import meko
+
+    for client in clients:
+        def search_try(method, params, _client=client):
+            made = sum(c.searches for c in clients)
+            if made >= brake:
+                raise cloud.Brake(f"{made} memory searches made on both accounts, the most this run may make")
+            _client.searches += 1
+            return meko.MekoClient._rpc(_client, method, params)
+        client._search_try = search_try         # what the client's `_rpc` calls for each try of a search
+
+
+def record_mailbox_doubt(real: bool, out: Path | None = None, reader: Reader | None = None, model: bool = True,
+                         brake: int = MAILBOX_BRAKE, clients: tuple | None = None, today: date | None = None,
+                         results: Path = ROUND22_RESULTS) -> tuple[Story | None, Path, str | None]:
+    """Round 22's H85 (docs/HYPOTHESES.md): week 2 from Bergmann's own mailbox again, as on 16 Dec, with the doubt
+    near a confirmed scam on (`Story(mailbox_week2=True, doubt_rule=True)`), recorded call by call. With `real`,
+    Hallberg runs on the first account and Weller on the second (`clients`, or two `careful_client`s with one brake),
+    only from Wed 23 Dec and only if round 22's rule stayed; before anything is written each account's datapacks are
+    listed and the run stops if one it uses is missing, and it can create none. The ledger is Postgres in Meko when it
+    answers, and the model reads as on 16 Dec (`model=False`, for the tests, leaves it out). Without `real`, the same
+    run on the simulator, where the doubt stays off. The tape is saved even when the run stops, with the brake, the datapacks listed and written to, the memory
+    searches made, the tries again and where it stopped. Returns the story (None if it never started), the tape's path
+    and where it stopped (None when it ran to the end)."""
+    if real and (today or date.today()) < FIRST_DAY:
+        raise SystemExit("nothing runs on Meko before Wed 23 Dec (docs/HYPOTHESES.md, round 22)")
+    if real and not rule_stayed(results):
+        raise SystemExit("round 22's rule did not stay, or round 22 has not run: H85 is not recorded")
+    if (real and clients is None) or (model and reader is None):      # the keys come from .env only when needed
+        load_env()
+    reader = (reader or Reader.from_env()) if model else None
+    if real and model and reader is None:
+        raise SystemExit("the model reads the emails in week 2, as on 16 Dec: GROQ_API_KEY is not in .env")
+    answers = AnswerRecorder(reader) if reader is not None else None
+    run_id, listed, written, accounts = uuid.uuid4().hex[:8], {}, set(), ()
+    if real:
+        if clients is None:
+            key1, key2 = os.environ.get("MEKO_API_KEY", ""), os.environ.get("MEKO_API_KEY_2", "")
+            if not (key1.startswith("mko_tkn_") and key2.startswith("mko_tkn_")) or key1 == key2:
+                raise SystemExit("MEKO_API_KEY and MEKO_API_KEY_2 (Hallberg's and Weller's accounts) are not in .env")
+            (hallberg, cloud), (weller, _) = careful_client(key1, brake), careful_client(key2, brake)
+            one_brake([hallberg, weller], brake, cloud)
+        else:
+            hallberg, weller = clients
+        accounts, labels = (hallberg, weller), {}
+        for account, client in zip(("hallberg", "weller"), accounts):
+            listed[account] = sorted(_guard(client, MAILBOX_DATAPACKS[account], written, account, labels))
+        recorder = Recorder(hallberg, "real Meko")
+        member = lambda: recorder.member(weller, "weller")  # noqa: E731
+    else:
+        recorder = Recorder(LocalMeko(), "simulator")
+        member = lambda: recorder.member(LocalMeko(), "weller")  # noqa: E731
+    story, stopped = None, "interrupted"
+    try:
+        story = Story(lambda: recorder, run_id=run_id, reader=reader, make_member_store=member,
+                      make_ledger=open_ledger if real else SqliteLedger, mailbox_week2=True, doubt_rule=True)
+        while story.next_chapter is not None:
+            chapter = story.next_chapter
+            story.advance()
+            if chapter.key == "audit":
+                story.promote("V001")
+        stopped = None
+    except Exception as e:      # a brake, or anything else: the tape is kept, with where the run stopped
+        stopped = f"{type(e).__name__}: {str(e)[:300]}"
+    finally:
+        on_tape = sum(e["method"] in SEARCHES for e in recorder.entries)
+        counted = [getattr(c, "searches", None) for c in accounts]      # on Meko, every try the brake counted
+        searches = sum(counted) if accounts and all(isinstance(n, int) for n in counted) else on_tape
+        extra = (story.recording_flags() if story is not None else dict(mailbox_week2=True, doubt_rule=True)) | dict(
+            brake=brake, memory_searches=searches, memory_searches_on_tape=on_tape,
+            retries=[r for c in accounts for r in getattr(c, "retries", [])], stopped=stopped,
+            chapters_done=[ch.key for ch, _ in story.done] if story is not None else [],
+            datapacks_listed=listed, datapacks_written=sorted(written))
+        if answers is not None:
+            extra["llm"] = answers.dump()
+        name = f"{'real-meko' if real else 'simulator'}-{date.today():%Y-%m-%d}-{run_id}.json"
+        path = recorder.save(out or RECORDINGS / "mailbox" / name, run_id, **extra)
+    return story, path, stopped
+
+
+def mailbox_main(real: bool) -> int:
+    """`--mailbox-doubt`: the run, then what it did, with no key or personal data printed."""
+    story, path, stopped = record_mailbox_doubt(real)
+    head = json.loads(path.read_text(encoding="utf-8"))
+    print(f"saved {path}: run {head['run_id']}, {len(head['entries'])} calls recorded, {head['memory_searches']} "
+          f"memory searches of the {head['brake']} allowed, {len(head['retries'])} tried again")
+    if real:
+        print(f"datapacks written to: {', '.join(head['datapacks_written'])}")
+    if stopped:
+        print(f"STOPPED after {', '.join(head['chapters_done']) or 'no chapter'}: {stopped}")
+        return 1
+    for mode, lane in story.lanes.items():
+        print(f"{mode}: lost {lane.lost():,.2f}")
+    return 0
+
+
 if __name__ == "__main__":
     if "--careful-week" in sys.argv:
         sys.exit(careful_main("--real" in sys.argv, model="--no-model" not in sys.argv))
+    if "--mailbox-doubt" in sys.argv:
+        sys.exit(mailbox_main("--real" in sys.argv))
     story, path = record("--real" in sys.argv, one_account="--one-account" in sys.argv, series="--series" in sys.argv)
     s, entries = story.summary(), story.lanes["learning2"].store.entries
     weller = sum(e.get("account") == "weller" for e in entries)

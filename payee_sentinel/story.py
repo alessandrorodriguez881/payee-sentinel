@@ -18,7 +18,9 @@ The same events reach two teams of agents with the same rules (`agents.py`). In 
 
 The inbox agents recall bank-change emails by meaning (round 6's signal `memory.like_confirmed_scam`): each company's
 auditor keeps the words of the emails its analyst judged, the legitimate changes of earlier months and each confirmed
-scam, and the consortium shares the confirmed scams, masked.
+scam, and the consortium shares the confirmed scams, masked. Round 22's doubt near a confirmed scam
+(`memory.near_confirmed_scam`, no weight) runs only when asked (`Story(doubt_rule=True)`), and only where the
+similarities are real Meko's (`meko_scores`).
 
 Each chapter is one step on screen. The analyst is simulated with what a real one could do: call the vendor on the
 number that was on file 60 days earlier. Everything is invented.
@@ -34,7 +36,7 @@ import random
 import re
 import uuid
 
-from .agents import (BANK_WORDS, BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory,
+from .agents import (BANK_WORDS, BLOCK_BANK_CHANGE_AT, DOUBT, HOLD_AT, STEP_UP_AT, Action, InboxAgent, Memory,
                      PaymentAgent, PortalAgent, Signal, SupportAgent, VendorMasterAgent, observable, risk_of)
 from .approvals import Payment, approve, bank_file, normal_iban
 from .context.base import Hit, now_iso
@@ -566,16 +568,28 @@ class SharedMemory(Memory):
         return [h for h in super().patterns(agent) if h.id not in self.revoked]
 
 
+def meko_scores(store) -> bool:
+    """Round 22: whether a store's similarities are real Meko's, those round 20 measured the doubt's threshold on: a
+    recording of a run on real Meko or its replay (`engine`), or a client of Meko itself. The simulator scores by shared
+    words, on another scale, so there the doubt stays off."""
+    engine = getattr(store, "engine", None)
+    if engine is not None:
+        return engine == "real Meko"
+    from .context.meko import MekoClient
+    return isinstance(store, MekoClient)
+
+
 class Lane:
     """One team of agents with its own memory store and its own view of the money."""
 
     def __init__(self, mode: str, store, run_id: str | None = None, ledger: Ledger | None = None,
                  vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns", recall: bool = False,
-                 run_filter: bool = False):
+                 run_filter: bool = False, doubt_rule: bool = False):
         self.mode, self.store, self.ledger = mode, store, ledger    # the ledger: the Meko lane's system of record
         self.vendors = vendors or VENDORS
+        # round 22 (`doubt_rule`): the inbox agent's doubt near a confirmed scam, only on real Meko's similarities
         self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns, recall=recall,
-                                run_filter=run_filter)
+                                run_filter=run_filter, doubt=doubt_rule and meko_scores(store))
         self.agents = {"portal": PortalAgent(self.mem), "support": SupportAgent(self.mem),
                        "inbox": InboxAgent(self.mem)}
         self.vm, self.pay = VendorMasterAgent(self.mem), PaymentAgent(self.mem)
@@ -879,7 +893,8 @@ class Lane:
     def review(self, at_chapter: datetime, payments: list[Action] = ()) -> list[Step]:
         """The analyst looks at every vendor an agent stopped, by calling the number on file 60 days earlier. With
         `mailbox_week2` or `careful_week` also at `payments` stepped up or held after a bank change the vendor never
-        asked for: that call is the one the step-up rule asks for, and the vendor's real bank details are put back."""
+        asked for, and with round 22's `doubt_rule` at those stepped up after a doubt near a confirmed scam: that call
+        is the one the step-up rule asks for, and the vendor's real bank details are put back."""
         flagged: dict[str, datetime] = {}
         caught_at_payment = {a.vendor_id for a in payments}
         for a in list(self.vm.actions) + [f for f in self.mem.freezes if f.agent != "analyst"] + list(payments):
@@ -976,6 +991,8 @@ class Lane:
             else:
                 rule = ("hold for a person when the investigator asks, after it read Meko's memory and the ledger"
                         if asked else f"hold for a person at risk {HOLD_AT} or more" if act.kind == "hold" else
+                        f"call the number on file 60 days ago before paying, after a bank change within 30 days and a "
+                        f"doubt near a confirmed scam, even under risk {STEP_UP_AT}" if DOUBT in act.reasons else
                         f"call the number on file 60 days ago before paying, at risk {STEP_UP_AT} or more after a "
                         f"bank change")
                 trace_id = self._decision("payments", v.id, run, f"payment {act.kind.replace('_', '-')}", act.risk,
@@ -994,8 +1011,10 @@ class Lane:
                                       f"risk {act.risk}: {', '.join(act.reasons[:3])}")
                 # mailbox_week2 and careful_week: the call to the number on file 60 days ago reaches the real
                 # vendor. In these weeks only a change the vendor never asked for is stepped up or held, so the
-                # call confirms an attack (`review`).
-                if self.reviews_payments and not asked and self.changed_at[v.id] and to_attacker:
+                # call confirms an attack (`review`). Round 22: a step-up after a doubt near a confirmed scam is
+                # that call, in any week.
+                if ((self.reviews_payments or DOUBT in act.reasons) and not asked and self.changed_at[v.id]
+                        and to_attacker):
                     stopped.append(act)
         steps = [step] + (self.review(run, stopped) if stopped else [])
         return Outcome(chapter.key, steps, self._headline(chapter), self._tone(chapter))
@@ -1064,6 +1083,10 @@ class Lane:
             if recalled:                     # mailbox_week2: week 2 from the mailbox, applied but recognised by meaning
                 return (f"Change applied, but the inbox agent found the email "
                         f"{recalled[-1].detail[len('The email '):].rstrip('.')}")
+            doubted = [s for s in self.agents["inbox"].emitted if s.vendor_id == vid and s.type == DOUBT]
+            if doubted:                      # round 22 (`doubt_rule`): applied, with a doubt near a confirmed scam
+                return (f"Change applied, but a confirmed scam is close behind the nearest judged email "
+                        f"(margin {doubted[-1].extra['margin']:+.3f}): its payment waits for a call")
             return f"{self.vendors[vid].name}'s payments now go to the attacker's account"
         return "Signals written to memory; nothing stopped yet"
 
@@ -1133,7 +1156,7 @@ class Story:
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
                  looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None,
-                 mailbox_week2: bool | None = None, careful_week: bool | None = None):
+                 mailbox_week2: bool | None = None, careful_week: bool | None = None, doubt_rule: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane always runs on the simulator, with no ledger: it stands for separate tools
         with no shared memory. `make_member_store` builds week 3's second company's store, its own Meko account (a
@@ -1164,7 +1187,12 @@ class Story:
         on file 60 days earlier, a careful thief writes from Dupont's own mailbox and Kessler changes its bank for real
         (`CHAPTERS_CAREFUL`); a payment held or stepped up after a bank change gets the call to the number on file 60
         days earlier, as with `mailbox_week2`, which it leaves off. Off unless asked, and on in the replay of a run
-        recorded with it."""
+        recorded with it. `doubt_rule` (round 22, docs/HYPOTHESES.md): when the judged email nearest to a new one is a
+        legitimate change but a confirmed scam is also among the five nearest, by a margin above `DOUBT_MARGIN`, the
+        inbox agent raises `memory.near_confirmed_scam`, with no weight; a payment to bank details changed within 30
+        days after it is stepped up even under risk 4, and that step-up is the call to the number on file 60 days
+        earlier. Only where the similarities are real Meko's (`meko_scores`): on the simulator it stays off. Off
+        unless asked, and on in the replay of a run recorded with it."""
         self.run_id = run_id or uuid.uuid4().hex[:8]
         self.make_store = make_store                     # week 3's consortium team uses it too, on one Meko account
         self.make_member_store = make_member_store
@@ -1192,6 +1220,8 @@ class Story:
         self.mailbox_week2 = (((getattr(store, "mailbox_week2", False) if replaying else False)
                                if mailbox_week2 is None else mailbox_week2)
                               and self.investigator and not self.careful_week)   # careful_week has no week 2
+        self.doubt_rule = ((getattr(store, "doubt_rule", False) if replaying else False)
+                           if doubt_rule is None else doubt_rule)
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_CAREFUL if self.careful_week
@@ -1202,7 +1232,7 @@ class Story:
                          else CHAPTERS_BEFORE_10DEC)
         self.lanes = {"siloed": Lane("siloed", LocalMeko(), f"{self.run_id}-siloed"),
                       "learning2": Lane("learning2", store, f"{self.run_id}-meko", self.ledger, recall=self.recall,
-                                        run_filter=self.run_filter)}
+                                        run_filter=self.run_filter, doubt_rule=self.doubt_rule)}
         self.done: list[tuple[Chapter, dict[str, Outcome]]] = []
         self.act: dict[str, Lane] = {}                 # week 3: Weller on its own and in the consortium
         self._net: tuple[list[dict], set] | None = None   # the consortium as read at the network chapter
@@ -1242,7 +1272,8 @@ class Story:
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
                     weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
-                    investigator=self.investigator, mailbox_week2=self.mailbox_week2, careful_week=self.careful_week)
+                    investigator=self.investigator, mailbox_week2=self.mailbox_week2, careful_week=self.careful_week,
+                    doubt_rule=self.doubt_rule)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -1421,7 +1452,7 @@ class Story:
             host = hallberg.store if isinstance(hallberg.store, LocalMeko) else LocalMeko()   # Hallberg's account
             member = LocalMeko()
         joined = Lane("learning2", member, f"{self.run_id}-weller-consortium", vendors=self.vendors2,
-                      recall=self.recall, run_filter=self.run_filter)
+                      recall=self.recall, run_filter=self.run_filter, doubt_rule=self.doubt_rule)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
@@ -1445,7 +1476,8 @@ class Story:
         `weller-patterns` for its patterns and case files and the `consortium` datapack. It first receives what
         Hallberg shares, then reads the shared list back from the `consortium` datapack."""
         joined = Lane("learning2", self.make_store(), f"{self.run_id}-weller-consortium", vendors=self.vendors2,
-                      patterns="weller-patterns", recall=self.recall, run_filter=self.run_filter)
+                      patterns="weller-patterns", recall=self.recall, run_filter=self.run_filter,
+                      doubt_rule=self.doubt_rule)
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
