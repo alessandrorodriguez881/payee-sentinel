@@ -11,23 +11,24 @@ mule account of the Nordwind case. Weller runs the same agents twice, on its own
 confirmed and a person approved (round 5's rule, the same weights). On its own it stops the attack at Tuesday's
 callback, after the request; in the consortium, Hallberg's approved pattern freezes the vendor on Monday afternoon, 21
 hours before the attacker asks for new bank details, and on Tuesday the mule account comes up with the trace of
-Hallberg's decision. The consortium holds only fingerprints of the attacker's accounts, phones and devices
-(HMAC-SHA256 with a key the members keep out of Meko, `payee_sentinel/fingerprint.py`): Weller fingerprints the account
-in its own request and finds it on the list, and the account itself never leaves Hallberg. Week 3 runs on the same
-engine as weeks 1-2 when it is live or recorded, on two Meko accounts (both the author's, made for the demo):
-Hallberg's account hosts the `consortium` datapack and shared it with Weller's in Meko's portal (Share › Invite People,
-as a contributor), and Weller's consortium team works with Weller's own key, in its own datapacks and in the shared one
-(Weller on its own, the comparison, stays on the simulator). In a shared datapack a member's key lists and searches
-only what its own account wrote, and only the owner may promote, which is how a memory reaches the other members on
-Meko. So each member writes what it shares with its own key, Hallberg's account (the owner) promotes it, and Weller
-reads the promoted records, each with its fields at the end of its text (`Story._promote_shared`,
-`Story._consortium_hits`); the runs of 3 and 6 Dec read the datapack's listing, which then still returned every
-member's memories. The run recorded on 10 Dec holds all three weeks, so the public replay shows week 3 as real Meko
-answered it: 69 of the 235 answers it recorded came from Weller's account.
+Hallberg's decision. The consortium holds the patterns a person approved, the confirmed case files and the words of
+each confirmed scam email, with fingerprints in place of every account, phone, device and email address, and the
+fingerprints of the attacker's accounts, phones and devices (HMAC-SHA256 with a key the members keep out of Meko,
+`payee_sentinel/fingerprint.py`): Weller fingerprints the account in its own request and finds it on the list, and the
+account itself never leaves Hallberg. Week 3 runs on the same engine as weeks 1-2 when it is live or recorded, on two
+Meko accounts (both the author's, made for the demo): Hallberg's account hosts the `consortium` datapack and shared it
+with Weller's in Meko's portal (Share › Invite People, as a contributor), and Weller's consortium team works with
+Weller's own key, in its own datapacks and in the shared one (Weller on its own, the comparison, stays on the
+simulator). In a shared datapack a member's key lists and searches only what its own account wrote, and only the owner
+may promote, which is how a memory reaches the other members on Meko. So each member writes what it shares with its
+own key, Hallberg's account (the owner) promotes it, and Weller reads the promoted records, each with its fields at
+the end of its text (`Story._promote_shared`, `Story._consortium_hits`); the runs of 3 and 6 Dec read the datapack's
+listing, which then still returned every member's memories. The run recorded on 10 Dec holds all three weeks, so the
+public replay shows week 3 as real Meko answered it: 69 of the 235 answers it recorded came from Weller's account.
 Each member also signs each entry, pattern, scam email and revocation it shares with its own Ed25519 key, kept out of
-Meko (`payee_sentinel/signing.py`), and a reader drops any whose signature does not verify against the public key of the
-member it names (round 8's rule); the case files, uploaded as documents, are not signed. In the last step, "Forge a
-revocation with a stolen key" writes a revocation in Hallberg's name with Weller's Meko key, as a crew that stole it
+Meko (`payee_sentinel/signing.py`), and a reader drops any whose signature does not verify against the public key of
+the member it names (round 8's rule); the case files, uploaded as documents, are not signed. In the last step, "Forge
+a revocation with a stolen key" writes a revocation in Hallberg's name with Weller's Meko key, as a crew that stole it
 would, and the case stays on the list. The run recorded on 10 Dec is signed: on real Meko, all 12 records the members
 shared verified, and its replay builds and checks the forged revocation in the app, with no new call to Meko.
 

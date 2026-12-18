@@ -53,8 +53,9 @@ details) and across suppliers and companies (an account, phone or device already
 keep that pattern in a shared memory in Meko.
 
 **What Meko adds over a shared table:** it recognises a known scam told again in other words. On real Meko, 56 of 56
-rewrites of known scams were recognised [93.6-100 %], with no false alarm on 56 rewrites of legitimate changes (keyword
-search 41, with 9 false alarms; an exact table none; round 20): 16 cases an analyst confirmed in English, each
+rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 %]), with no false alarm on 56
+rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round 20): 16 cases
+an analyst confirmed in English, each
 rewritten once by another model (gpt-oss-120b) in seven languages. Against a crew that keeps doing it, over 75 periods on the simulator with round 7's
 verdicts, a shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period;
 round 16). On round 7's emails, a plain vector table came close: 30 of 32, with 1 false alarm (round 15), and nothing

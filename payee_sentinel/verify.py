@@ -233,6 +233,11 @@ def round20(c: Checks) -> None:
     pct = lambda v: f"{100 * v:.1f}".removesuffix(".0")  # noqa: E731
     lo, hi = exact_interval(hit["meko"], n)
     iv = f"[{pct(lo)}-{pct(hi)} %]"
+    # counted by scam: the 56 versions come from 8 scams, each recognised in every language or not
+    scams = {r["source"] for r in data["rows"] if r["label"] == "scam"}
+    by_scam = sum(all(r["meko"]["flagged"] for r in data["rows"] if r["source"] == s) for s in scams)
+    lo8, hi8 = exact_interval(by_scam, len(scams))
+    per_scam = f"(by scam, {by_scam} of {len(scams)} [{pct(lo8)}-{pct(hi8)} %])"
     source = (f"{cases} cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
               f"seven languages")
     src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
@@ -242,7 +247,8 @@ def round20(c: Checks) -> None:
     c.says(f"{source}: Meko recognises **{hit['meko']} of {n}** rewrites of the scams, with {meko_false} on the "
            f"{n_legit} of legitimate changes; keyword search {hit['keywords']}, with {false['keywords']} false alarms; "
            f"an exact table of accounts, phones and names, {none}", src)
-    c.says(f"On real Meko, {hit['meko']} of {n} rewrites of known scams were recognised {iv}, with {meko_false} on "
+    c.says(f"On real Meko, {hit['meko']} of {n} rewrites of known scams were recognised {iv} {per_scam}, with "
+           f"{meko_false} on "
            f"{n_legit} rewrites of legitimate changes (keyword search {hit['keywords']}, with {false['keywords']} false "
            f"alarms; an exact table {none}; round 20): {source}.", src)
     c.interval("| Known scams sent again in seven languages, on real Meko (round 20) |", hit["meko"], n, src)

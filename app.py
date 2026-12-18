@@ -339,7 +339,8 @@ with story_tab:
             st.caption(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
                        "matches only exact accounts, phones and names, so it misses every rewritten email. On real "
                        "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
-                       "languages, were recognised by meaning 56 times out of 56 [93.6-100 %], with no false alarm, "
+                       "languages, were recognised by meaning 56 times out of 56 [93.6-100 %] (by scam, 8 of 8 "
+                       "[63.1-100 %]), with no false alarm, "
                        "against 41 with 9 false alarms for keyword search (round 20, «Measured results»).")
         if ch.kind in ("events", "payments"):
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
@@ -1036,7 +1037,8 @@ with results_tab:
                    "docs/RESULTS.md.")
     with st.expander("What Meko adds over a shared table, in one paragraph (as in the README)"):
         st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
-                    "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %], with no false alarm on 56 "
+                    "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
+                    "%]), with no false alarm on 56 "
                     "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
                     "20): 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
                     "seven languages. Against a crew that keeps doing it, "

@@ -156,6 +156,9 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
                    for r in ("round6", "round7", "round20"))
     seven = ("de", "es", "fr", "it", "nl", "pl", "pt")
     n20 = lambda lane, kind: sum(s20[f"{lane}/{lang}/{kind}"]["flagged"] for lang in seven)  # noqa: E731
+    rows20 = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))["rows"]
+    by_scam = sum(all(r["meko"]["flagged"] for r in rows20 if r["source"] == s)       # counted by scam, of 8
+                  for s in {r["source"] for r in rows20 if r["label"] == "scam"})
     meaning = next(t.value for t in at.table if "Meko (by meaning)" in t.value.columns).set_index("")
     for lane, col in (("keywords", "Keyword search (full text)"), ("meko", "Meko (by meaning)")):
         f = lambda key: (s6 if key.startswith(("heavy", "light")) else s7)[f"{lane}/{key}"]["flagged"]  # noqa: E731
@@ -240,7 +243,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         if at.subheader[0].value == {True: "Week 2, Tuesday · the same request",       # why memory and not a table
                                      False: "Week 3, Tuesday · the same mule account"}[german_week2]:
             assert n20("meko", "legitimate") == 0 and any(
-                f"recognised by meaning {n20('meko', 'scam')} times out of 56 [93.6-100 %], with no false alarm, against "
+                f"recognised by meaning {n20('meko', 'scam')} times out of 56 [93.6-100 %] (by scam, {by_scam} of 8 "
+                f"[63.1-100 %]), with no false alarm, against "
                 f"{n20('keywords', 'scam')} with {n20('keywords', 'legitimate')} false alarms for keyword search (round 20"
                 in c.value for c in at.caption)
     assert at.subheader[0].value == "What the consortium shares"
