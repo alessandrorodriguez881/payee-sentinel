@@ -182,17 +182,17 @@ def _results(tmp_path, stays: bool) -> Path:
     return path
 
 
-def test_h85_runs_only_from_wednesday_and_only_if_the_rule_stayed(tmp_path):
+def test_h85_runs_only_from_its_first_day_and_only_if_the_rule_stayed(tmp_path):
     rr = _script("record_run")
-    wed = date(2026, 12, 23)
-    with pytest.raises(SystemExit, match="before Wed 23 Dec"):
+    first = date(2026, 12, 18)
+    with pytest.raises(SystemExit, match="before Fri 18 Dec"):
         rr.record_mailbox_doubt(True, out=tmp_path / "t.json", clients=_accounts(rr), model=False,
-                                today=date(2026, 12, 22), results=_results(tmp_path, True))
+                                today=date(2026, 12, 17), results=_results(tmp_path, True))
     with pytest.raises(SystemExit, match="did not stay"):
-        rr.record_mailbox_doubt(True, out=tmp_path / "t.json", clients=_accounts(rr), model=False, today=wed,
+        rr.record_mailbox_doubt(True, out=tmp_path / "t.json", clients=_accounts(rr), model=False, today=first,
                                 results=_results(tmp_path, False))
     with pytest.raises(SystemExit, match="did not stay"):
-        rr.record_mailbox_doubt(True, out=tmp_path / "t.json", clients=_accounts(rr), model=False, today=wed,
+        rr.record_mailbox_doubt(True, out=tmp_path / "t.json", clients=_accounts(rr), model=False, today=first,
                                 results=tmp_path / "none.json")
     assert not (tmp_path / "t.json").exists()
 

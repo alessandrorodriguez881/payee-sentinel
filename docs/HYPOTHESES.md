@@ -1486,3 +1486,14 @@ recently changed bank details (`STEP_UP_AT`, 4) at 3 and 5; and the weight of a 
 Both parts run in one script (`scripts/round24.py`), committed before it runs, and publish whatever they give in
 `docs/RESULTS.md`. If H88 holds, the story's week 1 is not changed: the limits in the README and the demo say that
 silos with a change log would block it too.
+
+## Rounds 22 and 21 and week 2 again: their date moved to 18 Dec (written 2026-12-18 at about 21:49 CET, before any of them ran on Meko; the commit time is the time of writing)
+
+The three runs on real Meko set for Wed 23 Dec (round 22, then week 2 again if the doubt rule stays, then round 21)
+may run from today, Fri 18 Dec. The date's only reason was a budget of working time shared with another project, due
+on Tue 22 Dec; a cap on that budget now does that job. Nothing else changes: the hypotheses and their thresholds, the
+brakes (54 memory searches for round 22, 60 for week 2, 150 for round 21), the order and what is published stay as
+written above. Week 2 needs the model on Groq, whose free daily limit round 23 is using; it waits until Groq can answer
+the whole week, and round 21 still comes after it. The date gates in `scripts/round22_search.py` and
+`scripts/record_run.py` (`FIRST_DAY`) move to 18 Dec in this commit, with their test. None of the three has run on
+Meko before this text.

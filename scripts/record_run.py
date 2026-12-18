@@ -44,7 +44,7 @@ opened on; it is kept when a brake stops the run, and says where it stopped.
 With `--mailbox-doubt` (docs/HYPOTHESES.md, round 22, H85) it records week 2 from Bergmann's own mailbox again, as on
 16 Dec, with round 22's doubt near a confirmed scam on (`Story(mailbox_week2=True, doubt_rule=True)`): Hallberg on the
 first account (`MEKO_API_KEY`), Weller on the second (`MEKO_API_KEY_2`), the ledger on Postgres in Meko when it answers,
-the investigator and the model. It runs on real Meko only from Wed 23 Dec and only if round 22's rule stayed (H83 and
+the investigator and the model. It runs on real Meko only from Fri 18 Dec and only if round 22's rule stayed (H83 and
 H84 held in `data/round22/results.json`). Before anything is written it lists each account's datapacks and stops if one
 the run uses is missing; it creates none and deletes none, and the tape names the ones it wrote to. The brakes are the
 careful week's, on both accounts together: at most 60 memory searches in all, every try counted, the run stopping
@@ -235,7 +235,7 @@ def careful_main(real: bool, model: bool) -> int:
 MAILBOX_BRAKE = 60              # round 22's H85: the most memory searches week 2 again may make, both accounts together
 MAILBOX_DATAPACKS = {"hallberg": CAREFUL_DATAPACKS + ("consortium",), "weller": CAREFUL_DATAPACKS}   # as on 16 Dec
 ROUND22_RESULTS = ROOT / "data" / "round22" / "results.json"         # written once by scripts/round22_search.py
-FIRST_DAY = date(2026, 12, 23)                                       # nothing runs on Meko before Wed 23 Dec
+FIRST_DAY = date(2026, 12, 18)                         # nothing runs on Meko before Fri 18 Dec (moved from Wed 23 Dec)
 
 
 def rule_stayed(path: Path = ROUND22_RESULTS) -> bool:
@@ -267,14 +267,14 @@ def record_mailbox_doubt(real: bool, out: Path | None = None, reader: Reader | N
     """Round 22's H85 (docs/HYPOTHESES.md): week 2 from Bergmann's own mailbox again, as on 16 Dec, with the doubt
     near a confirmed scam on (`Story(mailbox_week2=True, doubt_rule=True)`), recorded call by call. With `real`,
     Hallberg runs on the first account and Weller on the second (`clients`, or two `careful_client`s with one brake),
-    only from Wed 23 Dec and only if round 22's rule stayed; before anything is written each account's datapacks are
+    only from Fri 18 Dec and only if round 22's rule stayed; before anything is written each account's datapacks are
     listed and the run stops if one it uses is missing, and it can create none. The ledger is Postgres in Meko when it
     answers, and the model reads as on 16 Dec (`model=False`, for the tests, leaves it out). Without `real`, the same
     run on the simulator, where the doubt stays off. The tape is saved even when the run stops, with the brake, the datapacks listed and written to, the memory
     searches made, the tries again and where it stopped. Returns the story (None if it never started), the tape's path
     and where it stopped (None when it ran to the end)."""
     if real and (today or date.today()) < FIRST_DAY:
-        raise SystemExit("nothing runs on Meko before Wed 23 Dec (docs/HYPOTHESES.md, round 22)")
+        raise SystemExit("nothing runs on Meko before Fri 18 Dec (docs/HYPOTHESES.md, round 22, its date moved)")
     if real and not rule_stayed(results):
         raise SystemExit("round 22's rule did not stay, or round 22 has not run: H85 is not recorded")
     if (real and clients is None) or (model and reader is None):      # the keys come from .env only when needed

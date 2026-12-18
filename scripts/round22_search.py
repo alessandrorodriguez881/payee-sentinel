@@ -1,6 +1,6 @@
 """Round 22, step 2: the nearest rule and the doubt rule on the same answers (docs/HYPOTHESES.md, round 22).
 
-    python scripts/round22_search.py      # once, from Wed 23 Dec, on Meko Cloud's second account
+    python scripts/round22_search.py      # once, from Fri 18 Dec, on Meko Cloud's second account
 
 The 48 emails of `data/round22/rewrites.json` (`round22_rewrite.py`), each searched once by the inbox agent with one
 `context_search` (`limit=5`) on the second account's `meko_default_datapack` (MEKO_API_KEY_2, read from .env; no key is
@@ -51,7 +51,7 @@ BRAKE = 54                              # the most memory searches the run may m
 LIMIT = 5                               # one context_search per email, Meko's top 5
 LANGUAGES = ("de", "fr", "it")
 KINDS = ("scam", "legitimate")
-FIRST_DAY = date(2026, 12, 23)          # nothing runs on Meko before Wed 23 Dec
+FIRST_DAY = date(2026, 12, 18)          # nothing runs on Meko before Fri 18 Dec (moved from Wed 23 Dec)
 
 
 def _script(name: str):
@@ -241,7 +241,7 @@ def main(argv: list[str] | None = None) -> int:
     if OUT.exists():
         sys.exit(f"{OUT.name} exists: round 22 runs once")
     if date.today() < FIRST_DAY:
-        sys.exit("nothing runs on Meko before Wed 23 Dec (docs/HYPOTHESES.md, round 22)")
+        sys.exit("nothing runs on Meko before Fri 18 Dec (docs/HYPOTHESES.md, round 22, its date moved)")
     if not EMAILS.exists():
         sys.exit(f"{EMAILS.relative_to(ROOT)} is missing: scripts/round22_rewrite.py writes it, before any search")
     emails = meaning.new_emails(22)            # data/round22/rewrites.json, committed before any search
