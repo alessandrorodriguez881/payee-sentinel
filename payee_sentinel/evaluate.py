@@ -129,7 +129,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
         case_files: bool = False, recall_engine=None, announce_rule: bool = False,
-        writeup_case_file: bool = True) -> RunResult:
+        writeup_case_file: bool = True, change_log: bool = False) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -166,7 +166,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         crew.start_period(world)
     store = store or LocalMeko()
     mem = Memory(store, mode, world.vendors, datapacks=datapacks, case_files=case_files,
-                 recall_engine=recall_engine)
+                 recall_engine=recall_engine, change_log=change_log)   # round 24: `change_log`, silos only
     assert dial in ("oracle", "history", "today")
     if dial != "oracle":
         from .ledger import SqliteLedger
@@ -608,14 +608,14 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
               book: list[dict] | None = None, logins: dict | None = None, investigator=None, dial: str = "oracle",
-              make_ledger=None) -> list[RunResult]:
+              make_ledger=None, change_log: bool = False) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3).
     Round 14: `make_ledger(run_id)` gives each period its ledger (else SQLite in memory)."""
     store, out = LocalMeko(), []
     for seed in seeds:
         ledger = make_ledger(f"r14-{mode}-{dial}-{seed}") if make_ledger and dial != "oracle" else None
         out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
-                       investigator=investigator, dial=dial, ledger=ledger))
+                       investigator=investigator, dial=dial, ledger=ledger, change_log=change_log))
         store = carry_learning(store)
     return out
 

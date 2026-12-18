@@ -105,6 +105,9 @@ PATTERN_TYPES = re.compile(r"Signal types: \[([^\]]+)\]")
 MODES = ("siloed", "shared", "learning", "learning2")
 LEARNING_MODES = ("learning", "learning2")
 OWN_REACTION = ("pay.", "pattern.", "memory.")   # our own reaction or memory, not what the vendor showed
+# round 24 (docs/HYPOTHESES.md): with `change_log`, an agent in silos also reads these signals, whoever wrote them: the
+# vendor master's own change log shows that the phone on file changed, when and to what, but not who changed it or how
+CHANGE_LOG = {"vendor_master": {"contact.phone_changed"}}
 
 
 def observable(types) -> set[str]:
@@ -187,7 +190,7 @@ class Memory:
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
                  patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
                  datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None,
-                 doubt: bool = False):
+                 doubt: bool = False, change_log: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
         self.recall = recall or recall_engine is not None   # round 6: recognise a bank-change email by its meaning
@@ -196,6 +199,7 @@ class Memory:
         # round 22: after a recall, the doubt near a confirmed scam (`near_confirmed`); the story turns it on only where
         # the similarities are real Meko's (`story.meko_scores`)
         self.doubt = doubt
+        self.change_log = change_log          # round 24: in silos, the vendor master reads its own change log
         self.nearest: list[Hit] = []          # the judged emails the last recall found, nearest first (at most 5)
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.run_filter = run_filter and run_id is not None     # see `run_conversation` (since 12-dec)
@@ -384,7 +388,8 @@ class Memory:
             s = Signal.from_hit(h)
             if s is None or s.vendor_id != vendor_id or not (max(now - LOOKBACK, closed) < s.at <= now):
                 continue
-            if self.mode == "siloed" and s.agent != agent:
+            if self.mode == "siloed" and s.agent != agent and not (self.change_log
+                                                                  and s.type in CHANGE_LOG.get(agent, ())):
                 continue
             out.append(s)
         self.reads.append((agent, vendor_id, out))
