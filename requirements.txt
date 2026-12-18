@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 18 Dec 2026, evening, for that restart: the pushes since 15 Dec (2bbf62f) changed payee_sentinel/ (story.py,
-# agents.py, bank_check.py, mcp_server.py, pilot.py, investigator.py, verify.py and others).
+# 18 Dec 2026, about 17:55, for that restart: round 24 added the change-log switch to payee_sentinel/agents.py
+# and evaluate.py (off by default); before it, the pushes since 15 Dec (2bbf62f) changed story.py and others.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

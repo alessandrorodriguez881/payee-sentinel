@@ -1147,6 +1147,51 @@ created or deleted. Every email's five nearest cases are in `data/round20/result
   emails real attackers wrote; and a plain vector table, which came within one of Meko on round 7's emails, has not
   been run on these.
 
+## Round 24: silos with their own change log, and the rules' numbers moved one at a time (run on 2026-12-18, 17:46-17:51 CET)
+
+Pre-registered at 17:42 (`7c32590`), before its code (`86adce6`); `python scripts/round24.py`, on the offline
+simulator only, writes `data/round24/results.json`. Round 4 as published comes out again first: silos 305, shared
+table 319, Meko 319; €710,176, €12,535 and €12,535; 0, 3.83 and 4.20 frictions per period.
+
+**Part A: a change log in silos.** With `change_log`, a vendor master in silos also reads its supplier's
+`contact.phone_changed` signals (that the phone on file changed, when and to what), and nothing else of the others'.
+
+| Round 4, 320 attacks | Silos | Silos with the change log | Shared table | Meko |
+|---|---|---|---|---|
+| Attacks stopped | 305 | 308 | 319 | 319 |
+| Money lost | €710,176 | €550,525 | €12,535 | €12,535 |
+| Frictions per period (periods 2-4) | 0 | 0.10 | 3.83 | 4.20 |
+
+- **H88 holds: week 1 needs no sharing once silos keep a change log.** On the story's week 1, the siloed vendor master
+  blocks Nordwind Logistik's change at risk 7 (callback to the number put on file on Monday 4, foreign IBAN 2, the
+  phone change 1), and pays the thief nothing; without the log it applies the change and pays €48,300. Week 1 shows
+  what silos without a change log miss, not what a change log cannot see.
+- **H89 holds.** Silos with the change log stop 308 of 320 (at most 311 allowed): 2 more portal takeovers and 1 more
+  slow burn. The careful attacker's 9 still get through (43 of 52 stopped, as without it): it changes no contact data.
+- **H90 holds.** 0.10 more frictions per period (at most 0.5 allowed).
+
+**Part B: the rules' numbers, one at a time** (round 4's three lanes, no change log).
+
+| Moved (as fixed) | Silos | Shared table | Meko |
+|---|---|---|---|
+| Block a bank change at 5 (6) | 306, €702,884, 0.07 | 319, €12,535, 4.07 | 319, €12,535, 4.33 |
+| Block a bank change at 7 (6) | 291, €1,433,673, 0 | 319, €12,535, 3.80 | 319, €12,535, 4.17 |
+| Hold a payment at 6 (7) | 305, €710,176, 0 | 319, €12,535, 7.33 | 319, €12,535, 7.53 |
+| Hold a payment at 8 (7) | 305, €710,176, 0 | 319, €12,535, 3.17 | 319, €12,535, 3.63 |
+| Call before paying changed details at 3 (4) | 312, €248,449, 0 | 320, €0, 3.83 | 320, €0, 4.20 |
+| Call before paying changed details at 5 (4) | 305, €710,176, 0 | 318, €84,057, 3.83 | 318, €84,057, 4.20 |
+| Callback to a recently changed phone weighs 3 (4) | 305, €710,176, 0 | 319, €12,535, 3.83 | 319, €12,535, 4.20 |
+| Callback to a recently changed phone weighs 5 (4) | 305, €710,176, 0 | 319, €12,535, 3.83 | 319, €12,535, 4.20 |
+
+Each cell: attacks stopped of 320, money lost, frictions per period (periods 2-4).
+
+- **H91 holds.** In all eight, Meko stops at least as many as the table, the table at least as many as silos, and Meko
+  at least 318 (315 asked).
+- **E27 (exploratory).** Silos move most with the block (7: 14 fewer stopped, €723,497 more lost); the table and Meko
+  with the call before paying (3: all 320 stopped; 5: 318, €71,522 more lost) and, in frictions, with the hold (6: 3.5
+  and 3.3 more per period). The callback's weight changes nothing in any lane. The gap between silos and Meko runs from
+  8 attacks (call at 3) to 28 (block at 7). What sharing adds does not hang on one number; the friction does.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
