@@ -288,8 +288,9 @@ with story_tab:
                 "share. " if story.week3_on_meko else "Week 3 runs on the offline simulator. "))
         st.caption(f"{recorded}{len(CHAPTERS)} steps; Next, in the sidebar or at the end of each step, moves on. All "
                    f"data is invented. In this "
-                   f"story neither team checks the payee's name with the bank (Verification of Payee); with it in "
-                   f"every team, see «Measured results», round 4.")
+                   f"story neither team checks the payee's name with the bank (Verification of Payee), and the clerk "
+                   f"calls today's number on file, not the one from 60 days earlier; with both in every team, see "
+                   f"«Measured results», round 4.")
         with st.expander("How it works, and who is who", icon=":material/groups:"):
             st.markdown("Every agent writes what looks risky to shared memory in Meko and searches it before it acts. "
                         "Rules decide (a bank change is blocked at risk 6); a person confirms cases and approves what "

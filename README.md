@@ -85,12 +85,13 @@ over in pieces, and each piece reaches a different system:
   calls the number on file to confirm, and since Monday that number is the thief's.
 - **Thursday, the payment run:** the money leaves. Each step looked routine to the one system that saw it.
 
-In weeks 1 and 2, agents that keep to their own system send **€85,250** to the thieves; the same agents sharing memory
-in Meko send **€0**. Neither team checks the payee's name with the bank here: the fair comparison, with best practices in both, is
-round 4, in the table at the top. In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko
-account. Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what
-the first company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from
-a fingerprint, while the account itself never leaves the company that confirmed it.
+In weeks 1 and 2, agents in silos send **€85,250** to the thieves; the same agents sharing memory in Meko send **€0**.
+Here neither team checks the payee's name with the bank, and the clerk calls today's number on file, not the one from 60
+days earlier that payment policies ask for: with both, silos stop 305 of 320 attacks and sharing 319 (round 4, at the
+top). In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko account.
+Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
+company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
+fingerprint, while the account itself never leaves the company that confirmed it.
 
 **The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
 decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
