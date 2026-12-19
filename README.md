@@ -232,7 +232,8 @@ queries, then ask the investigator). The tab «What Meko recorded» counts Meko'
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
 **With both best practices, against a careful thief (round 21).** The sidebar also replays a week of its own,
-recorded once on real Meko on 18 Dec, in which both teams check the payee's name with the bank and call back on the
+recorded once on 18 Dec (the team sharing memory on real Meko, the siloed team on our simulator, as everywhere in the
+story), in which both teams check the payee's name with the bank and call back on the
 number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
 the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief
 **€24,615**; sharing memory in Meko pays **€0**: the payments agent reads the five signals the other agents wrote and

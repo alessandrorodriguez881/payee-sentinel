@@ -263,7 +263,7 @@ story_tab, meko_tab, results_tab, pilot_tab = st.tabs(
 with story_tab:
     if not story.done and story.careful_week:       # round 21's week: both best practices against a careful thief
         st.subheader("Both best practices, and a careful thief. Who notices?")
-        st.markdown(f"**A week of its own, recorded once on real Meko on 18 Dec (round 21).** At {BUYER}, both teams "
+        st.markdown(f"**A week of its own, recorded once on 18 Dec (round 21): the team sharing memory on real Meko, the siloed team on our simulator.** At {BUYER}, both teams "
                     "follow both best practices this time: they check every new account's holder name with the bank "
                     "(Verification of Payee), and the policy is to confirm a change of bank details by calling the "
                     "number on file 60 days earlier, not today's. Nothing from the story's other weeks is in memory.")
