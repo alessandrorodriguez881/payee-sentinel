@@ -862,7 +862,7 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("**The five numbers at the top of the README.** What Meko adds over a shared table is in rows 4 and 5: "
+    st.markdown("**The README's scoreboard, row by row.** What Meko adds over a shared table is in rows 4 and 5: "
                 "it recognises a known scam told again in other words. Every hypothesis was written before its run, and "
                 "the ones that failed are reported too.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
