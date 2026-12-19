@@ -434,6 +434,7 @@ from 11 memories, as the decision `bd17ce0b` did.
 | Run of 10 Dec (`PAYEE_SENTINEL_RUN=0df69c53-meko`), with the code of that day | APPLY at risk 5, from the request's own signals: none of Nordwind's |
 | Why, one search later | The 50 memories most like "risk signals for vendor V001 Nordwind Logistik GmbH run 0df69c53-meko" in `sentinel-signals`: 48 from four later runs of the same story (42 of them Nordwind's), 2 from the 10 Dec run, both Bergmann's. The 10 Dec run predates the run filter, so its memories can only be filtered after they come back: the failure of 9 Nov, above |
 | Run of 14 Dec (`8b5db54b-meko`), with the run filter | BLOCK at risk 19, from 10 signal types and 11 memories, as the recording. Its two searches went to the run's own conversation (29 and 18 memories) |
+| The same, on 19 Dec at 03:01, through the protocol (`PAYEE_SENTINEL_RUN=8b5db54b-meko python scripts/ask_mcp.py --source auto`) | Agents sharing memory: BLOCK at risk 19, from 11 memories; agents in silos: APPLY at risk 2, from 1 memory. Read from: real Meko |
 
 Since then the check takes one run only if a tape recorded with the run filter (since 12 Dec) names that run's
 conversation, and searches that conversation alone; a run recorded before is refused with a message

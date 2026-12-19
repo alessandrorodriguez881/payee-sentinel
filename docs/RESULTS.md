@@ -1322,9 +1322,11 @@ run it reads every memory in the datapacks, as a company's own account would (`p
 
 **What it means.** The answer without a key, the one the README and the demo cite, was never affected: it reads the
 recording. The live check of an old run was wrong, and no earlier live check is written down: the tests ask the
-recording and the simulator. Not yet asked on real Meko: the check without a run, and the silos' answer about the run
-of 14 Dec. The two checks and the search between them made 5 memory searches, 2 reads of collective memory and 2
-conversations named `check_bank_change`, and wrote nothing else.
+recording and the simulator. The two checks and the search between them made 5 memory searches, 2 reads of
+collective memory and 2 conversations named `check_bank_change`, and wrote nothing else. On 19 Dec at 03:01 CET,
+`scripts/ask_mcp.py` asked the same through the protocol, about the run of 14 Dec: **block**, risk 19, from 11
+memories, and in silos **apply**, risk 2, from 1 memory, as the recording answers. Not yet asked on real Meko: the
+check without a run.
 
 ## Steps before the theft, every round (added 2026-12-05)
 
