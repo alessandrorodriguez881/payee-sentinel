@@ -24,6 +24,13 @@ from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTER
                                   learning_series_report)
 
 st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock:", layout="wide")
+# At phone width (375 px) a wide markdown table scrolls in its own box instead of sliding the whole page
+# sideways, and a collapsed sidebar keeps its controls out of the Tab order instead of taking focus off-screen.
+st.html("<style>"
+        '[data-testid="stMarkdownContainer"]:has(> table) { overflow-x: auto; }'
+        '[data-testid="stSidebar"][data-collapsed="true"], '
+        '[data-testid="stSidebar"][data-collapsed="true"] * { visibility: hidden; }'
+        "</style>")
 
 load_env()
 HAS_KEY = os.environ.get("MEKO_API_KEY", "").startswith("mko_tkn_")
