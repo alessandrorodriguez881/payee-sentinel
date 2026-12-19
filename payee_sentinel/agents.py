@@ -91,6 +91,11 @@ HOLD_AT = 7                    # payments: hold for a person at this risk or mor
 STEP_UP_AT = 4                 # payments: call the phone on file 60+ days ago, if the bank details changed recently
 PATTERN_MIN_SHARED = 3         # a pattern matches when 3+ of its signal types appear and cover 60 % of it
 PATTERN_MIN_COVER = 0.6
+# Round 26 (docs/HYPOTHESES.md, written on 19-dec before any code): with `Memory.freeze_needs_evidence`, a pattern match
+# freezes the vendor only if its signals also hold one of these, a fingerprint of a confirmed case or an email that
+# reads like a confirmed scam. Otherwise the vendor's next bank change waits for a call to the number on file 60 days
+# earlier (`Memory.callback_first`, which `evaluate.run` reads). Off unless a run asks for it.
+FREEZE_EVIDENCE = frozenset({"consortium.known_infrastructure", "memory.like_confirmed_scam"})
 # The invented data writes from mail.test and mailer.test: names reserved by RFC 2606, so no real mailbox has them.
 FREEMAIL = ("gmail.com", "outlook.com", "yahoo.com", "gmx.net", "proton.me", "mail.test", "mailer.test")
 BANK_WORDS = re.compile(r"bank details|IBAN|account details|new account", re.I)
@@ -177,7 +182,7 @@ class Action:
     """Something an agent did that protects money (or slows a legitimate vendor)."""
     at: datetime
     agent: str
-    kind: str              # reject_bank_change | block_bank_change | freeze_vendor | hold | step_up
+    kind: str              # reject_bank_change | block_bank_change | freeze_vendor | hold | step_up | callback_first
     vendor_id: str
     risk: int
     reasons: list[str]
@@ -190,7 +195,7 @@ class Memory:
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
                  patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
                  datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None,
-                 doubt: bool = False, change_log: bool = False):
+                 doubt: bool = False, change_log: bool = False, freeze_needs_evidence: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
         self.recall = recall or recall_engine is not None   # round 6: recognise a bank-change email by its meaning
@@ -216,6 +221,11 @@ class Memory:
         self.case_files = case_files          # see `case_file`
         self._case_conv: dict[tuple[str, str], str] = {}
         self.freezes: list[Action] = []   # vendors whose bank details a pattern match froze
+        # round 26: a pattern match freezes only with `FREEZE_EVIDENCE`; without it, the vendor's next bank change waits
+        # for the call-back (vendor -> the match's action, until a call to the number on file confirms the change)
+        self.freeze_needs_evidence = freeze_needs_evidence
+        self.callback_first: dict[str, Action] = {}
+        self.flags: list[Action] = []     # every call-back first the rule asked, in order
         self.written: list[Signal] = []   # what this run wrote and read, for the demo screen
         self.reads: list[tuple[str, str, list[Signal]]] = []
 
@@ -530,7 +540,9 @@ class Agent:
 
     def _check_patterns(self, e: Event) -> None:
         """Learning modes: after writing a signal, compare the vendor's signals with approved attack patterns.
-        A match freezes the vendor's bank details until a person clears them."""
+        A match freezes the vendor's bank details until a person clears them. Round 26, with
+        `freeze_needs_evidence`: only a match that also holds `FREEZE_EVIDENCE` freezes; any other asks that the
+        vendor's next bank change wait for a call to the number on file 60 days earlier."""
         if self.mem.frozen(e.vendor_id):
             return
         patterns = self.mem.patterns(self.name)
@@ -538,14 +550,27 @@ class Agent:
             return
         sigs = self.mem.signals(self.name, e.vendor_id, e.ts)
         hit = self.mem.learned_match({s.type for s in sigs}, self.name, patterns)
-        if hit:
-            risk, reasons = risk_of(sigs)
+        if not hit:
+            return
+        risk, reasons = risk_of(sigs)
+        if self.mem.freeze_needs_evidence and not FREEZE_EVIDENCE & {s.type for s in sigs}:
+            if e.vendor_id in self.mem.callback_first:
+                return                   # already waiting for its call-back
             sig = Signal("pattern.match", e.vendor_id, e.ts, self.name, [e.id],
-                         f"The vendor's signals match approved attack pattern {hit.id[:8]}; bank details frozen.",
-                         dict(pattern_id=hit.id))
+                         f"The vendor's signals match approved attack pattern {hit.id[:8]}; its next bank change "
+                         f"waits for a call to the number on file 60 days earlier.", dict(pattern_id=hit.id))
             self.mem.write(sig)
-            self.mem.freezes.append(Action(e.ts, self.name, "freeze_vendor", e.vendor_id,
-                                           risk + WEIGHTS["pattern.match"], ["pattern.match"] + reasons, hit.id))
+            act = Action(e.ts, self.name, "callback_first", e.vendor_id, risk + WEIGHTS["pattern.match"],
+                         ["pattern.match"] + reasons, hit.id)
+            self.mem.callback_first[e.vendor_id] = act
+            self.mem.flags.append(act)
+            return
+        sig = Signal("pattern.match", e.vendor_id, e.ts, self.name, [e.id],
+                     f"The vendor's signals match approved attack pattern {hit.id[:8]}; bank details frozen.",
+                     dict(pattern_id=hit.id))
+        self.mem.write(sig)
+        self.mem.freezes.append(Action(e.ts, self.name, "freeze_vendor", e.vendor_id,
+                                       risk + WEIGHTS["pattern.match"], ["pattern.match"] + reasons, hit.id))
 
 
 class PortalAgent(Agent):

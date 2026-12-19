@@ -93,6 +93,12 @@ class RunResult:
     announce_callbacks: int = 0                                # round 18: policy call-backs the announcement rule asked
                                                                # for on legitimate changes (a friction each)
     announce_log: list[dict] = field(default_factory=list)     # round 18: every call-back the rule asked for
+    rule_callbacks: int = 0                                    # round 26: call-backs the rule asked of legitimate
+                                                               # suppliers before their bank change (a friction each)
+    unanswered_calls: int = 0                                  # round 26's stress: calls to the number on file 60 days
+                                                               # earlier that did not get through
+    rule_log: list[dict] = field(default_factory=list)         # round 26: every call-back the rule asked, and its end
+    unanswered_ids: list[str] = field(default_factory=list)    # round 26's stress: the call-backs that did not get through
 
     @property
     def stopped(self) -> int:
@@ -125,11 +131,22 @@ def _seen(act: Action) -> str:
     return "early" if act.reasons == ["vendor frozen by pattern"] else "request"
 
 
+def unanswered_calls(world: World, share: float) -> set[str]:
+    """Round 26's stress: the call-backs (event ids) whose call to the number on file 60 days earlier does not get
+    through. Drawn once per period from its seed, over every call-back in the world's order, before any lane runs, so
+    the same call fails or gets through the same way in every lane, however many calls a lane makes."""
+    if not share:
+        return set()
+    draws = random.Random(f"r26-unanswered-{world.seed}")
+    return {e.id for e in world.events if e.kind == "callback" and draws.random() < share}
+
+
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
         case_files: bool = False, recall_engine=None, announce_rule: bool = False,
-        writeup_case_file: bool = True, change_log: bool = False) -> RunResult:
+        writeup_case_file: bool = True, change_log: bool = False, freeze_needs_evidence: bool = False,
+        unanswered: float = 0.0) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -159,14 +176,25 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     up its case (`vendor_types`) through that supplier's case file, as the agents read its signals. Until 16 Dec this
     read took the top 30 of the whole signals datapack by meaning; on Meko Cloud the supplier's own signals, written
     seconds before, were never among them, so nothing was learned. `writeup_case_file=False` replays that run's tape.
-    Through the case file, the same period on Meko Cloud learned on 17 Dec what it learns on the simulator."""
+    Through the case file, the same period on Meko Cloud learned on 17 Dec what it learns on the simulator.
+
+    Round 26 (docs/HYPOTHESES.md, written before this code): with `freeze_needs_evidence`, a pattern match without a
+    fingerprint of a confirmed case or an email like a confirmed scam does not freeze the vendor; its next bank change
+    waits for a call to the number on file 60 days earlier, whichever number the clerk would have called
+    (`agents.FREEZE_EVIDENCE`, `Memory.callback_first`). The match counts as a protective action from its moment, as a
+    freeze does. When the supplier confirms on that number, the change is applied, as after the analyst's call that
+    clears a freeze; each such call on a legitimate change is a friction (`rule_callbacks`). With `unanswered`, a share
+    of the calls to the number on file 60 days earlier (the clerk's and the rule's) do not get through, by fixed draws
+    per period that are the same in every lane; such a call counts as a call-back not made (`unanswered_calls`)."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
         crew.start_period(world)
     store = store or LocalMeko()
     mem = Memory(store, mode, world.vendors, datapacks=datapacks, case_files=case_files,
-                 recall_engine=recall_engine, change_log=change_log)   # round 24: `change_log`, silos only
+                 recall_engine=recall_engine, change_log=change_log,   # round 24: `change_log`, silos only
+                 freeze_needs_evidence=freeze_needs_evidence)          # round 26
+    no_answer = unanswered_calls(world, unanswered)                    # round 26's stress, the same in every lane
     assert dial in ("oracle", "history", "today")
     if dial != "oracle":
         from .ledger import SqliteLedger
@@ -391,7 +419,7 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
         while discoveries and discoveries[0][0] <= ts:
             at, case_id = discoveries.pop(0)
             confirm_attack(results[case_id].vendor_id, at, case_id)
-        n_freezes = len(mem.freezes)
+        n_freezes, n_flags = len(mem.freezes), len(mem.flags)
         if isinstance(item, Event):
             e = item
             if dial != "oracle":                 # round 14: the vendor master's own record of contact changes
@@ -430,6 +458,22 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                             out.announce_callbacks += 1
                             out.frictions_log.append(dict(kind="announced_callback", vendor=e.vendor_id,
                                                           at=e.ts.isoformat(), risk=0, reasons=[agents.ANNOUNCED]))
+                forced = False
+                if mem.freeze_needs_evidence and e.kind == "callback" and e.vendor_id in mem.callback_first:
+                    # round 26: the vendor's bank change waits for a call to the number on file 60 days earlier
+                    req = vm.pending.get(e.vendor_id)
+                    if req is not None and req.id not in vm.rejected:
+                        policy = forced = True
+                        if not e.attack_id:
+                            out.rule_callbacks += 1
+                            out.frictions_log.append(dict(kind="callback_first", vendor=e.vendor_id,
+                                                          at=e.ts.isoformat(), risk=0, reasons=["pattern.match"]))
+                if policy and e.id in no_answer:
+                    # round 26's stress: the call does not get through, and counts as a call-back not made
+                    out.unanswered_calls += 1
+                    out.unanswered_ids.append(e.id)
+                    policy = False
+                    e = replace(e, data={**e.data, "phone": None, "phone_source": "none", "result": "skipped"})
                 if policy:
                     if dial == "oracle":
                         # the clerk follows the policy: the number on file 60 days earlier reaches the real vendor
@@ -446,6 +490,20 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                         out.dialed.append(dict(event=e.id, vendor=e.vendor_id, attack=e.attack_id,
                                                kind=cases[e.attack_id].kind if e.attack_id in cases else None,
                                                real=phone == world.vendors[e.vendor_id].phone, thief=thief))
+                if forced:
+                    entry = dict(vendor=e.vendor_id, at=e.ts.isoformat(), attack=e.attack_id,
+                                 asked_at=mem.callback_first[e.vendor_id].at.isoformat(), result=e.data["result"])
+                    if e.attack_id in targets and policy:          # E28: steps before the theft from this call
+                        entry["steps_from_call"] = sum(e.ts < x <= targets[e.attack_id] for x in steps[e.attack_id]) \
+                            + (e.ts < targets[e.attack_id])
+                    out.rule_log.append(entry)
+                    if policy and e.data["result"] == "confirmed":
+                        # the supplier confirmed on the number on file 60 days earlier: as the analyst's call that
+                        # clears a freeze, the change is applied and the match is closed
+                        del mem.callback_first[e.vendor_id]
+                        learn_legit(e.vendor_id, e.ts, "a call-back asked by a pattern match")
+                        mem.resolve(e.vendor_id, e.ts, "bank change confirmed by a call to the number on file 60 "
+                                                       "days earlier; applied.")
                 seen[e.vendor_id].append(e)
                 if e.kind == "bank_change_request" and e.data["via"] == "email" and \
                         e.ts - phishing.get(e.vendor_id, datetime.min) <= timedelta(hours=1):
@@ -543,6 +601,13 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 mem.freezes.remove(f)
                 learn_legit(f.vendor_id, f.at, "a freeze from a pattern match")
                 mem.resolve(f.vendor_id, f.at, "pattern match reviewed: the vendor's activity is legitimate.")
+        for f in mem.flags[n_flags:]:
+            # round 26: a call-back first on an attacked vendor counts from the match, as a freeze does
+            case = attack_vendors.get(f.vendor_id)
+            req_done = case and any(x.kind == "callback" for x in world.events
+                                    if x.attack_id == case.id and x.ts <= f.at)
+            if case and not req_done:
+                protect(case.id, f.at, "early", f"callback_first (pattern match, risk {f.risk})")
     for r in results.values():
         if r.loss_eur > 0 and r.stopped:    # caught only after money had left: contained, not stopped (HYPOTHESES.md)
             r.stopped, r.stage = False, "contained"
@@ -608,14 +673,16 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
               book: list[dict] | None = None, logins: dict | None = None, investigator=None, dial: str = "oracle",
-              make_ledger=None, change_log: bool = False) -> list[RunResult]:
+              make_ledger=None, change_log: bool = False, freeze_needs_evidence: bool = False,
+              unanswered: float = 0.0) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3).
     Round 14: `make_ledger(run_id)` gives each period its ledger (else SQLite in memory)."""
     store, out = LocalMeko(), []
     for seed in seeds:
         ledger = make_ledger(f"r14-{mode}-{dial}-{seed}") if make_ledger and dial != "oracle" else None
         out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
-                       investigator=investigator, dial=dial, ledger=ledger, change_log=change_log))
+                       investigator=investigator, dial=dial, ledger=ledger, change_log=change_log,
+                       freeze_needs_evidence=freeze_needs_evidence, unanswered=unanswered))
         store = carry_learning(store)
     return out
 
