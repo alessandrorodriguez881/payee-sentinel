@@ -1841,3 +1841,22 @@ that rate neither arm would reach the 14 of 16 valid versions it needs. No searc
 **What does not change.** The hypotheses H101 to H103, the minimum of 14 of 16 valid versions of each kind in each arm,
 the words listed in arm E, `data/round27/facts.json`, the values, the read-through, the freeze, the lanes and Meko's
 budget.
+
+## Round 27, operational note on step 1 (written 2026-12-19 at about 20:53 CET, after 31 of the 81 requests and before any search; the commit time is the time of writing)
+
+**What happened.** At 20:16:03 Groq answered the 32nd request of the new run (S5-E, its first) with 400 Bad Request.
+The script of `2cd50c6` had no path for an answer other than versions or a rate limit, so it stopped without keeping
+the reply. The most likely cause is Groq's own check of structured output (`json_validate_failed`: the model answered
+outside the schema asked for), but without the reply this is not verified.
+
+**What changes.**
+1. Every reply Groq gives with an error other than a rate limit is kept whole in the file, under `errors`, with
+   organisation ids hidden.
+2. An answer that fails Groq's format check counts as an answered request that returned no version. The next request
+   for that case and arm says "only 0 of the 2 versions asked for came back", as the script already did when versions
+   were missing.
+3. Any other error stops the run, and the relauncher does not ask again.
+4. The request of 20:16 counts as S5-E's first request, with no version, so Groq still gets 100 requests in all.
+
+**What does not change.** Everything else in step 1: the order, the checks, the words listed in arm E, and the rule
+that an arm with fewer than 14 of 16 valid versions of either kind is reported as not tested.

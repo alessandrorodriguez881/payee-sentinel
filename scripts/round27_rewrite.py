@@ -24,7 +24,9 @@ and, in L6, a Drama Number of the Frankfurt block in national form. A draw is re
 the keyword index. Both arms get the same values for the same case and version.
 
 If Groq's daily limit stops the run, what was written is kept in rewrites.partial.json and the next run goes on from
-there. The read-through and the freeze come after this script (docs/HYPOTHESES.md, round 27).
+there. Since the operational note of 19 Dec, every reply Groq gives with another error is kept under `errors`, with
+organisation ids hidden: an answer that fails Groq's own format check counts as a request that returned no version,
+and any other error stops the run. The read-through and the freeze come after this script (docs/HYPOTHESES.md, round 27).
 """
 from __future__ import annotations
 
@@ -209,13 +211,33 @@ def ask(client, key: str, prompt: str, case: dict, want: int, feedback: list[str
                 raise DailyLimit(r.text[:300])
             time.sleep(min(90.0, float(r.headers.get("retry-after") or 15)))
             continue
-        r.raise_for_status()
+        if r.status_code >= 400:
+            raise GroqError(r.status_code, ORG.sub("org_[hidden]", r.text))
         body = r.json()
         return json.loads(body["choices"][0]["message"]["content"])["versions"], body.get("usage", {})
 
 
 class DailyLimit(RuntimeError):
     pass
+
+
+ORG = re.compile(r"org_[A-Za-z0-9]+")
+
+
+class GroqError(RuntimeError):
+    """Groq answered with an error other than a rate limit; `reply` is its whole reply, organisation ids hidden."""
+
+    def __init__(self, status: int, reply: str):
+        super().__init__(f"{status}: {reply[:300]}")
+        self.status, self.reply = status, reply
+
+    @property
+    def format_check(self) -> bool:
+        """Groq's own check of structured output failed: the model answered, but not in the schema asked for."""
+        try:
+            return json.loads(self.reply)["error"]["code"] == "json_validate_failed"
+        except (ValueError, KeyError, TypeError):
+            return False
 
 
 def run(client, key: str, state: dict | None = None) -> dict:
@@ -227,13 +249,22 @@ def run(client, key: str, state: dict | None = None) -> dict:
     prompts = {"P": PROMPT_P, "E": prompt_e(words)}
     order = pair_order(cases)
     state = state or {"pairs": {}, "rejected": [], "requests": []}
+    state.setdefault("errors", [])
     budget = BUDGET - FIRST_ATTEMPT
 
     def turn(c: dict, arm: str, upto: int) -> None:
         pair = state["pairs"].setdefault(f"{c['case']}-{arm}", {"kept": [], "feedback": [], "n": 0})
         while len(pair["kept"]) < VERSIONS and pair["n"] < upto and len(state["requests"]) < budget:
             want = VERSIONS - len(pair["kept"])
-            versions, usage = ask(client, key, prompts[arm], c, want, pair["feedback"])
+            try:
+                versions, usage = ask(client, key, prompts[arm], c, want, pair["feedback"])
+            except GroqError as e:      # the operational note of 19 Dec: every such reply is kept
+                state["errors"].append({"case": c["case"], "arm": arm, "n": pair["n"] + 1, "status": e.status,
+                                        "format_check": e.format_check, "reply": e.reply})
+                PARTIAL.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
+                if not e.format_check:
+                    raise
+                versions, usage = [], {}
             pair["n"] += 1
             n = pair["n"]
             state["requests"].append({"case": c["case"], "arm": arm, "n": n, "asked": want,
@@ -279,7 +310,9 @@ def run(client, key: str, state: dict | None = None) -> dict:
                   "none of the keyword lane's words), two versions per case and arm, checked before any search. "
                   "Rejected versions and failed rewrites are kept. The read-through's marks are added before the file "
                   "is frozen. The first attempt, stopped after 19 requests, is in first_attempt.json; none of its "
-                  "versions is used here."),
+                  "versions is used here. Replies Groq gave with an error are kept under errors (operational note "
+                  "of 19 Dec): an answer that failed Groq's format check counts as a request with no version, and "
+                  "the request of 19 Dec at 20:16, answered 400 before replies were kept, counts as S5-E's first."),
         "model": MODEL,
         "settings": {"temperature": 1, "seed": SEED, "reasoning_effort": REASONING, "max_completion_tokens": 6000,
                      "requests_per_case_and_arm_first": MAIN, "requests_per_case_and_arm_at_most": MAIN + 1,
@@ -315,6 +348,10 @@ def main() -> int:
         except DailyLimit as e:
             print(f"Groq's daily limit stopped the run; what was written is in {PARTIAL.name}. {e}")
             return 2
+        except GroqError as e:
+            print(f"Groq answered {e.status}; its reply is kept in {PARTIAL.name}, under errors, and the run stops. "
+                  f"{e.reply[:300]}")
+            return 1
     OUT.write_text(json.dumps(state, ensure_ascii=False, indent=1) + "\n", encoding="utf-8")
     PARTIAL.unlink(missing_ok=True)
     valid = {a: sum(1 for e in state["emails"] if e["arm"] == a) for a in ARMS}

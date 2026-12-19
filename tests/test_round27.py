@@ -148,3 +148,60 @@ def test_the_first_attempt_is_published_as_it_was_written():
     assert len(first["requests"]) == r27.FIRST_ATTEMPT == 19
     assert (len(first["emails"]), len(first["failed"]), len(first["rejected"])) == (4, 8, 29)
     assert {r["arm"] for r in first["requests"]} == {"P"}
+
+
+class _Reply:
+    def __init__(self, status, text):
+        self.status_code, self.text, self.headers = status, text, {}
+
+
+class _Client:
+    def __init__(self, reply):
+        self.reply = reply
+
+    def post(self, *args, **kwargs):
+        return self.reply
+
+
+FORMAT = json.dumps({"error": {"message": "Generated JSON does not match the expected schema.",
+                               "type": "invalid_request_error", "code": "json_validate_failed",
+                               "failed_generation": "{\"versions\": ["}})
+
+
+def test_groq_errors_keep_their_whole_reply_without_the_organisation():
+    s1 = BY["S1"]
+    with pytest.raises(r27.GroqError) as e:
+        r27.ask(_Client(_Reply(400, FORMAT.replace("schema.", "schema in org_01abcXYZ."))), "k", r27.PROMPT_P, s1, 2, [])
+    assert e.value.status == 400 and e.value.format_check
+    assert "org_01abc" not in e.value.reply and "failed_generation" in e.value.reply
+    with pytest.raises(r27.GroqError) as e:
+        r27.ask(_Client(_Reply(500, "upstream")), "k", r27.PROMPT_P, s1, 2, [])
+    assert e.value.status == 500 and not e.value.format_check
+
+
+def test_a_format_failure_counts_as_a_request_with_no_version_and_any_other_error_stops(tmp_path, monkeypatch):
+    monkeypatch.setattr(r27, "PARTIAL", tmp_path / "rewrites.partial.json")
+    asked, seen = [], []
+    rest = fake(asked)
+
+    def ask(client, key, prompt, case, want, feedback):
+        seen.append(list(feedback))
+        if len(seen) == 1:
+            raise r27.GroqError(400, FORMAT)
+        return rest(client, key, prompt, case, want, feedback)
+
+    monkeypatch.setattr(r27, "ask", ask)
+    state = r27.run(None, "no key")
+    assert len(state["requests"]) == 81 and state["requests"][0]["returned"] == 0
+    assert seen[1] == ["only 0 of the 2 versions asked for came back"]
+    assert [(e["case"], e["arm"], e["n"], e["status"], e["format_check"]) for e in state["errors"]] == [
+        ("S1", "P", 1, 400, True)]
+
+    def broken(*args):
+        raise r27.GroqError(500, "upstream")
+
+    monkeypatch.setattr(r27, "ask", broken)
+    with pytest.raises(r27.GroqError):
+        r27.run(None, "no key")
+    saved = json.loads((tmp_path / "rewrites.partial.json").read_text(encoding="utf-8"))
+    assert saved["requests"] == [] and saved["errors"][0]["status"] == 500
