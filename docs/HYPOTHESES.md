@@ -1563,3 +1563,129 @@ every figure. If H92 to H95 hold, the README's limits get one sentence: "a stric
 a freeze when only signal types match) cuts honest freezes from M to N on ten new chains without losing a stop, in the
 simulator, where the call-back reaches the real supplier; with one call in five unanswered, it loses K of 320 (round
 26)". If one fails, the same place says what failed.
+
+## Round 25: a consortium witness with two faces: a call made elsewhere spares ours, and an IBAN seen only here asks for one (written 2026-12-19 at about 07:58 CET, before any code; the commit time is the time of writing)
+
+**Why.** Round 26's rule asks for a call-back instead of a freeze when an approved pattern matches on signal types
+alone. On its new chains it removed all 28 honest freezes and lost no attack. It failed H95: its 27 call-backs to
+honest suppliers left 4.17 frictions per period against Meko as built's 4.07.
+
+A supplier that changes its bank details honestly tells all its clients. A thief who writes from the supplier's own
+mailbox writes only to its victim. A consortium can see that difference without reading any email: whether other
+members were told of the same new IBAN, and whether one of them has already confirmed it by calling the supplier.
+Round 25 asks what that witness is worth in both directions. H95 is the reason for its first face, and the round does
+not promise to fix it. Both faces depend on how many suppliers the members share, which the round sets rather than
+measures, so it runs at several shares.
+
+**The witness.** It is new and sits behind a switch that is off everywhere else (`consortium_witness`). It works only
+together with round 26's rule (`freeze_needs_evidence`), so every earlier run and recording stays as it was.
+
+It reads two facts about a supplier and a new IBAN:
+- whether another member has been told of that change;
+- whether another member has confirmed it by a call.
+
+Every call a member makes is recorded with the number it dialled. Our rule accepts a confirmation only if that number
+is the one our own vendor master had on file for the supplier 60 days earlier. A member's call to a number given in an
+email never counts.
+
+The witness has two faces:
+- **Already confirmed elsewhere.** When the rule is about to place its call before the change is applied, it skips the
+  call if an accepted confirmation of the same change was recorded at or before the moment our clerk would call. The
+  change is then applied as round 26 applies a change its own call confirmed: the match is closed and the change is
+  learnt as legitimate. Our clerk's own call-back goes ahead as the policy draws it, as in every lane.
+- **Seen only here.** A payment to bank details changed less than 30 days earlier is sent to a call to the number on
+  file if no other member has been told of the same new IBAN by the time of the payment, and the rules have not already
+  held it or stepped it up. This is a step-up, as round 22's doubt is: it adds no risk points and never holds a
+  payment.
+
+The witness is read only for suppliers the consortium knows to be shared, that is, with at least one other client among
+the members. For the others it says nothing; otherwise "seen only here" would fire on every honest change.
+
+Both facts are read by exact key, the supplier and the IBAN, so a table shared between companies could hold them just
+as well. Meko is the consortium's common place here, where members write their records signed (round 8). The round
+tests the consortium, not Meko's recall by meaning.
+
+**The other members, drawn, not simulated.** One company is simulated whole, as in round 26. The other members are
+draws, the same in every lane, from fixed seeds: `r25-witness-<seed>-<request>` per bank change request and
+`r25-shared-<seed>-<supplier>` per supplier.
+- Each shared supplier has 2 other clients in the consortium. In the main draws every supplier is shared.
+- When a shared supplier asks for a bank change, each of them is told of the same change with probability 1.
+- Each is told at a moment drawn uniformly from 5 days before to 5 days after our request.
+- Each told member calls the number its own vendor master had on file 60 days earlier with probability 0.7, round 4's
+  compliance. That call reaches the real supplier, who confirms, and it is recorded at once with the number dialled.
+- A member that does not follow the policy leaves no confirmation our rule accepts.
+
+A thief writes only to its victim, so no other member is told of a thief's change. Its IBAN is always seen only here
+and never confirmed elsewhere. The other members' own frictions are not counted.
+
+**Frictions.** As in round 26, counted in periods 2-4 (30 periods):
+- holds, blocked changes and freezes;
+- the rule's call-backs to honest suppliers;
+- the calls the witness asks of honest payments ("seen only here").
+
+A step-up the rules ask for themselves is not counted in any lane, as in rounds 4 and 26.
+
+**Stress.** Round 26's stress, one call in five to the old number not getting through, applies to every call above,
+the witness's included. A payment whose witness call does not get through is paid: the pessimistic case.
+
+**Where it runs.** On the offline simulator only (no Meko, no model, no key), with round 26's settings:
+- best practices in every lane, call-backs that follow the policy 70 % of the time, and the old number reaching the
+  real supplier;
+- lanes: the shared table, Meko as built, Meko with round 26's rule, and Meko with the rule and the witness;
+- each lane without and with the stress.
+
+The chains:
+- Main: ten new chains of four periods, seeds 2501-2594 (2501-2504, 2511-2514, ..., 2591-2594), never run before. They
+  run twice: once with round 4's mix of attacks, and once with every attack careful (`careful_mailbox`, as in round 16:
+  the supplier's own mailbox, no reply-to, an account in the supplier's name). The code is developed on the
+  development chain 1-4 only.
+- Secondary: round 26's chains (2601-2694), where H95 failed, and round 4's (501-594). Reported, not judged.
+
+**Hypotheses.** On the new chains, with the main draws: every supplier shared, every member told, within 5 days.
+- **H97, frictions (main; round 4's mix).** Meko with the rule and the witness has no more frictions per period than
+  Meko as built. That is round 26's H95, which the rule alone failed, now with the witness's own calls counted against
+  it.
+- **H98, attacks (both mixes).** With the witness, Meko with the rule stops no fewer attacks and loses no more euros
+  than the rule alone, without and with the stress.
+  - Without the stress, this is expected by construction (above).
+  - With it, it is checked: a call the witness spares cannot go unanswered, so honest histories can differ from there
+    on.
+- **H99, careful thieves (every attack careful).** Meko with the rule and the witness lets through at most half as many
+  attacks as Meko as built, without and with the stress, each against Meko as built under the same stress. If Meko as
+  built lets none through, H99 is void and reported as such.
+  - Without the stress, this is expected by construction. A thief writes only to its victim, so "seen only here" fires
+    on its payments within 30 days of the change, and the call reaches the real supplier. Only a payment more than 30
+    days after the change escapes it.
+  - The real tests are the stress and H100's third variant.
+- **H100, the assumptions.** H97's and H99's verdicts stay the same in three variants, each changed alone:
+  - each other member is told with probability 0.5;
+  - members are told up to 10 days either side;
+  - only half of the suppliers are shared, and the witness is read only for those.
+
+  If any variant flips a verdict, round 25 is published as illustrative, and the README says so. Only the third can
+  move H99: the first two change nothing for a thief, who writes to no other member.
+- **E29 (explored).** Per setting:
+  - the rule's honest call-backs the witness spares, and the calls it asks of honest payments, as counts and shares;
+  - the attacks stopped at a witness call;
+  - the frictions with 25, 50, 75 and 100 % of the suppliers shared;
+  - the share s* at which those frictions match Meko as built's, read off those runs rather than assumed to grow in a
+    straight line;
+  - 1 other client instead of 2;
+  - the time between a member's confirmation and our call;
+  - the frictions on the careful mix;
+  - the same counts on round 26's and round 4's chains.
+
+**Not measured.**
+- A forged witness record (round 8's attacks on the consortium), or a member whose old number had itself been taken
+  over.
+- A thief who writes to several of the supplier's clients. It cannot make a witness: a member that calls the number in
+  its email records that number, which is not the one our vendor master had 60 days earlier, so our rule rejects it.
+  Only a thief who has controlled the old number for more than 60 days could, the limit round 26 already states.
+  Writing to every client would also silence "seen only here", leaving only the rule's call or the clerk's.
+- How many suppliers members really share: the round runs at 25, 50, 75 and 100 % instead.
+- The other members' own frictions.
+- The demo, which does not change.
+
+**What follows.** Whatever it gives goes to `docs/RESULTS.md` as round 25, with the command (`python
+scripts/round25.py`; it writes `data/round25/results.json`). The default rule does not change either way, and both
+switches stay off by default.
