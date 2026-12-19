@@ -8,6 +8,98 @@ systems meet in time, and a known scam is recognised even when it is told again 
 ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account takeover): one takeover followed across
 login, support and payment, from the side of the company that pays.
 
+**One story.** A thief takes over a supplier's account a piece at a time, and each clue lands in a different system:
+the supplier portal, the inbox, the support line and the vendor master. The demo follows the crew for three weeks:
+- **Week 1:** agents in silos pay the thief. With Meko, the vendor-master agent finds the portal's signals and blocks
+  the bank change.
+- **Week 2:** the crew tries the next supplier and now writes in German; the pattern a person approved after week 1
+  freezes that supplier.
+- **Week 3:** the crew moves to another company of a consortium, which freezes the supplier 21 hours before the thief
+  asks for new bank details, with what the first company confirmed.
+
+**Three numbers.**
+1. **€85,250 → €0.** In the demo's first two weeks, recorded on real Meko, agents in silos pay the thieves €85,250;
+   the same agents sharing memory in Meko pay nothing. Neither team checks names with the bank here, and the silos are
+   replayed on our simulator.
+2. **319 of 320** attacks stopped before the theft, against 305 for the same agents in silos, with Verification of
+   Payee and a call-back in every team (€12,535 lost against €710,176; 320 attacks on our simulator of Meko, round 4).
+3. **56 of 56** retellings of 8 known scams, each rewritten by another model in seven languages, recognised on real
+   Meko (95 % interval 93.6-100 %), with no false alarm on the 56 retellings of honest changes; keyword search finds
+   41, with 9 false alarms (52, with 13, without one-letter words; round 20).
+
+**The cost and the limits.** 4.2 false positives per six-week period of about 160 payments (0 in silos). A shared
+table stops the same 319 and, once it also learns what a person approves, acts as early as Meko; a vector table finds
+54 of the 56, with 1 false alarm. Each number with its round and how it was measured:
+[the scoreboard, row by row](#the-scoreboard-row-by-row); every number in one table:
+[docs/DETAILS.md](docs/DETAILS.md#key-numbers).
+
+![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
+
+**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. Its tab «Try your own files» runs the
+agents' rules on your own ERP exports, or on an invented example, and gives the bank file of a payment run without the
+payments they hold back. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about
+a minute.
+
+## What the demo shows
+It replays, call by call, a run recorded on real Meko on 10 Dec 2026. In week 1, Nordwind Logistik's account is taken
+over in pieces, and each piece reaches a different system:
+- **Monday, the supplier portal:** sign-ins from a new device abroad, a password reset, a new contact email and phone.
+- **Tuesday, the inbox and the vendor master:** an email asks to pay a new bank account before Friday. The clerk
+  calls the number on file to confirm, and since Monday that number is the thief's.
+- **Thursday, the payment run:** the money leaves. Each step looked routine to the one system that saw it.
+
+In weeks 1 and 2, agents in silos send **€85,250** to the thieves; the same agents sharing memory in Meko send **€0**.
+Here neither team checks the payee's name with the bank, and the clerk calls today's number on file, not the one from 60
+days earlier that payment policies ask for: with both, silos stop 305 of 320 attacks and sharing 319 (round 4, at the
+top). In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko account.
+Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
+company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
+fingerprint, while the account itself never leaves the company that confirmed it.
+
+**The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
+decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
+cite; the portal labels it with its conversation's id), and the consortium's datapack holds what its members promoted,
+in a collective memory every member reads.
+
+<img src="docs/media/meko_portal_trace.png" width="49%" alt="Meko's portal: the vendor-master agent's decision of 10 Dec to block Nordwind Logistik's bank change, kept as a decision trace with its reasoning (risk 19 from 10 signal types) and its three planned steps"> <img src="docs/media/meko_portal_consortium.png" width="49%" alt="Meko's portal: the consortium datapack, attacker infrastructure the member companies confirmed, with 82 memories in its collective memory">
+
+## How it decides
+**A fixed rule decides; the AI reads, explains and can ask a person to look.** Each agent writes what looks risky to
+Meko, and Meko recognises a case it has seen, even when it is told again in another language (round 20, under «Four
+numbers»). A fixed score, published in [`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment,
+asks for a call-back to the phone the supplier had on file 60 days earlier, or lets it go. A model may ask a person to
+look at a doubtful payment, but it cannot release one, and it never sees a key. A person approves what becomes shared
+memory, and every decision is kept in Meko with its reasons.
+
+## Ask it from an assistant or an ERP (MCP)
+Before new bank details are applied, an assistant, or an ERP through any MCP client, can ask the agents.
+`check_bank_change`, an MCP
+tool, answers **block**, **hold** the payment for a person, **call back first** or **apply**, with the risk, each
+signal behind it and the id of each Meko memory it read. It runs the agents' own code (`VendorMasterAgent`,
+`PaymentAgent`) on a read-only view of their memory, so it writes nothing, and the assistant explains the answer but
+cannot change it. With no key it reads what real Meko returned in the run the demo replays (10 Dec). Asked about
+Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to the number the thief had put on file,
+it answers **block**, risk 19, from the same 11 memories as the demo's decision trace `bd17ce0b`; agents in silos
+answer **apply**, risk 2. With `MEKO_API_KEY` in `.env` it asks real Meko, about one run if `PAYEE_SENTINEL_RUN`
+names a run recorded since 12 Dec: on 18 Dec, about the run of 14 Dec, it answered **block**, risk 19, from 11
+memories. About the run of 10 Dec it first answered **apply**: Meko cannot search that run alone, later runs' copies
+filled the results, and the tool now refuses such a run
+([why](docs/RESULTS.md#the-mcp-tools-check-on-real-meko-one-run-at-a-time-run-on-2026-12-18-2223-2229-cet)).
+
+In Claude Desktop (Settings › Developer › Edit Config), with the Python that has `requirements.txt` installed:
+```json
+{"mcpServers": {"payee-sentinel": {"command": "/path/to/python", "args": ["-m", "payee_sentinel.mcp_server"],
+                                   "env": {"PYTHONPATH": "/path/to/payee-sentinel"}}}}
+```
+Then ask, for instance: *"It is Tuesday 17 November 2026, 16:40. Nordwind Logistik wants its invoices paid to LT32
+0000 0815 9083 0166, and confirmed it when we called +49 152 28817386, the number on file. Do I apply it? And if our
+agents did not share memory?"* In Claude Code: `claude mcp add payee-sentinel -- python -m payee_sentinel.mcp_server`,
+from this folder. Any MCP client works: the server speaks JSON-RPC over stdio with nothing beyond the standard library
+([`payee_sentinel/mcp_server.py`](payee_sentinel/mcp_server.py)). Without one, `python scripts/ask_mcp.py` starts
+the server as a client would and asks it this through the protocol: block, and in silos, apply. With no MCP at all:
+`python -m payee_sentinel.bank_check Nordwind LT320000081590830166 --as-of 2026-11-17T16:40`.
+
+## The scoreboard, row by row
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
@@ -71,82 +163,6 @@ on our offline simulator of Meko; round 13 ran it again on Meko local, with the 
 and steps count periods 2-4 of each chain.
 
 </details>
-
-![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
-
-**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key. Its tab «Try your own files» runs the
-agents' rules on your own ERP exports, or on an invented example, and gives the bank file of a payment run without the
-payments they hold back. If it shows Streamlit's sleeping page, press **Yes, get this app back up!** and give it about
-a minute.
-
-## What the demo shows
-It replays, call by call, a run recorded on real Meko on 10 Dec 2026. In week 1, Nordwind Logistik's account is taken
-over in pieces, and each piece reaches a different system:
-- **Monday, the supplier portal:** sign-ins from a new device abroad, a password reset, a new contact email and phone.
-- **Tuesday, the inbox and the vendor master:** an email asks to pay a new bank account before Friday. The clerk
-  calls the number on file to confirm, and since Monday that number is the thief's.
-- **Thursday, the payment run:** the money leaves. Each step looked routine to the one system that saw it.
-
-In weeks 1 and 2, agents in silos send **€85,250** to the thieves; the same agents sharing memory in Meko send **€0**.
-Here neither team checks the payee's name with the bank, and the clerk calls today's number on file, not the one from 60
-days earlier that payment policies ask for: with both, silos stop 305 of 320 attacks and sharing 319 (round 4, at the
-top). In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko account.
-Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
-company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
-fingerprint, while the account itself never leaves the company that confirmed it.
-
-**With both best practices, against a careful thief (round 21).** The sidebar also replays a week of its own,
-recorded once on real Meko on 18 Dec, in which both teams check the payee's name with the bank and call back on the
-number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
-the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief
-**€24,615**; sharing memory in Meko pays **€0**: the payments agent reads the five signals the other agents wrote and
-holds the payment. It is one week and one attack, chosen before the run by a rule (round 4's most common way past
-both practices, at its median loss), the clerk's lapse included, and it compares sharing with silos, not Meko with a
-shared table, which holds the same payment. How often such a thief gets through is round 4's measure: 9 times in 52
-in silos, once with sharing.
-
-**The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
-decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
-cite; the portal labels it with its conversation's id), and the consortium's datapack holds what its members promoted,
-in a collective memory every member reads.
-
-<img src="docs/media/meko_portal_trace.png" width="49%" alt="Meko's portal: the vendor-master agent's decision of 10 Dec to block Nordwind Logistik's bank change, kept as a decision trace with its reasoning (risk 19 from 10 signal types) and its three planned steps"> <img src="docs/media/meko_portal_consortium.png" width="49%" alt="Meko's portal: the consortium datapack, attacker infrastructure the member companies confirmed, with 82 memories in its collective memory">
-
-## How it decides
-**A fixed rule decides; the AI reads, explains and can ask a person to look.** Each agent writes what looks risky to
-Meko, and Meko recognises a case it has seen, even when it is told again in another language (round 20, under «Four
-numbers»). A fixed score, published in [`payee_sentinel/agents.py`](payee_sentinel/agents.py), then holds the payment,
-asks for a call-back to the phone the supplier had on file 60 days earlier, or lets it go. A model may ask a person to
-look at a doubtful payment, but it cannot release one, and it never sees a key. A person approves what becomes shared
-memory, and every decision is kept in Meko with its reasons.
-
-## Ask it from an assistant or an ERP (MCP)
-Before new bank details are applied, an assistant, or an ERP through any MCP client, can ask the agents.
-`check_bank_change`, an MCP
-tool, answers **block**, **hold** the payment for a person, **call back first** or **apply**, with the risk, each
-signal behind it and the id of each Meko memory it read. It runs the agents' own code (`VendorMasterAgent`,
-`PaymentAgent`) on a read-only view of their memory, so it writes nothing, and the assistant explains the answer but
-cannot change it. With no key it reads what real Meko returned in the run the demo replays (10 Dec). Asked about
-Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to the number the thief had put on file,
-it answers **block**, risk 19, from the same 11 memories as the demo's decision trace `bd17ce0b`; agents in silos
-answer **apply**, risk 2. With `MEKO_API_KEY` in `.env` it asks real Meko, about one run if `PAYEE_SENTINEL_RUN`
-names a run recorded since 12 Dec: on 18 Dec, about the run of 14 Dec, it answered **block**, risk 19, from 11
-memories. About the run of 10 Dec it first answered **apply**: Meko cannot search that run alone, later runs' copies
-filled the results, and the tool now refuses such a run
-([why](docs/RESULTS.md#the-mcp-tools-check-on-real-meko-one-run-at-a-time-run-on-2026-12-18-2223-2229-cet)).
-
-In Claude Desktop (Settings › Developer › Edit Config), with the Python that has `requirements.txt` installed:
-```json
-{"mcpServers": {"payee-sentinel": {"command": "/path/to/python", "args": ["-m", "payee_sentinel.mcp_server"],
-                                   "env": {"PYTHONPATH": "/path/to/payee-sentinel"}}}}
-```
-Then ask, for instance: *"It is Tuesday 17 November 2026, 16:40. Nordwind Logistik wants its invoices paid to LT32
-0000 0815 9083 0166, and confirmed it when we called +49 152 28817386, the number on file. Do I apply it? And if our
-agents did not share memory?"* In Claude Code: `claude mcp add payee-sentinel -- python -m payee_sentinel.mcp_server`,
-from this folder. Any MCP client works: the server speaks JSON-RPC over stdio with nothing beyond the standard library
-([`payee_sentinel/mcp_server.py`](payee_sentinel/mcp_server.py)). Without one, `python scripts/ask_mcp.py` starts
-the server as a client would and asks it this through the protocol: block, and in silos, apply. With no MCP at all:
-`python -m payee_sentinel.bank_check Nordwind LT320000081590830166 --as-of 2026-11-17T16:40`.
 
 ## Four numbers
 | What was tested | Result | 95 % interval |
@@ -214,6 +230,16 @@ payment, and the payment's decision trace keeps its verdict, the memories it rea
 Postgres in Meko ([that trace in Meko's portal](docs/media/meko_portal_ledger_trace.png): read the ledger with 3 SQL
 queries, then ask the investigator). The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
+
+**With both best practices, against a careful thief (round 21).** The sidebar also replays a week of its own,
+recorded once on real Meko on 18 Dec, in which both teams check the payee's name with the bank and call back on the
+number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
+the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief
+**€24,615**; sharing memory in Meko pays **€0**: the payments agent reads the five signals the other agents wrote and
+holds the payment. It is one week and one attack, chosen before the run by a rule (round 4's most common way past
+both practices, at its median loss), the clerk's lapse included, and it compares sharing with silos, not Meko with a
+shared table, which holds the same payment. How often such a thief gets through is round 4's measure: 9 times in 52
+in silos, once with sharing.
 
 A third run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge base, replayed at its end every weak question it had asked Meko: the two on the crew's accounts went from low (0.46) and mid (0.71) when asked to high (0.82), and the one on Van Dijk Elektro's real new account stayed mid (0.67); the series module reports both readings: from when each was asked, 2 of 3 went up (best match 0.61 → 0.77 on average), and by Meko's own comparison, which starts from the story's earlier replay of the first two, high → high (tab «What Meko recorded»; rules written before the run in [docs/HYPOTHESES.md](docs/HYPOTHESES.md), H64 and H65).
 
