@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 from datetime import datetime, timedelta
+import json
 from pathlib import Path
 import sys
 
@@ -90,3 +91,22 @@ def test_on_the_development_chain_no_thief_is_spared_a_call_and_honest_payments_
                      attack_kinds=["careful_mailbox"])
     assert not any(x["attack"] for r in runs for x in r.witness_log)
     assert sum(r.witness_calls for r in runs) >= 1
+
+
+def test_the_readme_says_what_the_committed_run_gave():
+    """The README's honest note on round 25 quotes data/round25/results.json, verdicts included."""
+    d = json.loads((ROOT / "data" / "round25" / "results.json").read_text(encoding="utf-8"))
+    assert d["verdicts"] == {"H97": True, "H98": True, "H99": True, "H100": False} and d["illustrative"]
+    r4, careful = d["new"]["round4"]["main"], d["new"]["careful"]["main"]
+    w, m, half = r4["witness_main"], r4["meko"], r4["witness_told_half"]
+    assert careful["witness_main"]["let_through"] == 0
+    assert careful["shared_table"]["let_through"] == careful["meko"]["let_through"] == careful["meko_rule"]["let_through"]
+    note = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert "A consortium witness is illustrative only (round 25" in note
+    assert (f"spared {w['witness_spared']} of the stricter rule's {w['witness_spared'] + w['honest_callbacks_asked']} "
+            f"honest call-backs") in note
+    assert f"stopped the {careful['meko']['let_through']} careful thieves every other lane let through" in note
+    assert (f"frictions fell to {w['frictions_per_period']:.2f} per period against Meko as built's "
+            f"{m['frictions_per_period']:.2f}") in note
+    assert (f"those calls reach {half['witness_calls']} honest payments and the frictions rise to "
+            f"{half['frictions_per_period']:.2f}") in note

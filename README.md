@@ -166,7 +166,7 @@ skips the call-back (rounds 4 and 17). Round 18 tests the fix for the second on 
 switch the demo leaves off, reads the support line's note of the call that announced the bank change, and the table
 and Meko then let that crew out €0 instead of €2,957,884 per replicate, at 0.2 more frictions per period. All the
 attacks are invented; round 9's supplier book (the City of Madrid's) and round 10's login fingerprints are real data
-(`data/README.md`). Twenty-five rounds, each with its hypotheses written
+(`data/README.md`). Twenty-six rounds, each with its hypotheses written
 before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
@@ -259,7 +259,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, an assistant, or an ERP through any MCP client, asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
-| Technical execution (20 %) | Twenty-five rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
+| Technical execution (20 %) | Twenty-six rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |
 | Best use of shared memory (special prize) | Agents act on what other agents learned, and each such decision is a trace that leads back to the memories it used: the vendor-master agent blocks a bank change on the portal's and the inbox's signals ([walkthrough 3](docs/TRACES.md#3-with-meko-the-same-agent-with-the-same-rule-blocks-the-change)); a pattern a person approved after week 1 freezes the next supplier at the thief's first email ([walkthrough 5](docs/TRACES.md#5-week-2-an-approved-pattern-freezes-bergmann-as-soon-as-the-bank-change-email-arrives-two-minutes-before-the-change-request-reaches-the-vendor-master)); and another company of the consortium, on its own Meko account, freezes a supplier from what the first one confirmed, 21 hours before the thief asks ([walkthrough 8](docs/TRACES.md#8-week-3-at-another-company-of-the-consortium-a-pattern-approved-at-hallberg-freezes-a-vendor-before-the-attacker-asks-for-new-bank-details)) **Check it:** the traces of walkthroughs 3, 5 and 8 (`bd17ce0b`, `fdd1ed02`, `8d7f57b1`) are in the recording the demo replays. |
@@ -322,6 +322,13 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   call in five unanswered, it loses 2 of 320, as many as Meko as built and the table. What failed: it was meant to add
   no friction, but its 27 call-backs to honest suppliers leave 4.17 frictions per period against Meko's 4.07 (round
   26). The default rule stays as it is.
+- A consortium witness is illustrative only (round 25, in the simulator, with the other members drawn, not
+  simulated): what it is worth depends on what it assumes. If every supplier is shared and tells all its clients
+  within five days, a call another member already confirmed on the old number spared 12 of the stricter rule's 23
+  honest call-backs, and a payment to an IBAN no other member had seen, sent to a call, stopped the 2 careful thieves
+  every other lane let through; frictions fell to 3.80 per period against Meko as built's 4.10. If suppliers tell only
+  half their clients, those calls reach 78 honest payments and the frictions rise to 6.50. Both facts are read by
+  exact key, so a table shared between companies could keep them as well as Meko.
 - Week 3 is one illustrative case, not the measurement; round 5 measured the consortium over 160 attacks.
 - The Meko MCP client follows the reference client in
   [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0; its licence and the data's are in

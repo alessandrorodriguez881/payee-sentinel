@@ -1,6 +1,6 @@
 # Results
 
-Twenty-five rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty-six rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24, 25 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 25 adds to round 26's rule a consortium witness, with the other members drawn rather than simulated; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1345,6 +1345,73 @@ Each cell: attacks stopped of 320, money lost, frictions per period (periods 2-4
   with the call before paying (3: all 320 stopped; 5: 318, €71,522 more lost) and, in frictions, with the hold (6: 3.5
   and 3.3 more per period). The callback's weight changes nothing in any lane. The gap between silos and Meko runs from
   8 attacks (call at 3) to 28 (block at 7). What sharing adds does not hang on one number; the friction does.
+
+## Round 25: a consortium witness with two faces, on round 26's rule (run on 2026-12-19, 08:06-08:23 CET)
+
+Registered before any code (`71bf6cd`, 07:58, pushed at 08:02; H97-H100 and E29 in `docs/HYPOTHESES.md`), with the
+code committed before the run (`f7eaadf`, 08:06). `python scripts/round25.py` (about seventeen minutes) writes
+`data/round25/results.json`. With the switch off, it checks that the shared table, Meko as built and Meko with round
+26's rule give round 26's published numbers on its chains and on round 4's; they do.
+
+The witness reads two facts the other members of the consortium hold about a supplier's new IBAN: whether one of them
+was told of it, and whether one of them confirmed it by a call to the number on file 60 days earlier. A confirmation
+spares the rule's call; a payment to an IBAN no other member was told of is sent to a call. The other members are
+draws (`evaluate.witness_draws`). In the main draws every supplier is shared and has 2 other clients, each told of an
+honest change within 5 days of ours and confirming it by a call 70 % of the time; a thief writes only to its victim.
+Both facts are read by exact key, so a table shared between companies could keep them as well as Meko.
+
+New chains (2501-2594), periods 2-4 (30 periods). Frictions are holds, blocked changes, freezes, the rule's call-backs
+to honest suppliers and the witness's calls to honest payments.
+
+| Round 4's mix of attacks | Shared table | Meko as built | Meko with the rule | The rule and the witness |
+|---|---|---|---|---|
+| Attacks stopped (of 320) | 320 | 320 | 320 | 320 |
+| Honest freezes | 0 | 25 | 0 | 0 |
+| The rule's call-backs to honest suppliers | 0 | 0 | 23 | 11 (12 spared) |
+| The witness's calls to honest payments | 0 | 0 | 0 | 3 |
+| Frictions per period | 3.87 | 4.10 | 4.10 | 3.80 |
+| One call in five unanswered: stopped, lost | 317, €181,259 | 317, €181,259 | 317, €181,259 | 320, €0 |
+
+| Every attack careful | Shared table | Meko as built | Meko with the rule | The rule and the witness |
+|---|---|---|---|---|
+| Attacks let through (of 320), lost | 2, €23,275 | 2, €23,275 | 2, €23,275 | 0, €0 |
+| Frictions per period | 4.17 | 4.17 | 4.17 | 4.27 (3 witness calls) |
+| One call in five unanswered: let through, lost | 11, €264,495 | 11, €264,495 | 11, €264,495 | 5, €56,369 |
+
+- **H97 holds.** With the rule and the witness, 3.80 frictions per period against Meko as built's 4.10. On these
+  chains the rule alone already tied Meko as built (4.10 each), so the bar was lower than on round 26's chains. There
+  (secondary, not judged) the witness spared 19 of the rule's 27 honest call-backs, and the frictions fell from 4.17
+  to 3.57, under Meko as built's 4.07 and the table's 3.80.
+- **H98 holds.** With the witness, no fewer attacks stopped and no more money lost than with the rule alone, in both
+  mixes, without and with the stress.
+- **H99 holds.** With every attack careful, the witness let through 0 where Meko as built let through 2, and 5 where
+  it let through 11 under the stress. Without the stress this was expected by construction.
+- **H100 fails, so round 25 is illustrative.** Two of its three variants flip a verdict:
+  - with each other member told with probability 0.5, the witness's calls reach 78 honest payments, and the frictions
+    rise to 6.50 per period (H97 fails);
+  - with only half the suppliers shared, the witness lets through 6 careful attacks where Meko as built lets through
+    11 under the stress, more than half (H99 fails); without the stress, 0 against 2;
+  - with members told up to 10 days either side, nothing flips (3.97 frictions per period).
+- **E29.**
+  - With the main draws, the witness spared 12 of the rule's 23 honest call-backs and asked 3 calls of honest
+    payments; the confirmations came a median 67 hours before our clerk's call.
+  - Frictions per period with 0 (the rule alone), 25, 50, 75 and 100 % of the suppliers shared: 4.10, 3.97, 3.90,
+    3.87 and 3.80. The rule alone already tied Meko as built here, so s* is 0. With every attack careful, where the
+    rule asks no call, they rise from 4.17 to 4.27.
+  - With 1 other client instead of 2: 8 call-backs spared, 13 calls to honest payments, 4.27 frictions per period,
+    above Meko as built.
+  - Attacks stopped at a witness call: 2 with every attack careful (8 under the stress), and 3 in round 4's mix under
+    the stress.
+  - On round 4's chains: 320 stopped where every other lane stopped 319, and 3.97 frictions per period against Meko as
+    built's 4.20; under the stress, 320 stopped where every other lane stopped 315 and lost €200,706.
+
+**What it means.** In this world, a consortium that knows which members were told of a change, and which of them
+confirmed it on the old number, both spares calls and stops the careful thief. With the main draws it beat Meko as
+built on frictions and stopped every attack in both mixes. How much it is worth depends on how suppliers tell their
+clients and how many suppliers members share, and the round only assumes those. If suppliers tell half their clients,
+"seen only here" sends 78 honest payments to a call in 30 periods. So it is a design to try on real data, not a
+result. Nothing in it needs Meko's recall by meaning: Meko is the common place where the members write signed records.
+The default rule does not change, and both switches stay off.
 
 ## Round 26: a call-back instead of a freeze when only signal types match (run on 2026-12-19, 03:11-03:14 CET)
 
