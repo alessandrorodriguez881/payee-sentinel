@@ -205,3 +205,28 @@ def test_a_format_failure_counts_as_a_request_with_no_version_and_any_other_erro
         r27.run(None, "no key")
     saved = json.loads((tmp_path / "rewrites.partial.json").read_text(encoding="utf-8"))
     assert saved["requests"] == [] and saved["errors"][0]["status"] == 500
+
+
+def test_no_reply_from_groq_counts_nothing_and_the_run_goes_on_later(tmp_path, monkeypatch):
+    import httpx
+
+    class Cut:
+        def post(self, *args, **kwargs):
+            raise httpx.ReadTimeout("the laptop slept")
+
+    with pytest.raises(r27.NoReply):
+        r27.ask(Cut(), "k", r27.PROMPT_P, BY["S1"], 2, [])
+    monkeypatch.setattr(r27, "PARTIAL", tmp_path / "rewrites.partial.json")
+    asked = []
+    rest = fake(asked)
+
+    def ask(client, key, prompt, case, want, feedback):
+        if len(asked) == 3:
+            raise r27.NoReply("ReadTimeout: the laptop slept")
+        return rest(client, key, prompt, case, want, feedback)
+
+    monkeypatch.setattr(r27, "ask", ask)
+    with pytest.raises(r27.NoReply):
+        r27.run(None, "no key")
+    saved = json.loads((tmp_path / "rewrites.partial.json").read_text(encoding="utf-8"))
+    assert len(saved["requests"]) == 3 and saved["errors"] == []

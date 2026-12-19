@@ -1857,6 +1857,11 @@ outside the schema asked for), but without the reply this is not verified.
    were missing.
 3. Any other error stops the run, and the relauncher does not ask again.
 4. The request of 20:16 counts as S5-E's first request, with no version, so Groq still gets 100 requests in all.
+5. (Added at about 22:42 CET, after 40 of the 81 requests and before any search, because the laptop may sleep
+   tonight.) A request that gets no reply from Groq at all, because the connection fails or is cut (as when the
+   laptop sleeps), is not counted, since only answered requests count. The run stops as after a daily limit, and the
+   relauncher starts it again 15 minutes later from what was written, so that request is asked again. Groq still
+   gets 100 answered requests in all.
 
 **What does not change.** Everything else in step 1: the order, the checks, the words listed in arm E, and the rule
 that an arm with fewer than 14 of 16 valid versions of either kind is reported as not tested.

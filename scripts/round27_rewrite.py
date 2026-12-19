@@ -26,7 +26,8 @@ the keyword index. Both arms get the same values for the same case and version.
 If Groq's daily limit stops the run, what was written is kept in rewrites.partial.json and the next run goes on from
 there. Since the operational note of 19 Dec, every reply Groq gives with another error is kept under `errors`, with
 organisation ids hidden: an answer that fails Groq's own format check counts as a request that returned no version,
-and any other error stops the run. The read-through and the freeze come after this script (docs/HYPOTHESES.md, round 27).
+and any other error stops the run. A request that gets no reply at all (the connection fails or is cut, as when the
+laptop sleeps) counts nothing: the run stops as after a daily limit, and the relauncher asks again 15 minutes later. The read-through and the freeze come after this script (docs/HYPOTHESES.md, round 27).
 """
 from __future__ import annotations
 
@@ -203,8 +204,12 @@ def ask(client, key: str, prompt: str, case: dict, want: int, feedback: list[str
                              {"role": "user", "content": user_message(prompt, case, want, feedback)}],
                    response_format={"type": "json_schema",
                                     "json_schema": {"name": "rewrites", "strict": True, "schema": r6.SCHEMA}})
+    import httpx
     while True:
-        r = client.post(URL, json=payload, headers={"Authorization": f"Bearer {key}"})
+        try:
+            r = client.post(URL, json=payload, headers={"Authorization": f"Bearer {key}"})
+        except httpx.TransportError as e:     # no reply from Groq: nothing to count (the note of 19 Dec, item 5)
+            raise NoReply(f"{type(e).__name__}: {str(e)[:200]}") from e
         if r.status_code == 429:
             text = r.text.lower()
             if "per day" in text or "tokens per day" in text or "(tpd)" in text or "(rpd)" in text:
@@ -218,6 +223,10 @@ def ask(client, key: str, prompt: str, case: dict, want: int, feedback: list[str
 
 
 class DailyLimit(RuntimeError):
+    pass
+
+
+class NoReply(RuntimeError):
     pass
 
 
@@ -347,6 +356,9 @@ def main() -> int:
             state = run(client, key, state)
         except DailyLimit as e:
             print(f"Groq's daily limit stopped the run; what was written is in {PARTIAL.name}. {e}")
+            return 2
+        except NoReply as e:
+            print(f"No reply from Groq ({e}): nothing is counted, and the next run asks again from {PARTIAL.name}.")
             return 2
         except GroqError as e:
             print(f"Groq answered {e.status}; its reply is kept in {PARTIAL.name}, under errors, and the run stops. "
