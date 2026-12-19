@@ -97,6 +97,13 @@ class RunResult:
                                                                # suppliers before their bank change (a friction each)
     unanswered_calls: int = 0                                  # round 26's stress: calls to the number on file 60 days
                                                                # earlier that did not get through
+    witness_spared: int = 0                                    # round 25: the rule's calls to legitimate suppliers
+                                                               # that another member's confirmation made needless
+    witness_calls: int = 0                                     # round 25: legitimate payments "seen only here"
+                                                               # sent to a call (a friction each)
+    witness_stops: int = 0                                     # round 25: attacks stopped at such a call
+    witness_unanswered: int = 0                                # round 25's stress: such calls not got through
+    witness_log: list[dict] = field(default_factory=list)      # round 25: every rule's call the witness spared
     rule_log: list[dict] = field(default_factory=list)         # round 26: every call-back the rule asked, and its end
     unanswered_ids: list[str] = field(default_factory=list)    # round 26's stress: the call-backs that did not get through
 
@@ -140,13 +147,61 @@ def unanswered_calls(world: World, share: float) -> set[str]:
     draws = random.Random(f"r26-unanswered-{world.seed}")
     return {e.id for e in world.events if e.kind == "callback" and draws.random() < share}
 
+@dataclass
+class Witness:
+    """Round 25: what the other members of the consortium were told of a supplier's bank change, and the calls they
+    made, drawn rather than simulated (`witness_draws`). It is read only for suppliers the consortium knows to be
+    shared. A confirmation counts only if the number dialled is the one our vendor master had on file 60 days
+    earlier, so a member's call to a number given in an email never counts."""
+    told: dict[tuple[str, str], list[datetime]]
+    calls: dict[tuple[str, str], list[tuple[datetime, str]]]
+    shared: set[str]
+    old_numbers: dict[str, str]
+
+    def seen_only_here(self, vendor: str, iban: str, at: datetime) -> bool:
+        return vendor in self.shared and not any(t <= at for t in self.told.get((vendor, iban), ()))
+
+    def confirmed_at(self, vendor: str, iban: str, at: datetime) -> datetime | None:
+        if vendor not in self.shared:
+            return None
+        ok = [t for t, number in self.calls.get((vendor, iban), ()) if t <= at and number == self.old_numbers[vendor]]
+        return min(ok) if ok else None
+
+
+def witness_draws(world: World, told: float = 1.0, days: float = 5.0, others: int = 2, shared: float = 1.0,
+                  compliance: float = 0.7) -> Witness:
+    """Round 25's other members. A supplier is shared with probability `shared`, and a shared supplier has `others`
+    other clients in the consortium. For each legitimate bank change request of a shared supplier, each of them is
+    told of the same change with probability `told`, at a moment drawn uniformly within `days` either side of our
+    request; once told, it calls the number on file 60 days earlier with probability `compliance`, and on the
+    simulator that number reaches the real supplier, who confirms. A thief writes only to its victim, so its requests
+    are told to no one. The draws are fixed per supplier and per request, the same in every lane, and nested: the
+    same uniform numbers serve every setting."""
+    is_shared = {v: random.Random(f"r25-shared-{world.seed}-{v}").random() < shared for v in sorted(world.vendors)}
+    told_at: dict[tuple[str, str], list[datetime]] = {}
+    calls: dict[tuple[str, str], list[tuple[datetime, str]]] = {}
+    for e in world.events:
+        if e.kind != "bank_change_request" or e.attack_id or not is_shared[e.vendor_id]:
+            continue
+        key, draws = (e.vendor_id, e.data["new_iban"]), random.Random(f"r25-witness-{world.seed}-{e.id}")
+        for _ in range(others):
+            u_told, u_when, u_call = draws.random(), draws.random(), draws.random()
+            if u_told >= told:
+                continue
+            at = e.ts + timedelta(days=days * (2 * u_when - 1))
+            told_at.setdefault(key, []).append(at)
+            if u_call < compliance:
+                calls.setdefault(key, []).append((at, world.vendors[e.vendor_id].phone))
+    return Witness(told_at, calls, {v for v, s in is_shared.items() if s},
+                   {v: x.phone for v, x in world.vendors.items()})
+
 
 def run(world: World, mode: str, store=None, best_practices: bool = False, compliance: float = 0.7,
         known: set | SharedList | None = None, before_attack=None, crew=None, redteam: bool = False,
         investigator=None, dial: str = "oracle", ledger=None, datapacks: dict[str, str] | None = None,
         case_files: bool = False, recall_engine=None, announce_rule: bool = False,
         writeup_case_file: bool = True, change_log: bool = False, freeze_needs_evidence: bool = False,
-        unanswered: float = 0.0) -> RunResult:
+        unanswered: float = 0.0, consortium_witness: dict | None = None) -> RunResult:
     """With `best_practices` (round 4), every lane gets Verification of Payee on bank-change requests and a callback
     that follows the payment policy (the number on file 60 days earlier) with probability `compliance`. `known` is
     the consortium's list: round 5's set of values, or round 8's records (`SharedList`). Round 8 calls
@@ -185,7 +240,12 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
     freeze does. When the supplier confirms on that number, the change is applied, as after the analyst's call that
     clears a freeze; each such call on a legitimate change is a friction (`rule_callbacks`). With `unanswered`, a share
     of the calls to the number on file 60 days earlier (the clerk's and the rule's) do not get through, by fixed draws
-    per period that are the same in every lane; such a call counts as a call-back not made (`unanswered_calls`)."""
+    per period that are the same in every lane; such a call counts as a call-back not made (`unanswered_calls`).
+    Round 25: `consortium_witness`, the keyword arguments of `witness_draws` (with round 26's rule only), draws what the
+    other members of the consortium were told and confirmed. A confirmation by a call to the number on file 60
+    days earlier spares the rule's call (`witness_spared`); a payment to new bank details that no other member was
+    told of is stepped up (`witness_calls`, `witness_stops`). Under the stress, such a call goes unanswered as
+    often, by draws of its own, and the payment is made (`witness_unanswered`)."""
     if crew is not None:                     # the crew changes the attacks: work on a copy of the world
         world = replace(world, events=list(world.events), attacks=list(world.attacks), vop=dict(world.vop),
                         policy_draw=dict(world.policy_draw))
@@ -195,6 +255,10 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                  recall_engine=recall_engine, change_log=change_log,   # round 24: `change_log`, silos only
                  freeze_needs_evidence=freeze_needs_evidence)          # round 26
     no_answer = unanswered_calls(world, unanswered)                    # round 26's stress, the same in every lane
+    wit = None
+    if consortium_witness is not None:                                 # round 25, with round 26's rule only
+        assert freeze_needs_evidence and dial == "oracle", "the witness works with round 26's rule, on the simulator"
+        wit = mem.witness = witness_draws(world, **consortium_witness)
     assert dial in ("oracle", "history", "today")
     if dial != "oracle":
         from .ledger import SqliteLedger
@@ -462,7 +526,20 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                 if mem.freeze_needs_evidence and e.kind == "callback" and e.vendor_id in mem.callback_first:
                     # round 26: the vendor's bank change waits for a call to the number on file 60 days earlier
                     req = vm.pending.get(e.vendor_id)
-                    if req is not None and req.id not in vm.rejected:
+                    seen_at = (wit.confirmed_at(e.vendor_id, req.data["new_iban"], e.ts)
+                               if wit is not None and req is not None and req.id not in vm.rejected else None)
+                    if seen_at is not None:
+                        # round 25: another member already confirmed this change on the number on file 60 days
+                        # earlier: the rule's call is not placed, the match is closed and the change learnt as
+                        # legitimate, and the clerk's own call-back goes ahead as the policy draws it
+                        out.witness_spared += not e.attack_id
+                        out.witness_log.append(dict(vendor=e.vendor_id, at=e.ts.isoformat(), attack=e.attack_id,
+                                                    confirmed_at=seen_at.isoformat()))
+                        del mem.callback_first[e.vendor_id]
+                        learn_legit(e.vendor_id, e.ts, "a bank change another member confirmed by a call")
+                        mem.resolve(e.vendor_id, e.ts, "bank change confirmed by another member's call to the number "
+                                                       "on file 60 days earlier; the rule's call is not needed.")
+                    elif req is not None and req.id not in vm.rejected:
                         policy = forced = True
                         if not e.attack_id:
                             out.rule_callbacks += 1
@@ -539,6 +616,10 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                                             world.vop if best_practices else {}, seed=world.seed)
                     investigator.log[-1]["attacker"] = iban in attack_ibans     # for the measurement only
                     investigator.log[-1]["amount"] = inv.data["amount"]
+                if act is not None and act.reasons[:1] == [agents.SEEN_ONLY_HERE] and unanswered and \
+                        random.Random(f"r25-unanswered-{world.seed}-{inv.id}").random() < unanswered:
+                    out.witness_unanswered += 1     # round 25's stress: the witness's call does not get through,
+                    act = None                      # and the payment is made (the pessimistic case)
                 out.retrieval_tokens.append(sum(c.tokens_sent for c in searches))
                 history = [asdict(x) for x in world.events_of(v.id) if run_at - LOOKBACK <= x.ts <= run_at]
                 out.stuffing_tokens.append(approx_tokens(json.dumps(history, default=str)))
@@ -556,11 +637,13 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                         discoveries.append((run_at + DISCOVERY_DELAY, case.id))
                         discoveries.sort()
                 elif case:
+                    out.witness_stops += act.reasons[:1] == [agents.SEEN_ONLY_HERE]
                     protect(case.id, run_at, "at_payment", f"{act.kind} (risk {act.risk}: {', '.join(act.reasons[:3])})",
                             "payment")
                     confirm_attack(v.id, run_at, case.id)
                     current[v.id] = v.iban                     # the analyst restores the real account
                 elif active := under_attack(v.id, run_at):
+                    out.witness_stops += act.reasons[:1] == [agents.SEEN_ONLY_HERE]
                     # held while the takeover is still being prepared: the analyst's call uncovers it
                     protect(active, run_at, "early", f"{act.kind} on the real account (risk {act.risk}: "
                                                      f"{', '.join(act.reasons[:3])})")
@@ -581,6 +664,10 @@ def run(world: World, mode: str, store=None, best_practices: bool = False, compl
                                                       reasons=list(act.reasons)))
                     else:
                         out.fp_step_ups += 1
+                        if act.reasons[:1] == [agents.SEEN_ONLY_HERE]:
+                            out.witness_calls += 1             # round 25: a call the witness asked of an honest payment
+                            out.frictions_log.append(dict(kind="witness_call", vendor=v.id, at=run_at.isoformat(),
+                                                          risk=act.risk, reasons=list(act.reasons)))
                     paid_ibans.add(iban)                       # released after the analyst's call
                     learn_legit(v.id, run_at, f"a payment that got a {act.kind.replace('_', '-')}")
                     mem.resolve(v.id, run_at, f"payment {inv.data['invoice_no']} confirmed as legitimate by a call "
@@ -674,15 +761,18 @@ def carry_learning(store: LocalMeko) -> LocalMeko:
 def run_chain(seeds: list[int], mode: str, best_practices: bool = False, compliance: float = 0.7,
               book: list[dict] | None = None, logins: dict | None = None, investigator=None, dial: str = "oracle",
               make_ledger=None, change_log: bool = False, freeze_needs_evidence: bool = False,
-              unanswered: float = 0.0) -> list[RunResult]:
+              unanswered: float = 0.0, attack_kinds: list[str] | None = None,
+              consortium_witness: dict | None = None) -> list[RunResult]:
     """Consecutive six-week periods, one world per seed, that share only their collective memory (round 3).
-    Round 14: `make_ledger(run_id)` gives each period its ledger (else SQLite in memory)."""
+    Round 14: `make_ledger(run_id)` gives each period its ledger (else SQLite in memory). Round 25: `attack_kinds`
+    (as in round 16) and `consortium_witness` (see `run`)."""
     store, out = LocalMeko(), []
     for seed in seeds:
         ledger = make_ledger(f"r14-{mode}-{dial}-{seed}") if make_ledger and dial != "oracle" else None
-        out.append(run(generate(seed, book=book, logins=logins), mode, store, best_practices, compliance,
-                       investigator=investigator, dial=dial, ledger=ledger, change_log=change_log,
-                       freeze_needs_evidence=freeze_needs_evidence, unanswered=unanswered))
+        out.append(run(generate(seed, book=book, logins=logins, attack_kinds=attack_kinds), mode, store,
+                       best_practices, compliance, investigator=investigator, dial=dial, ledger=ledger,
+                       change_log=change_log, freeze_needs_evidence=freeze_needs_evidence, unanswered=unanswered,
+                       consortium_witness=consortium_witness))
         store = carry_learning(store)
     return out
 

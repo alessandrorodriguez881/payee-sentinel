@@ -83,6 +83,10 @@ DOUBT = "memory.near_confirmed_scam"
 DOUBT_MARGIN = -0.0620         # round 20's highest margin on a legitimate change was -0.0624 (real Meko, 18-dec)
 DOUBT_AMONG = 5                # the nearest judged emails it reads: Meko's top 5, as rounds 20 and 22 measured them
 UNSCORED = NOTES | {DOUBT}     # no weight: they add nothing to a risk, are no reason and take no part in a pattern
+# Round 25: the consortium's witness. A payment to new bank details that no other member of the consortium has
+# been told of is stepped up, as DOUBT steps one up; the reason is not a signal and adds no risk (`Memory.witness`,
+# which only a run that asks for the witness sets).
+SEEN_ONLY_HERE = "consortium.seen_only_here"
 LOOKBACK = timedelta(days=30)
 NEW_DEVICE_WINDOW = timedelta(hours=72)
 COUNTRY_MEMORY = True          # round 10: the portal remembers each supplier's login countries (False: as built)
@@ -225,6 +229,7 @@ class Memory:
         # for the call-back (vendor -> the match's action, until a call to the number on file confirms the change)
         self.freeze_needs_evidence = freeze_needs_evidence
         self.callback_first: dict[str, Action] = {}
+        self.witness = None               # round 25: what the other members were told (`evaluate.Witness`)
         self.flags: list[Action] = []     # every call-back first the rule asked, in order
         self.written: list[Signal] = []   # what this run wrote and read, for the demo screen
         self.reads: list[tuple[str, str, list[Signal]]] = []
@@ -800,4 +805,9 @@ class PaymentAgent(Agent):
             # round 22: a payment to recently changed bank details, after a doubt near a confirmed scam, is stepped up
             # even under STEP_UP_AT; the doubt adds no risk, so it never holds a payment
             return Action(run, self.name, "step_up", v.id, risk, [DOUBT] + reasons, ref)
+        if (self.mem.witness is not None and changed_at is not None and run - changed_at <= LOOKBACK
+                and self.mem.witness.seen_only_here(v.id, iban, run)):
+            # round 25: no other member of the consortium has been told of this new IBAN; the payment waits for a
+            # call to the number on file, as after a doubt, and never holds
+            return Action(run, self.name, "step_up", v.id, risk, [SEEN_ONLY_HERE] + reasons, ref)
         return None
