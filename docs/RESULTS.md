@@ -1,6 +1,6 @@
 # Results
 
-Twenty-three rounds. Rounds 1-5, 8-12, 14, 17, 18, 19 and 24 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty-four rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1296,6 +1296,63 @@ Each cell: attacks stopped of 320, money lost, frictions per period (periods 2-4
   with the call before paying (3: all 320 stopped; 5: 318, €71,522 more lost) and, in frictions, with the hold (6: 3.5
   and 3.3 more per period). The callback's weight changes nothing in any lane. The gap between silos and Meko runs from
   8 attacks (call at 3) to 28 (block at 7). What sharing adds does not hang on one number; the friction does.
+
+## Round 26: a call-back instead of a freeze when only signal types match (run on 2026-12-19, 03:11-03:14 CET)
+
+Pre-registered at 03:04 (`dcd4b31`), before its code (`1ab3c7e`, committed after the runs, as the second one ran it);
+`python scripts/round26.py`, on the offline simulator only, writes `data/round26/results.json`. Round 4 as published
+comes out again first: the shared table and Meko as built stop 319 of 320 and lose €12,535, at 3.83 and 4.20 frictions
+per period, with 0 and 28 honest suppliers frozen. The stress draws were then moved into a function of their own
+(`evaluate.unanswered_calls`, with a test that a given call fails or gets through the same way in every lane); a
+second run, at 03:15-03:19, wrote the same file byte for byte. A start a few minutes before the first run was stopped
+within seconds, before it printed or wrote anything, to add tests first.
+
+**The rule** (`freeze_needs_evidence`, off everywhere else). An approved attack pattern that a supplier's signals
+match on their types alone no longer freezes the supplier: its next bank change waits for a call to the number on file
+60 days earlier. It still freezes when the supplier also shows a confirmed case's fingerprint or an email that reads
+like a confirmed scam; in this world neither fires.
+
+| Ten new chains (seeds 2601-2694), 320 attacks | Shared table | Meko as built | Meko with the rule |
+|---|---|---|---|
+| Attacks stopped | 320 | 320 | 320 |
+| Money lost | €0 | €0 | €0 |
+| Honest suppliers frozen | 0 | 28 | 0 |
+| Honest bank changes blocked | 89 | 73 | 75 |
+| Honest payments held | 25 | 21 | 23 |
+| Call-backs asked of honest suppliers | 0 | 0 | 27 |
+| Frictions per period | 3.80 | 4.07 | 4.17 |
+| Steps before the theft | 1.58 | 2.88 | 2.68 |
+| One call in five unanswered: attacks stopped, money lost | 318, €10,490 | 318, €10,490 | 318, €10,490 |
+| One call in five unanswered: frictions per period | 3.80 | 4.07 | 4.27 |
+
+Attacks and money count all four periods of each chain; honest counts and steps count periods 2-4 (30 periods), as
+round 4 does. All 240 attacks of those periods are stopped before money moves in every lane, so the steps compare the
+same attacks.
+
+- **H92 holds (expected by construction).** Meko with the rule froze no honest supplier (at most 5 asked); Meko as
+  built froze 28 on the new chains, as on round 4's.
+- **H93 holds (expected by construction).** It stops all 320, as Meko as built does (at least 318, and at most 1
+  fewer, asked).
+- **H94 holds.** It acts 2.68 steps before the theft on average, the table 1.58 (Meko as built 2.88).
+- **H95 fails.** 4.17 frictions per period against 4.07 for Meko as built: the 28 freezes are gone, but the rule asked
+  27 call-backs of honest suppliers, and it blocked 2 more honest bank changes and held 2 more honest payments. Each
+  call-back counts as one friction, as registered, and so does each freeze, which the analyst lifts at once.
+- **H96 holds.** With one call in five to the number on file 60 days earlier unanswered (124 calls in its lane, 112 in
+  each of the others: the rule asks for more), it stops 318 of 320, as Meko as built and the table do; all three lose
+  the same €10,490.
+- **E28 (explored).** Counted from the call-back itself rather than from the match, the rule acts 1.66 steps before
+  the theft (the table 1.58). Under the stress its frictions rise to 4.27 per period: 28 call-backs to honest
+  suppliers and 77 blocked changes. On round 4's chains it does the same: 319 stopped and €12,535 lost in all three
+  lanes, no honest supplier frozen instead of 28, 23 call-backs asked of honest suppliers, 4.23 frictions per period
+  against 4.20 (the table 3.83), and 2.60 steps before the theft against the table's 1.51 (1.53 counted from the
+  call). With one call in five unanswered there, every lane stops 315 and loses €200,706, instead of 319 and €12,535.
+
+**What it means.** Meko's 28 freezes can go: on the simulator, where the call to the old number reaches the real
+supplier, a call-back stops the same attacks, still earlier than the table. It does not make Meko's lane cheaper: it
+trades 28 freezes for 27 calls to honest suppliers, and whether a call weighs less than a freeze is a judgement the
+simulator does not make. The default rule stays as it is, as registered: the demo, the scoreboard and round 4's
+figures do not move. A call that does not get through costs every lane the same; on round 4's chains, 4 more attacks
+and €188,171 more.
 
 ## The MCP tool's check on real Meko, one run at a time (run on 2026-12-18, 22:23-22:29 CET)
 Not a round: no hypothesis was registered for it. `check_bank_change`, the MCP tool, was asked on real Meko (first

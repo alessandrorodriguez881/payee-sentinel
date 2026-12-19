@@ -3,6 +3,8 @@ match, and a stress variant in which a share of the calls to the number on file 
 Tried on the development chain 1-4 only."""
 from dataclasses import replace
 from datetime import timedelta
+import json
+from pathlib import Path
 
 import pytest
 
@@ -89,3 +91,21 @@ def test_the_same_call_fails_or_gets_through_the_same_way_in_every_lane(dev):
                   (("table", table), ("meko", dev["meko_stress"]), ("rule", dev["rule_stress"]))}
         assert all(f <= fails for f in failed.values())                      # only the drawn calls fail
         assert failed["table"] == failed["meko"] <= failed["rule"]           # a call both make fails in both
+
+
+def test_the_readme_says_what_the_committed_run_gave():
+    """The README's honest note on round 26 quotes data/round26/results.json, verdicts included."""
+    root = Path(__file__).resolve().parents[1]
+    d = json.loads((root / "data" / "round26" / "results.json").read_text(encoding="utf-8"))
+    m, rule = d["new"]["main"]["meko"], d["new"]["main"]["meko_rule"]
+    srule, stable, smeko = (d["new"]["stress"][k] for k in ("meko_rule", "shared_table", "meko"))
+    assert rule["stopped"] == m["stopped"] == rule["attacks"] == 320
+    assert srule["stopped"] == stable["stopped"] == smeko["stopped"]
+    assert d["verdicts"] == {"H92": True, "H93": True, "H94": True, "H95": False, "H96": True}
+    note = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    assert (f"cuts honest freezes from {m['honest_frozen']} to {rule['honest_frozen']} on ten new chains without "
+            f"losing a stop") in note
+    assert f"it loses {320 - srule['stopped']} of 320, as many as Meko as built and the table" in note
+    assert (f"its {rule['honest_callbacks_asked']} call-backs to honest suppliers leave "
+            f"{rule['frictions_per_period']:.2f} frictions per period against Meko's {m['frictions_per_period']:.2f} "
+            f"(round 26)") in note

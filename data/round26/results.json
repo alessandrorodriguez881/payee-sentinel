@@ -1,0 +1,376 @@
+{
+ "round": 26,
+ "written": "docs/HYPOTHESES.md, round 26",
+ "new_chains": [
+  [
+   2601,
+   2602,
+   2603,
+   2604
+  ],
+  [
+   2611,
+   2612,
+   2613,
+   2614
+  ],
+  [
+   2621,
+   2622,
+   2623,
+   2624
+  ],
+  [
+   2631,
+   2632,
+   2633,
+   2634
+  ],
+  [
+   2641,
+   2642,
+   2643,
+   2644
+  ],
+  [
+   2651,
+   2652,
+   2653,
+   2654
+  ],
+  [
+   2661,
+   2662,
+   2663,
+   2664
+  ],
+  [
+   2671,
+   2672,
+   2673,
+   2674
+  ],
+  [
+   2681,
+   2682,
+   2683,
+   2684
+  ],
+  [
+   2691,
+   2692,
+   2693,
+   2694
+  ]
+ ],
+ "control_chains": [
+  [
+   501,
+   502,
+   503,
+   504
+  ],
+  [
+   511,
+   512,
+   513,
+   514
+  ],
+  [
+   521,
+   522,
+   523,
+   524
+  ],
+  [
+   531,
+   532,
+   533,
+   534
+  ],
+  [
+   541,
+   542,
+   543,
+   544
+  ],
+  [
+   551,
+   552,
+   553,
+   554
+  ],
+  [
+   561,
+   562,
+   563,
+   564
+  ],
+  [
+   571,
+   572,
+   573,
+   574
+  ],
+  [
+   581,
+   582,
+   583,
+   584
+  ],
+  [
+   591,
+   592,
+   593,
+   594
+  ]
+ ],
+ "stress": 0.2,
+ "new": {
+  "main": {
+   "shared_table": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss_eur": 0.0,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 89,
+    "honest_payments_held": 25,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 3.8,
+    "callbacks_asked": 0,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 240,
+     "lane": 1.58,
+     "lane_from_call": 1.58,
+     "table": 1.58
+    }
+   },
+   "meko": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss_eur": 0.0,
+    "periods": 30,
+    "honest_frozen": 28,
+    "honest_changes_blocked": 73,
+    "honest_payments_held": 21,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 4.07,
+    "callbacks_asked": 0,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 240,
+     "lane": 2.88,
+     "lane_from_call": 2.88,
+     "table": 1.58
+    }
+   },
+   "meko_rule": {
+    "attacks": 320,
+    "stopped": 320,
+    "loss_eur": 0.0,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 75,
+    "honest_payments_held": 23,
+    "honest_callbacks_asked": 27,
+    "frictions_per_period": 4.17,
+    "callbacks_asked": 183,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 240,
+     "lane": 2.68,
+     "lane_from_call": 1.66,
+     "table": 1.58
+    }
+   }
+  },
+  "stress": {
+   "shared_table": {
+    "attacks": 320,
+    "stopped": 318,
+    "loss_eur": 10490.21,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 89,
+    "honest_payments_held": 25,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 3.8,
+    "callbacks_asked": 0,
+    "unanswered_calls": 112,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 1.56,
+     "lane_from_call": 1.56,
+     "table": 1.56
+    }
+   },
+   "meko": {
+    "attacks": 320,
+    "stopped": 318,
+    "loss_eur": 10490.21,
+    "periods": 30,
+    "honest_frozen": 28,
+    "honest_changes_blocked": 73,
+    "honest_payments_held": 21,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 4.07,
+    "callbacks_asked": 0,
+    "unanswered_calls": 112,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 2.89,
+     "lane_from_call": 2.89,
+     "table": 1.56
+    }
+   },
+   "meko_rule": {
+    "attacks": 320,
+    "stopped": 318,
+    "loss_eur": 10490.21,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 77,
+    "honest_payments_held": 23,
+    "honest_callbacks_asked": 28,
+    "frictions_per_period": 4.27,
+    "callbacks_asked": 189,
+    "unanswered_calls": 124,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 2.7,
+     "lane_from_call": 1.83,
+     "table": 1.56
+    }
+   }
+  }
+ },
+ "control": {
+  "main": {
+   "shared_table": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss_eur": 12535.22,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 95,
+    "honest_payments_held": 20,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 3.83,
+    "callbacks_asked": 0,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 1.51,
+     "lane_from_call": 1.51,
+     "table": 1.51
+    }
+   },
+   "meko": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss_eur": 12535.22,
+    "periods": 30,
+    "honest_frozen": 28,
+    "honest_changes_blocked": 81,
+    "honest_payments_held": 17,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 4.2,
+    "callbacks_asked": 0,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 2.88,
+     "lane_from_call": 2.88,
+     "table": 1.51
+    }
+   },
+   "meko_rule": {
+    "attacks": 320,
+    "stopped": 319,
+    "loss_eur": 12535.22,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 87,
+    "honest_payments_held": 17,
+    "honest_callbacks_asked": 23,
+    "frictions_per_period": 4.23,
+    "callbacks_asked": 178,
+    "unanswered_calls": 0,
+    "steps_vs_table": {
+     "attacks": 239,
+     "lane": 2.6,
+     "lane_from_call": 1.53,
+     "table": 1.51
+    }
+   }
+  },
+  "stress": {
+   "shared_table": {
+    "attacks": 320,
+    "stopped": 315,
+    "loss_eur": 200705.78,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 95,
+    "honest_payments_held": 20,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 3.83,
+    "callbacks_asked": 0,
+    "unanswered_calls": 119,
+    "steps_vs_table": {
+     "attacks": 236,
+     "lane": 1.51,
+     "lane_from_call": 1.51,
+     "table": 1.51
+    }
+   },
+   "meko": {
+    "attacks": 320,
+    "stopped": 315,
+    "loss_eur": 200705.78,
+    "periods": 30,
+    "honest_frozen": 28,
+    "honest_changes_blocked": 81,
+    "honest_payments_held": 17,
+    "honest_callbacks_asked": 0,
+    "frictions_per_period": 4.2,
+    "callbacks_asked": 0,
+    "unanswered_calls": 119,
+    "steps_vs_table": {
+     "attacks": 236,
+     "lane": 2.91,
+     "lane_from_call": 2.91,
+     "table": 1.51
+    }
+   },
+   "meko_rule": {
+    "attacks": 320,
+    "stopped": 315,
+    "loss_eur": 200705.78,
+    "periods": 30,
+    "honest_frozen": 0,
+    "honest_changes_blocked": 92,
+    "honest_payments_held": 17,
+    "honest_callbacks_asked": 23,
+    "frictions_per_period": 4.4,
+    "callbacks_asked": 184,
+    "unanswered_calls": 131,
+    "steps_vs_table": {
+     "attacks": 236,
+     "lane": 2.71,
+     "lane_from_call": 1.74,
+     "table": 1.51
+    }
+   }
+  }
+ },
+ "verdicts": {
+  "H92": true,
+  "H93": true,
+  "H94": true,
+  "H95": false,
+  "H96": true
+ }
+}
