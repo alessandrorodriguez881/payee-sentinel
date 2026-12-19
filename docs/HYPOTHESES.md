@@ -1497,3 +1497,69 @@ written above. Week 2 needs the model on Groq, whose free daily limit round 23 i
 the whole week, and round 21 still comes after it. The date gates in `scripts/round22_search.py` and
 `scripts/record_run.py` (`FIRST_DAY`) move to 18 Dec in this commit, with their test. None of the three has run on
 Meko before this text.
+
+## Round 26: a call-back instead of a freeze when only signal types match (written 2026-12-19 at about 03:04 CET, before any code; the commit time is the time of writing)
+
+**Why.** In round 4, Meko's lane froze 28 honest suppliers in periods 2-4 (30 periods); the shared table froze none
+(the README's table of honest frictions). A freeze comes from an approved attack pattern whose signal types a
+supplier's signals match (`pattern_match`: 3 or more of the pattern's types, covering 60 % of it). In round 4's world
+nothing else backs it: the attackers do not reuse infrastructure, so `consortium.known_infrastructure` never fires,
+and the inbox agent does not recall emails by meaning, so `memory.like_confirmed_scam` never fires either. Can Meko's
+lane ask for less and keep what it stops?
+
+**The rule.** New, behind a switch that is off everywhere else (`freeze_needs_evidence`), so every earlier run and
+recording stays as it was. When a supplier's signals match an approved attack pattern:
+- it freezes the supplier's bank details, as today, only if the supplier also shows a fingerprint of a confirmed case
+  (`consortium.known_infrastructure`: an account, phone, device or domain used in a confirmed attack) or an email that
+  reads like a confirmed scam (`memory.like_confirmed_scam`; on the simulator, "reads like" is the simulator's
+  stand-in for Meko's search, which ranks by shared words and exact entities, not as Meko does);
+- otherwise it asks for the call-back first: the supplier's next bank change is applied only after a call to the
+  number on file 60 days earlier, whichever number the clerk would have called, as round 18's rule does for an
+  announced change. The match still writes `pattern.match`, so a payment's risk is as today. The request counts as a
+  protective action from the moment of the match, as a freeze does; a call-back asked of an honest supplier counts as
+  one friction when it is made.
+
+In round 4's world the first branch never fires (above), so there the rule freezes no one. On the simulator a call to
+the number on file 60 days earlier reaches the real supplier (round 4), so the rule should lose no attack. A thief who
+also controls that old number is outside this world, and the README's limits will say so.
+
+**A stress variant, registered with it.** So that what the rule stops is not settled by construction, every lane also
+runs with calls that do not get through: each call to the number on file 60 days earlier (the clerk's, when the clerk
+follows the policy, and every one the rule asks for) fails to reach the supplier in 20 % of cases (no answer, or a
+number no longer in service), drawn at random with a fixed seed per period, the same draws in every lane. The code has
+no unanswered call today; the nearest is a call-back that was not made (`skipped`), after which the vendor master
+applies the change unless its own risk blocks it (6 or more). A call that does not get through is treated the same
+way. That is the pessimistic case: a clerk would call again the next day.
+
+**Where it runs.** The offline simulator only (no Meko, no model, no key), with round 4's settings: best practices in
+every lane, call-backs that follow the policy 70 % of the time. Lanes: the shared table, Meko as built, Meko with the
+rule; each without and with the stress variant.
+- Main: ten new chains of four periods, seeds 2601-2694 (2601-2604, 2611-2614, ..., 2691-2694), never run before. The
+  code is developed on the development chain 1-4 only.
+- Secondary control: round 4's own chains (seeds 501-594), where the bars below were set. Reported, not judged.
+
+**Hypotheses.** On the new chains; honest counts in periods 2-4, as round 4 counts them. H94 and H95 are the round's
+main hypotheses. H92 and H93 are expected by construction, for the reasons above, and are reported to show it.
+- **H92, honest freezes (expected by construction).** Meko with the rule freezes at most 5 honest suppliers (Meko as
+  built froze 28 in round 4; its count on the new chains is reported next to it). Its freeze branch has nothing to fire
+  on in this world.
+- **H93, attacks stopped (expected by construction).** Meko with the rule stops at least 318 of the 320 attacks, and at
+  most 1 fewer than Meko as built on the same chains. The call to the number on file 60 days earlier always gets
+  through here.
+- **H94, steps before the theft (main).** On the attacks both Meko with the rule and the shared table stop before money
+  moves (periods 2-4), Meko with the rule acts at least as many steps before the theft as the table, on average.
+- **H95, frictions (main).** Meko with the rule has no more frictions per period (periods 2-4: holds, blocked changes,
+  freezes, and the call-backs it asks of honest suppliers) than Meko as built.
+- **H96, under stress.** With one call in five not getting through, Meko with the rule stops at most 2 fewer of the 320
+  attacks than Meko as built with the same unanswered calls. Published as it comes out, with the shared table's count
+  under the same stress.
+- **E28 (explored).** The steps counted from the call-back itself rather than from the match; per lane, the call-backs
+  asked of honest suppliers, the honest payments held and the honest changes blocked; the stress variant's frictions;
+  and the same counts on round 4's chains.
+
+**What follows.** Whatever it gives goes to `docs/RESULTS.md` as round 26. The default rule does not change either way:
+the demo, the README's scoreboard and the round 4 figures stay as they are, because changing the default would move
+every figure. If H92 to H95 hold, the README's limits get one sentence: "a stricter freeze rule (a call-back instead of
+a freeze when only signal types match) cuts honest freezes from M to N on ten new chains without losing a stop, in the
+simulator, where the call-back reaches the real supplier; with one call in five unanswered, it loses K of 320 (round
+26)". If one fails, the same place says what failed.
