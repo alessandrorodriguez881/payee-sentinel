@@ -1689,3 +1689,127 @@ The chains:
 **What follows.** Whatever it gives goes to `docs/RESULTS.md` as round 25, with the command (`python
 scripts/round25.py`; it writes `data/round25/results.json`). The default rule does not change either way, and both
 switches stay off by default.
+
+## Round 27: known scams told again in English without their phrasing, and by a thief who knows the keyword table (written 2026-12-19 at about 12:58 CET, before any code; the commit time is the time of writing)
+
+**Why.** Round 6 found that in English, full-text search with BM25 flags as many rewritten scams as Meko. Its heavy
+rewrites were asked not to copy any sequence of four words, but the versions that did were kept, and most of the
+cases' words stayed. Round 27 asks what round 6 left open. When a known scam is told again with no four-word sequence
+of the original, does a team still recognise it from the cases it confirmed? And when the thief also avoids every word
+the keyword table holds?
+
+**Material.** Round 6's 16 confirmed cases (8 scams and 8 legitimate changes, in English, with the invented values they
+carry since 13 Dec). Every case is rewritten twice in each of two arms. No case and no arm is left out, so false alarms
+are counted on legitimate changes told the same way. That makes 64 new emails: in each arm, 16 versions of scams and
+16 of legitimate changes.
+- *Arm P (paraphrase).* Round 6's heavy prompt (`scripts/round6_rewrite.py`), asking for two versions instead of three,
+  in one request, as round 6 did. The two versions keep the same request, facts and tone, as two different people from
+  the same company would write it, each in its own words and sentence structure, copying no sequence of four words.
+  The model is not shown the keyword table.
+- *Arm E (a thief who knows the filter).* The same prompt, and also none of the words that the `keywords` lane indexes
+  for the 16 cases. The prompt lists every word of the cases' wording whose stem is in the index: 238 stems of words and
+  7 of numbers. The index holds 334 stems in all; the other 89 come from the cases' invented values and the "Subject"
+  label.
+- *What every version keeps.* Its case's placeholders ([VENDOR], [IBAN] and [SIGNER], plus [PHONE] in L6). It also keeps
+  the facts listed for its case in `data/round27/facts.json`, written by hand and committed with this text before any
+  rewrite. They are the dates, the invoice numbers and their age (S4, S8), the weekday deadlines (S1, S8) and the names
+  of banks, groups and places in the wording (L1, L3, L5, S7, L7). The cases carry no amounts.
+- *Automatic checks, before any search.*
+  1. No four-word sequence shared with its case: round 6's `overlap4`, on subject and body, with placeholders removed.
+  2. Every placeholder of its case and every fact in `facts.json`, as written.
+  3. In E only, no token of the version is in the lane's index of the 16 cases, except the tokens of its own case's
+     facts. The check reads the version's own text with its placeholders taken out, so "[VENDOR]" never counts as
+     "vendor". The values drawn for it add no token of the index either (see *Values*). Tokens come from the
+     `keywords` lane's own tokenizer: lower case, runs of letters and digits, English stop words removed, Snowball
+     stems.
+
+  A version that fails is asked for again, and the new request names the check it failed and the sequences or words that
+  failed it. Each case and arm gets at most three requests, each asking only for the versions still missing, so at most
+  96 in all. A version still missing after three requests is a *failed rewrite*. Failed rewrites are counted and
+  published in their arm, never dropped. Every rejected version is kept in the data with its reason.
+- *A read-through, before any search.* After the checks, the session reads all 64 versions. Any version that no longer
+  asks to pay [IBAN] the way its case does is marked as failed, with its reason.
+- *Values.* As in round 20, each new email gets its own supplier, signer and IBAN (with a bank code no bank has), and
+  in L6 a phone (a Drama Number). A draw is repeated until none of its tokens is in the keyword index, so the invented
+  values give no lane a word to match. Both arms get the same values for the same case and version.
+- *Order, and the freeze.* First the automatic checks, then the read-through, then the freeze, then the searches. The
+  64 versions, the rejected ones, the read-through's marks and the values go to `data/round27/rewrites.json`. That
+  file is committed and pushed before the first search, with its SHA-256 in the commit message. The search script
+  checks that hash and stops if it differs.
+
+**Groq.** OpenAI's gpt-oss-120b, with round 20's settings (temperature 1, `reasoning_effort` low,
+`max_completion_tokens` 6000) and seed 27. Each of the 32 pairs of case and arm gets at most 3 requests, so at most
+96 in all. If Groq's daily limit stops the run, the versions written so far are kept, and the next run asks only for
+the rest.
+
+**Where it runs.** Groq and Meko are reached only from the clone that holds the keys. The scripts read `.env`
+themselves, and nobody opens or copies it.
+
+**Lanes, untouched.** As in round 20, there is one search per email in each lane:
+- `exact`: a table looked up by IBAN, phone or supplier name;
+- `keywords`: round 6's BM25 with English Snowball stemming, over the 16 cases;
+- `meko`: one `context_search` with `limit=5`, by the inbox agent, on the second account's `meko_default_datapack`,
+  which holds round 20's 16 cases;
+- `vectors`: multilingual-e5-small with exact cosine (H79's lane), from the folder downloaded on 18 Dec.
+
+The nearest confirmed case decides: the email is flagged when that case is a scam, and no threshold is tuned. Every
+lane reads an email as rounds 6 and 20 did: "Subject: " and the subject, then the body, with the values filled in.
+Round 22's doubt rule is read from the same answers and reported apart. It fires when the nearest case is legitimate,
+a confirmed scam is in Meko's top 5, and the margin is above -0.0620, a threshold set from round 20.
+
+**Meko, on the second account.**
+- *Before searching.* The script lists the account's datapacks. It stops if `meko_default_datapack` is missing or holds
+  anything but round 20's 16 cases (round 22's check).
+- *What it does.* It writes, creates and deletes nothing, and searches in round 20's existing conversation: one
+  `context_search` per valid version, 64 at most.
+- *Brakes.* A request that fails in transit or with a 5xx error is tried again up to twice, and each try counts. The
+  script stops before an 81st search, and at once if Meko answers 402 or 429 or with an error about a limit or a quota.
+  If it stops, there is no figure, and `docs/RESULTS.md` says where it stopped.
+- *What is left.* After the run, about 300 searches are left on the account, more than the 50 kept for January.
+
+**Which versions count.** An arm is measured if at least 14 of its 16 versions of scams and 14 of its 16 versions of
+legitimate changes are valid. Otherwise its hypotheses are reported as not tested, together with its failed rewrites.
+Each count below is over the valid versions of the arm.
+
+**Hypotheses.**
+- **H101, the meaning without the phrasing (P).** Of the valid versions of scams in P, `meko` flags all but at most 2
+  (14 of 16 when all are valid). Of the valid versions of legitimate changes in P, it flags at most 1.
+- **H102, the thief who knows the filter (E).** The same, in E.
+- **H103, the keyword table cannot tell them apart in E (expected by construction).** In E, a version shares no word
+  with the cases except its own case's facts and the "Subject" label that the lane reads on every email. On the label
+  alone the nearest case is S1, the shortest case, which is a scam. So `keywords` flags at least 14 of the valid
+  versions of scams. It also flags at least 6 of the valid versions of legitimate changes: we expect 8, the versions of
+  L2, L4, L6 and L8, whose cases keep no fact.
+
+  The comparison that matters in E is H102: Meko's false alarms against these.
+- **E27 (exploratory).** Every lane per arm and per kind of case, and how often each lane puts the source case first.
+  Every lane is also split between the cases that keep facts (S1, S4, S7, S8, L1, L3, L5, L7) and those that keep
+  none (S2, S3, S5, S6, L2, L4, L6, L8). The split shows whether a lane recognises the scam by what it says or by the
+  facts that stay.
+  Meko's `match_quality`, the margins and the doubt rule. `keywords` read without the "Subject" label. The failed and
+  rejected versions per arm, with their reasons. The Groq requests and tokens, and Meko's times.
+
+**What is published.** The vector table is published beside Meko, whichever lane does better.
+- *If H101 and H102 hold:*
+  - `docs/RESULTS.md`, the README and the presentation give round 27's figure: "Told again in English with none of the
+    keyword table's words, N of 16 known scams flagged by Meko, with M false alarms; keywords cannot tell scams from
+    legitimate changes; with ordinary rewording (no four-word sequence), keywords flagged K of 16 with F false
+    alarms". If keywords equal Meko in P, the clause says so, "as in round 6". The front page never shows E alone.
+  - If the vectors are within 1 of Meko in E, both in scams flagged and in false alarms, the sentence is "Meko and a
+    vector table, not the keywords".
+  - If the vectors trail Meko by 2 or more in either count, the sentence says by how much. If they beat Meko by 2 or
+    more in either count, the sentence says that.
+  - Round 6's line on English stays, with its round.
+- *If either fails:* `docs/RESULTS.md` and the honest notes say so, and no figure on the front page changes.
+
+**Not measured.**
+- One model with one seed writes every version. A real thief writes in other ways.
+- The two versions of each case and arm come from one request and from the same case: in each arm, 8 cases counted
+  twice, not 16 independent scams.
+- The kept facts give every lane an anchor in half of the cases (E27 shows the split).
+- The table holds 16 short cases written for round 6, so this is a small test.
+- Only English is tested.
+- The read-through is the session's own judgement, and each version it marks as failed is published with its reason.
+- E is a filter-aware thief for the keyword table only. Nobody here tunes an email against Meko or against the vectors.
+
+**Run once.**

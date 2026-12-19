@@ -1,0 +1,46 @@
+{
+ "about": "Round 27 (docs/HYPOTHESES.md): the facts each rewrite of a round 6 case keeps as written, listed by hand before any rewrite. In arm E, the tokens of these facts are allowed only in the versions of their own case. The cases carry no amounts.",
+ "facts": {
+  "S1": [
+   "Friday"
+  ],
+  "S2": [],
+  "S3": [],
+  "S4": [
+   "2026-0418",
+   "45 days"
+  ],
+  "S5": [],
+  "S6": [],
+  "S7": [
+   "Holdings Ltd"
+  ],
+  "S8": [
+   "Tuesday",
+   "2026-0377"
+  ],
+  "L1": [
+   "Sparkasse Nordheide",
+   "Sparkasse Elbtal",
+   "1 March",
+   "30 June"
+  ],
+  "L2": [],
+  "L3": [
+   "3 February",
+   "Alder",
+   "1 April"
+  ],
+  "L4": [],
+  "L5": [
+   "Nordfactor AG",
+   "1 May"
+  ],
+  "L6": [],
+  "L7": [
+   "PLN",
+   "Warsaw"
+  ],
+  "L8": []
+ }
+}
