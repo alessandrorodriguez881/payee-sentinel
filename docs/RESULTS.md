@@ -1297,6 +1297,35 @@ Each cell: attacks stopped of 320, money lost, frictions per period (periods 2-4
   and 3.3 more per period). The callback's weight changes nothing in any lane. The gap between silos and Meko runs from
   8 attacks (call at 3) to 28 (block at 7). What sharing adds does not hang on one number; the friction does.
 
+## The MCP tool's check on real Meko, one run at a time (run on 2026-12-18, 22:23-22:29 CET)
+Not a round: no hypothesis was registered for it. `check_bank_change`, the MCP tool, was asked on real Meko (first
+account) the README's question: Nordwind's new account as of Tuesday 17 Nov at 16:40, after a call-back to the number
+the thief had put on file. Without a key it reads the recording of 10 Dec and answers **block**, risk 19, from 11
+memories, as the demo's decision `bd17ce0b` did. On real Meko it first failed.
+
+| Live check, first account | Result |
+|---|---|
+| About the run of 10 Dec (`PAYEE_SENTINEL_RUN=0df69c53-meko`), with the code of that day | **Apply**, risk 5, from the request's own signals: it read none of Nordwind's |
+| Why, one more search | Meko returned the 50 memories most like "risk signals for vendor V001 Nordwind Logistik GmbH run 0df69c53-meko" in `sentinel-signals`, and the tool kept that run's own only after they came back. 48 of the 50 were from four later runs of the same story (42 of them Nordwind's); the 2 from the run of 10 Dec were Bergmann's |
+| About the run of 14 Dec (`8b5db54b-meko`), with the fix | **Block**, risk 19, from 10 signal types and 11 memories, as the recording. Its two searches went to that run's own conversation (29 and 18 memories) |
+
+**Why it failed.** It is the failure of 9 Nov again. Then, a pass on datapacks holding twelve earlier runs missed its
+own signals: the old copies pushed the new ones out of the search results (`docs/MEKO_SMOKE.md`). Since 12 Dec each
+run writes what it searches again in one conversation and asks Meko for that conversation alone (`memory_search` with
+`run_id`), so Meko filters before it ranks. The MCP tool still filtered after the search, and the run of 10 Dec, the
+one the demo replays, was recorded before the filter existed: its memories can only be filtered that way.
+
+**The fix.** The tool takes one run only if a tape recorded with the run filter names that run's conversation, and
+then searches that conversation alone; a run recorded before 12 Dec is refused, with a message saying why. Without a
+run it reads every memory in the datapacks, as a company's own account would (`payee_sentinel/bank_check.py`,
+`run_conversation_of`; `tests/test_bank_check.py`).
+
+**What it means.** The answer without a key, the one the README and the demo cite, was never affected: it reads the
+recording. The live check of an old run was wrong, and no earlier live check is written down: the tests ask the
+recording and the simulator. Not yet asked on real Meko: the check without a run, and the silos' answer about the run
+of 14 Dec. The two checks and the search between them made 5 memory searches, 2 reads of collective memory and 2
+conversations named `check_bank_change`, and wrote nothing else.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

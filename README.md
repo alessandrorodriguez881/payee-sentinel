@@ -126,10 +126,14 @@ Before new bank details are applied, an assistant, or an ERP through any MCP cli
 tool, answers **block**, **hold** the payment for a person, **call back first** or **apply**, with the risk, each
 signal behind it and the id of each Meko memory it read. It runs the agents' own code (`VendorMasterAgent`,
 `PaymentAgent`) on a read-only view of their memory, so it writes nothing, and the assistant explains the answer but
-cannot change it. With no key it reads what real Meko returned in the run the demo replays; with `MEKO_API_KEY` in
-`.env`, real Meko. Asked about Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to the
-number the thief had put on file, it answers **block**, risk 19, from the same 11 memories as the demo's decision trace
-`bd17ce0b`; agents in silos answer **apply**, risk 2.
+cannot change it. With no key it reads what real Meko returned in the run the demo replays (10 Dec). Asked about
+Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to the number the thief had put on file,
+it answers **block**, risk 19, from the same 11 memories as the demo's decision trace `bd17ce0b`; agents in silos
+answer **apply**, risk 2. With `MEKO_API_KEY` in `.env` it asks real Meko, about one run if `PAYEE_SENTINEL_RUN`
+names a run recorded since 12 Dec: on 18 Dec, about the run of 14 Dec, it answered **block**, risk 19, from 11
+memories. About the run of 10 Dec it first answered **apply**: Meko cannot search that run alone, later runs' copies
+filled the results, and the tool now refuses such a run
+([why](docs/RESULTS.md#the-mcp-tools-check-on-real-meko-one-run-at-a-time-run-on-2026-12-18-2223-2229-cet)).
 
 In Claude Desktop (Settings › Developer › Edit Config), with the Python that has `requirements.txt` installed:
 ```json
