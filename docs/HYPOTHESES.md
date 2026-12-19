@@ -1813,3 +1813,31 @@ Each count below is over the valid versions of the arm.
 - E is a filter-aware thief for the keyword table only. Nobody here tunes an email against Meko or against the vectors.
 
 **Run once.**
+
+## Round 27, amendment to step 1 (written 2026-12-19 at about 13:19 CET, after 19 Groq requests and before any search; the commit time is the time of writing)
+
+**What happened.** Step 1 started at 13:08:47 with the code of `54532a4` and was stopped by hand at about 13:10, after
+19 requests. In arm P, cases S1 to S6 ended with 4 valid versions and 8 failed rewrites; S7 had one valid version after
+one request, and arm E had not started. 29 versions were rejected. 23 of them shared a real phrase with their case
+("dear sir or madam", "best regards finance department"). The other 6 failed only on sequences that join the words on
+either side of a placeholder: "account holder [VENDOR] IBAN [IBAN] please" was read as "account holder iban please". At
+that rate neither arm would reach the 14 of 16 valid versions it needs. No search had been made.
+
+**What changes.**
+1. Every request, in both arms, lists the four-word sequences of its case from the start. A placeholder ends a
+   sequence, because the words on either side of [VENDOR] are not a phrase copied from the case. Check 1 reads
+   sequences the same way.
+2. `reasoning_effort` is medium instead of low, in both arms, so the model can go over its own text.
+3. The run starts again from zero. None of the first attempt's versions is used, not even the 4 valid ones. The first
+   attempt is published as the script wrote it, with every rejected version and its reasons, in
+   `data/round27/first_attempt.json`.
+4. Groq gets 100 requests in all, the first attempt's 19 included, so 81 for the new run (the text above said 96).
+   Each pair of case and arm gets up to 2 requests first, 64 at most. The requests left go to third requests in a fixed
+   order, S1-P, L1-P, S1-E, L1-E, S2-P and so on, until they run out. A version still missing after that is a failed
+   rewrite, as before.
+5. E27 also gives round 6's `overlap4` for every valid version. It joins words across placeholders, so the count can be
+   compared with round 6's.
+
+**What does not change.** The hypotheses H101 to H103, the minimum of 14 of 16 valid versions of each kind in each arm,
+the words listed in arm E, `data/round27/facts.json`, the values, the read-through, the freeze, the lanes and Meko's
+budget.
