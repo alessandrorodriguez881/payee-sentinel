@@ -50,8 +50,7 @@ def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
     assert f"| Money that reached the thieves | {s['money']} | {t['money']} | **{m['money']}** |" in readme
     assert (f"suppliers frozen | **{float(s['frictions']):.0f}** | {float(t['frictions']):.1f} | "
             f"{float(m['frictions']):.1f} |") in readme
-    assert (f"Meko also acts earlier: {m['steps']} steps before the theft on average, against {s['steps']} alone and "
-            f"{t['steps']} with a shared table") in " ".join(readme.split())
+    assert f"| Steps before the theft, on average | {s['steps']} | {t['steps']} | **{m['steps']}** |" in readme
 
 
 def test_the_scoreboard_counts_the_events_of_round_4s_forty_periods():
@@ -143,6 +142,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds over a shared table:**")]
     assert len(adds) == 1 and " ".join(adds[0].split()) in readme
+    recall = [m.value for m in at.markdown if m.value.startswith("**Recall by meaning:**")]
+    assert len(recall) == 1 and " ".join(recall[0].split()) in readme
     # «Measured results» has round 4's attack bank by family, as data/round4/families.json counts it
     fam = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
     bank = next(t.value for t in at.table if "Payee Sentinel (Meko)" in t.value.columns).set_index("")
@@ -177,10 +178,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert board.loc["Money that reached the thieves", col] == r4["money"]
         assert float(board.loc[next(i for i in board.index if i.startswith("False positives")), col]) == float(
             r4["frictions"])
-    # ... the steps before the theft in its caption, and rows 4 and 5 as the README's top has them
-    s4, t4, m4 = (_round4()[k]["steps"] for k in ("silos", "table", "meko"))
-    assert any(f"Meko also acts earlier: {m4} steps before the theft on average, against {s4} alone and {t4} with a "
-               "shared table" in " ".join(c.value.split()) for c in at.caption)
+        assert board.loc["Steps before the theft, on average", col] == r4["steps"]
+    # ... and rows 5 and 6 as the README's scoreboard has them
     top = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     for label in ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
                   "Money let through in 75 periods by a crew that keeps telling scams again"):

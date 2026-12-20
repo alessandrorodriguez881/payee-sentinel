@@ -211,7 +211,8 @@ with st.sidebar:
     clicked = st.button(f"Next: {nxt.title}" if nxt else "End of the story", type="secondary" if waiting else "primary",
                         disabled=nxt is None or (replaying and waiting), width="stretch", icon=":material/play_arrow:")
     if replaying and waiting:
-        st.caption("In the recorded run a person promoted the pattern here: press Promote to go on.")
+        st.info("**Press «Promote to collective memory»**, in the step under Meko's column, to go on: in the "
+                "recorded run a person promoted the pattern here.", icon=":material/touch_app:")
     restart = st.button("Start again", width="stretch", icon=":material/restart_alt:")
     engine = ss.engine
     if len(ENGINES) > 1:
@@ -302,37 +303,11 @@ with story_tab:
                    "step, moves on. All data is invented.")
     elif not story.done:
         st.subheader("A thief takes over your supplier's account. Who notices?")
-        st.markdown("**The scam in one sentence:** someone takes over a supplier's account on your supplier portal, "
-                    "changes its email and phone, and asks you to pay a new bank account. You know the supplier, so "
-                    "nobody doubts it, and each clue lands in a different system, so nobody sees the whole picture.")
-        st.markdown("**What a check at payment time cannot see:** it looks at one payment. Here the call-back reaches "
-                    "the thief, who changed the supplier's phone on Monday. What gives the takeover away is the "
-                    "pattern across days (a new device on the portal, new contact details, then new bank details) and "
-                    "across suppliers (an account, phone or device already in a confirmed case). The agents keep that "
-                    "pattern in a shared memory in Meko.")
-        st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
-                   "posing as Quanta, one "
-                   "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
-                   "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")
-        st.markdown(f"In the demo, **{BUYER}** pays its suppliers every Thursday, and the thief takes over one of "
-                    f"them, **Nordwind Logistik**:")
-        days = st.columns(3, border=True)
-        where = ("in a country Nordwind has never logged in from" if story.unnamed_countries
-                 else "in Nigeria")                     # a recording made before 8-dec names the country
-        days[0].markdown(f"**Monday · the supplier portal**\n\nSign-ins from a new device {where}, a "
-                         "password reset, then a new contact email and phone. Only the portal sees it.")
-        days[1].markdown("**Tuesday · the inbox and the vendor master**\n\nAn email from the new address asks to pay a "
-                         "new IBAN before Friday. The clerk calls the number on file to confirm: since Monday, it is "
-                         "the attacker's.")
-        days[2].markdown("**Thursday · the payment run**\n\n€48,300 leaves for the attackers' account. Nobody notices "
-                         "until Nordwind asks where its money is.")
-        st.markdown("Two teams of agents watch the same events with the same rules: **one keeps each system's memory "
-                    "apart**, as tools do today; **the other shares it through Meko**.")
-        st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
-                   "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master "
-                   "keeps no change log; with the first two in every team, see «Measured results», round 4"
-                   + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief (round 21)."
-                      if CAREFUL_RUN else "."))
+        st.markdown("Someone takes over a supplier's account on your supplier portal, changes its email and phone, and "
+                    "asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands "
+                    "in a different system, so nobody sees the whole picture. Two teams of agents watch the same events "
+                    "with the same rules: **one keeps each system's memory apart**, as tools do today; **the other "
+                    "shares it through Meko**.")
         st.markdown("Where the story ends:")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
@@ -343,6 +318,11 @@ with story_tab:
                  "bank details, by what the first company confirmed"))):   # short labels: st.metric cuts long ones
             col.metric(label, value, border=True)
             col.caption(note)
+        st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
+                   "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master "
+                   "keeps no change log; with the first two in every team, see «Measured results», round 4"
+                   + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief (round 21)."
+                      if CAREFUL_RUN else "."))
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
         recorded = "" if not replaying else (
             f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: the same "
@@ -353,6 +333,29 @@ with story_tab:
                 "share. " if story.week3_on_meko else "Week 3 runs on the offline simulator. "))
         st.caption(f"{recorded}{len(story.chapters)} steps; Next, in the sidebar or at the end of each step, moves "
                    f"on. All data is invented.")
+        with st.expander("The three days, and what a check at payment time cannot see",
+                         icon=":material/calendar_month:"):
+            st.markdown(f"In the demo, **{BUYER}** pays its suppliers every Thursday, and the thief takes over one of "
+                        f"them, **Nordwind Logistik**:")
+            days = st.columns(3, border=True)
+            where = ("in a country Nordwind has never logged in from" if story.unnamed_countries
+                     else "in Nigeria")                     # a recording made before 8-dec names the country
+            days[0].markdown(f"**Monday · the supplier portal**\n\nSign-ins from a new device {where}, a "
+                             "password reset, then a new contact email and phone. Only the portal sees it.")
+            days[1].markdown("**Tuesday · the inbox and the vendor master**\n\nAn email from the new address asks to pay a "
+                             "new IBAN before Friday. The clerk calls the number on file to confirm: since Monday, it is "
+                             "the attacker's.")
+            days[2].markdown("**Thursday · the payment run**\n\n€48,300 leaves for the attackers' account. Nobody notices "
+                             "until Nordwind asks where its money is.")
+            st.markdown("**What a check at payment time cannot see:** it looks at one payment. Here the call-back reaches "
+                        "the thief, who changed the supplier's phone on Monday. What gives the takeover away is the "
+                        "pattern across days (a new device on the portal, new contact details, then new bank details) and "
+                        "across suppliers (an account, phone or device already in a confirmed case). The agents keep that "
+                        "pattern in a shared memory in Meko.")
+            st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
+                       "posing as Quanta, one "
+                       "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
+                       "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")
         with st.expander("How it works, and who is who", icon=":material/groups:"):
             st.markdown("Every agent writes what looks risky to shared memory in Meko and searches it before it acts. "
                         "Rules decide (a bank change is blocked at risk 6); a person confirms cases and approves what "
@@ -440,8 +443,10 @@ with story_tab:
                             st.success("Promoted to Meko's collective memory: every agent will check new vendors "
                                        "against it.", icon=":material/hub:")
                         else:
-                            st.caption("A person decides. Promoting moves it into Meko's collective memory, where "
-                                       "every agent finds it.")
+                            (st.info if replaying and waiting else st.caption)(
+                                "A person decides. Promoting moves it into Meko's collective memory, where every agent "
+                                "finds it." + (" **Press Promote to go on:** Next waits for it, as in the recorded run."
+                                               if replaying and waiting else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
                                       on_click=promote_pattern)
                 if outcomes["learning2"].learning:
@@ -640,6 +645,9 @@ with story_tab:
         if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
             st.button(f"Next: {nxt.title}", type="secondary" if waiting else "primary", key="next_main",
                       disabled=replaying and waiting, icon=":material/play_arrow:", on_click=start)
+            if replaying and waiting:
+                st.caption(":material/arrow_upward: Next waits for «Promote to collective memory», above, in Meko's "
+                           "column.")
         if len(story.done) > 1:
             with st.expander("Earlier steps", icon=":material/history:"):
                 for c, out in story.done[:-1]:
@@ -862,25 +870,29 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("**The README's scoreboard, row by row.** What Meko adds over a shared table is in rows 4 and 5: "
-                "it recognises a known scam told again in other words. Every hypothesis was written before its run, and "
-                "the ones that failed are reported too.")
+    st.markdown("**The README's scoreboard, row by row.** Every hypothesis was written before its run, and the ones "
+                "that failed are reported too.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
     st.table([{"": label, **dict(zip(board, values))} for label, values in (
         ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
         ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
         ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
+        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
         ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
          ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
-    st.caption("Rows 1-3: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
-               "column (Verification of Payee, and a callback that follows the payment policy); false positives count "
-               "periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column again on Meko "
-               "local, with the same 319. Row 4: round 20, on real Meko (just below). Row 5: round 16, on the "
-               "simulator with real Meko's verdicts, at the same friction. Meko also acts earlier: 2.88 steps before "
-               "the theft on average, against 1.34 alone and 1.51 with a shared table. Two limits: a shared table that "
-               "also learns what a person approves acts as early (round 19), and a plain vector table came close on "
-               "round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
+    st.markdown("**What Meko adds over a shared table:** it acts about 56 hours earlier (2.88 steps before the theft, "
+                "against 1.51), from what a person approved; it recognises a scam retold by meaning (56 of 56; a "
+                "vector table finds 54, with 1 false alarm); and companies share what they confirmed, signed. A table "
+                "stops the same 319, and acts as early once it also learns what a person approves. The cost: 4.2 "
+                "false positives per six-week period, against 3.8 for a table and 0 in silos.")
+    st.caption("Rows 1-4: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
+               "column (Verification of Payee, and a callback that follows the payment policy); false positives and "
+               "steps count periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column "
+               "again on Meko local, with the same 319. Row 5: round 20, on real Meko (just below). Row 6: round 16, on "
+               "the simulator with real Meko's verdicts, at the same friction. A shared table that also learns what a "
+               "person approves acts as early as Meko (round 19), and a plain vector table came close on round 7's "
+               "emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 bank-change emails an analyst confirmed, 8 "
                 "scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
@@ -1096,8 +1108,8 @@ with results_tab:
                    "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                    "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
                    "docs/RESULTS.md.")
-    with st.expander("What Meko adds over a shared table, in one paragraph (as in the README)"):
-        st.markdown("**What Meko adds over a shared table:** it recognises a known scam told again in other words. On real "
+    with st.expander("Recall by meaning, in one paragraph (as in the README)"):
+        st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "
                     "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "

@@ -185,9 +185,8 @@ def round4(c: Checks) -> None:
     c.says(f"| Money that reached the thieves | €{s['money']:,} | €{t['money']:,} | **€{m['money']:,}** |", src)
     c.says(f"suppliers frozen | **{fixed(s['frictions'], 0)}** | {fixed(t['frictions'], 1)} | "
            f"{fixed(m['frictions'], 1)} |", src + "; false positives per period, periods 2-4")
-    c.says(f"Meko also acts earlier: {fixed(m['steps'], 2)} steps before the theft on average, against "
-           f"{fixed(s['steps'], 2)} alone and {fixed(t['steps'], 2)} with a shared table",
-           src + "; steps before the theft, periods 2-4")
+    c.says(f"| Steps before the theft, on average | {fixed(s['steps'], 2)} | {fixed(t['steps'], 2)} | "
+           f"**{fixed(m['steps'], 2)}** |", src + "; steps before the theft, periods 2-4")
     # the attacks the table and Meko both stop before money moves, in periods 2-4: how much earlier Meko acts
     pairs = [(a, b) for ct, cm in zip(lanes["shared"], lanes["learning2"]) for rt, rm in zip(ct[1:], cm[1:])
              for a, b in zip(rt.attacks, rm.attacks)
@@ -202,6 +201,10 @@ def round4(c: Checks) -> None:
     c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; so does a shared table, about "
            f"{fixed(hours, 0)} hours later unless it also learns what a person approves (round 19); silos stop "
            f"{s['stopped']} and lose €{s['money']:,}", src)
+    c.says(f"it acts about {fixed(hours, 0)} hours earlier ({fixed(m['steps'], 2)} steps before the theft, against "
+           f"{fixed(t['steps'], 2)}), from what a person approved", src + "; what Meko adds over a shared table")
+    c.says(f"The cost: {fixed(m['frictions'], 1)} false positives per six-week period, against "
+           f"{fixed(t['frictions'], 1)} for a table and {fixed(s['frictions'], 0)} in silos.", src)
     c.interval("| 320 attacks, with best practices in every team (round 4) |", m["stopped"], n, src)
     later = [r for chain in lanes["learning2"] for r in chain[1:]]
     tens = int(Decimal(str(statistics.mean(r.payments for r in later))).quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
@@ -255,7 +258,9 @@ def round20(c: Checks) -> None:
     vec = json.loads((ROOT / "data" / "round20" / "vectors.json").read_text(encoding="utf-8"))["summary"]
     v_hit, v_false = (sum(vec[f"vectors/{lang}/{label}"]["flagged"] for lang in ROUND20_LANGUAGES)
                       for label in ("scam", "legitimate"))
-    c.says(f"a plain vector table comes close on rows 4 and 5 and on round 7's emails (row 4: {v_hit} of {n}, with "
+    c.says(f"a vector table finds {v_hit}, with {v_false} false alarm{'' if v_false == 1 else 's'})",
+           "data/round20/vectors.json: H79, in what Meko adds over a shared table")
+    c.says(f"a plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5: {v_hit} of {n}, with "
            f"{v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
 
