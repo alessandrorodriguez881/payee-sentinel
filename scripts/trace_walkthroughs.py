@@ -10,6 +10,7 @@ found, with the agent that wrote it.
 """
 from __future__ import annotations
 
+from collections import Counter
 from pathlib import Path
 import sys
 
@@ -19,7 +20,7 @@ sys.path.insert(0, str(ROOT))
 from payee_sentinel.context import load_env  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, CHAPTERS, LANES, VENDORS, VENDORS2,  # noqa: E402
-                                   VENDORS2_LOOK_BACK, Story, _n)
+                                   VENDORS2_LOOK_BACK, Story, _asks_bank_change, _n)
 
 ALL_VENDORS, ALL_LANES = {**VENDORS, **VENDORS2, **VENDORS2_LOOK_BACK}, {**LANES, **ACT_LANES}
 
@@ -91,7 +92,8 @@ def main() -> None:
              f"query it ran and the ids of the memories it found (`payee_sentinel/story.py`, `Lane._decision`). "
              f"The siloed lane runs the same agents and rules on the simulator, each agent reading only its own "
              f"signals.", ""]
-    n = 0
+    header = len(lines)
+    n, numbered = 0, {}                     # decision trace -> its walkthrough's number
     for lane_key, vid, outcome, why in PICKS:
         lane = story.lanes[lane_key]
         d = next((d for i, d in enumerate(lane.log) if d["vendor_id"] == vid and d["outcome"] == outcome
@@ -100,6 +102,7 @@ def main() -> None:
             continue
         used.add(id(d))
         n += 1
+        numbered[str(d["trace_id"])] = n
         lines += walkthrough(n, lane_key, d, why)
     meko = story.lanes["learning2"]
     first = meko.learning.get("V001", {})
@@ -121,11 +124,87 @@ def main() -> None:
                   f"account and device, " + (f"pointed to {later['related']} as a similar case: {later['link']}."
                                              if later.get("related") else "found no related case.")
                   + loop_after_every_case(story), ""]
-    week3 = week_three(story, n + (2 if first.get("after") else 1), n)
+    w3 = n + (2 if first.get("after") else 1)          # week 3's walkthrough number
+    week3 = week_three(story, w3, n)
     lines += week3
+    if week3:                               # its first walkthrough is the freeze at Weller (see week_three)
+        weller = next(d for d in story.act["consortium"].log if d["outcome"] == "freeze" and d["vendor_id"] == "V101")
+        numbered[str(weller["trace_id"])] = w3
+    diagram = who_learned_from_whom(story, numbered)
+    lines[header:header] = diagram
     (ROOT / "docs" / "TRACES.md").write_text("\n".join(lines), encoding="utf-8", newline="\n")
     print(f"docs/TRACES.md: {n} walkthroughs" + (" + the self-learning loop" if first.get("after") else "")
-          + f" + week 3 ({sum(1 for x in week3 if x.startswith('## '))} sections)")
+          + f" + week 3 ({sum(1 for x in week3 if x.startswith('## '))} sections)"
+          + (" + who learned from whom" if diagram else ""))
+
+
+def who_learned_from_whom(story: Story, numbered: dict[str, int]) -> list[str]:
+    """The map at the top: the block at Hallberg, the pattern a person approved after it, and the two freezes that
+    pattern made, at Hallberg and, through the consortium, at Weller. A Mermaid diagram, which GitHub draws; every id
+    in it is a decision trace or a memory of this run, and each is checked here against the run before it is drawn."""
+    hallberg, joined = story.lanes["learning2"], story.act.get("consortium")
+    stop = next((x for x in hallberg.log if x["vendor_id"] == "V001" and x["outcome"] != "allow"), None)
+    cand = hallberg.candidates.get("V001")
+    if stop is None or joined is None or not cand or not cand["promoted"]:
+        return []
+
+    def frozen(lane, vid: str):             # the inbox agent's freeze by an approved pattern, and its decision
+        act = next((f for f in lane.mem.freezes if f.vendor_id == vid and f.agent == "inbox"), None)
+        dec = next((x for x in lane.log if x["vendor_id"] == vid and x["agent"] == "inbox"
+                    and x["outcome"] == "freeze"), None)
+        return (act, dec) if act and dec and act.at == dec["at"] else (None, None)
+
+    act2, dec2 = frozen(hallberg, "V002")
+    act3, dec3 = frozen(joined, "V101")
+    if dec2 is None or dec3 is None or act2.ref != cand["ids"][0] or act3.ref not in joined.shared_patterns:
+        return []
+    vm = min((s.at for s in hallberg.mem.written if s.vendor_id == "V002" and s.agent == "vendor_master"
+              and s.at >= act2.at), default=None)
+    asks = next((e for e in joined.emails.get("V101", []) if _asks_bank_change(e)), None)
+    if vm is None or asks is None or asks.ts <= act3.at:
+        return []
+    counts = Counter(s.agent for s in stop["signals"])
+    by = [f"the {AGENT_NAMES[a][0].lower()}{AGENT_NAMES[a][1:]} ({c})" for a, c in counts.most_common()
+          if a != stop["agent"]] + ([f"itself ({counts[stop['agent']]})"] if counts[stop["agent"]] else [])
+    if not by or not all(str(d["trace_id"]) in numbered for d in (stop, dec2, dec3)):
+        return []
+
+    def walk(d: dict) -> str:
+        k = str(d["trace_id"])
+        return f"trace {k[:8]} · walkthrough {numbered[k]}"
+
+    def when(t) -> str:
+        return f"{t:%a} {t.day} {t:%b %H:%M}"
+
+    def box(key: str, *lines: str) -> str:
+        return f'    {key}["' + "<br/>".join(lines) + '"]'
+
+    pattern, hours = cand["ids"][0][:8], round((asks.ts - act3.at).total_seconds() / 3600)
+    return ["## Who learned from whom", "",
+            "The decisions in this run that rest on what another agent, or another company, learned. The ids are "
+            "decision traces and memories of this run; the walkthroughs below explain each decision.", "",
+            "```mermaid", "flowchart TD",
+            box("A", f"Hallberg · week 1 · {when(stop['at'])}", f"{AGENT_NAMES[stop['agent']]}: {stop['what']}",
+                f"on {len(stop['signals'])} signals in Meko, written by",
+                (", ".join(by[:-1]) + " and " if len(by) > 1 else "") + by[-1], walk(stop)),
+            box("B", f"Hallberg · week 1 · {when(hallberg.confirmed['V001'])}", "The analyst confirms the attack,",
+                "and the auditor agent writes the pattern.", "A person promotes it: only then can it be shared.",
+                f"pattern {pattern}"),
+            box("C", f"Hallberg · week 2 · {when(act2.at)}",
+                f"{AGENT_NAMES['inbox']} freezes {ALL_VENDORS['V002'].name.split()[0]} with that pattern,",
+                f"{int((vm - act2.at).total_seconds() // 60)} min before the change request reaches",
+                f"the vendor master ({vm:%H:%M})", walk(dec2)),
+            box("D", f"Weller, another company · week 3 · {when(act3.at)}",
+                f"{AGENT_NAMES['inbox']} freezes {ALL_VENDORS['V101'].name.split()[0]} with Hallberg's pattern,",
+                f"{hours} h before the attacker's bank-change email", f"({when(asks.ts)})", walk(dec3)),
+            "    A --> B",
+            '    B -- "collective memory at Hallberg" --> C',
+            f'    B -- "through the consortium: Weller\'s copy {act3.ref[:8]}" --> D',
+            "    style D stroke:#2b6cb0,stroke-width:2px",
+            "```", "",
+            "A person approves every attack pattern before it is shared, and what the agents learn can only add a "
+            "freeze, never remove a check (`payee_sentinel/agents.py`, at the top). Walkthrough "
+            f"{numbered[str(dec3['trace_id'])]} ends with the chain of traces across the two companies.", ""]
 
 
 def loop_after_every_case(story: Story) -> str:
