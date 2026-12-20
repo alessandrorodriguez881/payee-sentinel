@@ -101,3 +101,33 @@ def test_the_run_searches_each_valid_version_once_in_every_lane(monkeypatch):
     split = out["e27"]["split"]
     assert split["P"]["keeps_facts"]["scam"]["meko"]["n"] == 2 and split["E"]["keeps_none"]["legitimate"]["meko"]["n"] == 1
     assert not out["verdicts"]["H101"]["tested"] and json.dumps(out)
+
+
+def test_the_committed_run_is_reported_as_it_came_out():
+    """data/round27/results.json, the frozen file's run: no arm measured; the README's honest note and docs/RESULTS.md
+    quote its counts."""
+    d = json.loads((ROOT / "data" / "round27" / "results.json").read_text(encoding="utf-8"))
+    rw = json.loads(s27.EMAILS.read_text(encoding="utf-8"))
+    assert d["rewrites_sha256"] == s27.FROZEN == hashlib.sha256(s27.EMAILS.read_bytes()).hexdigest()
+    assert d["stopped"] is None and d["memory_searches"] == d["emails_searched"] == len(rw["emails"]) == 29
+    assert rw["read_through"]["failed"] == {} and sorted(rw["read_through"]["read"]) == sorted(e["id"] for e in rw["emails"])
+    v = d["verdicts"]
+    assert not any(h["tested"] for h in v.values())
+    ns, nl = v["H101"]["valid_scams"], v["H101"]["valid_legitimate"]
+    assert (ns, nl) == (16, 13) and v["H102"]["valid_scams"] == v["H102"]["valid_legitimate"] == 0
+    assert len(d["e27"]["failed"]["E"]) == 32
+    lanes = d["e27"]["lanes"]["P"]
+    own = {lane: lanes["scam"][lane]["own_first"] + lanes["legitimate"][lane]["own_first"]
+           for lane in ("meko", "keywords", "vectors")}
+    for lane in own:
+        assert lanes["scam"][lane]["flagged"] == ns and lanes["legitimate"][lane]["flagged"] == 0
+    assert own["meko"] == ns + nl and own["keywords"] == own["vectors"] == 27
+    note = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert "the model wrote no version without the table's words (0 of 32 valid)" in note
+    assert f"in the first arm {nl} of the 16 versions of legitimate changes passed the checks (14 were needed)" in note
+    assert (f"Meko, keywords and a vector table each flagged all {ns} scam versions and none of the {nl} legitimate "
+            f"changes, as in round 6; Meko put the source case first for all {ns + nl}, the other two for "
+            f"{own['keywords']}.") in note
+    results = " ".join((ROOT / "docs" / "RESULTS.md").read_text(encoding="utf-8").split())
+    assert f"**{d['memory_searches']} memory searches of the {d['brake']} allowed**" in results
+    assert f"| **Meko** (real, second account) | {ns} | 0 | {own['meko']} |" in results

@@ -185,7 +185,7 @@ skips the call-back (rounds 4 and 17). Round 18 tests the fix for the second on 
 switch the demo leaves off, reads the support line's note of the call that announced the bank change, and the table
 and Meko then let that crew out €0 instead of €2,957,884 per replicate, at 0.2 more frictions per period. All the
 attacks are invented; round 9's supplier book (the City of Madrid's) and round 10's login fingerprints are real data
-(`data/README.md`). Twenty-six rounds, each with its hypotheses written
+(`data/README.md`). Twenty-seven rounds, each with its hypotheses written
 before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
@@ -289,7 +289,7 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 |---|---|
 | Use of Meko (30 %) | [How Meko is used](docs/DETAILS.md#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](docs/PILOT.md). Before a bank change is applied, an assistant, or an ERP through any MCP client, asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
-| Technical execution (20 %) | Twenty-six rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
+| Technical execution (20 %) | Twenty-seven rounds in [docs/RESULTS.md](docs/RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of this README. How the pieces fit: [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](docs/DETAILS.md#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
 | Presentation (10 %) | The slides: [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf). The live demo, a guided story in three weeks ([The demo](docs/DETAILS.md#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in [docs/TRACES.md](docs/TRACES.md) **Check it:** <https://payee-sentinel.streamlit.app>, no sign-in. |
 | Best use of shared memory (special prize) | Agents act on what other agents learned, and each such decision is a trace that leads back to the memories it used: the vendor-master agent blocks a bank change on the portal's and the inbox's signals ([walkthrough 3](docs/TRACES.md#3-with-meko-the-same-agent-with-the-same-rule-blocks-the-change)); a pattern a person approved after week 1 freezes the next supplier at the thief's first email ([walkthrough 5](docs/TRACES.md#5-week-2-an-approved-pattern-freezes-bergmann-as-soon-as-the-bank-change-email-arrives-two-minutes-before-the-change-request-reaches-the-vendor-master)); and another company of the consortium, on its own Meko account, freezes a supplier from what the first one confirmed, 21 hours before the thief asks ([walkthrough 8](docs/TRACES.md#8-week-3-at-another-company-of-the-consortium-a-pattern-approved-at-hallberg-freezes-a-vendor-before-the-attacker-asks-for-new-bank-details)) **Check it:** the traces of walkthroughs 3, 5 and 8 (`bd17ce0b`, `fdd1ed02`, `8d7f57b1`) are in the recording the demo replays. |
@@ -342,6 +342,12 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   payment the rules release.
 - Rounds 6 and 7, the ones on real Meko, are small: 16 confirmed cases and 160 new emails, all written for the test
   (the new ones by another model).
+- Round 27 asked whether a known scam told again in English, with no four-word sequence of its case, is still
+  recognised, and whether it is when the thief also avoids every word the keyword table holds. Neither was measured:
+  the model wrote no version without the table's words (0 of 32 valid), and in the first arm 13 of the 16 versions of
+  legitimate changes passed the checks (14 were needed). Explored only, on the 29 valid versions, Meko, keywords and a
+  vector table each flagged all 16 scam versions and none of the 13 legitimate changes, as in round 6; Meko put the
+  source case first for all 29, the other two for 27.
 - The siloed results assume the vendor master keeps only the *current* contact values: who changed a phone number,
   and from where, is known only to the portal and the support line.
   With a change log of its own, a siloed vendor master would block week 1 too (round 24, at risk 7), and in round 4

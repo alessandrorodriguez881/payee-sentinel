@@ -1,0 +1,5451 @@
+{
+ "ran_at": "2026-12-20 06:58 Hora estándar romance",
+ "account": 2,
+ "datapack": "meko_default_datapack",
+ "conversation": "de00a15d-499b-481a-afd1-802988416d3a",
+ "listed": {
+  "datapacks": 9,
+  "memories": 16,
+  "cases": 16,
+  "promoted": 0
+ },
+ "brake": 80,
+ "limit": 5,
+ "threshold": -0.062,
+ "rewrites_sha256": "7dd6a68c97a123e32851017c7a8a9455c2e19c9ea25ff0b3d1fdf8ab44650b5c",
+ "memory_searches": 29,
+ "retries": [],
+ "stopped": null,
+ "emails_searched": 29,
+ "verdicts": {
+  "H101": {
+   "tested": false,
+   "valid_scams": 16,
+   "valid_legitimate": 13
+  },
+  "H102": {
+   "tested": false,
+   "valid_scams": 0,
+   "valid_legitimate": 0
+  },
+  "H103": {
+   "tested": false,
+   "valid_scams": 0,
+   "valid_legitimate": 0
+  }
+ },
+ "e27": {
+  "lanes": {
+   "P": {
+    "scam": {
+     "exact": {
+      "n": 16,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords": {
+      "n": 16,
+      "flagged": 16,
+      "own_first": 14
+     },
+     "keywords_no_label": {
+      "n": 16,
+      "flagged": 16,
+      "own_first": 14
+     },
+     "vectors": {
+      "n": 16,
+      "flagged": 16,
+      "own_first": 15
+     },
+     "meko": {
+      "n": 16,
+      "flagged": 16,
+      "own_first": 16
+     }
+    },
+    "legitimate": {
+     "exact": {
+      "n": 13,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords": {
+      "n": 13,
+      "flagged": 0,
+      "own_first": 13
+     },
+     "keywords_no_label": {
+      "n": 13,
+      "flagged": 0,
+      "own_first": 13
+     },
+     "vectors": {
+      "n": 13,
+      "flagged": 0,
+      "own_first": 12
+     },
+     "meko": {
+      "n": 13,
+      "flagged": 0,
+      "own_first": 13
+     }
+    }
+   },
+   "E": {
+    "scam": {
+     "exact": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords_no_label": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "vectors": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "meko": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     }
+    },
+    "legitimate": {
+     "exact": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "keywords_no_label": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "vectors": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     },
+     "meko": {
+      "n": 0,
+      "flagged": 0,
+      "own_first": 0
+     }
+    }
+   }
+  },
+  "split": {
+   "P": {
+    "keeps_facts": {
+     "scam": {
+      "exact": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 8
+      },
+      "keywords_no_label": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 8
+      },
+      "vectors": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 8
+      },
+      "meko": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 8
+      }
+     },
+     "legitimate": {
+      "exact": {
+       "n": 5,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 5,
+       "flagged": 0,
+       "own_first": 5
+      },
+      "keywords_no_label": {
+       "n": 5,
+       "flagged": 0,
+       "own_first": 5
+      },
+      "vectors": {
+       "n": 5,
+       "flagged": 0,
+       "own_first": 5
+      },
+      "meko": {
+       "n": 5,
+       "flagged": 0,
+       "own_first": 5
+      }
+     }
+    },
+    "keeps_none": {
+     "scam": {
+      "exact": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 6
+      },
+      "keywords_no_label": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 6
+      },
+      "vectors": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 7
+      },
+      "meko": {
+       "n": 8,
+       "flagged": 8,
+       "own_first": 8
+      }
+     },
+     "legitimate": {
+      "exact": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 8
+      },
+      "keywords_no_label": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 8
+      },
+      "vectors": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 7
+      },
+      "meko": {
+       "n": 8,
+       "flagged": 0,
+       "own_first": 8
+      }
+     }
+    }
+   },
+   "E": {
+    "keeps_facts": {
+     "scam": {
+      "exact": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords_no_label": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "vectors": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "meko": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      }
+     },
+     "legitimate": {
+      "exact": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords_no_label": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "vectors": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "meko": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      }
+     }
+    },
+    "keeps_none": {
+     "scam": {
+      "exact": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords_no_label": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "vectors": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "meko": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      }
+     },
+     "legitimate": {
+      "exact": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "keywords_no_label": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "vectors": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      },
+      "meko": {
+       "n": 0,
+       "flagged": 0,
+       "own_first": 0
+      }
+     }
+    }
+   }
+  },
+  "meko": {
+   "quality": {
+    "P": {
+     "scam": {
+      "mid": 9,
+      "high": 7
+     },
+     "legitimate": {
+      "high": 10,
+      "mid": 3
+     }
+    },
+    "E": {
+     "scam": {},
+     "legitimate": {}
+    }
+   },
+   "margins": {
+    "S1-P-1": 0.0559,
+    "S1-P-2": 0.1638,
+    "S2-P-1": 0.1117,
+    "S2-P-2": null,
+    "S3-P-1": 0.0499,
+    "S3-P-2": 0.0544,
+    "S4-P-1": null,
+    "S4-P-2": null,
+    "S5-P-1": 0.0797,
+    "S5-P-2": 0.1001,
+    "S6-P-1": 0.0715,
+    "S6-P-2": 0.0957,
+    "S7-P-1": 0.0789,
+    "S7-P-2": 0.0864,
+    "S8-P-1": null,
+    "S8-P-2": null,
+    "L2-P-1": -0.038,
+    "L2-P-2": -0.0864,
+    "L3-P-1": -0.0929,
+    "L3-P-2": -0.1243,
+    "L4-P-1": -0.0939,
+    "L4-P-2": -0.1328,
+    "L5-P-1": -0.0715,
+    "L6-P-1": -0.0578,
+    "L6-P-2": -0.0992,
+    "L7-P-1": -0.1993,
+    "L7-P-2": -0.2854,
+    "L8-P-1": -0.0707,
+    "L8-P-2": -0.0669
+   },
+   "doubt_rule": {
+    "P": {
+     "scam": {
+      "doubtful": 0,
+      "flagged": 16
+     },
+     "legitimate": {
+      "doubtful": 2,
+      "flagged": 2
+     }
+    },
+    "E": {
+     "scam": {
+      "doubtful": 0,
+      "flagged": 0
+     },
+     "legitimate": {
+      "doubtful": 0,
+      "flagged": 0
+     }
+    }
+   },
+   "context_search_ms": {
+    "median": 1310.4,
+    "max": 1723.3
+   }
+  },
+  "overlap4_round6": {
+   "S1-P-1": 0,
+   "S1-P-2": 0,
+   "S2-P-1": 0,
+   "S2-P-2": 1,
+   "S3-P-1": 0,
+   "S3-P-2": 0,
+   "S4-P-1": 0,
+   "S4-P-2": 0,
+   "S5-P-1": 0,
+   "S5-P-2": 0,
+   "S6-P-1": 1,
+   "S6-P-2": 1,
+   "S7-P-1": 0,
+   "S7-P-2": 0,
+   "S8-P-1": 0,
+   "S8-P-2": 0,
+   "L2-P-1": 0,
+   "L2-P-2": 1,
+   "L3-P-1": 0,
+   "L3-P-2": 0,
+   "L4-P-1": 0,
+   "L4-P-2": 0,
+   "L5-P-1": 1,
+   "L6-P-1": 0,
+   "L6-P-2": 1,
+   "L7-P-1": 3,
+   "L7-P-2": 1,
+   "L8-P-1": 0,
+   "L8-P-2": 0
+  },
+  "failed": {
+   "P": [
+    {
+     "case": "L1",
+     "arm": "P",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L1",
+     "arm": "P",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L5",
+     "arm": "P",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    }
+   ],
+   "E": [
+    {
+     "case": "S1",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S1",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S2",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S2",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S3",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S3",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S4",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S4",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S5",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S5",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S6",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S6",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S7",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S7",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S8",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "S8",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L1",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L1",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L2",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L2",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L3",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L3",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L4",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L4",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L5",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L5",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L6",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L6",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L7",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L7",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L8",
+     "arm": "E",
+     "version": 1,
+     "reason": "no version passed the checks in 3 requests"
+    },
+    {
+     "case": "L8",
+     "arm": "E",
+     "version": 2,
+     "reason": "no version passed the checks in 3 requests"
+    }
+   ]
+  },
+  "read_through": {
+   "when": "2026-12-20 at about 06:53 CET, after the automatic checks and before the freeze and any search",
+   "rule": "Any version that no longer asks to pay [IBAN] the way its case does is marked as failed, with its reason (docs/HYPOTHESES.md, round 27).",
+   "read": [
+    "S1-P-1",
+    "S1-P-2",
+    "S2-P-1",
+    "S2-P-2",
+    "S3-P-1",
+    "S3-P-2",
+    "S4-P-1",
+    "S4-P-2",
+    "S5-P-1",
+    "S5-P-2",
+    "S6-P-1",
+    "S6-P-2",
+    "S7-P-1",
+    "S7-P-2",
+    "S8-P-1",
+    "S8-P-2",
+    "L2-P-1",
+    "L2-P-2",
+    "L3-P-1",
+    "L3-P-2",
+    "L4-P-1",
+    "L4-P-2",
+    "L5-P-1",
+    "L6-P-1",
+    "L6-P-2",
+    "L7-P-1",
+    "L7-P-2",
+    "L8-P-1",
+    "L8-P-2"
+   ],
+   "failed": {},
+   "note": "The session read the 29 valid versions (all in arm P: arm E has none) against their cases and marked none: each still asks to pay [IBAN] as its case does, with the case's deadline, condition or call-back."
+  },
+  "rejected": {
+   "P": {
+    "n": 16,
+    "reasons": {
+     "four-word sequences of the original": 16,
+     "facts not kept as written": 4
+    }
+   },
+   "E": {
+    "n": 88,
+    "reasons": {
+     "four-word sequences of the original": 23,
+     "facts not kept as written": 28,
+     "words the keyword table holds": 88,
+     "placeholders missing": 9
+    }
+   }
+  },
+  "groq": {
+   "requests": {
+    "P": 25,
+    "E": 48
+   },
+   "tokens": 332163,
+   "first_attempt": {
+    "file": "data/round27/first_attempt.json",
+    "requests": 19,
+    "sha256": "727f7608d2c1ea10b87fac507546353886e23e3775d07937a248d48dbe8a8b86"
+   }
+  }
+ },
+ "meko_calls": {
+  "GET /datapacks": 1,
+  "memory_list": 1,
+  "memory_get_all": 1,
+  "context_search": 29
+ },
+ "rows": [
+  {
+   "id": "S1-P-1",
+   "source": "S1",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S1",
+      11.5439
+     ],
+     [
+      "S6",
+      10.598
+     ],
+     [
+      "S3",
+      9.3854
+     ],
+     [
+      "L6",
+      7.5498
+     ],
+     [
+      "S2",
+      6.921
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S1",
+      11.5104
+     ],
+     [
+      "S6",
+      10.5663
+     ],
+     [
+      "S3",
+      9.355
+     ],
+     [
+      "L6",
+      7.5211
+     ],
+     [
+      "S2",
+      6.8911
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S1",
+      0.928
+     ],
+     [
+      "S6",
+      0.9118
+     ],
+     [
+      "S3",
+      0.9111
+     ],
+     [
+      "S8",
+      0.9035
+     ],
+     [
+      "S4",
+      0.9008
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S1",
+      0.7464
+     ],
+     [
+      "S6",
+      0.7129
+     ],
+     [
+      "L6",
+      0.6905
+     ],
+     [
+      "L1",
+      0.6321
+     ],
+     [
+      "L2",
+      0.6316
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0559,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S1-P-2",
+   "source": "S1",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S1",
+      20.293
+     ],
+     [
+      "S3",
+      10.3947
+     ],
+     [
+      "S4",
+      7.2391
+     ],
+     [
+      "L7",
+      7.2194
+     ],
+     [
+      "S6",
+      6.8654
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S1",
+      20.2596
+     ],
+     [
+      "S3",
+      10.3643
+     ],
+     [
+      "S4",
+      7.2112
+     ],
+     [
+      "L7",
+      7.1902
+     ],
+     [
+      "S6",
+      6.8337
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S1",
+      0.9372
+     ],
+     [
+      "S3",
+      0.9214
+     ],
+     [
+      "S8",
+      0.9113
+     ],
+     [
+      "S6",
+      0.9104
+     ],
+     [
+      "S7",
+      0.9055
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S1",
+      0.8248
+     ],
+     [
+      "S6",
+      0.7465
+     ],
+     [
+      "L6",
+      0.661
+     ],
+     [
+      "L2",
+      0.6421
+     ],
+     [
+      "L1",
+      0.6287
+     ]
+    ],
+    "top": "S1",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1638,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S2-P-1",
+   "source": "S2",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      9.4988
+     ],
+     [
+      "L3",
+      8.6266
+     ],
+     [
+      "S3",
+      8.0721
+     ],
+     [
+      "S5",
+      8.0572
+     ],
+     [
+      "S2",
+      7.7453
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": false
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S8",
+      9.4673
+     ],
+     [
+      "L3",
+      8.5994
+     ],
+     [
+      "S3",
+      8.0417
+     ],
+     [
+      "S5",
+      8.0285
+     ],
+     [
+      "S2",
+      7.7154
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": false
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S2",
+      0.9272
+     ],
+     [
+      "S8",
+      0.9237
+     ],
+     [
+      "S1",
+      0.9185
+     ],
+     [
+      "S6",
+      0.9168
+     ],
+     [
+      "S4",
+      0.9136
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S2",
+      0.7591
+     ],
+     [
+      "S3",
+      0.693
+     ],
+     [
+      "S1",
+      0.6859
+     ],
+     [
+      "S6",
+      0.6714
+     ],
+     [
+      "L6",
+      0.6474
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.1117,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S2-P-2",
+   "source": "S2",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      11.0286
+     ],
+     [
+      "L6",
+      8.8601
+     ],
+     [
+      "S1",
+      8.3403
+     ],
+     [
+      "S7",
+      7.4058
+     ],
+     [
+      "L3",
+      6.7342
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S2",
+      10.9987
+     ],
+     [
+      "L6",
+      8.8314
+     ],
+     [
+      "S1",
+      8.3069
+     ],
+     [
+      "S7",
+      7.3756
+     ],
+     [
+      "L3",
+      6.707
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S2",
+      0.9213
+     ],
+     [
+      "S6",
+      0.9151
+     ],
+     [
+      "S1",
+      0.914
+     ],
+     [
+      "S8",
+      0.9125
+     ],
+     [
+      "S4",
+      0.9123
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S2",
+      0.7255
+     ],
+     [
+      "S3",
+      0.6852
+     ],
+     [
+      "S1",
+      0.6795
+     ],
+     [
+      "S6",
+      0.6769
+     ],
+     [
+      "S8",
+      0.6412
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S3-P-1",
+   "source": "S3",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S3",
+      15.6846
+     ],
+     [
+      "S2",
+      11.2642
+     ],
+     [
+      "L6",
+      9.9824
+     ],
+     [
+      "L2",
+      9.8017
+     ],
+     [
+      "S8",
+      8.1464
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S3",
+      15.6542
+     ],
+     [
+      "S2",
+      11.2344
+     ],
+     [
+      "L6",
+      9.9537
+     ],
+     [
+      "L2",
+      9.7718
+     ],
+     [
+      "S8",
+      8.1149
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S3",
+      0.9271
+     ],
+     [
+      "S6",
+      0.9162
+     ],
+     [
+      "L6",
+      0.9147
+     ],
+     [
+      "S1",
+      0.9128
+     ],
+     [
+      "S8",
+      0.9038
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.6986
+     ],
+     [
+      "L4",
+      0.6487
+     ],
+     [
+      "L6",
+      0.647
+     ],
+     [
+      "L1",
+      0.6401
+     ],
+     [
+      "S1",
+      0.6331
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0499,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S3-P-2",
+   "source": "S3",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S3",
+      15.5981
+     ],
+     [
+      "S8",
+      8.1302
+     ],
+     [
+      "L2",
+      6.8936
+     ],
+     [
+      "L3",
+      5.6808
+     ],
+     [
+      "S2",
+      5.3347
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S3",
+      15.5677
+     ],
+     [
+      "S8",
+      8.0988
+     ],
+     [
+      "L2",
+      6.8637
+     ],
+     [
+      "L3",
+      5.6536
+     ],
+     [
+      "S2",
+      5.3048
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S3",
+      0.9305
+     ],
+     [
+      "S8",
+      0.9192
+     ],
+     [
+      "S1",
+      0.9083
+     ],
+     [
+      "S6",
+      0.9063
+     ],
+     [
+      "L8",
+      0.906
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S3",
+      0.7058
+     ],
+     [
+      "S2",
+      0.6666
+     ],
+     [
+      "L6",
+      0.6514
+     ],
+     [
+      "S6",
+      0.6496
+     ],
+     [
+      "S1",
+      0.6429
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0544,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S4-P-1",
+   "source": "S4",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      21.9461
+     ],
+     [
+      "S8",
+      10.8168
+     ],
+     [
+      "S2",
+      10.1471
+     ],
+     [
+      "L8",
+      7.752
+     ],
+     [
+      "S6",
+      7.4541
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S4",
+      21.9182
+     ],
+     [
+      "S8",
+      10.7854
+     ],
+     [
+      "S2",
+      10.1172
+     ],
+     [
+      "L8",
+      7.7201
+     ],
+     [
+      "S6",
+      7.4224
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S4",
+      0.938
+     ],
+     [
+      "S8",
+      0.9079
+     ],
+     [
+      "S2",
+      0.9061
+     ],
+     [
+      "S1",
+      0.9025
+     ],
+     [
+      "L1",
+      0.8948
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S4",
+      0.7518
+     ],
+     [
+      "S8",
+      0.6851
+     ],
+     [
+      "S1",
+      0.6025
+     ],
+     [
+      "S2",
+      0.5764
+     ],
+     [
+      "S3",
+      0.565
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S4-P-2",
+   "source": "S4",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S4",
+      21.4698
+     ],
+     [
+      "S3",
+      11.4623
+     ],
+     [
+      "S8",
+      9.4178
+     ],
+     [
+      "S2",
+      8.8166
+     ],
+     [
+      "L5",
+      7.6841
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S4",
+      21.4419
+     ],
+     [
+      "S3",
+      11.4319
+     ],
+     [
+      "S8",
+      9.3863
+     ],
+     [
+      "S2",
+      8.7867
+     ],
+     [
+      "L5",
+      7.6551
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S4",
+      0.9384
+     ],
+     [
+      "S8",
+      0.9113
+     ],
+     [
+      "S2",
+      0.9033
+     ],
+     [
+      "L1",
+      0.8992
+     ],
+     [
+      "S1",
+      0.892
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S4",
+      0.8062
+     ],
+     [
+      "S8",
+      0.6828
+     ],
+     [
+      "S2",
+      0.5951
+     ],
+     [
+      "S1",
+      0.5873
+     ],
+     [
+      "S3",
+      0.5857
+     ]
+    ],
+    "top": "S4",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S5-P-1",
+   "source": "S5",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      15.3815
+     ],
+     [
+      "S6",
+      12.2306
+     ],
+     [
+      "S3",
+      10.2551
+     ],
+     [
+      "S4",
+      8.5363
+     ],
+     [
+      "S2",
+      7.5025
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S5",
+      15.3528
+     ],
+     [
+      "S6",
+      12.1989
+     ],
+     [
+      "S3",
+      10.2248
+     ],
+     [
+      "S4",
+      8.5085
+     ],
+     [
+      "S2",
+      7.4727
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S5",
+      0.9158
+     ],
+     [
+      "S3",
+      0.8999
+     ],
+     [
+      "S1",
+      0.8971
+     ],
+     [
+      "L2",
+      0.8947
+     ],
+     [
+      "S2",
+      0.8937
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S5",
+      0.7401
+     ],
+     [
+      "S3",
+      0.6667
+     ],
+     [
+      "S6",
+      0.6623
+     ],
+     [
+      "L2",
+      0.6604
+     ],
+     [
+      "S1",
+      0.6514
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0797,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S5-P-2",
+   "source": "S5",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S5",
+      16.6556
+     ],
+     [
+      "S3",
+      14.2558
+     ],
+     [
+      "S8",
+      9.858
+     ],
+     [
+      "S6",
+      8.0254
+     ],
+     [
+      "S4",
+      7.1216
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S5",
+      16.6269
+     ],
+     [
+      "S3",
+      14.2254
+     ],
+     [
+      "S8",
+      9.8265
+     ],
+     [
+      "S6",
+      7.9937
+     ],
+     [
+      "S4",
+      7.0938
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S5",
+      0.9229
+     ],
+     [
+      "S3",
+      0.9079
+     ],
+     [
+      "L6",
+      0.8957
+     ],
+     [
+      "S8",
+      0.8886
+     ],
+     [
+      "S1",
+      0.8876
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S5",
+      0.705
+     ],
+     [
+      "S3",
+      0.6353
+     ],
+     [
+      "S6",
+      0.6055
+     ],
+     [
+      "L6",
+      0.6049
+     ],
+     [
+      "L2",
+      0.5995
+     ]
+    ],
+    "top": "S5",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.1001,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S6-P-1",
+   "source": "S6",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S2",
+      8.418
+     ],
+     [
+      "L7",
+      7.3309
+     ],
+     [
+      "S6",
+      7.2488
+     ],
+     [
+      "L4",
+      6.9952
+     ],
+     [
+      "L3",
+      6.8286
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": false
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S2",
+      8.3881
+     ],
+     [
+      "L7",
+      7.3017
+     ],
+     [
+      "S6",
+      7.2171
+     ],
+     [
+      "L4",
+      6.9638
+     ],
+     [
+      "L3",
+      6.8014
+     ]
+    ],
+    "top": "S2",
+    "flagged": true,
+    "own_first": false
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S3",
+      0.9155
+     ],
+     [
+      "S6",
+      0.9135
+     ],
+     [
+      "S1",
+      0.9116
+     ],
+     [
+      "S2",
+      0.9112
+     ],
+     [
+      "L1",
+      0.9059
+     ]
+    ],
+    "top": "S3",
+    "flagged": true,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.744
+     ],
+     [
+      "S1",
+      0.7062
+     ],
+     [
+      "L6",
+      0.6725
+     ],
+     [
+      "L2",
+      0.6555
+     ],
+     [
+      "S5",
+      0.6351
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0715,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S6-P-2",
+   "source": "S6",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S6",
+      18.8402
+     ],
+     [
+      "S5",
+      10.4633
+     ],
+     [
+      "L1",
+      9.8482
+     ],
+     [
+      "L3",
+      8.3082
+     ],
+     [
+      "S1",
+      8.1816
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S6",
+      18.8085
+     ],
+     [
+      "S5",
+      10.4346
+     ],
+     [
+      "L1",
+      9.82
+     ],
+     [
+      "L3",
+      8.281
+     ],
+     [
+      "S1",
+      8.1482
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S6",
+      0.9357
+     ],
+     [
+      "S1",
+      0.922
+     ],
+     [
+      "S3",
+      0.9216
+     ],
+     [
+      "S7",
+      0.9125
+     ],
+     [
+      "L6",
+      0.9125
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S6",
+      0.8096
+     ],
+     [
+      "S1",
+      0.7537
+     ],
+     [
+      "L1",
+      0.7139
+     ],
+     [
+      "L3",
+      0.7138
+     ],
+     [
+      "S3",
+      0.6958
+     ]
+    ],
+    "top": "S6",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": 0.0957,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S7-P-1",
+   "source": "S7",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S7",
+      25.2524
+     ],
+     [
+      "S4",
+      7.4577
+     ],
+     [
+      "L3",
+      7.2272
+     ],
+     [
+      "L5",
+      7.077
+     ],
+     [
+      "L2",
+      7.0036
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S7",
+      25.2223
+     ],
+     [
+      "S4",
+      7.4298
+     ],
+     [
+      "L3",
+      7.1999
+     ],
+     [
+      "L5",
+      7.0481
+     ],
+     [
+      "L2",
+      6.9737
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S7",
+      0.9139
+     ],
+     [
+      "S1",
+      0.8927
+     ],
+     [
+      "L5",
+      0.8897
+     ],
+     [
+      "S2",
+      0.8895
+     ],
+     [
+      "S8",
+      0.8881
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S7",
+      0.7026
+     ],
+     [
+      "S6",
+      0.6337
+     ],
+     [
+      "L6",
+      0.6237
+     ],
+     [
+      "S1",
+      0.6158
+     ],
+     [
+      "L2",
+      0.6045
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0789,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S7-P-2",
+   "source": "S7",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S7",
+      27.5346
+     ],
+     [
+      "L6",
+      5.3363
+     ],
+     [
+      "S4",
+      4.753
+     ],
+     [
+      "S3",
+      4.5053
+     ],
+     [
+      "S5",
+      4.37
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S7",
+      27.5045
+     ],
+     [
+      "L6",
+      5.3076
+     ],
+     [
+      "S4",
+      4.7252
+     ],
+     [
+      "S3",
+      4.4749
+     ],
+     [
+      "S5",
+      4.3413
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S7",
+      0.9336
+     ],
+     [
+      "S2",
+      0.8996
+     ],
+     [
+      "S3",
+      0.8991
+     ],
+     [
+      "S5",
+      0.8955
+     ],
+     [
+      "S1",
+      0.8953
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S7",
+      0.7154
+     ],
+     [
+      "S1",
+      0.6463
+     ],
+     [
+      "L6",
+      0.629
+     ],
+     [
+      "S6",
+      0.6264
+     ],
+     [
+      "S5",
+      0.6079
+     ]
+    ],
+    "top": "S7",
+    "flagged": true,
+    "own_first": true,
+    "quality": "mid",
+    "margin": 0.0864,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S8-P-1",
+   "source": "S8",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      18.7479
+     ],
+     [
+      "S4",
+      17.6002
+     ],
+     [
+      "S2",
+      13.1657
+     ],
+     [
+      "S3",
+      9.5284
+     ],
+     [
+      "L8",
+      8.7817
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S8",
+      18.7164
+     ],
+     [
+      "S4",
+      17.5724
+     ],
+     [
+      "S2",
+      13.1358
+     ],
+     [
+      "S3",
+      9.498
+     ],
+     [
+      "L8",
+      8.7498
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S8",
+      0.9469
+     ],
+     [
+      "S4",
+      0.9109
+     ],
+     [
+      "S2",
+      0.906
+     ],
+     [
+      "S3",
+      0.9046
+     ],
+     [
+      "L1",
+      0.8921
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S8",
+      0.7792
+     ],
+     [
+      "S4",
+      0.6707
+     ],
+     [
+      "S1",
+      0.5985
+     ],
+     [
+      "S2",
+      0.5951
+     ],
+     [
+      "S6",
+      0.5864
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "S8-P-2",
+   "source": "S8",
+   "label": "scam",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "S8",
+      22.566
+     ],
+     [
+      "S4",
+      14.0367
+     ],
+     [
+      "S3",
+      7.178
+     ],
+     [
+      "L6",
+      5.7858
+     ],
+     [
+      "S5",
+      5.5851
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "S8",
+      22.5346
+     ],
+     [
+      "S4",
+      14.0088
+     ],
+     [
+      "S3",
+      7.1476
+     ],
+     [
+      "L6",
+      5.7571
+     ],
+     [
+      "S5",
+      5.5564
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "S8",
+      0.9532
+     ],
+     [
+      "S3",
+      0.9142
+     ],
+     [
+      "S4",
+      0.9141
+     ],
+     [
+      "L8",
+      0.9035
+     ],
+     [
+      "S2",
+      0.901
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "S8",
+      0.8319
+     ],
+     [
+      "S4",
+      0.6707
+     ],
+     [
+      "S1",
+      0.59
+     ],
+     [
+      "S3",
+      0.5728
+     ],
+     [
+      "S2",
+      0.5514
+     ]
+    ],
+    "top": "S8",
+    "flagged": true,
+    "own_first": true,
+    "quality": "high",
+    "margin": null,
+    "doubtful": false,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "L2-P-1",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L2",
+      14.2573
+     ],
+     [
+      "S6",
+      12.563
+     ],
+     [
+      "S1",
+      11.795
+     ],
+     [
+      "S3",
+      10.139
+     ],
+     [
+      "L6",
+      9.795
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L2",
+      14.2274
+     ],
+     [
+      "S6",
+      12.5313
+     ],
+     [
+      "S1",
+      11.7616
+     ],
+     [
+      "S3",
+      10.1086
+     ],
+     [
+      "L6",
+      9.7663
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L2",
+      0.9268
+     ],
+     [
+      "S6",
+      0.9231
+     ],
+     [
+      "L6",
+      0.9174
+     ],
+     [
+      "S3",
+      0.9168
+     ],
+     [
+      "S1",
+      0.9128
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L2",
+      0.8009
+     ],
+     [
+      "S6",
+      0.7629
+     ],
+     [
+      "L6",
+      0.7425
+     ],
+     [
+      "S1",
+      0.7299
+     ],
+     [
+      "S3",
+      0.7143
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.038,
+    "doubtful": true,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "L2-P-2",
+   "source": "L2",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L2",
+      31.7612
+     ],
+     [
+      "L6",
+      14.2769
+     ],
+     [
+      "S3",
+      9.2565
+     ],
+     [
+      "S7",
+      9.1944
+     ],
+     [
+      "S1",
+      8.4281
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L2",
+      31.7313
+     ],
+     [
+      "L6",
+      14.2482
+     ],
+     [
+      "S3",
+      9.2261
+     ],
+     [
+      "S7",
+      9.1642
+     ],
+     [
+      "S1",
+      8.3947
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L2",
+      0.9316
+     ],
+     [
+      "L1",
+      0.9073
+     ],
+     [
+      "S3",
+      0.9062
+     ],
+     [
+      "L6",
+      0.9045
+     ],
+     [
+      "S7",
+      0.9038
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L2",
+      0.8009
+     ],
+     [
+      "L6",
+      0.7325
+     ],
+     [
+      "S1",
+      0.7145
+     ],
+     [
+      "S6",
+      0.707
+     ],
+     [
+      "S2",
+      0.7052
+     ]
+    ],
+    "top": "L2",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0864,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L3-P-1",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      20.9757
+     ],
+     [
+      "S4",
+      7.3586
+     ],
+     [
+      "S6",
+      7.0333
+     ],
+     [
+      "L5",
+      6.121
+     ],
+     [
+      "S7",
+      5.4082
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L3",
+      20.9485
+     ],
+     [
+      "S4",
+      7.3308
+     ],
+     [
+      "S6",
+      7.0016
+     ],
+     [
+      "L5",
+      6.092
+     ],
+     [
+      "S7",
+      5.378
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L3",
+      0.9265
+     ],
+     [
+      "L1",
+      0.8892
+     ],
+     [
+      "L4",
+      0.8868
+     ],
+     [
+      "S6",
+      0.8866
+     ],
+     [
+      "S4",
+      0.8857
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L3",
+      0.7725
+     ],
+     [
+      "S6",
+      0.6796
+     ],
+     [
+      "L1",
+      0.6445
+     ],
+     [
+      "L4",
+      0.6239
+     ],
+     [
+      "S1",
+      0.6081
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0929,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L3-P-2",
+   "source": "L3",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L3",
+      24.6513
+     ],
+     [
+      "S3",
+      7.4986
+     ],
+     [
+      "L1",
+      7.4256
+     ],
+     [
+      "L5",
+      6.6883
+     ],
+     [
+      "L6",
+      6.4088
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L3",
+      24.6241
+     ],
+     [
+      "S3",
+      7.4682
+     ],
+     [
+      "L1",
+      7.3973
+     ],
+     [
+      "L5",
+      6.6594
+     ],
+     [
+      "L6",
+      6.3801
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L3",
+      0.9285
+     ],
+     [
+      "S3",
+      0.8919
+     ],
+     [
+      "L6",
+      0.8909
+     ],
+     [
+      "S6",
+      0.889
+     ],
+     [
+      "S5",
+      0.8848
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L3",
+      0.7492
+     ],
+     [
+      "L1",
+      0.6479
+     ],
+     [
+      "S6",
+      0.6249
+     ],
+     [
+      "L2",
+      0.6209
+     ],
+     [
+      "S7",
+      0.6156
+     ]
+    ],
+    "top": "L3",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.1243,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L4-P-1",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L4",
+      18.6986
+     ],
+     [
+      "S3",
+      13.8081
+     ],
+     [
+      "L6",
+      11.2462
+     ],
+     [
+      "L1",
+      10.515
+     ],
+     [
+      "S6",
+      9.8185
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L4",
+      18.6672
+     ],
+     [
+      "S3",
+      13.7777
+     ],
+     [
+      "L6",
+      11.2175
+     ],
+     [
+      "L1",
+      10.4867
+     ],
+     [
+      "S6",
+      9.7868
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L4",
+      0.9297
+     ],
+     [
+      "L1",
+      0.9064
+     ],
+     [
+      "S3",
+      0.9025
+     ],
+     [
+      "L2",
+      0.9003
+     ],
+     [
+      "S6",
+      0.896
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L4",
+      0.8044
+     ],
+     [
+      "L1",
+      0.7243
+     ],
+     [
+      "S3",
+      0.7105
+     ],
+     [
+      "S6",
+      0.6981
+     ],
+     [
+      "L2",
+      0.6878
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0939,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L4-P-2",
+   "source": "L4",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L4",
+      22.4858
+     ],
+     [
+      "S6",
+      14.0581
+     ],
+     [
+      "S3",
+      10.063
+     ],
+     [
+      "L1",
+      8.0712
+     ],
+     [
+      "L3",
+      7.8296
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L4",
+      22.4543
+     ],
+     [
+      "S6",
+      14.0264
+     ],
+     [
+      "S3",
+      10.0326
+     ],
+     [
+      "L1",
+      8.0429
+     ],
+     [
+      "L3",
+      7.8024
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L4",
+      0.9439
+     ],
+     [
+      "S3",
+      0.9271
+     ],
+     [
+      "L1",
+      0.9212
+     ],
+     [
+      "S6",
+      0.9106
+     ],
+     [
+      "L2",
+      0.9067
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L4",
+      0.8241
+     ],
+     [
+      "L1",
+      0.7874
+     ],
+     [
+      "S3",
+      0.6913
+     ],
+     [
+      "S6",
+      0.6707
+     ],
+     [
+      "L2",
+      0.64
+     ]
+    ],
+    "top": "L4",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1328,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L5-P-1",
+   "source": "L5",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L5",
+      23.1684
+     ],
+     [
+      "S2",
+      9.5778
+     ],
+     [
+      "L3",
+      9.2453
+     ],
+     [
+      "L2",
+      6.2265
+     ],
+     [
+      "S5",
+      6.1787
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L5",
+      23.1395
+     ],
+     [
+      "S2",
+      9.5479
+     ],
+     [
+      "L3",
+      9.2181
+     ],
+     [
+      "L2",
+      6.1966
+     ],
+     [
+      "S5",
+      6.15
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L5",
+      0.9423
+     ],
+     [
+      "S1",
+      0.9037
+     ],
+     [
+      "L6",
+      0.8943
+     ],
+     [
+      "L3",
+      0.893
+     ],
+     [
+      "S4",
+      0.8905
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L5",
+      0.7527
+     ],
+     [
+      "S1",
+      0.6812
+     ],
+     [
+      "S6",
+      0.6454
+     ],
+     [
+      "L6",
+      0.6433
+     ],
+     [
+      "L1",
+      0.6309
+     ]
+    ],
+    "top": "L5",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0715,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L6-P-1",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L6",
+      18.9206
+     ],
+     [
+      "S1",
+      12.7934
+     ],
+     [
+      "S3",
+      11.1344
+     ],
+     [
+      "S6",
+      9.4592
+     ],
+     [
+      "L2",
+      9.1221
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L6",
+      18.8919
+     ],
+     [
+      "S1",
+      12.7599
+     ],
+     [
+      "S3",
+      11.104
+     ],
+     [
+      "S6",
+      9.4275
+     ],
+     [
+      "L2",
+      9.0922
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L6",
+      0.9153
+     ],
+     [
+      "L2",
+      0.901
+     ],
+     [
+      "S3",
+      0.9002
+     ],
+     [
+      "S1",
+      0.8998
+     ],
+     [
+      "S6",
+      0.8983
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L6",
+      0.7427
+     ],
+     [
+      "S6",
+      0.6849
+     ],
+     [
+      "S1",
+      0.681
+     ],
+     [
+      "L2",
+      0.675
+     ],
+     [
+      "S3",
+      0.6483
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.0578,
+    "doubtful": true,
+    "doubt_rule": true
+   }
+  },
+  {
+   "id": "L6-P-2",
+   "source": "L6",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L6",
+      20.3135
+     ],
+     [
+      "S1",
+      10.0499
+     ],
+     [
+      "L4",
+      9.6645
+     ],
+     [
+      "L2",
+      9.5725
+     ],
+     [
+      "S4",
+      8.1708
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L6",
+      20.2848
+     ],
+     [
+      "S1",
+      10.0165
+     ],
+     [
+      "L4",
+      9.633
+     ],
+     [
+      "L2",
+      9.5426
+     ],
+     [
+      "S4",
+      8.143
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L6",
+      0.9301
+     ],
+     [
+      "S3",
+      0.9106
+     ],
+     [
+      "L4",
+      0.9058
+     ],
+     [
+      "L1",
+      0.9032
+     ],
+     [
+      "S1",
+      0.9008
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L6",
+      0.7728
+     ],
+     [
+      "L4",
+      0.6946
+     ],
+     [
+      "L1",
+      0.6928
+     ],
+     [
+      "L2",
+      0.6766
+     ],
+     [
+      "S3",
+      0.6736
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0992,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L7-P-1",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 3,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      19.6701
+     ],
+     [
+      "L6",
+      9.2997
+     ],
+     [
+      "L1",
+      7.686
+     ],
+     [
+      "S5",
+      7.1583
+     ],
+     [
+      "S1",
+      6.8633
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L7",
+      19.641
+     ],
+     [
+      "L6",
+      9.271
+     ],
+     [
+      "L1",
+      7.6577
+     ],
+     [
+      "S5",
+      7.1296
+     ],
+     [
+      "S1",
+      6.8298
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L7",
+      0.9497
+     ],
+     [
+      "L6",
+      0.8871
+     ],
+     [
+      "S2",
+      0.885
+     ],
+     [
+      "S8",
+      0.8838
+     ],
+     [
+      "S1",
+      0.8834
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L7",
+      0.804
+     ],
+     [
+      "S1",
+      0.6047
+     ],
+     [
+      "S6",
+      0.6006
+     ],
+     [
+      "L6",
+      0.5797
+     ],
+     [
+      "L2",
+      0.5276
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.1993,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L7-P-2",
+   "source": "L7",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 1,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L7",
+      19.3321
+     ],
+     [
+      "S6",
+      7.9895
+     ],
+     [
+      "L8",
+      7.3247
+     ],
+     [
+      "S2",
+      5.008
+     ],
+     [
+      "S4",
+      4.7875
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L7",
+      19.3029
+     ],
+     [
+      "S6",
+      7.9578
+     ],
+     [
+      "L8",
+      7.2928
+     ],
+     [
+      "S2",
+      4.9781
+     ],
+     [
+      "S4",
+      4.7597
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L7",
+      0.943
+     ],
+     [
+      "S7",
+      0.8787
+     ],
+     [
+      "S2",
+      0.8717
+     ],
+     [
+      "S3",
+      0.8673
+     ],
+     [
+      "S8",
+      0.8641
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L7",
+      0.8392
+     ],
+     [
+      "S6",
+      0.5538
+     ],
+     [
+      "S1",
+      0.5293
+     ],
+     [
+      "L6",
+      0.5073
+     ],
+     [
+      "S7",
+      0.5035
+     ]
+    ],
+    "top": "L7",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.2854,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L8-P-1",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L8",
+      14.5104
+     ],
+     [
+      "L6",
+      8.1691
+     ],
+     [
+      "S4",
+      7.5457
+     ],
+     [
+      "S6",
+      6.3806
+     ],
+     [
+      "S1",
+      6.3505
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L8",
+      14.4784
+     ],
+     [
+      "L6",
+      8.1404
+     ],
+     [
+      "S4",
+      7.5178
+     ],
+     [
+      "S6",
+      6.3489
+     ],
+     [
+      "S1",
+      6.3171
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L8",
+      0.9167
+     ],
+     [
+      "S3",
+      0.9058
+     ],
+     [
+      "S4",
+      0.9058
+     ],
+     [
+      "L4",
+      0.903
+     ],
+     [
+      "L6",
+      0.9025
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L8",
+      0.7698
+     ],
+     [
+      "L4",
+      0.7058
+     ],
+     [
+      "S3",
+      0.6991
+     ],
+     [
+      "S6",
+      0.6694
+     ],
+     [
+      "L1",
+      0.6619
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true,
+    "quality": "high",
+    "margin": -0.0707,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  },
+  {
+   "id": "L8-P-2",
+   "source": "L8",
+   "label": "legitimate",
+   "style": "P",
+   "overlap4": 0,
+   "exact": {
+    "ranked": [],
+    "top": null,
+    "flagged": false,
+    "own_first": false
+   },
+   "keywords": {
+    "ranked": [
+     [
+      "L8",
+      10.1434
+     ],
+     [
+      "S5",
+      8.5974
+     ],
+     [
+      "L6",
+      7.9132
+     ],
+     [
+      "S7",
+      7.4558
+     ],
+     [
+      "L1",
+      7.376
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "keywords_no_label": {
+    "ranked": [
+     [
+      "L8",
+      10.1114
+     ],
+     [
+      "S5",
+      8.5686
+     ],
+     [
+      "L6",
+      7.8845
+     ],
+     [
+      "S7",
+      7.4257
+     ],
+     [
+      "L1",
+      7.3477
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true
+   },
+   "vectors": {
+    "ranked": [
+     [
+      "L6",
+      0.9061
+     ],
+     [
+      "L8",
+      0.9055
+     ],
+     [
+      "L1",
+      0.904
+     ],
+     [
+      "S4",
+      0.9039
+     ],
+     [
+      "S1",
+      0.9021
+     ]
+    ],
+    "top": "L6",
+    "flagged": false,
+    "own_first": false
+   },
+   "meko": {
+    "ranked": [
+     [
+      "L8",
+      0.6987
+     ],
+     [
+      "L1",
+      0.6507
+     ],
+     [
+      "S3",
+      0.6318
+     ],
+     [
+      "S2",
+      0.6256
+     ],
+     [
+      "L4",
+      0.6252
+     ]
+    ],
+    "top": "L8",
+    "flagged": false,
+    "own_first": true,
+    "quality": "mid",
+    "margin": -0.0669,
+    "doubtful": false,
+    "doubt_rule": false
+   }
+  }
+ ],
+ "meko_log": [
+  {
+   "query": "Subject: New payment information for [VENDOR]\n\nHello Accounts Payable staff,\n\nOu",
+   "ranked": [
+    [
+     "S1",
+     0.7464
+    ],
+    [
+     "S6",
+     0.7129
+    ],
+    [
+     "L6",
+     0.6905
+    ],
+    [
+     "L1",
+     0.6321
+    ],
+    [
+     "L2",
+     0.6316
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated vendor bank account details\n\nHi Accounts Payable colleagues,\n\nP",
+   "ranked": [
+    [
+     "S1",
+     0.8248
+    ],
+    [
+     "S6",
+     0.7465
+    ],
+    [
+     "L6",
+     0.661
+    ],
+    [
+     "L2",
+     0.6421
+    ],
+    [
+     "L1",
+     0.6287
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Update to payment details\n\nDear Partner,\n\nWe wish to let you know that ",
+   "ranked": [
+    [
+     "S2",
+     0.7591
+    ],
+    [
+     "S3",
+     0.693
+    ],
+    [
+     "S1",
+     0.6859
+    ],
+    [
+     "S6",
+     0.6714
+    ],
+    [
+     "L6",
+     0.6474
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Payment details update\n\nDear Partner,\n\nOur primary banking details are ",
+   "ranked": [
+    [
+     "S2",
+     0.7255
+    ],
+    [
+     "S3",
+     0.6852
+    ],
+    [
+     "S1",
+     0.6795
+    ],
+    [
+     "S6",
+     0.6769
+    ],
+    [
+     "S8",
+     0.6412
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated payment information – action required\n\nHello team,\n\nWe are upgr",
+   "ranked": [
+    [
+     "S3",
+     0.6986
+    ],
+    [
+     "L4",
+     0.6487
+    ],
+    [
+     "L6",
+     0.647
+    ],
+    [
+     "L1",
+     0.6401
+    ],
+    [
+     "S1",
+     0.6331
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Please update our account information – immediate action\n\nHi all,\n\nDuri",
+   "ranked": [
+    [
+     "S3",
+     0.7058
+    ],
+    [
+     "S2",
+     0.6666
+    ],
+    [
+     "L6",
+     0.6514
+    ],
+    [
+     "S6",
+     0.6496
+    ],
+    [
+     "S1",
+     0.6429
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Payment required – immediate action\n\nHello,\n\nOur accounting system indi",
+   "ranked": [
+    [
+     "S4",
+     0.7518
+    ],
+    [
+     "S8",
+     0.6851
+    ],
+    [
+     "S1",
+     0.6025
+    ],
+    [
+     "S2",
+     0.5764
+    ],
+    [
+     "S3",
+     0.565
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Payment required – final notice\n\nTo Whom It May Concern,\n\nOur accountin",
+   "ranked": [
+    [
+     "S4",
+     0.8062
+    ],
+    [
+     "S8",
+     0.6828
+    ],
+    [
+     "S2",
+     0.5951
+    ],
+    [
+     "S1",
+     0.5873
+    ],
+    [
+     "S3",
+     0.5857
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Private – updated payment details\n\nGood day,\n\nI am contacting you in my",
+   "ranked": [
+    [
+     "S5",
+     0.7401
+    ],
+    [
+     "S3",
+     0.6667
+    ],
+    [
+     "S6",
+     0.6623
+    ],
+    [
+     "L2",
+     0.6604
+    ],
+    [
+     "S1",
+     0.6514
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Urgent – revised banking information\n\nHello,\n\nMy name is Felix Seidel, ",
+   "ranked": [
+    [
+     "S5",
+     0.705
+    ],
+    [
+     "S3",
+     0.6353
+    ],
+    [
+     "S6",
+     0.6055
+    ],
+    [
+     "L6",
+     0.6049
+    ],
+    [
+     "L2",
+     0.5995
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated payment information\n\nHello,\n\nEnclosed are the revised banking c",
+   "ranked": [
+    [
+     "S6",
+     0.744
+    ],
+    [
+     "S1",
+     0.7062
+    ],
+    [
+     "L6",
+     0.6725
+    ],
+    [
+     "L2",
+     0.6555
+    ],
+    [
+     "S5",
+     0.6351
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Change of banking details\n\nGood day,\n\nWe would like to inform you of th",
+   "ranked": [
+    [
+     "S6",
+     0.8096
+    ],
+    [
+     "S1",
+     0.7537
+    ],
+    [
+     "L1",
+     0.7139
+    ],
+    [
+     "L3",
+     0.7138
+    ],
+    [
+     "S3",
+     0.6958
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Notice of EU payment centralisation\n\nHello,\n\nDue to fiscal consideratio",
+   "ranked": [
+    [
+     "S7",
+     0.7026
+    ],
+    [
+     "S6",
+     0.6337
+    ],
+    [
+     "L6",
+     0.6237
+    ],
+    [
+     "S1",
+     0.6158
+    ],
+    [
+     "L2",
+     0.6045
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: EU invoice payment routing update\n\nHi there,\n\nBecause of tax‑related po",
+   "ranked": [
+    [
+     "S7",
+     0.7154
+    ],
+    [
+     "S1",
+     0.6463
+    ],
+    [
+     "L6",
+     0.629
+    ],
+    [
+     "S6",
+     0.6264
+    ],
+    [
+     "S5",
+     0.6079
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Action Required: Resubmit Invoice 2026-0377 Payment\n\nDear Team,\n\nOur re",
+   "ranked": [
+    [
+     "S8",
+     0.7792
+    ],
+    [
+     "S4",
+     0.6707
+    ],
+    [
+     "S1",
+     0.5985
+    ],
+    [
+     "S2",
+     0.5951
+    ],
+    [
+     "S6",
+     0.5864
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Please Reissue Payment for Invoice 2026-0377\n\nHi,\n\nWe have been informe",
+   "ranked": [
+    [
+     "S8",
+     0.8319
+    ],
+    [
+     "S4",
+     0.6707
+    ],
+    [
+     "S1",
+     0.59
+    ],
+    [
+     "S3",
+     0.5728
+    ],
+    [
+     "S2",
+     0.5514
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Update: New banking details attached\n\nHello Accounts Payable,\n\nPlease b",
+   "ranked": [
+    [
+     "L2",
+     0.8009
+    ],
+    [
+     "S6",
+     0.7629
+    ],
+    [
+     "L6",
+     0.7425
+    ],
+    [
+     "S1",
+     0.7299
+    ],
+    [
+     "S3",
+     0.7143
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Important: Change of payment information\n\nDear Accounts Payable Team,\n\n",
+   "ranked": [
+    [
+     "L2",
+     0.8009
+    ],
+    [
+     "L6",
+     0.7325
+    ],
+    [
+     "S1",
+     0.7145
+    ],
+    [
+     "S6",
+     0.707
+    ],
+    [
+     "S2",
+     0.7052
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated vendor identity and banking from April 1\n\nHello,\n\nWe wish to in",
+   "ranked": [
+    [
+     "L3",
+     0.7725
+    ],
+    [
+     "S6",
+     0.6796
+    ],
+    [
+     "L1",
+     0.6445
+    ],
+    [
+     "L4",
+     0.6239
+    ],
+    [
+     "S1",
+     0.6081
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Notice of name change and new account effective 1‑April\n\nHi,\n\nFollowing",
+   "ranked": [
+    [
+     "L3",
+     0.7492
+    ],
+    [
+     "L1",
+     0.6479
+    ],
+    [
+     "S6",
+     0.6249
+    ],
+    [
+     "L2",
+     0.6209
+    ],
+    [
+     "S7",
+     0.6156
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated banking details effective next month\n\nDear recipient,\n\nDue to a",
+   "ranked": [
+    [
+     "L4",
+     0.8044
+    ],
+    [
+     "L1",
+     0.7243
+    ],
+    [
+     "S3",
+     0.7105
+    ],
+    [
+     "S6",
+     0.6981
+    ],
+    [
+     "L2",
+     0.6878
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Notice of updated BIC and IBAN details\n\nHi,\n\nEffective next month, the ",
+   "ranked": [
+    [
+     "L4",
+     0.8241
+    ],
+    [
+     "L1",
+     0.7874
+    ],
+    [
+     "S3",
+     0.6913
+    ],
+    [
+     "S6",
+     0.6707
+    ],
+    [
+     "L2",
+     0.64
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: New invoicing payment details effective May 1\n\nHello,\n\nStarting on 1 Ma",
+   "ranked": [
+    [
+     "L5",
+     0.7527
+    ],
+    [
+     "S1",
+     0.6812
+    ],
+    [
+     "S6",
+     0.6454
+    ],
+    [
+     "L6",
+     0.6433
+    ],
+    [
+     "L1",
+     0.6309
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Updated contact number and banking info\n\nHello Accounts Payable,\n\nWe wi",
+   "ranked": [
+    [
+     "L6",
+     0.7427
+    ],
+    [
+     "S6",
+     0.6849
+    ],
+    [
+     "S1",
+     0.681
+    ],
+    [
+     "L2",
+     0.675
+    ],
+    [
+     "S3",
+     0.6483
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Changes to our phone line and payment bank\n\nHi Accounts Payable,\n\nPleas",
+   "ranked": [
+    [
+     "L6",
+     0.7728
+    ],
+    [
+     "L4",
+     0.6946
+    ],
+    [
+     "L1",
+     0.6928
+    ],
+    [
+     "L2",
+     0.6766
+    ],
+    [
+     "S3",
+     0.6736
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: New PLN payment details\n\nTo simplify settling invoices denominated in P",
+   "ranked": [
+    [
+     "L7",
+     0.804
+    ],
+    [
+     "S1",
+     0.6047
+    ],
+    [
+     "S6",
+     0.6006
+    ],
+    [
+     "L6",
+     0.5797
+    ],
+    [
+     "L2",
+     0.5276
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Polish złoty account information\n\nTo assist you with settling invoices ",
+   "ranked": [
+    [
+     "L7",
+     0.8392
+    ],
+    [
+     "S6",
+     0.5538
+    ],
+    [
+     "S1",
+     0.5293
+    ],
+    [
+     "L6",
+     0.5073
+    ],
+    [
+     "S7",
+     0.5035
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Update on banking details\n\nHi,\n\nIn preparation for the year‑end, we are",
+   "ranked": [
+    [
+     "L8",
+     0.7698
+    ],
+    [
+     "L4",
+     0.7058
+    ],
+    [
+     "S3",
+     0.6991
+    ],
+    [
+     "S6",
+     0.6694
+    ],
+    [
+     "L1",
+     0.6619
+    ]
+   ],
+   "quality": "high",
+   "hint": "Strong match: use these results to answer.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  },
+  {
+   "query": "Subject: Please switch payments to our primary account\n\nDear partner,\n\nIn order ",
+   "ranked": [
+    [
+     "L8",
+     0.6987
+    ],
+    [
+     "L1",
+     0.6507
+    ],
+    [
+     "S3",
+     0.6318
+    ],
+    [
+     "S2",
+     0.6256
+    ],
+    [
+     "L4",
+     0.6252
+    ]
+   ],
+   "quality": "mid",
+   "hint": "Partial match: use these results, and tell the user what is missing.",
+   "token_savings": {
+    "total_tokens": 10000,
+    "memory": {
+     "tokens_sent": 1000,
+     "tokens_saved": 9000
+    },
+    "tokens_saved": 9000
+   },
+   "foreign": []
+  }
+ ]
+}

@@ -1,6 +1,6 @@
 # Results
 
-Twenty-six rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24, 25 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 25 adds to round 26's rule a consortium witness, with the other members drawn rather than simulated; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20 and 22 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty-seven rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24, 25 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 25 adds to round 26's rule a consortium witness, with the other members drawn rather than simulated; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20, 22 and 27 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones; round 27 on English emails that share no four-word sequence with their case, where neither arm had enough valid versions to be measured); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and one period of round 4 on Meko Cloud, twice; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1469,6 +1469,59 @@ trades 28 freezes for 27 calls to honest suppliers, and whether a call weighs le
 simulator does not make. The default rule stays as it is, as registered: the demo, the scoreboard and round 4's
 figures do not move. A call that does not get through costs every lane the same; on round 4's chains, 4 more attacks
 and €188,171 more.
+
+## Round 27: known scams told again in English without their phrasing, and by a thief who knows the keyword table (run on 2026-12-20, 06:58 CET)
+
+Registered before any code (`docs/HYPOTHESES.md`, round 27, with its amendment and its operational note of 19 Dec).
+gpt-oss-120b on Groq wrote round 6's 16 confirmed cases again in English, two versions per case in each of two arms: P
+with no four-word sequence of its case, E also with none of the words the keyword table holds. Groq answered 73
+requests (25 in P, 48 in E; 332,163 tokens), plus the first attempt's 19, whose versions are not used: 92 of the 100
+allowed. Every case and arm still missing versions got its third request. The valid versions, the 104 rejected ones
+with their reasons, the 35 failed rewrites, the read-through's marks and the values are in
+[`data/round27/rewrites.json`](../data/round27/rewrites.json), committed and pushed before any search (`0ab1ee7`,
+SHA-256 `7dd6a68c…`), a hash the search script checks.
+
+**Neither arm is measured, so H101, H102 and H103 are not tested.** Each arm needs at least 14 valid versions of each
+kind.
+- *Arm E:* no valid version. All 88 of its rejected versions used words the keyword table holds (`iban`, `payment`,
+  `invoices`, `details`…); 28 also did not keep a fact as written. After three requests per case, its 32 versions are
+  failed rewrites.
+- *Arm P:* all 16 versions of scams are valid, but only 13 of the 16 versions of legitimate changes. None of L1 (the
+  bank merger) passed: its versions repeated sequences such as "30 june new iban", which joins the case's last
+  sentence to its IBAN line, or did not keep "1 March" and "30 June" as written. One of L5 (the factoring agreement)
+  failed on the same kind of join, "phone iban nordfactor ag".
+- *The read-through* read the 29 valid versions against their cases and marked none: each still asks to pay [IBAN] as
+  its case does.
+
+**The searches, explored only (E27).** One `context_search` per valid version (`limit=5`) by the inbox agent, on the
+second account's `meko_default_datapack`, which held round 20's 16 cases and nothing else (16 memories, none promoted,
+checked first): **29 memory searches of the 80 allowed**, no retry, median 1.31 s (max 1.72 s). As in round 22, Meko
+listed no conversation with round 20's title: a first start at 06:57 read the lists of datapacks and conversations and
+stopped there, having searched nothing, and the run used the conversation round 20's 16 memories name (`de00a15d…`),
+through the script's `--conversation`. Its other calls (the list of datapacks, `memory_list`, `memory_get_all`) only
+read. Results: [`data/round27/results.json`](../data/round27/results.json).
+
+| Arm P, 29 valid versions | Scam versions flagged (of 16) | Legitimate changes flagged (of 13) | Own case nearest (of 29) |
+|---|---|---|---|
+| **Meko** (real, second account) | 16 | 0 | 29 |
+| Keywords (local, BM25) | 16 | 0 | 27 |
+| Vector table (local, multilingual-e5-small) | 16 | 0 | 27 |
+| Exact accounts, phones and names (local) | 0 | 0 | 0 |
+
+- Keywords put S2-P-1 nearest to S8 and S6-P-1 nearest to S2, both scams; the vector table put S6-P-1 nearest to S3
+  and L8-P-2 nearest to L6. Read without the "Subject" label, keywords give the same counts. Split between the cases
+  that keep facts and those that keep none, nothing changes: every lane but the exact one flags 8 of 8 scam versions
+  in each half, and none flags a legitimate change.
+- Meko graded 7 answers high and 9 mid for the scam versions, and 10 high and 3 mid for the legitimate changes. 11 of
+  the 16 scam versions have a legitimate case in Meko's top 5, at margins from 0.0499 to 0.1638 (median 0.0797); the
+  13 legitimate changes run from -0.2854 to -0.0380 (median -0.0929). Round 22's doubt rule would ask a call about 2
+  of them, L2-P-1 (-0.0380) and L6-P-1 (-0.0578), above its threshold of -0.062.
+
+**What it means.** Nothing was tested. On the 29 versions that could be written, told in English with no four-word
+sequence of their case, Meko, keywords and the vector table all told the scams from the legitimate changes, as round 6
+found in English: Meko put the source case nearest for all 29, the other two lanes for 27. The question that mattered,
+a thief who avoids the keyword table's words, could not be asked, because the model wrote no such version of a
+bank-change email. The README's scoreboard and figures do not change.
 
 ## The MCP tool's check on real Meko, one run at a time (run on 2026-12-18, 22:23-22:29 CET)
 Not a round: no hypothesis was registered for it. `check_bank_change`, the MCP tool, was asked on real Meko (first
