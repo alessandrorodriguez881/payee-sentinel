@@ -52,7 +52,7 @@ written before each run, and the ones that failed are reported too.
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters): the losses, and where the product sits (with the company that pays) |
 | Technical execution (20 %) | [What is measured](#what-is-measured): twenty-six rounds, hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions). How the pieces fit: `docs/ARCHITECTURE.md` |
 | Innovation (15 %) | [What is different](#what-is-different) |
-| Presentation (10 %) | The live demo, a guided story in three weeks ([The demo](#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in `docs/TRACES.md` |
+| Presentation (10 %) | The slides: [docs/Payee_Sentinel_presentation.pdf](Payee_Sentinel_presentation.pdf). The live demo, a guided story in three weeks ([The demo](#the-demo)); nine walkthroughs of decisions and of Meko's self-learning loop, rebuilt from their traces, in `docs/TRACES.md` |
 
 ## How Meko is used
 | Part of Meko | What Payee Sentinel keeps there |
