@@ -188,7 +188,7 @@ def who_learned_from_whom(story: Story, numbered: dict[str, int]) -> list[str]:
                 f"on {len(stop['signals'])} signals in Meko, written by",
                 *([", ".join(by[:-1]), f"and {by[-1]}"] if len(by) > 1 else by), walk(stop)),
             box("B", f"Hallberg · week 1 · {when(hallberg.confirmed['V001'])}", "The analyst confirms the attack,",
-                "and the auditor agent writes the pattern.", "A person promotes it:", "only then can it be shared.",
+                "and the auditor agent writes the pattern.", "Then a person promotes it:", "only then can it be shared.",
                 f"pattern {pattern}"),
             box("C", f"Hallberg · week 2 · {when(act2.at)}",
                 f"{AGENT_NAMES['inbox']} freezes {ALL_VENDORS['V002'].name.split()[0]}",

@@ -10,7 +10,7 @@ The decisions in this run that rest on what another agent, or another company, l
 %%{init: {"flowchart": {"wrappingWidth": 400}}}%%
 flowchart TD
     A["Hallberg · week 1 · Tue 17 Nov 16:40<br/>Vendor-master agent: bank change blocked<br/>on 11 signals in Meko, written by<br/>the portal agent (6), the inbox agent (3)<br/>and itself (2)<br/>trace bd17ce0b · walkthrough 3"]
-    B["Hallberg · week 1 · Tue 17 Nov 17:30<br/>The analyst confirms the attack,<br/>and the auditor agent writes the pattern.<br/>A person promotes it:<br/>only then can it be shared.<br/>pattern 09158c24"]
+    B["Hallberg · week 1 · Tue 17 Nov 17:30<br/>The analyst confirms the attack,<br/>and the auditor agent writes the pattern.<br/>Then a person promotes it:<br/>only then can it be shared.<br/>pattern 09158c24"]
     C["Hallberg · week 2 · Tue 24 Nov 09:05<br/>Inbox agent freezes Bergmann<br/>with that pattern, 2 min before<br/>the change request reaches<br/>the vendor master (09:07)<br/>trace fdd1ed02 · walkthrough 5"]
     D["Weller · week 3 · Mon 30 Nov 13:20<br/>At another company, the inbox agent<br/>freezes Brenner with Hallberg's pattern,<br/>21 h before the attacker's bank-change<br/>email (Tue 1 Dec 10:05)<br/>trace 8d7f57b1 · walkthrough 8"]
     A --> B
