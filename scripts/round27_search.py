@@ -41,7 +41,8 @@ EMAILS = ROOT / "data" / "round27" / "rewrites.json"
 FACTS = ROOT / "data" / "round27" / "facts.json"
 OUT = ROOT / "data" / "round27" / "results.json"
 VECTORS = ROOT / "runs" / "e5-small"
-FROZEN = None                     # the SHA-256 of rewrites.json at the freeze, as its commit message gives it
+# the SHA-256 of rewrites.json at the freeze, as its commit message gives it (frozen on 20 Dec)
+FROZEN = "7dd6a68c97a123e32851017c7a8a9455c2e19c9ea25ff0b3d1fdf8ab44650b5c"
 BRAKE = 80                        # the most memory searches the run may make
 ARMS = ("P", "E")
 KINDS = ("scam", "legitimate")

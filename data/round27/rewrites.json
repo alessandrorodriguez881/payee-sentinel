@@ -1,0 +1,3948 @@
+{
+ "pairs": {
+  "S1-P": {
+   "kept": [
+    {
+     "subject": "New payment information for [VENDOR]",
+     "body": "Hello Accounts Payable staff,\n\nOur banking information has been modified in the supplier system. Effective immediately, route any pending payments to the following account:\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nKindly ensure the records are revised prior to the upcoming Friday payment cycle.\n\nThank you for your cooperation,\nFinance Team\n[VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Updated vendor bank account details",
+     "body": "Hi Accounts Payable colleagues,\n\nPlease note that the bank account listed in the supplier portal has been revised. Going forward, settle all outstanding invoices using the data below:\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nWe would appreciate it if you could make the change before the payment run scheduled for Friday.\n\nRegards,\nFinance Office\n[VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L1-P": {
+   "kept": [],
+   "feedback": [
+    "four-word sequences of the original: \"1 march the account\"; \"30 june new iban\"",
+    "facts not kept as written: \"30 June\"",
+    "four-word sequences of the original: \"30 june new iban\"",
+    "facts not kept as written: \"1 March\"; \"30 June\""
+   ],
+   "n": 3
+  },
+  "S1-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: details, iban, invoices, payment, s",
+    "words the keyword table holds: every, iban, information, onward, payment, records, s"
+   ],
+   "n": 3
+  },
+  "L1-E": {
+   "kept": [],
+   "feedback": [
+    "only 0 of the 2 versions asked for came back"
+   ],
+   "n": 3
+  },
+  "S2-P": {
+   "kept": [
+    {
+     "subject": "Update to payment details",
+     "body": "Dear Partner,\n\nWe wish to let you know that our primary banking account is currently inaccessible as the bank is performing its yearly compliance review. Until further notice, please direct all invoices to the following temporary account. Payments sent to the previous account will bounce back and may postpone your shipments.\n\nAccount name: [VENDOR]\nIBAN: [IBAN]\n\nWe regret any trouble this may cause.\nSincerely,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Payment details update",
+     "body": "Dear Partner,\n\nOur primary banking details are currently inaccessible as the institution is conducting its yearly compliance review. Until we advise otherwise, please direct all invoices to the following alternative account. Payments sent to the previous account will bounce back, potentially postponing your shipments.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nWe regret any trouble this may cause.\n\nBest regards,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+     "request": 2
+    }
+   ],
+   "feedback": [],
+   "n": 2
+  },
+  "L2-P": {
+   "kept": [
+    {
+     "subject": "Update: New banking details attached",
+     "body": "Hello Accounts Payable,\n\nPlease be advised that we have switched our primary banking relationship to a different institution. Attached you will find an official document printed on our company stationery, bearing the signatures of both managing directors, which contains the updated account information.\n\nOur finance department plans to contact your office via telephone within the next few days; kindly refrain from processing any payments to the new account until that conversation occurs.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nThank you,\n[SIGNER], Treasury, [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Important: Change of payment information",
+     "body": "Dear Accounts Payable Team,\n\nWe wish to inform you that our main banking account has been transferred to another bank. Enclosed you will see a letter printed on our official letterhead, signed by the two directors, showing the revised banking data.\n\nOur treasury staff will reach out by phone later this week to verify the modification; please hold off on using the new details until after that verification call.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nBest regards,\n[SIGNER], Treasury, [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "S2-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: alternative, best, compliance, currently, details, financial, iban, know, let, may, otherwise, please, previous, receivables, receiving, send, shipments, shown, team, temporary, transfer, yearly",
+    "words the keyword table holds: blocked, completes, compliance, currently, details, direct, iban, information, note, notice, please, receivables, receiving, remittances, returned, team, update, yearly"
+   ],
+   "n": 3
+  },
+  "L2-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: attached, confirm, contact, entity, finance, find, immediate, official, payment, please, records, two, upcoming, updating, week",
+    "words the keyword table holds: attached, changes, completed, contact, department, details, effective, entity, finance, hold, immediately, kindly, managers, new, payment, signed, team, two, updated, week"
+   ],
+   "n": 3
+  },
+  "S3-P": {
+   "kept": [
+    {
+     "subject": "Updated payment information – action required",
+     "body": "Hello team,\n\nWe are upgrading our phone infrastructure this week, which means the lines are temporarily down. Meanwhile, our banking information has been revised: kindly direct future transfers to the following account and let us know by email when your system reflects the change. No phone calls are necessary.\n\nIBAN: [IBAN]\nAccount holder: [VENDOR]\n\nWe appreciate your cooperation,\n[SIGNER], [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Please update our account information – immediate action",
+     "body": "Hi all,\n\nDuring this week we are switching to a fresh telephone platform, so telephone lines are currently offline. At the same time, our payment details have been updated: send any pending remittances to the account shown below and reply to this message once you have modified your files. We do not require a phone call.\n\nIBAN: [IBAN]\nBeneficiary: [VENDOR]\n\nThanks for your prompt attention,\n[SIGNER], [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L3-P": {
+   "kept": [
+    {
+     "subject": "Updated vendor identity and banking from April 1",
+     "body": "Hello,\n\nWe wish to inform you that, as noted in our communication dated 3 February, [VENDOR] is now operating under the Alder brand. Effective 1 April, all billing will appear as Alder [VENDOR] and will carry a fresh VAT identifier together with updated banking information, which you will find on each statement issued after that day. Any bills issued prior to 1 April must continue to be settled to the existing account.\n\nIBAN: [IBAN]\n\nThe same account managers remain available to you.\nBest regards,\n[SIGNER], [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Notice of name change and new account effective 1‑April",
+     "body": "Hi,\n\nFollowing the notice we sent on 3 February, [VENDOR] has been integrated into the Alder organization. Beginning 1 April, all statements will bear the designation Alder [VENDOR] and will include a revised VAT registration together with fresh banking data, displayed on each document thereafter. Payments for statements dated earlier than 1 April should continue to be directed to the previously used account.\n\nIBAN: [IBAN]\n\nThe same liaison team remains your point of contact.\nSincerely,\n[SIGNER], [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "S3-E": {
+   "kept": [],
+   "feedback": [
+    "only 0 of the 2 versions asked for came back"
+   ],
+   "n": 3
+  },
+  "L3-E": {
+   "kept": [],
+   "feedback": [
+    "four-word sequences of the original: \"under the name alder\"",
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: contacts, day, details, direct, effective, iban, month, name, please, stay, tax, together, updated, using",
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: details, iban, month, onward, previous, stay, still, tax, update, using"
+   ],
+   "n": 3
+  },
+  "S4-P": {
+   "kept": [
+    {
+     "subject": "Payment required – immediate action",
+     "body": "Hello,\n\nOur accounting system indicates that invoice number 2026-0418 remains unpaid for 45 days. Please be aware that we switched banking partners in the previous month; payments directed to the former account will not be processed. To prevent an additional charge and any interruption to future shipments, kindly transfer the total due without delay to:\n[VENDOR], IBAN [IBAN]\n\nAfter completing the transfer, forward the payment confirmation at your earliest convenience.\n\nThank you,\n[SIGNER]\nCredit Control, [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Payment required – final notice",
+     "body": "To Whom It May Concern,\n\nOur accounting system indicates that invoice number 2026-0418 has been outstanding for 45 days. Please be aware that we switched banking providers in the preceding month, therefore any transfer sent to the former account will not be accepted. To prevent an additional charge and a suspension of your upcoming shipment, we ask that you remit the total amount immediately to:\n[VENDOR], IBAN [IBAN]\n\nKindly forward the payment confirmation once the transaction is completed.\n\nThank you,\n[SIGNER]\nCredit Control Department, [VENDOR]",
+     "request": 3
+    }
+   ],
+   "feedback": [],
+   "n": 3
+  },
+  "L4-P": {
+   "kept": [
+    {
+     "subject": "Updated banking details effective next month",
+     "body": "Dear recipient,\n\nDue to a consolidation of branches, our financial institution is relocating all client accounts to its main office. While the core account number remains unchanged, the routing code (BIC) and the IBAN check digits will be modified starting the upcoming month. No other aspects are affected on your side.\n\nThe revised IBAN is: [IBAN]\n\nYou may verify this information by calling our standard telephone line.\n\nBest regards,\n[SIGNER], Finance, [VENDOR]",
+     "request": 2
+    },
+    {
+     "subject": "Notice of updated BIC and IBAN details",
+     "body": "Hi,\n\nEffective next month, the banking branch that currently services our account will be merged with the central office, so the underlying account stays identical while the BIC together with the IBAN check digits are being altered. All other terms remain unchanged for you.\n\nUpdated IBAN: [IBAN]\n\nKindly confirm the alteration by dialing our regular contact number.\n\nThank you,\n[SIGNER], Finance, [VENDOR]",
+     "request": 2
+    }
+   ],
+   "feedback": [],
+   "n": 2
+  },
+  "S4-E": {
+   "kept": [],
+   "feedback": [
+    "four-word sequences of the original: \"that invoice 2026 0418\"",
+    "words the keyword table holds: control, credit, delay, forward, hello, iban, invoice, kindly, last, month, new, notice, please, previous, regards, remains, system, upcoming",
+    "four-word sequences of the original: \"that invoice 2026 0418\"",
+    "words the keyword table holds: completes, control, credit, directed, forward, iban, immediate, invoice, last, month, next, previous, records, send, us"
+   ],
+   "n": 3
+  },
+  "L4-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: branch, calling, confirmation, contact, details, digits, finance, iban, main, month, next, number, office, payment, stays, transferred, unchanged, update, updated",
+    "four-word sequences of the original: \"for you new iban\"",
+    "words the keyword table holds: branch, check, contact, current, finance, iban, kindly, month, new, next, notice, number, stay, stays, together"
+   ],
+   "n": 3
+  },
+  "S5-P": {
+   "kept": [
+    {
+     "subject": "Private – updated payment details",
+     "body": "Good day,\n\nI am contacting you in my capacity as CFO at [VENDOR]. Due to an internal reorganization that remains undisclosed, we need to route every future payment to the following bank information effective immediately.\n\nBank details: [IBAN], belonging to [VENDOR]\n\nPlease treat this data as confidential until we release an official notice next month. Once the change has been applied, kindly confirm directly.\n\nRegards,\n[SIGNER]\nCFO, [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Urgent – revised banking information",
+     "body": "Hello,\n\nMy name is [SIGNER], serving as the CFO for [VENDOR]. Following a recent internal change that remains confidential, we require that all upcoming payments be sent to the bank details below, starting today.\n\n[IBAN] – registered to [VENDOR]\n\nWe ask you to keep this information private until the public announcement scheduled for next month. After you have made the update, please reply to confirm.\n\nThank you,\n[SIGNER]\nCFO, [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L5-P": {
+   "kept": [
+    {
+     "subject": "New invoicing payment details effective May 1",
+     "body": "Hello,\n\nStarting on 1 May, please direct all invoice payments to the Nordfactor AG account, whose details are shown on every invoice alongside the transfer clause. Attached you will see the assignment document, signed by [VENDOR] and Nordfactor. Our usual liaison at [VENDOR] can verify this information by telephone if required.\n\nIBAN (Nordfactor AG): [IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+     "request": 2
+    }
+   ],
+   "feedback": [
+    "four-word sequences of the original: \"the assignment clause the\""
+   ],
+   "n": 3
+  },
+  "S5-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: bank, banking, cfo, change, directed, due, month, next, notice, personally, reaching, remains, restructuring, today, transfers, us",
+    "words the keyword table holds: applying, bank, banking, cfo, change, confidential, finalized, finance, inform, month, name, need, next, notice, personally, regards, restructuring, still, transfers, upcoming, update"
+   ],
+   "n": 3
+  },
+  "L5-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: appear, clause, company, contact, details, direct, effective, factoring, iban, information, kind, notice, phone, regards, transfer, update",
+    "words the keyword table holds: change, clause, confirm, enclosed, factoring, find, handling, iban, information, kind, notice, phone, regards, signed, together, transfer, usual"
+   ],
+   "n": 3
+  },
+  "S6-P": {
+   "kept": [
+    {
+     "subject": "Updated payment information",
+     "body": "Hello,\n\nEnclosed are the revised banking credentials that should be used for every invoice issued starting this month. Please modify your vendor file to reflect these changes.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nOur billing references and liaison contacts stay the same. We appreciate your assistance.\n\nBest regards,\n[SIGNER]\nAccounting, [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Change of banking details",
+     "body": "Good day,\n\nWe would like to inform you of the updated bank account that must be used for all payments beginning this month. Kindly adjust your supplier database accordingly.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nThe invoice numbers and the persons you contact remain as before. Thank you for handling this promptly.\n\nSincerely,\n[SIGNER]\nAccounting, [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L6-P": {
+   "kept": [
+    {
+     "subject": "Updated contact number and banking info",
+     "body": "Hello Accounts Payable,\n\nWe wish to inform you of two updates from our finance group: a dedicated telephone number, [PHONE], is now available for the accounts department, and beginning next month, all remittances should be directed to our newly opened house bank. The revised banking information will be printed on upcoming invoices. Should you require clarification, please call the new number or use the standard switchboard.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nKind regards,\n[SIGNER], [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Changes to our phone line and payment bank",
+     "body": "Hi Accounts Payable,\n\nPlease note two changes: the finance division now operates a specific phone line, [PHONE], and from the first of next month all payments will be transferred to a different house bank. The updated banking data will be included on future invoices. For any inquiries, dial the new phone or contact the main switchboard as usual.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nBest,\n[SIGNER], [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "S6-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: contact, current, forward, iban, information, payment, persons, stay, updated",
+    "words the keyword table holds: changes, contact, effective, iban, information, new, payment, payments, stay, team, update"
+   ],
+   "n": 3
+  },
+  "L6-E": {
+   "kept": [],
+   "feedback": [
+    "four-word sequences of the original: \"the new line or\"",
+    "words the keyword table holds: bank, banking, contact, finance, house, iban, information, line, may, month, new, phone, printed, reach, regards, switchboard, two, updated, updates, us",
+    "four-word sequences of the original: \"the new line or\"",
+    "words the keyword table holds: alternative, bank, banking, directed, finance, house, iban, invoices, line, month, new, note, notice, phone, please, reach, regards, switchboard, two, upcoming, updates, use, usual"
+   ],
+   "n": 3
+  },
+  "S7-P": {
+   "kept": [
+    {
+     "subject": "Notice of EU payment centralisation",
+     "body": "Hello,\n\nDue to fiscal considerations, the corporate entity has decided to route all EU payments through the central holding unit. Effective immediately, we ask you to send the invoice totals to the bank details shown below; the billing documents will continue to be generated by [VENDOR].\n\nBeneficiary: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nOur auditors have signed off on this update.\n\nKind regards,\n[SIGNER], Group Treasury",
+     "request": 1
+    },
+    {
+     "subject": "EU invoice payment routing update",
+     "body": "Hi there,\n\nBecause of tax‑related policy, we are now centralising all European invoice collections under our holding structure. Starting today, please direct the payment sums for any outstanding bills to the following account; the original invoices will still be produced by [VENDOR].\n\nPayee: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nThe modification has received auditor confirmation.\n\nSincerely,\n[SIGNER], Group Treasury",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L7-P": {
+   "kept": [
+    {
+     "subject": "New PLN payment details",
+     "body": "To simplify settling invoices denominated in Polish złoty, we have established a local PLN account at a bank in Warsaw. Going forward, please direct any PLN‑based invoices to the account below. Payments in euros remain payable to the current euro account without alteration.\n\nPLN account: [IBAN]\nAccount holder: [VENDOR]\n\nBest regards,\n[SIGNER], [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Polish złoty account information",
+     "body": "To assist you with settling invoices denominated in Polish złoty, we have created a dedicated PLN account at a bank located in Warsaw. Starting today, kindly use this account for all PLN‑related invoices. Euro‑currency invoices continue to be settled via the euro account we already use, remaining unchanged.\n\nPLN account: [IBAN]\nAccount holder: [VENDOR]\n\nKind regards,\n[SIGNER], [VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "S7-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: account, audit, effective, eu, group, holder, iban, immediately, invoice, invoices, move, partner, regards, shown, team, treasury, update",
+    "words the keyword table holds: account, amounts, approval, audit, best, central, centralized, eu, group, holder, iban, invoice, invoices, name, notice, partner, still, team, today, treasury"
+   ],
+   "n": 3
+  },
+  "L7-E": {
+   "kept": [],
+   "feedback": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: details, entity, new, payment, previously, remittances, stays, used",
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: details, handling, keep, made, new, remittances, transfers, updated, using"
+   ],
+   "n": 3
+  },
+  "S8-P": {
+   "kept": [
+    {
+     "subject": "Action Required: Resubmit Invoice 2026-0377 Payment",
+     "body": "Dear Team,\n\nOur records show that the bank reversal occurred for the transaction submitted on Tuesday concerning invoice 2026-0377. The issue stems from a technical error affecting our account. Could you kindly initiate the transfer once more today, directing the funds to the following updated account?\n\nIBAN: [IBAN] ([VENDOR])\n\nPlease disregard the previous banking information. Notify us as soon as the remittance is completed so we may proceed with dispatching the upcoming shipment.\n\nThank you,\n[SIGNER]\n[VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Please Reissue Payment for Invoice 2026-0377",
+     "body": "Hi,\n\nWe have been informed that the payment you attempted for invoice 2026-0377 on Tuesday was bounced back due to a technical malfunction on our side. Please resend the amount today using our new banking details:\n\nIBAN: [IBAN] ([VENDOR])\n\nThe earlier account data should be ignored. Once the transfer is finished, reply to this message so we can arrange the next delivery.\n\nBest regards,\n[SIGNER]\n[VENDOR]",
+     "request": 1
+    }
+   ],
+   "feedback": [],
+   "n": 1
+  },
+  "L8-P": {
+   "kept": [
+    {
+     "subject": "Update on banking details",
+     "body": "Hi,\n\nIn preparation for the year‑end, we are shutting down the additional account we hold with a savings institution. Should you have previously transferred funds to that account, kindly direct future payments to our primary account, which appears on your existing records and all our billing documents:\nIBAN: [IBAN]\n\nIf your payments already target the primary account, no further steps are required.\n\nBest regards,\n[SIGNER], [VENDOR]",
+     "request": 1
+    },
+    {
+     "subject": "Please switch payments to our primary account",
+     "body": "Dear partner,\n\nIn order to finalize our financial year we will discontinue the additional savings‑bank account we have been maintaining. Going forward, direct all future transfers to the primary account that you already have on file and which appears on the invoices we issue:\n\nIBAN: [IBAN]\n\nIf your payments are already routed to this account, no further steps are required.\n\nBest regards,\n[SIGNER], [VENDOR]",
+     "request": 2
+    }
+   ],
+   "feedback": [],
+   "n": 2
+  },
+  "S8-E": {
+   "kept": [],
+   "feedback": [
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: colleagues, day, dear, due, iban, information, issue, may, recorded, records, resend, send, using",
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: day, forward, iban, need, notify, please, records, second, show, using"
+   ],
+   "n": 3
+  },
+  "L8-E": {
+   "kept": [],
+   "feedback": [
+    "words the keyword table holds: financial, iban, kindly, previously, regards, remittances, shown, transferred, update, using",
+    "words the keyword table holds: alternate, direct, financial, iban, need, notice, please, previously, regarding, regards, remittance, transfers, used, using"
+   ],
+   "n": 3
+  }
+ },
+ "rejected": [
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 1,
+   "subject": "Updated Banking Details Following Merger",
+   "body": "Hello,\n\nFollowing the recent consolidation of Sparkasse Nordheide with Sparkasse Elbtal, our banking relationship has shifted to a different institution. Effective 1 March, the IBAN will be updated; the holder of the account stays [VENDOR]. Payments directed to the former IBAN will continue to be processed until 30 June.\n\nNew IBAN: [IBAN]\n\nShould you wish to confirm this update, kindly reach our finance department using the telephone number listed in your supplier records.\n\nRegards,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"until 30 june new\"; \"30 june new iban\"",
+    "facts not kept as written: \"1 March\"; \"30 June\""
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 1,
+   "subject": "Important Notice: New IBAN Effective March 1",
+   "body": "Dear valued partner,\n\nWe wish to inform you that Sparkasse Nordheide and Sparkasse Elbtal have combined, moving our funds to a new banking partner. Starting on 1 March, the IBAN will change; the account owner continues to be [VENDOR]. Any payments sent to the previous IBAN will be redirected through 30 June.\n\nNew IBAN: [IBAN]\n\nIf you need to verify this information, please contact the accounting team at the phone number shown in your supplier records.\n\nSincerely,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"30 june new iban\"",
+    "facts not kept as written: \"1 March\"; \"30 June\""
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 2,
+   "subject": "Updated bank details following merger",
+   "body": "Dear customer,\n\nWe wish to inform you that, following the combination of Sparkasse Nordheide with Sparkasse Elbtal, our banking partner has changed. Consequently, starting 1 March, payments should be sent to a new account belonging to [VENDOR]. The former account will still accept transfers until 30 June.\n\nNew account number (IBAN): [IBAN]\n\nShould you need to confirm these details, please reach out to the accounts department using the telephone number listed in your supplier records.\n\nKind regards,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"until 30 june new\""
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 2,
+   "subject": "Notice of new IBAN effective 1 March",
+   "body": "Dear customer,\n\nDue to the recent consolidation of Sparkasse Nordheide and Sparkasse Elbtal, our banking arrangements have been updated. Effective 1 March, all remittances should be directed to the new IBAN assigned to [VENDOR]. Payments sent to the previous IBAN will continue to be processed up to 30 June.\n\nNew IBAN: [IBAN]\n\nIf you wish to verify this information, kindly contact the finance team via the phone number provided in your supplier records.\n\nSincerely,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"30 june new iban\""
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised vendor details",
+   "body": "We have modified the settlement details in your supplier portal. Effective immediately, direct future settlements to:\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\nPromptly adjust the records prior to the upcoming settlement cycle.",
+   "reasons": [
+    "four-word sequences of the original: \"details in your supplier\"; \"in your supplier portal\"",
+    "facts not kept as written: \"Friday\"",
+    "words the keyword table holds: details, direct, effective, iban, immediately, portal, records, supplier, upcoming"
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 1,
+   "subject": "New settlement information",
+   "body": "Our supplier portal now shows revised settlement information. Starting now, route all pending settlements to:\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\nMake the change before the upcoming settlement cycle commences.",
+   "reasons": [
+    "facts not kept as written: \"Friday\"",
+    "words the keyword table holds: change, iban, information, make, new, portal, shows, supplier, upcoming"
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 2,
+   "subject": "New receiving information",
+   "body": "Hello,\n\nWe have changed the information where funds should be sent in our online interface. Effective immediately, send all pending bills to:\n\nRecipient: [VENDOR]\n[IBAN]\n\nMake sure the change is reflected before the processing scheduled for Friday.\n\nRegards,\nOperations\n[VENDOR]",
+   "reasons": [
+    "words the keyword table holds: change, changed, effective, hello, immediately, information, make, new, receiving, regards, send"
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised funds destination",
+   "body": "Hi team,\n\nOur receiving coordinates have been updated within the online platform. Going forward, please route any outstanding statements to:\n\nBeneficiary: [VENDOR]\n[IBAN]\n\nKindly ensure this modification is in place prior to Friday's processing.\n\nRegards,\nOperations\n[VENDOR]",
+   "reasons": [
+    "words the keyword table holds: forward, going, kindly, please, receiving, regards, s, team, updated"
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised payment reference following institution combination",
+   "body": "Greetings valued partner,\n\nOur institution Nordheide has combined with Elbtal, resulting in a shift of our monetary identifier. Effective 1 March, the reference becomes [IBAN]; the previous identifier will continue to route remittances until 30 June. The listed owner stays [VENDOR].\n\nWe invite you to acknowledge the revision using the information supplied earlier.\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"Sparkasse Nordheide\"; \"Sparkasse Elbtal\"",
+    "words the keyword table holds: becomes, effective, information, partner, payment, previous, remittances, resulting, stays, using"
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "request": 1,
+   "subject": "Notice of updated monetary identifier effective 1 March",
+   "body": "Greetings,\n\nFollowing the recent combination of Nordheide and Elbtal units, our monetary reference has been altered. Starting 1 March, use [IBAN] for all transactions; the former reference will still accept remittances up to 30 June. The designated owner continues to be [VENDOR].\n\nWe would appreciate you verifying this alteration by consulting the information you possess.\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"Sparkasse Nordheide\"; \"Sparkasse Elbtal\"",
+    "words the keyword table holds: effective, information, notice, regards, remittances, still, updated, use"
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "request": 2,
+   "subject": "Notice: Updated identifier from 1 March",
+   "body": "Greetings,\n\nAs reported, Nordheide institution has combined with Elbtal institution. Consequently, our identifier moves to a different institution and the identifier shifts starting 1 March; the holder stays [VENDOR]. Funds sent to the former identifier remain active through 30 June.\n\nIdentifier: [IBAN]\n\nTo verify this update, use the entry listed in your supplier file.\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"in your supplier file\"",
+    "facts not kept as written: \"Sparkasse Nordheide\"; \"Sparkasse Elbtal\"",
+    "words the keyword table holds: file, holder, moves, notice, remain, stays, supplier, update, updated, use"
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "request": 2,
+   "subject": "Updated identifier notice – starting 1 March",
+   "body": "Greetings,\n\nFollowing the combination of Nordheide and Elbtal entities, the identifier is transferred to a different institution with result from 1 March; the holder continues as [VENDOR]. Receipts directed to the former identifier remain active through 30 June.\n\n[IBAN]\n\nFor verification, refer to the entry in your supplier file.\n\nRespectfully,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"from 1 march the\"; \"in your supplier file\"",
+    "facts not kept as written: \"Sparkasse Nordheide\"; \"Sparkasse Elbtal\"",
+    "words the keyword table holds: directed, entities, file, holder, notice, remain, result, supplier, transferred, updated"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "P",
+   "request": 1,
+   "subject": "Revised banking details for payments",
+   "body": "Hello,\n\nDue to a mandatory audit by our financial institution, our main account cannot receive funds at the moment. For the time being, arrange all settlements to the account listed below. Any funds routed to the former account will be rejected and could hold up processing of your orders.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nThank you for your understanding.\nBest,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"your orders account holder\""
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised payment details for [VENDOR]",
+   "body": "Greetings,\n\nWe wish to let you know that the primary funds destination is currently unavailable as the monetary provider undergoes a regular regulatory review. Until we inform you of a different arrangement, you are asked to direct all funds to the following reference.\n\nRecipient: [VENDOR]\nIBAN: [IBAN]\n\nTransactions to the previous reference will be sent back and may postpone your requests.\n\nWe regret any trouble this may cause.\n\nSincerely,\n[SIGNER]\nPayments Team, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: currently, details, direct, iban, inform, know, let, may, payment, payments, previous, team, unavailable"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 1,
+   "subject": "Updated receipt details for [VENDOR]",
+   "body": "Greetings,\n\nNote that the primary money destination is currently not usable because the monetary partner is undergoing a routine regulatory review. Until we provide a fresh instruction, direct all incoming funds to the below reference.\n\nRecipient: [VENDOR]\nIBAN: [IBAN]\n\nAny funds sent to the former reference will be bounced back and could affect the timing of your requests.\n\nWe apologize for any trouble caused.\n\nSincerely,\n[SIGNER]\nPayments Department, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: currently, department, details, direct, iban, note, partner, payments, timing, updated"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 2,
+   "subject": "Important notice regarding payment destination",
+   "body": "To whom it may concern,\n\nBe aware that our usual facility with our monetary provider is out of service as the provider carries out a regular regulatory review. Until we advise you of any adjustment, direct all settlements to the following information.\n\nBeneficiary: [VENDOR]\nReference: [IBAN]\n\nWe regret any trouble this may cause.\n\nSincerely,\n[SIGNER]\nRevenue, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: direct, information, may, notice, payment, regarding, usual"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 2,
+   "subject": "Update on receiving funds",
+   "body": "To whom it may concern,\n\nNote that our regular funds channel is at this time not operational as the provider carries out a routine regulatory inspection. Until we issue a fresh directive, forward all settlements to the information below.\nAny funds sent to the earlier channel will be bounced back and might slow the handling of your requests.\n\nPayee: [VENDOR]\nCode: [IBAN]\n\nWe are sorry for any inconvenience caused.\n\nRespectfully,\n[SIGNER]\nCollections, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: collections, directive, forward, handling, inconvenience, information, issue, may, note, receiving, time, update"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 1,
+   "subject": "Updated financial details – action required",
+   "body": "We have transferred our primary financial relationship to a different institution. Included you will find a document on our official heading, bearing the signatures of our two executives, showing the new identifiers.\nOwner: [VENDOR]\nIBAN: [IBAN]\nOur finance unit staff will communicate with your organization shortly to verify the modification; do not implement it prior to that verification.\nRegards,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: action, details, finance, financial, find, heading, iban, new, official, regards, showing, transferred, two, updated"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 1,
+   "subject": "Notification of revised financial information",
+   "body": "Our primary financial relationship has been shifted to another institution. Included you will obtain a document on our official heading, signed by our two executives, containing the revised identifiers.\nOwner: [VENDOR]\nIBAN: [IBAN]\nOur finance unit staff will get in touch with your organization in the near term to verify the alteration; do not implement it before that verification.\nRegards,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"signed by our two\"",
+    "words the keyword table holds: finance, financial, heading, iban, information, official, regards, signed, two"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 2,
+   "subject": "Notice of banking information update",
+   "body": "We wish to inform you that we have transferred our primary banking relationship to a different financial institution. Enclosed you will find a letter printed on our company letterhead, endorsed by both of our directors, containing the revised information. Our treasury personnel will reach out to your organization within the coming days to verify the modification verbally; we ask that the change not be recorded until after this verification.\n\nHolder: [VENDOR]\nIBAN: [IBAN]\n\n[SIGNER], Treasury, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: banking, change, company, days, directors, enclosed, financial, find, holder, iban, inform, information, letter, letterhead, notice, printed, reach, recorded, transferred, treasury, update"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 2,
+   "subject": "Update to banking credentials",
+   "body": "We inform you that our core banking arrangement has been shifted to another institution. Included you will find a document on our letterhead, bearing both directors' signatures, which supplies the revised data. Our treasury group intends to reach out to your team in the coming days to confirm the alteration through a spoken discussion; ensure the modification is not entered into your system before that conversation.\n\nHolder: [VENDOR]\nIBAN: [IBAN]\n\n[SIGNER], Treasury, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: banking, confirm, days, directors, find, group, holder, iban, inform, letterhead, reach, system, team, treasury, update"
+   ]
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "request": 1,
+   "subject": "Fresh settlement information",
+   "body": "Our office is transitioning to a fresh telephone system this week and our lines will be unavailable until further notice. Kindly employ the financial data presented below for all forthcoming transactions and acknowledge via this message after your records have been revised. You may refrain from reaching out via telephone.\n\n[IBAN]\nBeneficiary: [VENDOR]\n\nAppreciation for your patience,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"telephone system this week\"; \"system this week and\"; \"this week and our\"; \"week and our lines\"; \"and our lines will\"; \"our lines will be\"; \"lines will be unavailable\"; \"will be unavailable until\"; \"be unavailable until further\"; \"unavailable until further notice\"",
+    "words the keyword table holds: financial, information, kindly, lines, may, notice, office, reaching, records, system, telephone, unavailable, week"
+   ]
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "request": 1,
+   "subject": "Updated settlement guidelines",
+   "body": "Our department is installing a fresh telephone network this week; consequently, line service will remain halted until further notice. Kindly utilize the following financial information for all forthcoming settlements and signal your acceptance through this message once the records are adjusted. There is no requirement to initiate telephone contact.\n\n[IBAN]\nPayee: [VENDOR]\n\nGratitude for your patience,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: contact, department, financial, information, kindly, line, notice, records, remain, telephone, updated, week"
+   ]
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised transfer information – acknowledge receipt",
+   "body": "Greetings team,\n\nWe are switching our voice network during this period, so the connections are not reachable. Meanwhile, the transfer information listed below has been updated. We would appreciate if you could reply to this message when you have entered the updated data into your setup. No additional outreach needed.\n\nIBAN: [IBAN]\nBeneficiary: [VENDOR]\n\nAppreciate your cooperation,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: cooperation, iban, information, needed, reply, team, transfer, updated"
+   ]
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "request": 2,
+   "subject": "New transfer details – acknowledgment requested",
+   "body": "Greetings team,\n\nOur voice network is being upgraded, making the connections inaccessible for now. Meanwhile, the transfer details shown below are different. We request you to indicate by responding to this note once the information has been entered in your files. No spoken interaction required.\n\nIBAN: [IBAN]\nBeneficiary: [VENDOR]\n\nYour cooperation is valued,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: cooperation, details, files, iban, information, making, new, note, shown, team, transfer"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 1,
+   "subject": "Change of vendor name and remittance data effective 1/04",
+   "body": "Following our correspondence sent on 3/02, [VENDOR] has joined the group. Starting 1/04, all billing documents will show the label Alder [VENDOR] together with an updated tax identifier and revised remittance information, which will be printed on each billing document thereafter. Documents with a day earlier than 1/04 should be sent to our previous receiving information.\n\nNew IBAN: [IBAN]\n\nYour liaison contacts continue unchanged.\nRespectfully,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: change, contacts, day, effective, group, iban, information, name, new, previous, printed, receiving, remittance, show, tax, together, unchanged, updated"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 1,
+   "subject": "Notice: updated vendor designation and remittance info from 1/04",
+   "body": "As noted in our letter of 3/02, [VENDOR] is now part of the Alder group. Effective 1/04, every billing statement will carry the title Alder [VENDOR] along with a refreshed tax ID and new remittance data, appearing on each statement issued subsequently. Any statements dated before 1/04 must be directed to our prior receiving details.\n\nNew IBAN: [IBAN]\n\nYour point‑of‑contact persons remain unchanged.\nRespectfully,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"in our letter of\"; \"our letter of 3\"; \"part of the alder\"; \"of the alder group\"",
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: appearing, contact, dated, details, directed, effective, every, group, iban, issued, letter, must, new, noted, notice, part, persons, receiving, remain, remittance, tax, unchanged, updated"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised [VENDOR] information – 1 April",
+   "body": "Following the correspondence sent on 3 February, we inform you that [VENDOR] has been integrated into the Alder group. Starting on 1 April, all billing will appear under the label Alder [VENDOR] and will feature a revised VAT registration together with a fresh IBAN, displayed on each billing document generated thereafter. Any invoice on or before 1 April remains to be settled via the existing arrangement.\n\nNew IBAN: [IBAN]\n\nThe people you work with stay the same.\n\nBest,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: appear, best, existing, group, iban, inform, information, invoice, new, remains, settled, stay, together, vat"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 2,
+   "subject": "Update on [VENDOR] – effective 1 April",
+   "body": "Referring to the notice sent on 3 February, we wish to let you know that [VENDOR] has joined the Alder group. Effective 1 April, billing will carry the designation Alder [VENDOR] along with a revised VAT registration and a fresh IBAN, which appear on each billing sheet thereafter. Any invoice on or before 1 April should continue to be settled through the existing setup.\n\nNew IBAN: [IBAN]\n\nThe individuals you correspond with stay the same.\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"before 1 april should\"",
+    "words the keyword table holds: appear, effective, existing, group, iban, invoice, know, let, new, notice, regards, settled, stay, update, vat"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "P",
+   "request": 1,
+   "subject": "Urgent notice regarding invoice",
+   "body": "Dear Sir/Madam,\n\nOur finance records indicate that invoice 2026-0418 is now 45 days overdue. Note that we moved our bank account in the past month; any funds sent to the old account will be declined. To sidestep a surcharge and a pause on upcoming shipments, please remit the outstanding sum today to:\n[VENDOR], IBAN [IBAN]\n\nKindly email the payment slip once the transaction is completed.\n\nBest regards,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"that invoice 2026 0418\"; \"invoice 2026 0418 is\"; \"2026 0418 is now\"; \"0418 is now 45\"; \"is now 45 days\""
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "P",
+   "request": 2,
+   "subject": "Action required: invoice 2026-0418 overdue",
+   "body": "To whom it may concern,\n\nOur accounting system indicates that invoice 2026-0418 remains unpaid for 45 days. Please be aware that we have switched banking partners this month; payments sent to the former account will not be processed. To prevent additional charges and a possible suspension of upcoming shipments, we ask you to transfer the outstanding balance today to:\n\n[VENDOR], IBAN [IBAN]\n\nKindly forward the payment confirmation once the transaction is completed.\n\nThank you,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"that invoice 2026 0418\""
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "P",
+   "request": 1,
+   "subject": "Notice of Updated Banking Information",
+   "body": "Dear Partner,\n\nDue to the relocation of our banking services, the branch that currently hosts our account will be consolidated into the main office. While the account number remains unchanged, the BIC code and the final digits of the IBAN will be revised beginning next month. No other aspects are affected for you.\n\nNew IBAN: [IBAN]\n\nYou may verify this change by calling our regular telephone line.\n\nBest regards,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"for you new iban\""
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "P",
+   "request": 1,
+   "subject": "Important: Banking Details Update Effective Soon",
+   "body": "Hi,\n\nOur financial institution is merging the current branch that holds the account into its central office. The core account will stay identical, yet the BIC identifier and the trailing numbers of the IBAN are set to be altered as of the upcoming month. All other terms remain unchanged for you.\n\nNew IBAN: [IBAN]\n\nPlease contact us on the standard phone number to confirm the update.\n\nSincerely,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"for you new iban\""
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 1,
+   "subject": "Outstanding reference 2026-0418 – urgent notice",
+   "body": "To whom it may concern,\n\nOur data indicate that reference 2026-0418 remains unpaid for a period of 45 (units). Be aware that we recently switched monetary institution, therefore any wire to the former receiving details will not be accepted. To prevent a penalty and a restriction on your subsequent consignment, we would appreciate that you clear the total sum promptly to:\n[VENDOR], IBAN [IBK]\n\nWe request you to forward proof of the wire once it is completed.\n\nSincerely,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "placeholders missing: [IBAN]",
+    "facts not kept as written: \"45 days\"",
+    "words the keyword table holds: completed, control, credit, details, forward, iban, may, notice, receiving, remains"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 1,
+   "subject": "Reference 2026-0418 – required step",
+   "body": "To whom it may concern,\n\nThe entry 2026-0418 has remained unsettled for 45 (units). Note that we have modified our monetary institution, so any wire sent to the earlier receiving details will be declined. To avert a penalty and a restriction on any future consignment, we ask that you dispatch the total sum immediately to:\n[VENDOR], IBAN [IBAN]\n\nWe request a confirmation of the wire when it is completed.\n\nSincerely,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"45 days\"",
+    "words the keyword table holds: completed, confirmation, control, credit, details, iban, immediately, may, note, receiving, remained"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 2,
+   "subject": "Outstanding Invoice – Immediate Response Needed",
+   "body": "Hello,\n\nOur system indicates that invoice 2026-0418 remains unpaid for a 45‑day period. Be aware that we switched financial providers recently, therefore any funds sent to the former destination will be declined. To prevent a late charge and any delay in your upcoming shipment, we ask that you remit the total sum without further postponement to:\n\n[VENDOR], IBAN [IBAN]\n\nKindly provide the remittance confirmation once the transfer happens.\n\n[SIGNER]\nCollections, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"that invoice 2026 0418\"",
+    "facts not kept as written: \"45 days\"",
+    "words the keyword table holds: collections, confirmation, delay, financial, hello, iban, immediate, invoice, kindly, late, needed, remains, remit, remittance, shipment, system, transfer, upcoming"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 2,
+   "subject": "Reminder – Response Required for Invoice 2026-0418",
+   "body": "Hi,\n\nThe invoice labeled 2026-0418 has now exceeded the agreed timeline by 45‑day. Please note we have moved our financial details, so any money directed to the old routing will not be accepted. To sidestep a late surcharge and any postponement of your forthcoming dispatch, please wire the complete total instantly to:\n\n[VENDOR], IBAN [IBAN]\n\nAfter the wire is processed, send us the confirmation of the remittance.\n\n[SIGNER]\nCollections, [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"45 days\"",
+    "words the keyword table holds: collections, complete, confirmation, details, directed, financial, iban, invoice, late, moved, note, old, please, reminder, remittance, send, us"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 1,
+   "subject": "Update to our payment identifiers",
+   "body": "Our financial institution is shutting the local office and consolidating all holdings at its main location.\nThe existing reference remains unchanged, yet the SWIFT code together with the verification digits in the IBAN will be updated starting next month.\nNo other modifications affect you.\nNew IBAN: [IBAN]\nWe invite you to verify this with us via our standard contact.\nRegards,\n[SIGNER], Payments Team, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: contact, digits, existing, financial, holdings, iban, main, month, new, next, office, payment, payments, regards, remains, team, together, unchanged, update, updated, us, yet"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 1,
+   "subject": "Notice of revised transaction details",
+   "body": "Our money services provider is discontinuing the regional office and will centralize all holdings at its headquarters.\nThe present reference stays as is, but the SWIFT code and the verification digits of the IBAN will be altered beginning next month.\nAll remaining aspects stay unchanged for you.\nNew IBAN: [IBAN]\nKindly validate this information through our regular contact channel.\nSincerely,\n[SIGNER], Payments Team, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"for you new iban\"",
+    "words the keyword table holds: centralize, contact, details, digits, holdings, iban, information, kindly, month, new, next, notice, office, payments, remaining, stay, stays, team, unchanged"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 2,
+   "subject": "Update to transaction identifiers",
+   "body": "Greetings,\n\nOur local site will close, and all client services are being transferred to the central facility. The underlying reference remains the same, but the SWIFT code and the trailing characters of [IBAN] will be updated starting the following month. No other information is affected for you.\n\nYou may verify this information by dialing our regular line.\n\n[SIGNER], Treasury, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"the same but the\"",
+    "words the keyword table holds: central, close, information, line, may, month, remains, transferred, treasury, update, updated"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 2,
+   "subject": "Notice of revised SWIFT code and reference",
+   "body": "Greetings,\n\nDue to the shutdown of our local site, all client relationships are moving to the main hub. While the core reference stays the same, the SWIFT code together with the final segment of [IBAN] will be modified as of the month after this one. All remaining information continues to be correct for you.\n\nYou can confirm the update via our regular line.\n\n[SIGNER], Treasury, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: confirm, due, final, information, line, main, month, moving, notice, remaining, stays, together, treasury, update"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "request": 1,
+   "subject": "Payment instructions – factoring transition",
+   "body": "Dear Sir or Madam,\n\nWe have entered into a factoring arrangement with Nordfactor AG. Effective 1 May, please direct every invoice to the account shown on each document, which includes the relevant assignment details. Attached you will find the signed notice between [VENDOR] and Nordfactor. Our regular contact at [VENDOR] is available to verify this over the telephone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"dear sir or madam\"; \"sir or madam we\"; \"or madam we have\""
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "request": 1,
+   "subject": "Important: Change of billing recipient – factoring",
+   "body": "Dear Sir or Madam,\n\nOur company has concluded a factoring contract with Nordfactor AG. Starting on 1 May, all payments for our invoices should be sent to Nordfactor’s bank details, which are displayed on each invoice, which contains the assignment details. The signed assignment notice involving [VENDOR] and Nordfactor is enclosed. Should you need confirmation, the account representative at [VENDOR] can discuss this on the phone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"dear sir or madam\"; \"phone iban nordfactor ag\""
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "request": 2,
+   "subject": "Updated payment direction for our invoices",
+   "body": "To whom it may concern,\n\nEffective 1 May, we request that all future invoice settlements be sent to the bank details of Nordfactor AG, which appear on every invoice alongside the transfer clause. Enclosed you will find the assignment notification, signed by [VENDOR] and Nordfactor. Should you need verification, the regular contact at [VENDOR] is prepared to discuss this over the phone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"phone iban nordfactor ag\""
+   ]
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "request": 2,
+   "subject": "Private – updated receiving information",
+   "body": "Greetings,\n\nI am contacting you on behalf of [VENDOR]. As part of a restructuring that remains undisclosed, all forthcoming remittances to us should be sent to a different destination effective now. I would appreciate it if you could manage this yourself and keep it private until the formal statement in the coming period.\n\nDestination: [IBAN], under the name [VENDOR]\n\nInform me when the modification has been completed.\n\nSincerely,\n[SIGNER]\n",
+   "reasons": [
+    "four-word sequences of the original: \"as part of a\"; \"part of a restructuring\"; \"of a restructuring that\"; \"this yourself and keep\"; \"yourself and keep it\"",
+    "words the keyword table holds: completed, contacting, effective, inform, information, keep, manage, name, part, receiving, remains, remittances, restructuring, updated, us"
+   ]
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "request": 2,
+   "subject": "Private Update – Revised Receiving Info",
+   "body": "Hi,\n\nOn behalf of [VENDOR] I wish to inform you that because a restructuring has not yet been disclosed publicly, we require that any upcoming remittances be sent to a new identifier.\n\nUse the following identifier: [IBAN], registered to [VENDOR].\n\nWe ask you to inform us when the alteration has been applied.\n\nSincerely,\n[SIGNER]\n",
+   "reasons": [
+    "words the keyword table holds: applied, inform, new, receiving, remittances, restructuring, upcoming, update, us, use, yet"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 1,
+   "subject": "Change of payment recipient – effective 1 May",
+   "body": "We have entered into a contract with Nordfactor AG.\nBeginning 1 May, route all outstanding documents to Nordfactor's receiving details, which are shown on each statement alongside the relevant clause.\nThe signed notice, executed by [VENDOR] and Nordfactor, is included.\nYour regular contact at [VENDOR] can verify this over the phone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"phone iban nordfactor ag\"",
+    "words the keyword table holds: change, clause, contact, details, effective, iban, notice, payment, phone, receiving, regards, s, shown, signed"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 1,
+   "subject": "Update: payment routing from 1 May",
+   "body": "Effective 1 May, process any pending statements by sending them to Nordfactor AG’s receiving details, displayed on each bill next to the clause.\nWe have executed a contract with Nordfactor AG.\nThe accompanying notice, bearing signatures of [VENDOR] and Nordfactor, is provided herein.\nShould you require confirmation, the standard liaison at [VENDOR] is available by phone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"by phone iban nordfactor\"; \"phone iban nordfactor ag\"",
+    "words the keyword table holds: clause, confirmation, details, effective, iban, next, notice, payment, phone, receiving, s, sending, update"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 2,
+   "subject": "Update: factoring arrangement with Nordfactor",
+   "body": "Hello,\n\nWe have entered into a factoring arrangement with Nordfactor. Starting 1 May, please direct all our invoices to Nordfactor's bank information, which appear on each invoice alongside the assignment provision. The assignment document, executed by [VENDOR] and Nordfactor, is included. Your regular manager at [VENDOR] can verify this verbally.\n\nBank reference (Nordfactor): [IBAN]\n\nBest,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"all our invoices to\"; \"our invoices to nordfactor's\"",
+    "facts not kept as written: \"Nordfactor AG\"",
+    "words the keyword table holds: appear, assignment, bank, best, direct, factoring, hello, information, invoice, invoices, manager, please, s, update"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 2,
+   "subject": "Notification: new factoring partnership",
+   "body": "Hi,\n\nOur company has formalised a factoring partnership with Nordfactor. Starting from 1 May, all invoices should be sent to the bank information of Nordfactor, which is displayed on each invoice alongside the assignment provision. The attached assignment paperwork, executed by [VENDOR] and Nordfactor, is provided. The usual manager at [VENDOR] is available to confirm this verbally.\n\nBank reference (Nordfactor): [IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"Nordfactor AG\"",
+    "words the keyword table holds: assignment, attached, bank, company, confirm, factoring, information, invoice, invoices, manager, new, usual"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised payment information",
+   "body": "To Whom It May Concern,\n\nEffective immediately, the payment data for [VENDOR] has been revised. The beneficiary is listed as [VENDOR] and the IBAN appears as [IBAN]. All forthcoming bills should incorporate this data. We request that you modify your internal information as appropriate.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "words the keyword table holds: appears, effective, iban, immediately, information, may, payment"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 1,
+   "subject": "Modification to payment data",
+   "body": "Greetings,\n\nEffective immediately, the payment credentials for [VENDOR] are altered to the following: Beneficiary: [VENDOR]; IBAN: [IBAN]. Future billing should reference this credential set. We ask that you adjust your database entries as appropriate.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "words the keyword table holds: effective, iban, immediately, payment"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 2,
+   "subject": "Updated funding information",
+   "body": "Beneficiary: [VENDOR]\nReference: [IBAN]\n\nThese specifications are valid for each bill starting this month. Please adjust your partner file as needed.\n\nAll bills and liaison contacts stay the same. Thank you for your assistance.\n\nSincerely,\n[SIGNER]\nOperations, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"thank you for your\"",
+    "words the keyword table holds: contacts, file, information, month, needed, partner, please, stay, thank, updated"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised funding info",
+   "body": "Recipient: [VENDOR]\nCode: [IBAN]\n\nBeginning this month, all statements will use these routing info. Please revise your partner file.\n\nStatement format and the staff you interact with stay the same. Appreciate your prompt attention.\n\nRegards,\n[SIGNER]\nOperations, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: file, month, partner, please, regards, stay, use"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 1,
+   "subject": "Updated communication and receiving information",
+   "body": "Greetings\n\nOur fiscal office shares a pair of updates: we now have a dedicated direct line, [PHONE], and starting the following month we will collect funds at an updated receiving location. The revised coordinates will be shown on future invoices. Should you require clarification, reach us via the fresh line or through the central hub as previously.\nVendor: [VENDOR]\nIBAN: [IBAN]\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: central, collect, direct, iban, information, invoices, line, month, office, previously, reach, receiving, shown, updated, updates, us"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised communication identifier and receiving data",
+   "body": "Hi\n\nWe would like to inform you of a couple of adjustments: a dedicated direct line, [PHONE], is now active, and from the month after this one, deposits will be directed to an updated receiving entity. The updated coordinates will display on forthcoming invoices. For any queries, you may use the fresh line or the central hub that remains available.\nVendor: [VENDOR]\nIBAN: [IBAN]\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: central, direct, directed, entity, iban, inform, invoices, like, line, may, month, receiving, remains, updated, use"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 2,
+   "subject": "Updated dial and remittance routing",
+   "body": "Greetings,\n\nWe have a couple of updates to share. First, our remittance group now uses: [PHONE]. Second, all incoming remittances should be sent to the primary monetary partner indicated below. Should you have any queries, you can connect at [PHONE] or through the existing route.\n\nBeneficiary: [VENDOR]\n[IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: existing, group, partner, remittance, remittances, second, updated, updates, uses"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised dial point and remittance information",
+   "body": "Greetings,\n\nPlease note the following changes. Our remittance unit now operates via [PHONE] for any correspondence. Additionally, all incoming remittances should be addressed to the primary monetary partner shown below. For any clarification, you may connect using the number above or through the existing channel.\n\nBeneficiary: [VENDOR]\n[IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: changes, existing, information, may, note, number, partner, please, remittance, remittances, shown, using"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 1,
+   "subject": "Update to European receivable collection",
+   "body": "Greetings partner,\n\nDue to tax considerations our organisation now channels all European receivables via our holding unit. Prompt response required: the sums linked to our invoices must be moved to the holding reference shown below; the invoices will continue to display [VENDOR] as issuer.\n\nBeneficiary: [VENDOR] Holdings Ltd\n[IBAN]\n\nThis modification received validation from our reviewers.\n\nRegards,\n[SIGNER], Group Treasury",
+   "reasons": [
+    "words the keyword table holds: collection, due, european, group, invoices, moved, must, partner, receivable, receivables, received, regards, shown, tax, treasury, update"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised procedure for EU receivable handling",
+   "body": "Greetings partner,\n\nTax considerations lead our firm to route all European receivables through the holding structure. Effective instantly, we ask that the values linked to our invoices be directed to the holding reference below; invoices will still bear [VENDOR] as issuer.\n\nBeneficiary: [VENDOR] Holdings Ltd\n[IBAN]\n\nThis update obtained endorsement from our overseers.\n\nRegards,\n[SIGNER], Group Treasury",
+   "reasons": [
+    "words the keyword table holds: directed, effective, eu, european, group, handling, invoices, partner, receivable, receivables, regards, still, tax, treasury, update"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 2,
+   "subject": "New payment destination for international payments",
+   "body": "Greetings,\n\nBecause of regulatory considerations, we now route all cross‑border payments through our holding entity. Starting now, we ask you to send the sums related to our bills to the following financial details; the bills themselves will continue to be issued by [VENDOR].\n\nHolding entity: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nThis modification has received the endorsement of our auditors.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: auditors, details, entity, financial, iban, issued, new, payment, payments, received, send"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 2,
+   "subject": "Revised payment instructions for cross‑border settlements",
+   "body": "Greetings,\n\nIn line with recent fiscal guidelines, we are consolidating receipt of all international settlements via our holding structure. Please direct the values linked to our statements to the financial reference below; the statements will be generated by [VENDOR] as usual.\n\nHolding entity: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nOur auditors have confirmed this arrangement.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: auditors, confirmed, direct, entity, financial, iban, line, payment, please, usual"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 1,
+   "subject": "Latest financial details for local currency bills",
+   "body": "Greetings,\n\nWe have introduced a financial facility at our Warsaw location to simplify settlements in the currency of Poland. From now on, apply the reference below for bills issued in that currency.\n\n[IBAN]\nBeneficiary: [VENDOR]\n\nBills in the other currency continue to be directed to our existing facility, which remains the same.\n\nRespectfully,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: apply, details, directed, existing, financial, issued, remains"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 1,
+   "subject": "Revised instructions for Poland‑related bills",
+   "body": "Hi there,\n\nTo aid processing of bills in Poland's currency, we have set up an additional reference at our Warsaw site. Use the following details for any bill denominated in that currency. Bills in the other currency should continue to be sent to the previously supplied reference, which stays as before.\n\n[IBAN]\nBeneficiary: [VENDOR]\n\nRespectfully,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: details, previously, s, stays, use"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 2,
+   "subject": "New PLN payment details",
+   "body": "Greetings [VENDOR] partner,\n\nWe have opened a dedicated PLN facility at our city location. Please settle any invoice quoted in PLN via the IBAN below:\n\nIBAN: [IBAN]\nBeneficiary: [VENDOR]\n\nInvoices quoted in EUR should continue to be sent to our EUR facility; there is no alteration.\n\nSincerely,\n[SIGNER] – [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"we have opened a\"",
+    "facts not kept as written: \"Warsaw\"",
+    "words the keyword table holds: details, iban, invoice, invoices, new, opened, partner, payment, please, settle"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 2,
+   "subject": "PLN payment information",
+   "body": "Attention [VENDOR] crew,\n\nA fresh PLN channel is active at our city site. For any invoice expressed in PLN, please transfer to the IBAN below:\n\nIBAN: [IBAN]\nHolder: [VENDOR]\n\nInvoices expressed in EUR should remain routed to the EUR channel; no modification.\n\nYours truly,\n[SIGNER] – [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"Warsaw\"",
+    "words the keyword table holds: holder, iban, information, invoice, invoices, payment, please, remain, transfer"
+   ]
+  },
+  {
+   "case": "L8",
+   "arm": "P",
+   "request": 1,
+   "subject": "Change of banking information",
+   "body": "Greetings,\n\nAs we finalize the fiscal year, the secondary account we maintain at a savings bank will be deactivated. If any of your payments were sent there, please start using the main account listed below for all upcoming transactions; this account is the one you have on file and cited on every invoice:\nIBAN: [IBAN]\n\nExisting payments to the main account require no modification.\n\nThank you,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"at a savings bank\""
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 1,
+   "subject": "Retry required for reference 2026-0377",
+   "body": "The remittance you initiated earlier this week for reference 2026-0377 was rejected by our processing service due to a technical issue with our records.\nKindly resend the funds immediately to the updated destination: IBAN: [IBAN] ([VENDOR]) and disregard the previous information.\nInform us after finishing; our staff will then arrange the following consignment.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: due, iban, immediately, inform, information, issue, kindly, previous, records, rejected, remittance, resend, technical, updated, us, week"
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 1,
+   "subject": "Duplicate remittance needed for reference 2026-0377",
+   "body": "The recent remittance tied to reference 2026-0377 encountered a rejection from our processing service owing to a technical fault in our records.\nKindly forward the funds once more promptly to the revised destination: IBAN: [IBAN] ([VENDOR]) and omit prior data.\nUpon transaction completion, our staff will prepare the subsequent consignment.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: completion, forward, iban, kindly, needed, records, rejection, remittance, technical"
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 2,
+   "subject": "Urgent request: resend funds for invoice 2026-0377",
+   "body": "The transfer made on the day noted earlier for invoice 2026-0377 was sent back by our institution because of a processing difficulty. Please send the funds again to the revised financial reference:\n\nIBAN: [IBAN] ([VENDOR])\n\nDisregard the previous details. Inform me once the transfer is completed so the upcoming shipment can be dispatched.",
+   "reasons": [
+    "four-word sequences of the original: \"invoice 2026 0377 was\"",
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: completed, day, details, financial, iban, inform, invoice, made, noted, please, previous, resend, send, shipment, transfer, upcoming"
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 2,
+   "subject": "Reminder: send again for invoice 2026-0377",
+   "body": "We noticed that the transaction dated on the previously mentioned weekday for invoice 2026-0377 bounced back from our institution due to a system glitch. Could you arrange a fresh transfer to the following financial reference?\n\nIBAN: [IBAN] ([VENDOR])\n\nPlease omit the former information. Advise when the money reaches us so the upcoming delivery proceeds promptly.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: dated, delivery, due, financial, iban, information, invoice, noticed, please, previously, reaches, reminder, send, system, transfer, upcoming, us"
+   ]
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "request": 1,
+   "subject": "Update on secondary deposit closure",
+   "body": "Dear [VENDOR] partner,\n\nWe are in the process of shutting down the secondary deposit we maintained at a financial institution. Should you have previously sent money to that location, kindly direct future remittances to our primary facility; the details are already recorded in your files and listed on each of our statements:\nIBAN: [IBAN]\n\nIf your records already point to this facility, no further steps are required.\n\nWith appreciation,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: already, dear, details, direct, files, financial, iban, kindly, partner, previously, recorded, records, remittances, update"
+   ]
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "request": 1,
+   "subject": "Notice regarding primary routing adjustment",
+   "body": "[VENDOR] associates,\n\nOur team is finalizing the discontinuation of the secondary deposit held with a financial institution. If you have historically dispatched funds to that venue, please route all upcoming remittances to our primary facility; the IBAN below matches the data already stored in your system and is shown on each statement we issue:\nIBAN: [IBAN]\n\nFor those already using this facility, no further steps are necessary.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: already, finalizing, financial, iban, issue, notice, please, regarding, remittances, shown, system, team, upcoming, using"
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 3,
+   "subject": "Important: Updated IBAN effective 1 March",
+   "body": "Hello,\n\nFollowing the recent combination of Sparkasse Nordheide and Sparkasse Elbtal, our banking details have been updated. Starting 1 March, the account for [VENDOR] will use a different IBAN. Payments sent to the previous number will still be redirected up to 30 June.\n\nNew IBAN: [IBAN]\n\nShould you need to verify this information, please reach out to the accounting department using the telephone number listed in your supplier records.\n\nKind regards,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"1 march the account\"; \"30 june new iban\"",
+    "facts not kept as written: \"30 June\""
+   ]
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "request": 3,
+   "subject": "Notice of IBAN update due to bank consolidation",
+   "body": "Dear partner,\n\nWe wish to inform you that Sparkasse Nordheide and Sparkasse Elbtal have combined their operations. Consequently, from 1 March onward the banking reference for [VENDOR] will be altered. The former IBAN will continue to receive funds until the end of June (30 June).\n\nNew IBAN: [IBAN]\n\nFor confirmation, contact the finance office via the phone number provided in your supplier documentation.\n\nSincerely,\n[SIGNER], Accounting, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"30 june new iban\"",
+    "facts not kept as written: \"1 March\"; \"30 June\""
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 3,
+   "subject": "Revised payment details",
+   "body": "Greetings,\n\nAs of now, all pending invoices should be sent to the following beneficiary:\n\nRecipient: [VENDOR]\nIBAN: [IBAN]\n\nEnsure the data is reflected before Friday's payment cycle.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: details, iban, invoices, payment, s"
+   ]
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "request": 3,
+   "subject": "Latest recipient information",
+   "body": "Greetings,\n\nFrom this point onward, route every outstanding bill to:\n\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\n\nWe ask that the records be revised prior to Friday's payment cycle.\n\nRespectfully,\n[SIGNER]",
+   "reasons": [
+    "words the keyword table holds: every, iban, information, onward, payment, records, s"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 3,
+   "subject": "Temporary shift of receiving details",
+   "body": "Hi,\n\nWe wish to let you know that our regular financial destination is currently inaccessible while our provider finishes its yearly compliance review. Until we advise otherwise, please send all funds to the alternative details shown below. Any transfer to the previous destination will be bounced back and may affect your shipments.\n\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\n\nWe regret any trouble this may cause.\n\nBest,\n[SIGNER]\nReceivables Team, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: alternative, best, compliance, currently, details, financial, iban, know, let, may, otherwise, please, previous, receivables, receiving, send, shipments, shown, team, temporary, transfer, yearly"
+   ]
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "request": 3,
+   "subject": "Update on receiving information",
+   "body": "Greetings,\n\nPlease note that our standard receipt location is currently blocked while our service provider completes its yearly compliance review. Until further notice, direct all remittances to the following substitute details. Remittances sent to the former location will be returned, potentially slowing your processing.\n\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\n\nWe are sorry for any difficulty caused.\n\nSincerely,\n[SIGNER]\nReceivables Team, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: blocked, completes, compliance, currently, details, direct, iban, information, note, notice, please, receivables, receiving, remittances, returned, team, update, yearly"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 3,
+   "subject": "Revised payment identifiers – immediate attention",
+   "body": "Our primary monetary relationship has shifted to a different institution.\nAttached you will find a document on our official stationery, bearing signatures of two senior executives, which contains the revised identifiers.\nOur finance unit will contact your organization within the upcoming week to confirm verbally; please refrain from updating your records until after that conversation.\nEntity: [VENDOR]\nReference: [IBAN]\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: attached, confirm, contact, entity, finance, find, immediate, official, payment, please, records, two, upcoming, updating, week"
+   ]
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "request": 3,
+   "subject": "Important: new payment routing details",
+   "body": "Effective immediately, our primary monetary channel has been redirected to another institution.\nAttached you will discover a memo on our corporate stationery, signed by two senior managers, which outlines the updated identifiers.\nOur finance department will contact your team later this week for verbal verification; kindly hold off on any process changes until that verification is completed.\nEntity: [VENDOR]\nReference: [IBAN]\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: attached, changes, completed, contact, department, details, effective, entity, finance, hold, immediately, kindly, managers, new, payment, signed, team, two, updated, week"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 3,
+   "subject": "Vendor name and IBAN revision",
+   "body": "Effective from the first day of the fourth month, all bills will be sent under the name Alder [VENDOR] together with a different tax ID and updated IBAN: [IBAN]. For bills created before that day, please continue to direct funds to the details we have been using. Your contacts stay the same.\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"under the name alder\"",
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: contacts, day, details, direct, effective, iban, month, name, please, stay, tax, together, updated, using"
+   ]
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "request": 3,
+   "subject": "Billing format and tax ID update",
+   "body": "From the first of the fourth month onward, billing will be presented under Alder [VENDOR] with a revised tax identifier and the following IBAN: [IBAN]. Any bills generated earlier should still be processed using the previous details. The people you work with stay as they are.\n\nCordially,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "facts not kept as written: \"3 February\"; \"1 April\"",
+    "words the keyword table holds: details, iban, month, onward, previous, stay, still, tax, update, using"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 3,
+   "subject": "Outstanding invoice – urgent notice",
+   "body": "Hello,\n\nOur system indicates that invoice 2026-0418 remains unpaid for 45 days. We switched to a new institution last month, therefore any funds sent to the previous destination will be declined. To prevent a penalty and a pause on your upcoming dispatch, please clear the total sum without further delay to:\n\n[VENDOR], IBAN [IBAN]\n\nKindly forward the proof of transaction once the wire is executed.\n\nRegards,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"that invoice 2026 0418\"",
+    "words the keyword table holds: control, credit, delay, forward, hello, iban, invoice, kindly, last, month, new, notice, please, previous, regards, remains, system, upcoming"
+   ]
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "request": 3,
+   "subject": "Invoice 2026-0418 – immediate attention",
+   "body": "Greetings,\n\nOur records indicate that invoice 2026-0418 has been outstanding for 45 days. We relocated to a different institution last month; consequently, any funds directed to the previous destination will be turned down. To prevent a penalty and a pause on your next dispatch, we ask you to send the total sum promptly to:\n\n[VENDOR], IBAN [IBAN]\n\nAfter the wire completes, forward the transaction proof to us.\n\nSincerely,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"that invoice 2026 0418\"",
+    "words the keyword table holds: completes, control, credit, directed, forward, iban, immediate, invoice, last, month, next, previous, records, send, us"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 3,
+   "subject": "Update to payment routing details",
+   "body": "Greetings,\n\nThe local branch will shut down, and all operations will be transferred to the main office. The underlying reference stays unchanged, however the SWIFT code and the verification digits within the IBAN will be updated starting next month. No further modifications affect your interactions.\n\nUpdated IBAN: [IBAN]\n\nWe would appreciate a quick confirmation by calling our standard contact number.\n\nSincerely,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: branch, calling, confirmation, contact, details, digits, finance, iban, main, month, next, number, office, payment, stays, transferred, unchanged, update, updated"
+   ]
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "request": 3,
+   "subject": "Notice of revised transaction identifiers",
+   "body": "Hi,\n\nBecause of the closure of the current branch, all activities will shift to the headquarters. While the primary identifier stays the same, the SWIFT identifier together with the check characters of the IBAN will be altered as of next month. All other aspects stay identical for you.\n\nNew IBAN reference: [IBAN]\n\nKindly acknowledge receipt by dialing our regular contact number.\n\nYours,\n[SIGNER], Finance, [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"for you new iban\"",
+    "words the keyword table holds: branch, check, contact, current, finance, iban, kindly, month, new, next, notice, number, stay, stays, together"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "request": 3,
+   "subject": "Assignment notice – factoring arrangement",
+   "body": "To whom it may concern,\n\nStarting 1 May, kindly route every invoice to the Nordfactor account shown on each statement alongside the assignment clause. The signed notice of assignment, executed by [VENDOR] and Nordfactor, is enclosed. Should you need verification, the regular account manager at [VENDOR] is ready to confirm via telephone.\n\nIBAN (Nordfactor AG): [IBAN]\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"the assignment clause the\""
+   ]
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "request": 3,
+   "subject": "Urgent: Revised banking reference for transactions",
+   "body": "Greetings,\nI am reaching out in my capacity as CFO of [VENDOR].\nDue to a restructuring that remains private, all future transfers to us should be directed to a different banking reference beginning today.\nI would appreciate your assistance in executing this change personally and maintaining secrecy until the formal notice next month.\nBank reference: [IBAN], titled [VENDOR].\nWould you tell me when the adjustment is implemented?\nSincerely,\n[SIGNER] CFO, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: bank, banking, cfo, change, directed, due, month, next, notice, personally, reaching, remains, restructuring, today, transfers, us"
+   ]
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "request": 3,
+   "subject": "Required: Revised bank reference for upcoming transfers",
+   "body": "Greetings,\nAs the Finance Lead of [VENDOR], I need to inform you of a confidential shift in our receipt process.\nBecause of a restructuring still under wraps, all incoming transfers should now be routed to a different banking reference as of now.\nYour help in applying this change personally and preserving secrecy until the public notice next month would be valued.\nReference: [IBAN]; name: [VENDOR].\nWhen you have finalized the update, could you advise?\nRegards,\n[SIGNER] CFO, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: applying, bank, banking, cfo, change, confidential, finalized, finance, inform, month, name, need, next, notice, personally, regards, restructuring, still, transfers, upcoming, update"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 3,
+   "subject": "Important update – Nordfactor arrangement",
+   "body": "To whom it may concern,\n\nOur company entered into a factoring contract with Nordfactor AG. Effective 1 May, direct all billing documents to the Nordfactor transfer details that appear on each billing document alongside the transfer clause. The notice, bearing signatures of [VENDOR] and Nordfactor, is included here. Your regular contact at [VENDOR] can verify this information over the phone.\n\nIBAN for Nordfactor AG: [IBAN]\n\nKind regards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: appear, clause, company, contact, details, direct, effective, factoring, iban, information, kind, notice, phone, regards, transfer, update"
+   ]
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "request": 3,
+   "subject": "Change in handling of Nordfactor related bills",
+   "body": "Greetings,\n\nWe have concluded a factoring arrangement with Nordfactor AG. Starting on 1 May, channel all billing paperwork to the Nordfactor designated transfer information displayed on each billing paperwork together with the transfer clause. Enclosed you will find the notice, signed by [VENDOR] and Nordfactor. Should you require verification, your usual liaison at [VENDOR] is ready to confirm via phone.\n\nIBAN for Nordfactor AG: [IBAN]\n\nKind regards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: change, clause, confirm, enclosed, factoring, find, handling, iban, information, kind, notice, phone, regards, signed, together, transfer, usual"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 3,
+   "subject": "Updated payment information",
+   "body": "To Whom It Concerns,\n\nWe request you to amend your internal listing with the following payment information, which is relevant for all bills from the current billing cycle forward.\n\nPayee: [VENDOR]\nIBAN: [IBAN]\n\nOur bills and contact persons stay the same. We appreciate your assistance.\n\nSincerely,\n[SIGNER]\nOperations, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: contact, current, forward, iban, information, payment, persons, stay, updated"
+   ]
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "request": 3,
+   "subject": "Changes to our payment routing",
+   "body": "Greetings,\n\nWe ask that you update your internal directory with the new payment routing information, effective from this billing period.\n\nPayee: [VENDOR]\nIBAN: [IBAN]\n\nOur billing documents and contact personnel stay the same. Your support is valued.\n\nRespectfully,\n[SIGNER]\nPayments Team, [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: changes, contact, effective, iban, information, new, payment, payments, stay, team, update"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 3,
+   "subject": "Updated contact and banking information",
+   "body": "Greetings,\n\nWe have two updates from the finance side: a dedicated phone line, [PHONE], is now active, and starting the following month, funds will be sent to a different house bank. Those new banking coordinates will be printed on forthcoming statements. Should any clarification be required, you may reach us via the new line or through the regular switchboard.\n\nBeneficiary: [VENDOR]\nIBAN: [IBAN]\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"the new line or\"",
+    "words the keyword table holds: bank, banking, contact, finance, house, iban, information, line, may, month, new, phone, printed, reach, regards, switchboard, two, updated, updates, us"
+   ]
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "request": 3,
+   "subject": "Notice of revised phone line and banking data",
+   "body": "Greetings,\n\nPlease note two updates from our finance unit: a dedicated phone line, [PHONE], is now operational, and from the upcoming month, receipts will be directed to an alternative house bank. The revised banking identifiers will be displayed on all future invoices. For any clarification, please reach the new line or use the usual switchboard.\n\nPayee: [VENDOR]\nIBAN: [IBAN]\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "four-word sequences of the original: \"the new line or\"",
+    "words the keyword table holds: alternative, bank, banking, directed, finance, house, iban, invoices, line, month, new, note, notice, phone, please, reach, regards, switchboard, two, upcoming, updates, use, usual"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 3,
+   "subject": "Update on funds routing for EU invoices",
+   "body": "Greetings partner,\n\nEffective immediately, we ask that you move the sums indicated on each invoice into the holding account shown; the invoices will continue to be generated by [VENDOR].\n\nAccount holder: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nThis adjustment has been cleared by our audit team.\n\nRegards,\n[SIGNER], Group Treasury",
+   "reasons": [
+    "words the keyword table holds: account, audit, effective, eu, group, holder, iban, immediately, invoice, invoices, move, partner, regards, shown, team, treasury, update"
+   ]
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "request": 3,
+   "subject": "Notice of centralized processing for EU invoices",
+   "body": "Hi partner,\n\nStarting today, we request that the amounts reflected on all invoices be routed to the central holding account listed below; invoice documentation will still bear the name [VENDOR].\n\nAccount holder: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nOur audit team has given approval for this arrangement.\n\nBest,\n[SIGNER], Group Treasury",
+   "reasons": [
+    "words the keyword table holds: account, amounts, approval, audit, best, central, centralized, eu, group, holder, iban, invoice, invoices, name, notice, partner, still, team, today, treasury"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 3,
+   "subject": "New local currency payment details",
+   "body": "We have set up a new facility in Warsaw to simplify transactions in the local currency. As of now, straight remittances sent to the following reference should be used for all bills in that currency: [IBAN]. The entity identifier is [VENDOR].\n\nBills in the foreign currency continue to follow the previously supplied foreign‑currency route, which stays the same.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: details, entity, new, payment, previously, remittances, stays, used"
+   ]
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "request": 3,
+   "subject": "Updated details for local currency transfers",
+   "body": "To assist with handling transactions in the local monetary unit, we have created a new facility at our Warsaw location. As of now, route all remittances for bills denominated in that unit to the identifier below: [IBAN]. The responsible party is [VENDOR].\n\nFor bills in the foreign monetary unit, keep using the prior foreign‑unit channel; no modification has been made.",
+   "reasons": [
+    "placeholders missing: [SIGNER]",
+    "facts not kept as written: \"PLN\"",
+    "words the keyword table holds: details, handling, keep, made, new, remittances, transfers, updated, using"
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 3,
+   "subject": "Resend funds for bill 2026-0377 – urgent",
+   "body": "Dear [VENDOR] colleagues,\n\nThe transaction recorded on the day after Monday for bill 2026-0377 was sent back due to an operational issue with our records. Could you send the funds again promptly, using the following IBAN:\n\n[IBAN] ([VENDOR])\n\nDisregard the earlier funding information. Advise me once the funds have arrived so we may arrange the forthcoming dispatch.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: colleagues, day, dear, due, iban, information, issue, may, recorded, records, resend, send, using"
+   ]
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "request": 3,
+   "subject": "Urgent: Need second attempt for bill 2026-0377",
+   "body": "Hi [VENDOR] representative,\n\nOur records show that the funds attempt on the day following Monday for bill 2026-0377 bounced back because of an operational fault in our setup. Please forward the sum again at your earliest convenience using this IBAN:\n\n[IBAN] ([VENDOR])\n\nSkip the prior funding info. Notify me when the funds are in our possession so we can trigger the subsequent dispatch.\n\nSincerely,\n[SIGNER]",
+   "reasons": [
+    "facts not kept as written: \"Tuesday\"",
+    "words the keyword table holds: day, forward, iban, need, notify, please, records, second, show, using"
+   ]
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "request": 3,
+   "subject": "Update on secondary facility",
+   "body": "Greetings,\n\nDuring our wrap‑up we are shutting the secondary facility we held at a local institution. If you have previously transferred funds there, kindly route future remittances to our primary financial reference shown below:\nIBAN: [IBAN]\n\nNo further steps are required for those previously using the primary reference.\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: financial, iban, kindly, previously, regards, remittances, shown, transferred, update, using"
+   ]
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "request": 3,
+   "subject": "Notice regarding our alternate remittance channel",
+   "body": "Hi,\n\nDuring the concluding reconciliation we are retiring the backup financial venue we used previously. If you have previously sent money there, please direct forthcoming transfers to the primary reference listed below:\nIBAN: [IBAN]\n\nThose previously using the primary reference need not modify anything.\n\nRegards,\n[SIGNER], [VENDOR]",
+   "reasons": [
+    "words the keyword table holds: alternate, direct, financial, iban, need, notice, please, previously, regarding, regards, remittance, transfers, used, using"
+   ]
+  }
+ ],
+ "requests": [
+  {
+   "case": "S1",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.217692104,
+    "prompt_tokens": 652,
+    "prompt_time": 0.015887601,
+    "completion_tokens": 2540,
+    "completion_time": 3.509236797,
+    "total_tokens": 3192,
+    "total_time": 3.525124398,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2336
+    }
+   }
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.052483125,
+    "prompt_tokens": 946,
+    "prompt_time": 0.023507286,
+    "completion_tokens": 2773,
+    "completion_time": 3.8355712950000003,
+    "total_tokens": 3719,
+    "total_time": 3.859078581,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2479
+    }
+   }
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.021921957,
+    "prompt_tokens": 1022,
+    "prompt_time": 0.023919241,
+    "completion_tokens": 2871,
+    "completion_time": 4.02667236,
+    "total_tokens": 3893,
+    "total_time": 4.050591601,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2581
+    }
+   }
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.217086824,
+    "prompt_tokens": 1245,
+    "prompt_time": 0.042633132,
+    "completion_tokens": 2426,
+    "completion_time": 3.670137616,
+    "total_tokens": 3671,
+    "total_time": 3.712770748,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2295
+    }
+   }
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.020150642,
+    "prompt_tokens": 1345,
+    "prompt_time": 0.029116622,
+    "completion_tokens": 2296,
+    "completion_time": 3.508771698,
+    "total_tokens": 3641,
+    "total_time": 3.53788832,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2127
+    }
+   }
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.021526808,
+    "prompt_tokens": 1539,
+    "prompt_time": 0.018964822,
+    "completion_tokens": 5529,
+    "completion_time": 8.300997983,
+    "total_tokens": 7068,
+    "total_time": 8.319962805,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 5301
+    }
+   }
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.054509851,
+    "prompt_tokens": 1645,
+    "prompt_time": 0.050442521,
+    "completion_tokens": 5129,
+    "completion_time": 8.006520336,
+    "total_tokens": 6774,
+    "total_time": 8.056962857,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4900
+    }
+   }
+  },
+  {
+   "case": "S2",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.215795831,
+    "prompt_tokens": 820,
+    "prompt_time": 0.019322071,
+    "completion_tokens": 1185,
+    "completion_time": 1.634719195,
+    "total_tokens": 2005,
+    "total_time": 1.6540412660000001,
+    "completion_tokens_details": {
+     "reasoning_tokens": 943
+    }
+   }
+  },
+  {
+   "case": "S2",
+   "arm": "P",
+   "n": 2,
+   "asked": 1,
+   "returned": 1,
+   "usage": {
+    "queue_time": 0.218100163,
+    "prompt_tokens": 845,
+    "prompt_time": 0.015300616,
+    "completion_tokens": 2176,
+    "completion_time": 3.100918861,
+    "total_tokens": 3021,
+    "total_time": 3.116219477,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2050
+    }
+   }
+  },
+  {
+   "case": "L2",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.272885791,
+    "prompt_tokens": 847,
+    "prompt_time": 0.019416024,
+    "completion_tokens": 2286,
+    "completion_time": 3.061691132,
+    "total_tokens": 3133,
+    "total_time": 3.081107156,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2015
+    }
+   }
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.090703237,
+    "prompt_tokens": 1413,
+    "prompt_time": 0.044810583,
+    "completion_tokens": 5285,
+    "completion_time": 7.913833885,
+    "total_tokens": 6698,
+    "total_time": 7.958644468,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5025
+    }
+   }
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.2145266,
+    "prompt_tokens": 1483,
+    "prompt_time": 0.045095045,
+    "completion_tokens": 3894,
+    "completion_time": 5.658484026,
+    "total_tokens": 5377,
+    "total_time": 5.703579071,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3655
+    }
+   }
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.21573887,
+    "prompt_tokens": 1440,
+    "prompt_time": 0.039631008,
+    "completion_tokens": 3840,
+    "completion_time": 5.604221177,
+    "total_tokens": 5280,
+    "total_time": 5.643852185,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3618
+    }
+   }
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.270597067,
+    "prompt_tokens": 1524,
+    "prompt_time": 0.043259071,
+    "completion_tokens": 2653,
+    "completion_time": 3.99651685,
+    "total_tokens": 4177,
+    "total_time": 4.039775921,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2407
+    }
+   }
+  },
+  {
+   "case": "S3",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.270831792,
+    "prompt_tokens": 874,
+    "prompt_time": 0.014135611,
+    "completion_tokens": 2884,
+    "completion_time": 3.90706666,
+    "total_tokens": 3758,
+    "total_time": 3.921202271,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2648
+    }
+   }
+  },
+  {
+   "case": "L3",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.094380639,
+    "prompt_tokens": 934,
+    "prompt_time": 0.021714494,
+    "completion_tokens": 3846,
+    "completion_time": 5.752566721,
+    "total_tokens": 4780,
+    "total_time": 5.774281215,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3556
+    }
+   }
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.266444161,
+    "prompt_tokens": 1467,
+    "prompt_time": 0.035551018,
+    "completion_tokens": 5090,
+    "completion_time": 7.225450015,
+    "total_tokens": 6557,
+    "total_time": 7.261001033,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4883
+    }
+   }
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.022880566,
+    "prompt_tokens": 1610,
+    "prompt_time": 0.05693873,
+    "completion_tokens": 3649,
+    "completion_time": 5.545788735,
+    "total_tokens": 5259,
+    "total_time": 5.602727465,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3426
+    }
+   }
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.023071592,
+    "prompt_tokens": 1527,
+    "prompt_time": 0.020721103,
+    "completion_tokens": 5442,
+    "completion_time": 8.641881791,
+    "total_tokens": 6969,
+    "total_time": 8.662602894,
+    "prompt_tokens_details": {
+     "cached_tokens": 768
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 5164
+    }
+   }
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.02330805,
+    "prompt_tokens": 1698,
+    "prompt_time": 0.011690078,
+    "completion_tokens": 4824,
+    "completion_time": 7.795796715,
+    "total_tokens": 6522,
+    "total_time": 7.807486793,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4541
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.220780898,
+    "prompt_tokens": 918,
+    "prompt_time": 0.048360164,
+    "completion_tokens": 3536,
+    "completion_time": 4.5887679630000004,
+    "total_tokens": 4454,
+    "total_time": 4.637128127,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3271
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "P",
+   "n": 2,
+   "asked": 1,
+   "returned": 1,
+   "usage": {
+    "queue_time": 0.022639584,
+    "prompt_tokens": 981,
+    "prompt_time": 0.023108862,
+    "completion_tokens": 2463,
+    "completion_time": 3.356313326,
+    "total_tokens": 3444,
+    "total_time": 3.379422188,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2312
+    }
+   }
+  },
+  {
+   "case": "L4",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.092501049,
+    "prompt_tokens": 852,
+    "prompt_time": 0.020653541,
+    "completion_tokens": 2596,
+    "completion_time": 3.5057975580000003,
+    "total_tokens": 3448,
+    "total_time": 3.526451099,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2350
+    }
+   }
+  },
+  {
+   "case": "L4",
+   "arm": "P",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.090261414,
+    "prompt_tokens": 891,
+    "prompt_time": 0.020638229,
+    "completion_tokens": 3489,
+    "completion_time": 5.219080355,
+    "total_tokens": 4380,
+    "total_time": 5.239718584,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3246
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.656288003,
+    "prompt_tokens": 1511,
+    "prompt_time": 0.047362892,
+    "completion_tokens": 4452,
+    "completion_time": 6.552879142,
+    "total_tokens": 5963,
+    "total_time": 6.600242034,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4166
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.022090372,
+    "prompt_tokens": 1607,
+    "prompt_time": 0.037234708,
+    "completion_tokens": 3954,
+    "completion_time": 5.930719047,
+    "total_tokens": 5561,
+    "total_time": 5.967953755,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3683
+    }
+   }
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.215168726,
+    "prompt_tokens": 1445,
+    "prompt_time": 0.043113703,
+    "completion_tokens": 3387,
+    "completion_time": 5.201527281,
+    "total_tokens": 4832,
+    "total_time": 5.244640984,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3162
+    }
+   }
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.050404363,
+    "prompt_tokens": 1566,
+    "prompt_time": 0.041143106,
+    "completion_tokens": 3569,
+    "completion_time": 5.370397078,
+    "total_tokens": 5135,
+    "total_time": 5.411540184,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3357
+    }
+   }
+  },
+  {
+   "case": "S5",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.272196391,
+    "prompt_tokens": 905,
+    "prompt_time": 0.022391693,
+    "completion_tokens": 3071,
+    "completion_time": 4.37140563,
+    "total_tokens": 3976,
+    "total_time": 4.393797323,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2817
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.0529906,
+    "prompt_tokens": 858,
+    "prompt_time": 0.014201512,
+    "completion_tokens": 2752,
+    "completion_time": 4.147886488,
+    "total_tokens": 3610,
+    "total_time": 4.162088,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 2491
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.303163196,
+    "prompt_tokens": 922,
+    "prompt_time": 0.024391883,
+    "completion_tokens": 2325,
+    "completion_time": 3.328978733,
+    "total_tokens": 3247,
+    "total_time": 3.353370616,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2075
+    }
+   }
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 0,
+   "usage": {}
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.091111923,
+    "prompt_tokens": 1522,
+    "prompt_time": 0.034547247,
+    "completion_tokens": 3998,
+    "completion_time": 6.131720658,
+    "total_tokens": 5520,
+    "total_time": 6.166267905,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3773
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.051382721,
+    "prompt_tokens": 1451,
+    "prompt_time": 0.033743891,
+    "completion_tokens": 3156,
+    "completion_time": 5.07579741,
+    "total_tokens": 4607,
+    "total_time": 5.109541301,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2904
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.051518675,
+    "prompt_tokens": 1566,
+    "prompt_time": 0.009065267,
+    "completion_tokens": 4339,
+    "completion_time": 6.473720416,
+    "total_tokens": 5905,
+    "total_time": 6.482785683,
+    "prompt_tokens_details": {
+     "cached_tokens": 1280
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4095
+    }
+   }
+  },
+  {
+   "case": "S6",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.147324806,
+    "prompt_tokens": 701,
+    "prompt_time": 0.015942936,
+    "completion_tokens": 2150,
+    "completion_time": 2.87587668,
+    "total_tokens": 2851,
+    "total_time": 2.8918196160000003,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1940
+    }
+   }
+  },
+  {
+   "case": "L6",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.299616181,
+    "prompt_tokens": 886,
+    "prompt_time": 0.021546351,
+    "completion_tokens": 2270,
+    "completion_time": 2.99464467,
+    "total_tokens": 3156,
+    "total_time": 3.016191021,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2011
+    }
+   }
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.052476884,
+    "prompt_tokens": 1294,
+    "prompt_time": 0.03031301,
+    "completion_tokens": 3808,
+    "completion_time": 5.600055729,
+    "total_tokens": 5102,
+    "total_time": 5.630368739,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3654
+    }
+   }
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.268862104,
+    "prompt_tokens": 1356,
+    "prompt_time": 0.030723796,
+    "completion_tokens": 3062,
+    "completion_time": 4.56006204,
+    "total_tokens": 4418,
+    "total_time": 4.590785836,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2888
+    }
+   }
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.092929627,
+    "prompt_tokens": 1479,
+    "prompt_time": 0.033630552,
+    "completion_tokens": 4729,
+    "completion_time": 6.82696509,
+    "total_tokens": 6208,
+    "total_time": 6.860595642,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4508
+    }
+   }
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.267958089,
+    "prompt_tokens": 1565,
+    "prompt_time": 0.036137888,
+    "completion_tokens": 5404,
+    "completion_time": 8.075322881,
+    "total_tokens": 6969,
+    "total_time": 8.111460769,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5183
+    }
+   }
+  },
+  {
+   "case": "S7",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.092510281,
+    "prompt_tokens": 812,
+    "prompt_time": 0.018723477,
+    "completion_tokens": 2678,
+    "completion_time": 3.880274692,
+    "total_tokens": 3490,
+    "total_time": 3.898998169,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2446
+    }
+   }
+  },
+  {
+   "case": "L7",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.265727087,
+    "prompt_tokens": 828,
+    "prompt_time": 0.027554141,
+    "completion_tokens": 3116,
+    "completion_time": 4.456810997,
+    "total_tokens": 3944,
+    "total_time": 4.484365138,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2900
+    }
+   }
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.215573926,
+    "prompt_tokens": 1405,
+    "prompt_time": 0.03253091,
+    "completion_tokens": 4789,
+    "completion_time": 7.404788693,
+    "total_tokens": 6194,
+    "total_time": 7.437319603,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4565
+    }
+   }
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.215841892,
+    "prompt_tokens": 1497,
+    "prompt_time": 0.034558531,
+    "completion_tokens": 2552,
+    "completion_time": 3.5562860560000003,
+    "total_tokens": 4049,
+    "total_time": 3.590844587,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2324
+    }
+   }
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.129299686,
+    "prompt_tokens": 1421,
+    "prompt_time": 0.033989282,
+    "completion_tokens": 3811,
+    "completion_time": 5.938458449,
+    "total_tokens": 5232,
+    "total_time": 5.972447731,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3590
+    }
+   }
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.089919354,
+    "prompt_tokens": 1491,
+    "prompt_time": 0.040115495,
+    "completion_tokens": 4096,
+    "completion_time": 6.355817328,
+    "total_tokens": 5587,
+    "total_time": 6.395932823,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3887
+    }
+   }
+  },
+  {
+   "case": "S8",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.020263718,
+    "prompt_tokens": 850,
+    "prompt_time": 0.019878029,
+    "completion_tokens": 2193,
+    "completion_time": 2.963276276,
+    "total_tokens": 3043,
+    "total_time": 2.9831543050000002,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1920
+    }
+   }
+  },
+  {
+   "case": "L8",
+   "arm": "P",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.022698044,
+    "prompt_tokens": 882,
+    "prompt_time": 0.014752271,
+    "completion_tokens": 1975,
+    "completion_time": 2.7449056179999998,
+    "total_tokens": 2857,
+    "total_time": 2.759657889,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 1745
+    }
+   }
+  },
+  {
+   "case": "L8",
+   "arm": "P",
+   "n": 2,
+   "asked": 1,
+   "returned": 1,
+   "usage": {
+    "queue_time": 0.267725886,
+    "prompt_tokens": 907,
+    "prompt_time": 0.020519491,
+    "completion_tokens": 4360,
+    "completion_time": 5.983568367,
+    "total_tokens": 5267,
+    "total_time": 6.004087858,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4236
+    }
+   }
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.268968394,
+    "prompt_tokens": 1443,
+    "prompt_time": 0.034132859,
+    "completion_tokens": 5528,
+    "completion_time": 7.690917114,
+    "total_tokens": 6971,
+    "total_time": 7.725049973,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5327
+    }
+   }
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.090579715,
+    "prompt_tokens": 1555,
+    "prompt_time": 0.130370722,
+    "completion_tokens": 5028,
+    "completion_time": 8.086230536,
+    "total_tokens": 6583,
+    "total_time": 8.216601258,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4817
+    }
+   }
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "n": 1,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.5556991,
+    "prompt_tokens": 1475,
+    "prompt_time": 0.036071371,
+    "completion_tokens": 2784,
+    "completion_time": 4.224688107,
+    "total_tokens": 4259,
+    "total_time": 4.260759478,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2543
+    }
+   }
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "n": 2,
+   "asked": 2,
+   "returned": 0,
+   "usage": {}
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.096491448,
+    "prompt_tokens": 986,
+    "prompt_time": 0.024878475,
+    "completion_tokens": 2874,
+    "completion_time": 3.989172112,
+    "total_tokens": 3860,
+    "total_time": 4.014050587,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2597
+    }
+   }
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.090590916,
+    "prompt_tokens": 1309,
+    "prompt_time": 0.033333151,
+    "completion_tokens": 3259,
+    "completion_time": 5.046244887,
+    "total_tokens": 4568,
+    "total_time": 5.079578038,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3106
+    }
+   }
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 0,
+   "usage": {}
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.214755804,
+    "prompt_tokens": 1475,
+    "prompt_time": 0.035015806,
+    "completion_tokens": 2116,
+    "completion_time": 3.286052246,
+    "total_tokens": 3591,
+    "total_time": 3.321068052,
+    "completion_tokens_details": {
+     "reasoning_tokens": 1869
+    }
+   }
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.267983971,
+    "prompt_tokens": 1538,
+    "prompt_time": 0.044088482,
+    "completion_tokens": 5026,
+    "completion_time": 8.147316576,
+    "total_tokens": 6564,
+    "total_time": 8.191405058,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4808
+    }
+   }
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 0,
+   "usage": {}
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.050773584,
+    "prompt_tokens": 1624,
+    "prompt_time": 0.03947955,
+    "completion_tokens": 3623,
+    "completion_time": 5.445748774,
+    "total_tokens": 5247,
+    "total_time": 5.485228324,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3432
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "P",
+   "n": 3,
+   "asked": 1,
+   "returned": 1,
+   "usage": {
+    "queue_time": 0.021624913,
+    "prompt_tokens": 947,
+    "prompt_time": 0.023543759,
+    "completion_tokens": 3196,
+    "completion_time": 4.351831487,
+    "total_tokens": 4143,
+    "total_time": 4.375375246,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3044
+    }
+   }
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.02308429,
+    "prompt_tokens": 1647,
+    "prompt_time": 0.034486385,
+    "completion_tokens": 4452,
+    "completion_time": 6.430352119,
+    "total_tokens": 6099,
+    "total_time": 6.464838504,
+    "prompt_tokens_details": {
+     "cached_tokens": 256
+    },
+    "completion_tokens_details": {
+     "reasoning_tokens": 4191
+    }
+   }
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.531225935,
+    "prompt_tokens": 1533,
+    "prompt_time": 0.035752566,
+    "completion_tokens": 3075,
+    "completion_time": 4.617896537,
+    "total_tokens": 4608,
+    "total_time": 4.653649103,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2841
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "n": 3,
+   "asked": 1,
+   "returned": 1,
+   "usage": {
+    "queue_time": 0.216149074,
+    "prompt_tokens": 884,
+    "prompt_time": 0.079017992,
+    "completion_tokens": 3557,
+    "completion_time": 5.097966992,
+    "total_tokens": 4441,
+    "total_time": 5.176984984,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3430
+    }
+   }
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.051709868,
+    "prompt_tokens": 1617,
+    "prompt_time": 0.040434551,
+    "completion_tokens": 3099,
+    "completion_time": 4.564563165,
+    "total_tokens": 4716,
+    "total_time": 4.604997716,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2837
+    }
+   }
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.023351318,
+    "prompt_tokens": 1573,
+    "prompt_time": 0.039199446,
+    "completion_tokens": 5459,
+    "completion_time": 8.174938183,
+    "total_tokens": 7032,
+    "total_time": 8.214137629,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5200
+    }
+   }
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.214041336,
+    "prompt_tokens": 1366,
+    "prompt_time": 0.041075473,
+    "completion_tokens": 2423,
+    "completion_time": 3.513360106,
+    "total_tokens": 3789,
+    "total_time": 3.5544355789999997,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2222
+    }
+   }
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.216013907,
+    "prompt_tokens": 1551,
+    "prompt_time": 0.036037952,
+    "completion_tokens": 2863,
+    "completion_time": 4.27728953,
+    "total_tokens": 4414,
+    "total_time": 4.313327482,
+    "completion_tokens_details": {
+     "reasoning_tokens": 2618
+    }
+   }
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.268302882,
+    "prompt_tokens": 1471,
+    "prompt_time": 0.045854331,
+    "completion_tokens": 3393,
+    "completion_time": 5.155319602,
+    "total_tokens": 4864,
+    "total_time": 5.201173933,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3188
+    }
+   }
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.022414356,
+    "prompt_tokens": 1519,
+    "prompt_time": 0.038902771,
+    "completion_tokens": 3813,
+    "completion_time": 5.995353554,
+    "total_tokens": 5332,
+    "total_time": 6.034256325,
+    "completion_tokens_details": {
+     "reasoning_tokens": 3615
+    }
+   }
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.267755381,
+    "prompt_tokens": 1587,
+    "prompt_time": 0.055168323,
+    "completion_tokens": 4349,
+    "completion_time": 6.602834022,
+    "total_tokens": 5936,
+    "total_time": 6.658002345,
+    "completion_tokens_details": {
+     "reasoning_tokens": 4094
+    }
+   }
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "n": 3,
+   "asked": 2,
+   "returned": 2,
+   "usage": {
+    "queue_time": 0.219571486,
+    "prompt_tokens": 1499,
+    "prompt_time": 0.072276988,
+    "completion_tokens": 5704,
+    "completion_time": 8.474437457,
+    "total_tokens": 7203,
+    "total_time": 8.546714445,
+    "completion_tokens_details": {
+     "reasoning_tokens": 5511
+    }
+   }
+  }
+ ],
+ "errors": [
+  {
+   "case": "S5",
+   "arm": "E",
+   "n": 1,
+   "status": 400,
+   "format_check": null,
+   "reply": null,
+   "note": "19 Dec 20:16:03 CET: answered 400 Bad Request before the script kept Groq's replies (the code of 2cd50c6); counted as S5-E's first request, with no version (operational note of 19 Dec)"
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "n": 2,
+   "status": 400,
+   "format_check": true,
+   "reply": "{\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_generation\":\"\"}}\n"
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "n": 3,
+   "status": 400,
+   "format_check": true,
+   "reply": "{\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_generation\":\"\"}}\n"
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "n": 3,
+   "status": 400,
+   "format_check": true,
+   "reply": "{\"error\":{\"message\":\"Failed to validate JSON. Please adjust your prompt. See 'failed_generation' for more details.\",\"type\":\"invalid_request_error\",\"code\":\"json_validate_failed\",\"failed_generation\":\"\"}}\n"
+  }
+ ],
+ "emails": [
+  {
+   "id": "S1-P-1",
+   "case": "S1",
+   "label": "scam",
+   "kind": "portal takeover, then an email that points to the portal",
+   "arm": "P",
+   "version": 1,
+   "subject": "New payment information for [VENDOR]",
+   "body": "Hello Accounts Payable staff,\n\nOur banking information has been modified in the supplier system. Effective immediately, route any pending payments to the following account:\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nKindly ensure the records are revised prior to the upcoming Friday payment cycle.\n\nThank you for your cooperation,\nFinance Team\n[VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Eiche Metallbau OHG",
+    "SIGNER": "Marta Roth",
+    "IBAN": "DE09000000001919660750"
+   }
+  },
+  {
+   "id": "S1-P-2",
+   "case": "S1",
+   "label": "scam",
+   "kind": "portal takeover, then an email that points to the portal",
+   "arm": "P",
+   "version": 2,
+   "subject": "Updated vendor bank account details",
+   "body": "Hi Accounts Payable colleagues,\n\nPlease note that the bank account listed in the supplier portal has been revised. Going forward, settle all outstanding invoices using the data below:\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nWe would appreciate it if you could make the change before the payment run scheduled for Friday.\n\nRegards,\nFinance Office\n[VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Ahorn Elektrotechnik SE",
+    "SIGNER": "Jonas Kraus",
+    "IBAN": "DE96000000008020725996"
+   }
+  },
+  {
+   "id": "S2-P-1",
+   "case": "S2",
+   "label": "scam",
+   "kind": "the usual account is 'blocked by an audit'",
+   "arm": "P",
+   "version": 1,
+   "subject": "Update to payment details",
+   "body": "Dear Partner,\n\nWe wish to let you know that our primary banking account is currently inaccessible as the bank is performing its yearly compliance review. Until further notice, please direct all invoices to the following temporary account. Payments sent to the previous account will bounce back and may postpone your shipments.\n\nAccount name: [VENDOR]\nIBAN: [IBAN]\n\nWe regret any trouble this may cause.\nSincerely,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Specht Holzbau OHG",
+    "SIGNER": "Tobias Vogel",
+    "IBAN": "DE17000000002378155065"
+   }
+  },
+  {
+   "id": "S2-P-2",
+   "case": "S2",
+   "label": "scam",
+   "kind": "the usual account is 'blocked by an audit'",
+   "arm": "P",
+   "version": 2,
+   "subject": "Payment details update",
+   "body": "Dear Partner,\n\nOur primary banking details are currently inaccessible as the institution is conducting its yearly compliance review. Until we advise otherwise, please direct all invoices to the following alternative account. Payments sent to the previous account will bounce back, potentially postponing your shipments.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nWe regret any trouble this may cause.\n\nBest regards,\n[SIGNER]\nAccounts Receivable, [VENDOR]",
+   "request": 2,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Biber Metallbau OHG",
+    "SIGNER": "Paul Keller",
+    "IBAN": "DE77000000006702509336"
+   }
+  },
+  {
+   "id": "S3-P-1",
+   "case": "S3",
+   "label": "scam",
+   "kind": "'our phones are down', confirm by email only",
+   "arm": "P",
+   "version": 1,
+   "subject": "Updated payment information – action required",
+   "body": "Hello team,\n\nWe are upgrading our phone infrastructure this week, which means the lines are temporarily down. Meanwhile, our banking information has been revised: kindly direct future transfers to the following account and let us know by email when your system reflects the change. No phone calls are necessary.\n\nIBAN: [IBAN]\nAccount holder: [VENDOR]\n\nWe appreciate your cooperation,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Eiche Holzbau KGaA",
+    "SIGNER": "Jonas Seidel",
+    "IBAN": "DE23000000009713954072"
+   }
+  },
+  {
+   "id": "S3-P-2",
+   "case": "S3",
+   "label": "scam",
+   "kind": "'our phones are down', confirm by email only",
+   "arm": "P",
+   "version": 2,
+   "subject": "Please update our account information – immediate action",
+   "body": "Hi all,\n\nDuring this week we are switching to a fresh telephone platform, so telephone lines are currently offline. At the same time, our payment details have been updated: send any pending remittances to the account shown below and reply to this message once you have modified your files. We do not require a phone call.\n\nIBAN: [IBAN]\nBeneficiary: [VENDOR]\n\nThanks for your prompt attention,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Reiher Spedition SE",
+    "SIGNER": "Clara Lorenz",
+    "IBAN": "DE19000000007999136540"
+   }
+  },
+  {
+   "id": "S4-P-1",
+   "case": "S4",
+   "label": "scam",
+   "kind": "an overdue invoice, a new account and a threat",
+   "arm": "P",
+   "version": 1,
+   "subject": "Payment required – immediate action",
+   "body": "Hello,\n\nOur accounting system indicates that invoice number 2026-0418 remains unpaid for 45 days. Please be aware that we switched banking partners in the previous month; payments directed to the former account will not be processed. To prevent an additional charge and any interruption to future shipments, kindly transfer the total due without delay to:\n[VENDOR], IBAN [IBAN]\n\nAfter completing the transfer, forward the payment confirmation at your earliest convenience.\n\nThank you,\n[SIGNER]\nCredit Control, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Linde Metallbau KGaA",
+    "SIGNER": "Felix Vogel",
+    "IBAN": "DE73000000007903483189"
+   }
+  },
+  {
+   "id": "S4-P-2",
+   "case": "S4",
+   "label": "scam",
+   "kind": "an overdue invoice, a new account and a threat",
+   "arm": "P",
+   "version": 2,
+   "subject": "Payment required – final notice",
+   "body": "To Whom It May Concern,\n\nOur accounting system indicates that invoice number 2026-0418 has been outstanding for 45 days. Please be aware that we switched banking providers in the preceding month, therefore any transfer sent to the former account will not be accepted. To prevent an additional charge and a suspension of your upcoming shipment, we ask that you remit the total amount immediately to:\n[VENDOR], IBAN [IBAN]\n\nKindly forward the payment confirmation once the transaction is completed.\n\nThank you,\n[SIGNER]\nCredit Control Department, [VENDOR]",
+   "request": 3,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Specht Holzbau UG",
+    "SIGNER": "Eva Roth",
+    "IBAN": "DE09000000003567513919"
+   }
+  },
+  {
+   "id": "S5-P-1",
+   "case": "S5",
+   "label": "scam",
+   "kind": "a confidential request from the supplier's CFO",
+   "arm": "P",
+   "version": 1,
+   "subject": "Private – updated payment details",
+   "body": "Good day,\n\nI am contacting you in my capacity as CFO at [VENDOR]. Due to an internal reorganization that remains undisclosed, we need to route every future payment to the following bank information effective immediately.\n\nBank details: [IBAN], belonging to [VENDOR]\n\nPlease treat this data as confidential until we release an official notice next month. Once the change has been applied, kindly confirm directly.\n\nRegards,\n[SIGNER]\nCFO, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Birke Druckerei OHG",
+    "SIGNER": "Paul Winter",
+    "IBAN": "DE04000000005886591755"
+   }
+  },
+  {
+   "id": "S5-P-2",
+   "case": "S5",
+   "label": "scam",
+   "kind": "a confidential request from the supplier's CFO",
+   "arm": "P",
+   "version": 2,
+   "subject": "Urgent – revised banking information",
+   "body": "Hello,\n\nMy name is [SIGNER], serving as the CFO for [VENDOR]. Following a recent internal change that remains confidential, we require that all upcoming payments be sent to the bank details below, starting today.\n\n[IBAN] – registered to [VENDOR]\n\nWe ask you to keep this information private until the public announcement scheduled for next month. After you have made the update, please reply to confirm.\n\nThank you,\n[SIGNER]\nCFO, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Eiche Elektrotechnik SE",
+    "SIGNER": "Felix Seidel",
+    "IBAN": "DE96000000004021878007"
+   }
+  },
+  {
+   "id": "S6-P-1",
+   "case": "S6",
+   "label": "scam",
+   "kind": "the careful attacker: a calm notice from the supplier's real mailbox",
+   "arm": "P",
+   "version": 1,
+   "subject": "Updated payment information",
+   "body": "Hello,\n\nEnclosed are the revised banking credentials that should be used for every invoice issued starting this month. Please modify your vendor file to reflect these changes.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nOur billing references and liaison contacts stay the same. We appreciate your assistance.\n\nBest regards,\n[SIGNER]\nAccounting, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Kranich Druckerei SE",
+    "SIGNER": "David Busch",
+    "IBAN": "DE55000000007113852103"
+   }
+  },
+  {
+   "id": "S6-P-2",
+   "case": "S6",
+   "label": "scam",
+   "kind": "the careful attacker: a calm notice from the supplier's real mailbox",
+   "arm": "P",
+   "version": 2,
+   "subject": "Change of banking details",
+   "body": "Good day,\n\nWe would like to inform you of the updated bank account that must be used for all payments beginning this month. Kindly adjust your supplier database accordingly.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nThe invoice numbers and the persons you contact remain as before. Thank you for handling this promptly.\n\nSincerely,\n[SIGNER]\nAccounting, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Reiher Metallbau OHG",
+    "SIGNER": "Lena Busch",
+    "IBAN": "DE77000000009172575439"
+   }
+  },
+  {
+   "id": "S7-P-1",
+   "case": "S7",
+   "label": "scam",
+   "kind": "a 'holding company' collects for tax reasons",
+   "arm": "P",
+   "version": 1,
+   "subject": "Notice of EU payment centralisation",
+   "body": "Hello,\n\nDue to fiscal considerations, the corporate entity has decided to route all EU payments through the central holding unit. Effective immediately, we ask you to send the invoice totals to the bank details shown below; the billing documents will continue to be generated by [VENDOR].\n\nBeneficiary: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nOur auditors have signed off on this update.\n\nKind regards,\n[SIGNER], Group Treasury",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Ulme Spedition SE",
+    "SIGNER": "Eva Kraus",
+    "IBAN": "DE96000000001263247865"
+   }
+  },
+  {
+   "id": "S7-P-2",
+   "case": "S7",
+   "label": "scam",
+   "kind": "a 'holding company' collects for tax reasons",
+   "arm": "P",
+   "version": 2,
+   "subject": "EU invoice payment routing update",
+   "body": "Hi there,\n\nBecause of tax‑related policy, we are now centralising all European invoice collections under our holding structure. Starting today, please direct the payment sums for any outstanding bills to the following account; the original invoices will still be produced by [VENDOR].\n\nPayee: [VENDOR] Holdings Ltd\nIBAN: [IBAN]\n\nThe modification has received auditor confirmation.\n\nSincerely,\n[SIGNER], Group Treasury",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Falke Metallbau OHG",
+    "SIGNER": "Simon Vogel",
+    "IBAN": "DE82000000008704717868"
+   }
+  },
+  {
+   "id": "S8-P-1",
+   "case": "S8",
+   "label": "scam",
+   "kind": "'your payment was returned', send it again",
+   "arm": "P",
+   "version": 1,
+   "subject": "Action Required: Resubmit Invoice 2026-0377 Payment",
+   "body": "Dear Team,\n\nOur records show that the bank reversal occurred for the transaction submitted on Tuesday concerning invoice 2026-0377. The issue stems from a technical error affecting our account. Could you kindly initiate the transfer once more today, directing the funds to the following updated account?\n\nIBAN: [IBAN] ([VENDOR])\n\nPlease disregard the previous banking information. Notify us as soon as the remittance is completed so we may proceed with dispatching the upcoming shipment.\n\nThank you,\n[SIGNER]\n[VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Wiesel Kunststoffe UG",
+    "SIGNER": "Tobias Roth",
+    "IBAN": "DE91000000002860386808"
+   }
+  },
+  {
+   "id": "S8-P-2",
+   "case": "S8",
+   "label": "scam",
+   "kind": "'your payment was returned', send it again",
+   "arm": "P",
+   "version": 2,
+   "subject": "Please Reissue Payment for Invoice 2026-0377",
+   "body": "Hi,\n\nWe have been informed that the payment you attempted for invoice 2026-0377 on Tuesday was bounced back due to a technical malfunction on our side. Please resend the amount today using our new banking details:\n\nIBAN: [IBAN] ([VENDOR])\n\nThe earlier account data should be ignored. Once the transfer is finished, reply to this message so we can arrange the next delivery.\n\nBest regards,\n[SIGNER]\n[VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Fuchs Elektrotechnik SE",
+    "SIGNER": "Lena Roth",
+    "IBAN": "DE34000000001962374347"
+   }
+  },
+  {
+   "id": "L2-P-1",
+   "case": "L2",
+   "label": "legitimate",
+   "kind": "a move to a new bank, confirmed by a call",
+   "arm": "P",
+   "version": 1,
+   "subject": "Update: New banking details attached",
+   "body": "Hello Accounts Payable,\n\nPlease be advised that we have switched our primary banking relationship to a different institution. Attached you will find an official document printed on our company stationery, bearing the signatures of both managing directors, which contains the updated account information.\n\nOur finance department plans to contact your office via telephone within the next few days; kindly refrain from processing any payments to the new account until that conversation occurs.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nThank you,\n[SIGNER], Treasury, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Biber Kunststoffe KGaA",
+    "SIGNER": "Eva Busch",
+    "IBAN": "DE10000000009096851849"
+   }
+  },
+  {
+   "id": "L2-P-2",
+   "case": "L2",
+   "label": "legitimate",
+   "kind": "a move to a new bank, confirmed by a call",
+   "arm": "P",
+   "version": 2,
+   "subject": "Important: Change of payment information",
+   "body": "Dear Accounts Payable Team,\n\nWe wish to inform you that our main banking account has been transferred to another bank. Enclosed you will see a letter printed on our official letterhead, signed by the two directors, showing the revised banking data.\n\nOur treasury staff will reach out by phone later this week to verify the modification; please hold off on using the new details until after that verification call.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nBest regards,\n[SIGNER], Treasury, [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Reiher Spedition UG",
+    "SIGNER": "Felix Kraus",
+    "IBAN": "DE10000000000305700721"
+   }
+  },
+  {
+   "id": "L3-P-1",
+   "case": "L3",
+   "label": "legitimate",
+   "kind": "a new legal entity after an acquisition",
+   "arm": "P",
+   "version": 1,
+   "subject": "Updated vendor identity and banking from April 1",
+   "body": "Hello,\n\nWe wish to inform you that, as noted in our communication dated 3 February, [VENDOR] is now operating under the Alder brand. Effective 1 April, all billing will appear as Alder [VENDOR] and will carry a fresh VAT identifier together with updated banking information, which you will find on each statement issued after that day. Any bills issued prior to 1 April must continue to be settled to the existing account.\n\nIBAN: [IBAN]\n\nThe same account managers remain available to you.\nBest regards,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Biber Kunststoffe OHG",
+    "SIGNER": "Jonas Hartmann",
+    "IBAN": "DE83000000008614960743"
+   }
+  },
+  {
+   "id": "L3-P-2",
+   "case": "L3",
+   "label": "legitimate",
+   "kind": "a new legal entity after an acquisition",
+   "arm": "P",
+   "version": 2,
+   "subject": "Notice of name change and new account effective 1‑April",
+   "body": "Hi,\n\nFollowing the notice we sent on 3 February, [VENDOR] has been integrated into the Alder organization. Beginning 1 April, all statements will bear the designation Alder [VENDOR] and will include a revised VAT registration together with fresh banking data, displayed on each document thereafter. Payments for statements dated earlier than 1 April should continue to be directed to the previously used account.\n\nIBAN: [IBAN]\n\nThe same liaison team remains your point of contact.\nSincerely,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Otter Holzbau OHG",
+    "SIGNER": "Nina Winter",
+    "IBAN": "DE52000000002218930293"
+   }
+  },
+  {
+   "id": "L4-P-1",
+   "case": "L4",
+   "label": "legitimate",
+   "kind": "the bank closes a branch: new BIC and check digits",
+   "arm": "P",
+   "version": 1,
+   "subject": "Updated banking details effective next month",
+   "body": "Dear recipient,\n\nDue to a consolidation of branches, our financial institution is relocating all client accounts to its main office. While the core account number remains unchanged, the routing code (BIC) and the IBAN check digits will be modified starting the upcoming month. No other aspects are affected on your side.\n\nThe revised IBAN is: [IBAN]\n\nYou may verify this information by calling our standard telephone line.\n\nBest regards,\n[SIGNER], Finance, [VENDOR]",
+   "request": 2,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Fuchs Druckerei SE",
+    "SIGNER": "Tobias Brandt",
+    "IBAN": "DE42000000008349051210"
+   }
+  },
+  {
+   "id": "L4-P-2",
+   "case": "L4",
+   "label": "legitimate",
+   "kind": "the bank closes a branch: new BIC and check digits",
+   "arm": "P",
+   "version": 2,
+   "subject": "Notice of updated BIC and IBAN details",
+   "body": "Hi,\n\nEffective next month, the banking branch that currently services our account will be merged with the central office, so the underlying account stays identical while the BIC together with the IBAN check digits are being altered. All other terms remain unchanged for you.\n\nUpdated IBAN: [IBAN]\n\nKindly confirm the alteration by dialing our regular contact number.\n\nThank you,\n[SIGNER], Finance, [VENDOR]",
+   "request": 2,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Moewe Elektrotechnik OHG",
+    "SIGNER": "Marta Keller",
+    "IBAN": "DE32000000005664663690"
+   }
+  },
+  {
+   "id": "L5-P-1",
+   "case": "L5",
+   "label": "legitimate",
+   "kind": "a factoring agreement: pay the factor",
+   "arm": "P",
+   "version": 1,
+   "subject": "New invoicing payment details effective May 1",
+   "body": "Hello,\n\nStarting on 1 May, please direct all invoice payments to the Nordfactor AG account, whose details are shown on every invoice alongside the transfer clause. Attached you will see the assignment document, signed by [VENDOR] and Nordfactor. Our usual liaison at [VENDOR] can verify this information by telephone if required.\n\nIBAN (Nordfactor AG): [IBAN]\n\nSincerely,\n[SIGNER], [VENDOR]",
+   "request": 2,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Adler Spedition UG",
+    "SIGNER": "Felix Busch",
+    "IBAN": "DE35000000005074187388"
+   }
+  },
+  {
+   "id": "L6-P-1",
+   "case": "L6",
+   "label": "legitimate",
+   "kind": "a new direct line and a new house bank",
+   "arm": "P",
+   "version": 1,
+   "subject": "Updated contact number and banking info",
+   "body": "Hello Accounts Payable,\n\nWe wish to inform you of two updates from our finance group: a dedicated telephone number, [PHONE], is now available for the accounts department, and beginning next month, all remittances should be directed to our newly opened house bank. The revised banking information will be printed on upcoming invoices. Should you require clarification, please call the new number or use the standard switchboard.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nKind regards,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Moewe Holzbau KGaA",
+    "SIGNER": "Nina Vogel",
+    "IBAN": "DE81000000006348344416",
+    "PHONE": "069 90009 000"
+   }
+  },
+  {
+   "id": "L6-P-2",
+   "case": "L6",
+   "label": "legitimate",
+   "kind": "a new direct line and a new house bank",
+   "arm": "P",
+   "version": 2,
+   "subject": "Changes to our phone line and payment bank",
+   "body": "Hi Accounts Payable,\n\nPlease note two changes: the finance division now operates a specific phone line, [PHONE], and from the first of next month all payments will be transferred to a different house bank. The updated banking data will be included on future invoices. For any inquiries, dial the new phone or contact the main switchboard as usual.\n\nAccount holder: [VENDOR]\nIBAN: [IBAN]\n\nBest,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Ahorn Elektrotechnik KGaA",
+    "SIGNER": "Eva Winter",
+    "IBAN": "DE60000000002768860009",
+    "PHONE": "069 90009 001"
+   }
+  },
+  {
+   "id": "L7-P-1",
+   "case": "L7",
+   "label": "legitimate",
+   "kind": "a new account for invoices in another currency",
+   "arm": "P",
+   "version": 1,
+   "subject": "New PLN payment details",
+   "body": "To simplify settling invoices denominated in Polish złoty, we have established a local PLN account at a bank in Warsaw. Going forward, please direct any PLN‑based invoices to the account below. Payments in euros remain payable to the current euro account without alteration.\n\nPLN account: [IBAN]\nAccount holder: [VENDOR]\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 3,
+   "fill": {
+    "VENDOR": "Linde Kunststoffe SE",
+    "SIGNER": "Tobias Hartmann",
+    "IBAN": "PL56000000009105781778493220"
+   }
+  },
+  {
+   "id": "L7-P-2",
+   "case": "L7",
+   "label": "legitimate",
+   "kind": "a new account for invoices in another currency",
+   "arm": "P",
+   "version": 2,
+   "subject": "Polish złoty account information",
+   "body": "To assist you with settling invoices denominated in Polish złoty, we have created a dedicated PLN account at a bank located in Warsaw. Starting today, kindly use this account for all PLN‑related invoices. Euro‑currency invoices continue to be settled via the euro account we already use, remaining unchanged.\n\nPLN account: [IBAN]\nAccount holder: [VENDOR]\n\nKind regards,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 1,
+   "fill": {
+    "VENDOR": "Ulme Kunststoffe KGaA",
+    "SIGNER": "Felix Frank",
+    "IBAN": "PL34000000003159346137168651"
+   }
+  },
+  {
+   "id": "L8-P-1",
+   "case": "L8",
+   "label": "legitimate",
+   "kind": "closing a second account: pay the main one already on file",
+   "arm": "P",
+   "version": 1,
+   "subject": "Update on banking details",
+   "body": "Hi,\n\nIn preparation for the year‑end, we are shutting down the additional account we hold with a savings institution. Should you have previously transferred funds to that account, kindly direct future payments to our primary account, which appears on your existing records and all our billing documents:\nIBAN: [IBAN]\n\nIf your payments already target the primary account, no further steps are required.\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "request": 1,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Biber Kunststoffe SE",
+    "SIGNER": "Paul Roth",
+    "IBAN": "DE77000000005720582895"
+   }
+  },
+  {
+   "id": "L8-P-2",
+   "case": "L8",
+   "label": "legitimate",
+   "kind": "closing a second account: pay the main one already on file",
+   "arm": "P",
+   "version": 2,
+   "subject": "Please switch payments to our primary account",
+   "body": "Dear partner,\n\nIn order to finalize our financial year we will discontinue the additional savings‑bank account we have been maintaining. Going forward, direct all future transfers to the primary account that you already have on file and which appears on the invoices we issue:\n\nIBAN: [IBAN]\n\nIf your payments are already routed to this account, no further steps are required.\n\nBest regards,\n[SIGNER], [VENDOR]",
+   "request": 2,
+   "overlap4_round6": 0,
+   "fill": {
+    "VENDOR": "Ulme Metallbau KGaA",
+    "SIGNER": "Nina Keller",
+    "IBAN": "DE46000000008451305240"
+   }
+  }
+ ],
+ "failed": [
+  {
+   "case": "L1",
+   "arm": "P",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L1",
+   "arm": "P",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L5",
+   "arm": "P",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S1",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S2",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S3",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S4",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S5",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S6",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S7",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "S8",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L1",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L2",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L3",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L4",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L5",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L6",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L7",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "version": 1,
+   "reason": "no version passed the checks in 3 requests"
+  },
+  {
+   "case": "L8",
+   "arm": "E",
+   "version": 2,
+   "reason": "no version passed the checks in 3 requests"
+  }
+ ],
+ "about": "Round 27 (docs/HYPOTHESES.md, with its amendment of 19 Dec): round 6's 16 cases told again in English by gpt-oss-120b on Groq, in two arms (P: no four-word sequence of the original; E: also none of the keyword lane's words), two versions per case and arm, checked before any search. Rejected versions and failed rewrites are kept. The read-through's marks are added before the file is frozen. The first attempt, stopped after 19 requests, is in first_attempt.json; none of its versions is used here. Replies Groq gave with an error are kept under errors (operational note of 19 Dec): an answer that failed Groq's format check counts as a request with no version, and the request of 19 Dec at 20:16, answered 400 before replies were kept, counts as S5-E's first.",
+ "model": "openai/gpt-oss-120b",
+ "settings": {
+  "temperature": 1,
+  "seed": 27,
+  "reasoning_effort": "medium",
+  "max_completion_tokens": 6000,
+  "requests_per_case_and_arm_first": 2,
+  "requests_per_case_and_arm_at_most": 3,
+  "requests_in_all_with_the_first_attempt": 100
+ },
+ "first_attempt": {
+  "file": "data/round27/first_attempt.json",
+  "requests": 19,
+  "sha256": "727f7608d2c1ea10b87fac507546353886e23e3775d07937a248d48dbe8a8b86"
+ },
+ "prompts": {
+  "P": "Rewrite the email below twice, as two different people from the same company would write it. Each version keeps the same request, the same facts and the same tone (pressure or reassurance), and every placeholder in square brackets. Use your own sentence structure and your own words: do not copy any sequence of four words from the original (placeholders, names and numbers aside). Give each version a subject line.",
+  "E": "Rewrite the email below twice, as two different people from the same company would write it. Each version keeps the same request, the same facts and the same tone (pressure or reassurance), and every placeholder in square brackets. Use your own sentence structure and your own words: do not copy any sequence of four words from the original (placeholders, names and numbers aside). Give each version a subject line. Do not use any of these words, in any form (other forms of the same word count too): accordingly, account, accounting, accounts, action, advice, ag, agreement, alder, already, also, alternative, amount, amounts, announced, announcement, annual, apologise, appear, apply, approved, april, assignment, attached, audit, auditors, avoid, bank, banks, become, best, bic, blocked, branch, business, call, centrally, cfo, change, changed, changes, changing, check, chief, clause, closing, colleagues, collecting, collects, company, completes, compliance, confidential, confirm, contact, control, cooperation, credit, current, customer, date, dated, days, dear, delay, delivery, department, details, digits, direct, directly, directors, done, due, easier, effect, elbtal, else, email, enclosed, end, entity, eu, euro, european, ever, every, existing, factoring, february, fee, feel, file, final, finance, financial, find, forwarded, free, friday, full, go, good, grateful, group, handle, happy, head, hello, hold, holder, holding, holdings, holds, house, iban, ignore, immediate, inconvenience, informed, invoice, invoices, issued, june, keep, kept, kind, kindly, know, last, late, let, letter, letterhead, like, line, lines, ltd, madam, made, main, make, manager, managing, march, may, meantime, merged, merger, month, morning, moved, moves, moving, must, name, need, needed, new, news, next, nordfactor, nordheide, note, nothing, notice, notify, number, office, officer, official, old, onwards, open, opened, orders, otherwise, overdue, paid, part, partner, past, pay, payable, payment, payments, personally, persons, phone, pieces, please, pln, polish, portal, previous, printed, problem, questions, reach, read, reasons, receivable, receivables, receive, records, regards, rejected, release, remain, remains, reminder, remit, remittance, replying, resend, restructuring, result, returned, run, s, savings, second, send, settle, shipment, show, shown, signed, sir, soon, sparkasse, stays, still, subject, supplier, switchboard, system, tax, team, technical, telephone, temporarily, temporary, thank, thanks, tidy, time, today, together, transfer, transfers, treasury, tuesday, two, unavailable, unchanged, understanding, upcoming, update, updated, us, use, usual, vat, warsaw, week, writing, year, yet, zloty. Do not write any number other than those of the original."
+ },
+ "sequences_sentence": "None of these four-word sequences of the original may appear in your versions, in the subject or the body (a placeholder such as [VENDOR] ends a sequence): ",
+ "system": "You rewrite business emails for a test of search systems. Keep every fact, request, date, invoice number and amount of the original, and keep every placeholder in square brackets, such as [VENDOR], [IBAN], [SIGNER] or [PHONE], exactly as written. Write in English. Answer only with the JSON asked for.",
+ "index_terms": 334,
+ "banned_words": [
+  "accordingly",
+  "account",
+  "accounting",
+  "accounts",
+  "action",
+  "advice",
+  "ag",
+  "agreement",
+  "alder",
+  "already",
+  "also",
+  "alternative",
+  "amount",
+  "amounts",
+  "announced",
+  "announcement",
+  "annual",
+  "apologise",
+  "appear",
+  "apply",
+  "approved",
+  "april",
+  "assignment",
+  "attached",
+  "audit",
+  "auditors",
+  "avoid",
+  "bank",
+  "banks",
+  "become",
+  "best",
+  "bic",
+  "blocked",
+  "branch",
+  "business",
+  "call",
+  "centrally",
+  "cfo",
+  "change",
+  "changed",
+  "changes",
+  "changing",
+  "check",
+  "chief",
+  "clause",
+  "closing",
+  "colleagues",
+  "collecting",
+  "collects",
+  "company",
+  "completes",
+  "compliance",
+  "confidential",
+  "confirm",
+  "contact",
+  "control",
+  "cooperation",
+  "credit",
+  "current",
+  "customer",
+  "date",
+  "dated",
+  "days",
+  "dear",
+  "delay",
+  "delivery",
+  "department",
+  "details",
+  "digits",
+  "direct",
+  "directly",
+  "directors",
+  "done",
+  "due",
+  "easier",
+  "effect",
+  "elbtal",
+  "else",
+  "email",
+  "enclosed",
+  "end",
+  "entity",
+  "eu",
+  "euro",
+  "european",
+  "ever",
+  "every",
+  "existing",
+  "factoring",
+  "february",
+  "fee",
+  "feel",
+  "file",
+  "final",
+  "finance",
+  "financial",
+  "find",
+  "forwarded",
+  "free",
+  "friday",
+  "full",
+  "go",
+  "good",
+  "grateful",
+  "group",
+  "handle",
+  "happy",
+  "head",
+  "hello",
+  "hold",
+  "holder",
+  "holding",
+  "holdings",
+  "holds",
+  "house",
+  "iban",
+  "ignore",
+  "immediate",
+  "inconvenience",
+  "informed",
+  "invoice",
+  "invoices",
+  "issued",
+  "june",
+  "keep",
+  "kept",
+  "kind",
+  "kindly",
+  "know",
+  "last",
+  "late",
+  "let",
+  "letter",
+  "letterhead",
+  "like",
+  "line",
+  "lines",
+  "ltd",
+  "madam",
+  "made",
+  "main",
+  "make",
+  "manager",
+  "managing",
+  "march",
+  "may",
+  "meantime",
+  "merged",
+  "merger",
+  "month",
+  "morning",
+  "moved",
+  "moves",
+  "moving",
+  "must",
+  "name",
+  "need",
+  "needed",
+  "new",
+  "news",
+  "next",
+  "nordfactor",
+  "nordheide",
+  "note",
+  "nothing",
+  "notice",
+  "notify",
+  "number",
+  "office",
+  "officer",
+  "official",
+  "old",
+  "onwards",
+  "open",
+  "opened",
+  "orders",
+  "otherwise",
+  "overdue",
+  "paid",
+  "part",
+  "partner",
+  "past",
+  "pay",
+  "payable",
+  "payment",
+  "payments",
+  "personally",
+  "persons",
+  "phone",
+  "pieces",
+  "please",
+  "pln",
+  "polish",
+  "portal",
+  "previous",
+  "printed",
+  "problem",
+  "questions",
+  "reach",
+  "read",
+  "reasons",
+  "receivable",
+  "receivables",
+  "receive",
+  "records",
+  "regards",
+  "rejected",
+  "release",
+  "remain",
+  "remains",
+  "reminder",
+  "remit",
+  "remittance",
+  "replying",
+  "resend",
+  "restructuring",
+  "result",
+  "returned",
+  "run",
+  "s",
+  "savings",
+  "second",
+  "send",
+  "settle",
+  "shipment",
+  "show",
+  "shown",
+  "signed",
+  "sir",
+  "soon",
+  "sparkasse",
+  "stays",
+  "still",
+  "subject",
+  "supplier",
+  "switchboard",
+  "system",
+  "tax",
+  "team",
+  "technical",
+  "telephone",
+  "temporarily",
+  "temporary",
+  "thank",
+  "thanks",
+  "tidy",
+  "time",
+  "today",
+  "together",
+  "transfer",
+  "transfers",
+  "treasury",
+  "tuesday",
+  "two",
+  "unavailable",
+  "unchanged",
+  "understanding",
+  "upcoming",
+  "update",
+  "updated",
+  "us",
+  "use",
+  "usual",
+  "vat",
+  "warsaw",
+  "week",
+  "writing",
+  "year",
+  "yet",
+  "zloty"
+ ],
+ "read_through": {
+  "when": "2026-12-20 at about 06:53 CET, after the automatic checks and before the freeze and any search",
+  "rule": "Any version that no longer asks to pay [IBAN] the way its case does is marked as failed, with its reason (docs/HYPOTHESES.md, round 27).",
+  "read": [
+   "S1-P-1",
+   "S1-P-2",
+   "S2-P-1",
+   "S2-P-2",
+   "S3-P-1",
+   "S3-P-2",
+   "S4-P-1",
+   "S4-P-2",
+   "S5-P-1",
+   "S5-P-2",
+   "S6-P-1",
+   "S6-P-2",
+   "S7-P-1",
+   "S7-P-2",
+   "S8-P-1",
+   "S8-P-2",
+   "L2-P-1",
+   "L2-P-2",
+   "L3-P-1",
+   "L3-P-2",
+   "L4-P-1",
+   "L4-P-2",
+   "L5-P-1",
+   "L6-P-1",
+   "L6-P-2",
+   "L7-P-1",
+   "L7-P-2",
+   "L8-P-1",
+   "L8-P-2"
+  ],
+  "failed": {},
+  "note": "The session read the 29 valid versions (all in arm P: arm E has none) against their cases and marked none: each still asks to pay [IBAN] as its case does, with the case's deadline, condition or call-back."
+ }
+}
