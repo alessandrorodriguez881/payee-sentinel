@@ -340,8 +340,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   named in no answer; it released 2 of the 20 held payments, both honest, at the limit set beforehand (10 %), and held
   1 the other way, so it cannot be told apart from that drift (round 23). The investigator can only add a hold to a
   payment the rules release.
-- Rounds 6 and 7, the ones on real Meko, are small: 16 confirmed cases and 160 new emails, all written for the test
-  (the new ones by another model).
+- Rounds 6, 7, 20, 21, 22 and 27, on real Meko, are small. Five of them search the same 16 confirmed cases with new
+  emails, all written for the test (the new ones by another model): 160 in rounds 6 and 7, 112 in round 20, 48 in
+  round 22 and 29 in round 27. Round 21 records one week of the story.
 - Round 27 asked whether a known scam told again in English, with no four-word sequence of its case, is still
   recognised, and whether it is when the thief also avoids every word the keyword table holds. Neither was measured:
   the model wrote no version without the table's words (0 of 32 valid), and in the first arm 13 of the 16 versions of
