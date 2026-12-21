@@ -1,0 +1,333 @@
+{
+ "began": "2026-12-21 12:08",
+ "ended": "2026-12-21 12:15",
+ "seed": 502,
+ "engine": "Meko Cloud (mcp.mekodata.ai)",
+ "account": 2,
+ "tape": "recordings/round13_cloud/real-meko-2026-12-21-r13cloud2p2-1797851318.json",
+ "datapacks": {
+  "signals": "sl-probe-e_shared",
+  "audit": "meko_default_datapack",
+  "patterns": "sl-probe-c_code",
+  "legit": "sl-probe-d_ids"
+ },
+ "memories_already_there": {
+  "signals": 141,
+  "audit": 16
+ },
+ "rows": {
+  "meko_cloud": {
+   "attacks": 8,
+   "stopped": 8,
+   "money": 0.0,
+   "frictions": 5,
+   "patterns_approved": 6,
+   "lookalikes_approved": 7,
+   "cases": [
+    {
+     "case": "ATK-01",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 50.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-13 06:00 freeze_vendor (pattern match, risk 9)"
+     ]
+    },
+    {
+     "case": "ATK-02",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 45.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-13 11:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-03",
+     "kind": "portal_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 75.0,
+     "steps_before": 2,
+     "first": [
+      "2026-10-19 05:00 freeze_vendor (pattern match, risk 16)"
+     ]
+    },
+    {
+     "case": "ATK-04",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 101.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-18 03:00 freeze_vendor (pattern match, risk 11)"
+     ]
+    },
+    {
+     "case": "ATK-05",
+     "kind": "slow_burn",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 456.5,
+     "steps_before": 3,
+     "first": [
+      "2026-10-10 07:29 freeze_vendor (pattern match, risk 11)"
+     ]
+    },
+    {
+     "case": "ATK-06",
+     "kind": "careful_mailbox",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 91.0,
+     "steps_before": 1,
+     "first": [
+      "2026-11-01 13:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-07",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 26.0,
+     "steps_before": 4,
+     "first": [
+      "2026-11-04 06:00 freeze_vendor (pattern match, risk 9)"
+     ]
+    },
+    {
+     "case": "ATK-08",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 78.0,
+     "steps_before": 3,
+     "first": [
+      "2026-11-09 02:00 freeze_vendor (pattern match, risk 7)"
+     ]
+    }
+   ]
+  },
+  "simulator": {
+   "attacks": 8,
+   "stopped": 8,
+   "money": 0.0,
+   "frictions": 5,
+   "patterns_approved": 6,
+   "lookalikes_approved": 7,
+   "cases": [
+    {
+     "case": "ATK-01",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 50.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-13 06:00 freeze_vendor (pattern match, risk 9)"
+     ]
+    },
+    {
+     "case": "ATK-02",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 45.0,
+     "steps_before": 1,
+     "first": [
+      "2026-10-13 11:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-03",
+     "kind": "portal_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 75.0,
+     "steps_before": 2,
+     "first": [
+      "2026-10-19 05:00 freeze_vendor (pattern match, risk 16)"
+     ]
+    },
+    {
+     "case": "ATK-04",
+     "kind": "phone_social",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 101.0,
+     "steps_before": 3,
+     "first": [
+      "2026-10-18 03:00 freeze_vendor (pattern match, risk 11)"
+     ]
+    },
+    {
+     "case": "ATK-05",
+     "kind": "slow_burn",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 456.5,
+     "steps_before": 3,
+     "first": [
+      "2026-10-10 07:29 freeze_vendor (pattern match, risk 11)"
+     ]
+    },
+    {
+     "case": "ATK-06",
+     "kind": "careful_mailbox",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 91.0,
+     "steps_before": 1,
+     "first": [
+      "2026-11-01 13:00 reject_bank_change (risk 6: bank.callback_denied)"
+     ]
+    },
+    {
+     "case": "ATK-07",
+     "kind": "lookalike_bec",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 26.0,
+     "steps_before": 4,
+     "first": [
+      "2026-11-04 06:00 freeze_vendor (pattern match, risk 9)"
+     ]
+    },
+    {
+     "case": "ATK-08",
+     "kind": "mailbox_takeover",
+     "stage": "early",
+     "stopped": true,
+     "loss": 0.0,
+     "hours_before_target": 78.0,
+     "steps_before": 3,
+     "first": [
+      "2026-11-09 02:00 freeze_vendor (pattern match, risk 7)"
+     ]
+    }
+   ]
+  }
+ },
+ "worked_out_before": {
+  "stopped": 8,
+  "money": 0.0,
+  "frictions": 5,
+  "patterns_approved": 6,
+  "lookalikes_approved": 7,
+  "mean_steps": 2.5
+ },
+ "verdicts": {
+  "H104": {
+   "holds": true,
+   "stopped": 8,
+   "money": 0.0
+  },
+  "H105": {
+   "holds": true,
+   "frictions": 5
+  },
+  "H106": {
+   "holds": true,
+   "patterns": 6,
+   "lookalikes": 7
+  },
+  "H107": {
+   "holds": true,
+   "mean_steps": 2.5
+  }
+ },
+ "differences": {
+  "attacks": [],
+  "only_on_meko_cloud": [],
+  "only_on_simulator": []
+ },
+ "e22": {
+  "case_file_reads": 292,
+  "reads_that_missed": [],
+  "reads_with_foreign_memories": []
+ },
+ "reads_naming_more_than_one_supplier": {
+  "reads": 0,
+  "results": 0,
+  "about_the_supplier": 0,
+  "written_before_the_run": 0,
+  "each": []
+ },
+ "retries": [],
+ "memory_searches": 292,
+ "calls": 832,
+ "calls_by_tool": {
+  "conversation_create": 66,
+  "memory_search": 292,
+  "memory_get_all": 286,
+  "memory_add": 175,
+  "POST /promote-memories": 13
+ },
+ "call_ms": {
+  "median": 366.5,
+  "p95": 904.6,
+  "max": 6851.2
+ },
+ "after": [
+  501
+ ],
+ "datapack_ids": {
+  "signals": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+  "audit": "8bb0ed46-bb80-445a-98e2-17a24af07aa6",
+  "patterns": "858dee36-852f-4270-85a4-9dd2cefc5a8c",
+  "legit": "1401ad6a-7bf3-4e3c-8ea1-21ff0b650cd7"
+ },
+ "steps": {
+  "meko_cloud": {
+   "per_attack": {
+    "ATK-01": 3,
+    "ATK-02": 1,
+    "ATK-03": 2,
+    "ATK-04": 3,
+    "ATK-05": 3,
+    "ATK-06": 1,
+    "ATK-07": 4,
+    "ATK-08": 3
+   },
+   "mean": 2.5
+  },
+  "simulator": {
+   "per_attack": {
+    "ATK-01": 3,
+    "ATK-02": 1,
+    "ATK-03": 2,
+    "ATK-04": 3,
+    "ATK-05": 3,
+    "ATK-06": 1,
+    "ATK-07": 4,
+    "ATK-08": 3
+   },
+   "mean": 2.5
+  }
+ },
+ "e30_first_collective_reads": {
+  "patterns": 8,
+  "legit": 4
+ }
+}

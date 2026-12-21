@@ -424,6 +424,19 @@ period needs about 252, so it ran on the demo's second account, the one that pla
 | The service | 726 calls in 5 min 23 s; median 395 ms, 95th percentile 831 ms, slowest 1.3 s; no request failed. The same calls as the simulator's run of this period, in the same order: 66 new conversations, 153 memories written, 243 reads of the collective memory, 252 memory searches, 12 promotions |
 | Recording | `recordings/round13_cloud/real-meko-2026-12-17-r13cloud2-1797507062.json`, 730 entries, published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_501_account2.json` |
 
+## Round 4's second period on Meko Cloud, on the second account, recorded (2026-12-21, 12:08-12:15 CET)
+Seed 502, the next period of the chain of 17 Dec (`docs/HYPOTHESES.md`, "Round 13 on Meko Cloud, period 2", pushed
+before the run), on a world no run on Meko Cloud had seen (round 13 ran it on Meko local), starting
+from the 8 patterns and 4 look-alikes the first period approved on that account: `python scripts/round13_cloud.py --account 2 --period 2`.
+
+| Live pass, `r13cloud2p2-1797851318` | Result |
+|---|---|
+| Set-up | The four datapacks of 17 Dec, none created or deleted. Before any search the script found the 8 approved patterns in `sl-probe-c_code` and the 4 look-alikes in `sl-probe-d_ids`, as the first period left them, and would have stopped otherwise. A brake would have stopped the run at a quota error or before a 321st memory search |
+| Outcome | 8 of 8 attacks stopped early, €0 sent to the attackers, 5 frictions, 6 patterns and 7 look-alikes approved, 2.50 steps before the theft: the simulator's second period, attack by attack and friction by friction (H104-H107 hold) |
+| Case files | 292 memory searches, all through a supplier's case file: each returned every memory written before it in that case file and none from elsewhere, though the signals datapack also held the 141 of 17 Dec |
+| The service | 832 calls in 6 min 29 s; median 367 ms, 95th percentile 905 ms, slowest 6.9 s; no request failed |
+| Recording | `recordings/round13_cloud/real-meko-2026-12-21-r13cloud2p2-1797851318.json`, 836 entries, published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_502_after_501_account2.json` |
+
 ## The MCP tool's check on real Meko, one run at a time (2026-12-18, 22:23-22:29 CET)
 `check_bank_change` asked of real Meko (first account), with the question of walkthrough 3: Nordwind's new IBAN on
 Tuesday 17 Nov at 16:40, after a call-back to the number the thief gave. `--source recording` answers BLOCK at risk 19,

@@ -322,6 +322,16 @@ def round13(c: Checks) -> None:
            f"lost, {r['frictions']} false positives and {r['patterns_approved']} patterns learned"
            f"{', every one as on our simulator' if every else ''}",
            "data/round13/cloud_501_account2.json, one period of round 4 (seed 501) on Meko Cloud, recorded on 17 Dec")
+    second = json.loads((ROOT / "data" / "round13" / "cloud_502_after_501_account2.json").read_text(encoding="utf-8"))
+    r2, sim2, steps2 = second["rows"]["meko_cloud"], second["rows"]["simulator"], second["steps"]
+    same = all(second["verdicts"][h]["holds"] for h in ("H104", "H105", "H106", "H107")) \
+        and not any(second["differences"].values()) and steps2["meko_cloud"] == steps2["simulator"] \
+        and all(r2[k] == sim2[k] for k in ("stopped", "money", "frictions", "patterns_approved", "lookalikes_approved"))
+    c.says(f"starting from what the first one approved: {r2['stopped']} of {r2['attacks']} attacks stopped, "
+           f"{euros(r2['money'])} lost, {r2['frictions']} false positives, {r2['patterns_approved']} patterns learned "
+           f"and {steps2['meko_cloud']['mean']:.2f} steps before the theft{', every one as on our simulator' if same else ''}",
+           "data/round13/cloud_502_after_501_account2.json, the next period of round 4 (seed 502) on Meko Cloud, "
+           "recorded on 21 Dec")
     none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")

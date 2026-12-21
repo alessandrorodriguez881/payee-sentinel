@@ -1082,6 +1082,51 @@ them), `tests/test_round13_cloud.py` replays it with no key, and the summary is 
   one seed: the 40 periods of round 4 would take about 10,000 memory searches, and the Free plan gives an account
   1,000 for its life.
 
+## Round 13 on Meko Cloud, period 2: a new world, with what period 1 learned (run on 2026-12-21, 12:08-12:15 CET)
+
+Pre-registered at about 12:02 (`d47285c`, H104-H107 and E30, written before any code) and pushed at 12:08 with the
+script (`19c8c07`), before the run. Round 4's figures come from the simulator, and Meko's lead in them from periods 2
+to 4, which start with what a person approved in the periods before; none of those had run on Meko Cloud. This one
+did: seed 502, the second period of round 4's first chain, a world of 60 suppliers and 8 planted attacks that no run on
+Meko Cloud had seen (round 13 ran it on Meko local), on the second account, whose datapacks still held the 8
+patterns and 4 look-alikes the first period approved there on 17 Dec, the only thing a period carries to the next (`carry_learning`). The command was
+`python scripts/round13_cloud.py --account 2 --period 2`. Before any search the script listed the account's datapacks
+and found those 8 and 4 approved memories, as the first period left them; the signals datapack held 141 memories of
+17 Dec and the decisions datapack round 20's 16 cases, which a read through a case file does not reach. None was
+created or deleted. The run is recorded (`recordings/round13_cloud/real-meko-2026-12-21-r13cloud2p2-1797851318.json`, 836 entries, kept as round 12 publishes them),
+`tests/test_round13_cloud.py` replays it with no key, and the summary is
+`data/round13/cloud_502_after_501_account2.json`.
+
+| Period 502 of round 4, after period 501, on | Attacks stopped (of 8) | Stage | Money sent to attackers | Frictions | Patterns and look-alikes approved | Steps before the theft (mean) | Memory searches |
+|---|---|---|---|---|---|---|---|
+| the simulator | 8 | all early | €0 | 5 | 6 and 7 | 2.50 | 292 |
+| **Meko Cloud (second account)** | **8** | all early | **€0** | **5** | **6 and 7** | **2.50** | 292 |
+
+- **H104 holds.** The same 8 attacks were stopped, each at the same stage (early: before the payment run), and nothing
+  was sent to the attackers.
+- **H105 holds.** 5 frictions, the simulator's: freezes of V016, V021 and V009, a blocked bank change of V026 and a
+  held payment to V005.
+- **H106 holds.** 6 patterns and 7 look-alikes approved, as on the simulator.
+- **H107 holds.** 2.50 steps before the theft on average, and attack by attack the simulator's: 3, 1, 2, 3, 3, 1, 4
+  and 3 (ATK-01 to ATK-08).
+- **E30 (exploratory).**
+  - **The period started from what the first one learned.** Its first reads of the collective memory returned the 8
+    patterns and the 4 look-alikes approved on 17 Dec.
+  - **No decision differs from the simulator's:** no attack and no friction.
+  - **The reads.** All 292 memory searches went through a supplier's case file: each returned every memory written
+    before it in that case file and none from anywhere else, though the signals datapack also held the 141 of 17 Dec,
+    and no search returned results about more than one supplier.
+  - **The service.** 832 calls in 6 min 29 s, median 367 ms, 95th percentile 905 ms, slowest 6.9 s; no request failed
+    (no retry). 66 new conversations, 175 memories written, 286 reads of the collective memory (`memory_get_all`), 292
+    memory searches and 13 promotions.
+  - **For context only,** on the simulator, in the same world with the same best practices: silos act 1.50 steps
+    before the theft on average and a shared table 1.75. Those lanes do not run on Meko.
+- **What it shows, and what it does not.** On a world new to Meko Cloud, a period that starts from what a person
+  approved in the one before gives on Meko Cloud what the simulator gives: the same stops, the same 5 frictions, the
+  same learning and the same steps before the theft. It is 2 of round 4's 40 periods (this one and 17 Dec's); all 40
+  ran on our simulator and, Meko's column, on Meko local (round 13). By our count the second account has used about 863
+  of its 1,000 memory searches, so about 137 are left.
+
 ## Round 20: the same trick in seven languages, on the second account (run on 2026-12-18, 05:33-05:37 CET)
 
 Pre-registered at about 01:51 (`97baa80`, H76-H79 and E20, written before any code and pushed at 01:56); the code

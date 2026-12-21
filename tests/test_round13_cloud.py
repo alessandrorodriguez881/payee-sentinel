@@ -275,3 +275,38 @@ def test_h104_to_h107_fail_as_written():
     assert cloud.verdicts_p2(sim, dict(sim, frictions=6), good)["H105"]["holds"]
     lost = dict(sim, money=100.0)
     assert not cloud.verdicts_p2(sim, lost, good)["H104"]["holds"]
+
+
+def test_the_second_period_replays_from_its_tape_as_its_summary_says(tmp_path):
+    """Round 4's second period recorded on the second account on 21 Dec, replayed with no key: the outcome and steps
+    of `data/round13/cloud_502_after_501_account2.json`, its verdicts (H104-H107) and what its first reads of the
+    collective memory returned (E30)."""
+    cloud = _script()
+    summary_path = ROOT / "data" / "round13" / cloud.PERIOD2["out"]
+    if not summary_path.exists():
+        pytest.skip("the second period has not run yet")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    kept = json.loads((ROOT / summary["tape"]).read_text(encoding="utf-8"))
+    seed = cloud.PERIOD2["seed"]
+    assert kept["engine"] == "real Meko" and kept["round13_cloud"]["datapacks"] == cloud.DATAPACKS_2
+    assert kept["round13_cloud"]["seed"] == summary["seed"] == seed and kept["round13_cloud"]["after"] == [501]
+    assert kept["round13_cloud"]["account"] == summary["account"] == 2 and not kept["crashed"]
+    head = cloud.restored(kept, generate(seed))
+    assert not cloud.PLACEHOLDER.search(json.dumps(head))
+    tape = tmp_path / "as_run.json"
+    tape.write_text(json.dumps(head), encoding="utf-8")
+    replayed = run(generate(seed), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS_2,
+                   case_files=True)
+    simulated = run_chain([501, seed], "learning2", True, 0.7)[1]
+    real, sim = cloud.outcome(replayed), cloud.outcome(simulated)
+    assert real == summary["rows"]["meko_cloud"] and sim == summary["rows"]["simulator"]
+    assert cloud.steps(replayed) == summary["steps"]["meko_cloud"] and cloud.steps(simulated) == summary["steps"]["simulator"]
+    assert cloud.verdicts_p2(sim, real, cloud.steps(replayed)) == summary["verdicts"]
+    searches = sum(e["method"] == "memory_search" for e in head["entries"])
+    assert searches == summary["memory_searches"] == kept["memory_searches"] <= cloud.PERIOD2["brake"]
+    assert cloud.first_collective_reads(head["entries"], summary["datapack_ids"]) == \
+        summary["e30_first_collective_reads"] == cloud.PERIOD2["carried"]
+    naming = cloud.writeup_reads(head["entries"])
+    assert naming == summary["reads_naming_more_than_one_supplier"]
+    assert summary["e22"]["case_file_reads"] + naming["reads"] == summary["memory_searches"]
+    assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it
