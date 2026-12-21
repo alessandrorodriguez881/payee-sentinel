@@ -6,8 +6,8 @@ supplier portal, the inbox, the support line, the vendor master, the payment run
 sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
 (account takeover), from the side of the company that pays.
 
-**The idea: remember the attacker, not the words.** What one agent, one language or one company confirmed, the others
-recognise when it comes back told another way, with a trace back to the person who approved it.
+**The idea: remember the attacker, not the words.** What one agent confirmed, in one language or at one company, the
+others recognise when it comes back told another way, with a trace back to the approval behind it.
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
 get this app back up!** and give it about a minute) · **The slides:**
@@ -32,8 +32,8 @@ get this app back up!** and give it about a minute) · **The slides:**
 > 319 of 320 attacks as Meko, against 305 in silos (€12,535 lost against €710,176; 320 attacks on our simulator of Meko,
 > round 4). Meko acts earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in
 > hours: a median of 5, a mean of 56), and a table that also learns acts as early (round 19). A vector table finds 54 of
-> the 56; in English, keyword search does as well as Meko (round 6). Most rounds ran on our simulator, which matches
-> words, not meaning. The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table,
+> the 56; in English, keyword search does as well as Meko (round 6). Most rounds ran on our simulator, which ranks
+> memories by shared words and exact entities, not by meaning. The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table,
 > 0 in silos). Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in
 > one table: [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
