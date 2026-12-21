@@ -215,6 +215,14 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert pick.value == "S1-de1" and len(pick.options) == len(set(pick.options)) == 96   # each one tells apart
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
     assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
+    # step 0 is the set-up: what Hallberg had before the story is in Meko already, and the tab says so by its counts
+    from payee_sentinel.story import BUYER, HISTORY, JUDGED_BEFORE
+    tiles0 = {m.label: m.value for m in at.metric}
+    assert int(tiles0["Memories written"]) == len(JUDGED_BEFORE[BUYER]) + len(HISTORY[BUYER]) == 3
+    assert any(m.value.startswith("**So far: step 0 of 11.** Before Monday, the run starts from what Hallberg had: "
+                                  "the bank changes its analyst judged legitimate, and a sign-in its portal agent "
+                                  "logged on 3 Nov and checked against the patterns a person approved. Those are "
+                                  f"the 3 memories and {tiles0['Searches']} search at step 0.") for m in at.markdown)
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception

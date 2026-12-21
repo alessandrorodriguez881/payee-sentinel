@@ -20,7 +20,7 @@ from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recor
 from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
 from payee_sentinel.verify import FAMILIES, FAMILY_LANES, euros
-from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, LANES, RUNS, VENDORS, Story,
+from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, HISTORY, LANES, RUNS, VENDORS, Story,
                                   learning_series_report)
 
 st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock:", layout="wide")
@@ -747,7 +747,15 @@ with meko_tab:
     # the counts grow with each step: whoever opens this tab halfway sees the steps played so far, and a replay says
     # its whole run next to them, as the README and docs/DETAILS.md quote it (review of 21 Dec)
     whole = whole_run(ss.engine, str(REPLAYS[ss.engine])) if replaying and so_far else None
-    st.markdown(f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**"
+    # step 0 is the run's set-up (Story.__init__): what the company had before the story is in Meko already, so the
+    # counts do not start at zero (seen on the public demo, 21 Dec)
+    before = ((["the bank changes its analyst judged legitimate"] if story.recall and not story.careful_week else [])
+              + [f"a sign-in its portal agent logged on {e.ts.day} {e.ts:%b} and checked against the patterns a person "
+                 "approved" for e in (HISTORY[BUYER] if story.looks_back and not story.careful_week else [])])
+    setup = (f" Before Monday, the run starts from what {BUYER.split()[0]} had: {', and '.join(before)}. Those are the "
+             f"{now['written']} memories and {now['searches']} search{'' if now['searches'] == 1 else 'es'} at step 0."
+             if not played and before and (now["written"] or now["searches"]) else "")
+    st.markdown(f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
                 + (" The counts below grow with each step" + (f"; the whole recorded run: {in_one_line(whole)}."
                                                               if whole else ".") if so_far else ""))
     counts = st.columns(4)
