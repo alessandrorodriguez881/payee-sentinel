@@ -310,7 +310,7 @@ def trace_chain(story: Story, net: dict) -> str | None:
         "shared": [f"The consortium's datapack, shared with {other}'s Meko account:",
                    f"the pattern ({other}'s copy {str(copy)[:8]})",
                    f"and the bank account, as fingerprint {account['fingerprint'][:11]};",
-                   "every entry signed by the member that shares it" if net["signed"] else "entries not signed"],
+                   "both signed by the member that shares them" if net["signed"] else "not signed"],
         "week3": [f"{other} · week 3 · {when(week3['at'])}",
                   f"{AGENT_NAMES['inbox']} freezes {name(joined, 'V101')} with it,",
                   f"{hours} h before the thief asks for new bank details ({when(net['asked'])})", trace(week3)],
@@ -739,9 +739,10 @@ with story_tab:
                            "Shared blacklist": b, "Consortium (Meko)": c}
                           for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"),
                                              ("100 %", "27", "38", "61"))])
-                details("Every lane with Verification of Payee and policy callbacks. More than a day before the "
-                           "attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in the consortium. Frictions "
-                           "per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. Details in docs/RESULTS.md.")
+                st.caption("Every lane with Verification of Payee and policy callbacks.")
+                details("More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
+                        "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. "
+                        "Details in docs/RESULTS.md.")
             st.markdown("**The consortium's datapack after week 3**")
             st.dataframe([{"what": r["what"], "fingerprint": r["fingerprint"],
                            "in use": "yes" if r["active"] else "no",
