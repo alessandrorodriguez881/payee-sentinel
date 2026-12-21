@@ -1865,3 +1865,53 @@ outside the schema asked for), but without the reply this is not verified.
 
 **What does not change.** Everything else in step 1: the order, the checks, the words listed in arm E, and the rule
 that an arm with fewer than 14 of 16 valid versions of either kind is reported as not tested.
+
+## Round 13 on Meko Cloud, period 2: a new world, with what period 1 learned (written 2026-12-21 at about 12:02 CET, before any code; the commit time is the time of writing)
+
+**Why.** On real Meko we have measured small rounds on the same 16 confirmed cases (rounds 6, 7, 20, 22 and 27), one
+recorded week, and one period of round 4 on Meko Cloud: seed 501, the first period of the first chain, which nothing
+had taught yet. The figures in the README's scoreboard (319 of 320 attacks stopped, steps before the theft) come from
+the simulator, and Meko's lead in them comes from periods 2 to 4, where a period starts with what a person approved
+in the ones before. Not one of those periods has run on Meko Cloud. This runs the second one, on a world no run on
+real Meko has seen.
+
+**Setup.** Seed 502, the second period of round 4's first chain: a new world of 60 suppliers with 8 planted attacks.
+Meko's lane (learning v2) with best practices, call-backs that follow the policy 70 % of the time, case files read
+with Meko's `run_id`, the auditor's write-up read through the case file, and the newest 20 approved patterns and
+look-alikes, as on 17 Dec. It runs on the second account, whose datapacks still hold what the first period approved
+there on 17 Dec, 8 patterns in `sl-probe-c_code` and 4 look-alikes in `sl-probe-d_ids`: the same 12 the simulator
+approves in that period (`docs/RESULTS.md`, E23), and the only thing a period carries over to the next one
+(`carry_learning`). The signals go into `sl-probe-e_shared` and the decisions into `meko_default_datapack`, as on
+17 Dec; those two keep what earlier runs wrote, which a case-file read does not reach (E23), and the 16 cases of
+round 20 stay in their own conversation. The run stops before any search if a datapack is missing or if the two it
+reads approved memories from do not hold exactly those 8 and 4. None is created or deleted. It is recorded with the
+`Recorder`, kept as round 12 publishes it, and a test replays it.
+
+**Brakes and budget.** The second account's searches can only be read in its portal. We recorded about 571 of its
+1,000 (about 114 before 17 Dec, then 252 in the period of 17 Dec, 113 in round 20, 15 in the recorded week of round
+21, 48 in round 22 and 29 in round 27), so about 429 should be left. The simulator counts 292 memory searches for
+this period, so the run stops before a 321st, and at once if Meko answers 402 or 429 or with an error about a limit or
+a quota. Then there is no figure: the tape is kept, and `docs/RESULTS.md` says where it stopped. A request that fails
+in transit or with 5xx is tried again, up to three times, and counted.
+
+**What the simulator gives, worked out now** (`run_chain([501, 502], "learning2", True, 0.7)`, the second period):
+8 of 8 attacks stopped early, €0 sent to the attackers, 5 frictions (freezes of V016, V021 and V009, a blocked bank
+change of V026 and a held payment to V005), 6 patterns and 7 look-alikes approved, and 292 memory searches. Steps
+before the theft, attack by attack (ATK-01 to ATK-08): 3, 1, 2, 3, 3, 1, 4 and 3, a mean of 2.50. In the same world
+with the same best practices, the simulator's silos average 1.50 and its shared table 1.75; those two lanes do not
+run on Meko and are given for context only.
+
+- **H104 (the same attacks stopped):** the same 8 attacks are stopped at the same stage as on the simulator (early),
+  and €0 is sent to the attackers.
+- **H105 (the frictions):** within 1 of the simulator's 5.
+- **H106 (it learns):** the period approves 5 or 6 patterns and 6 or 7 look-alikes (the simulator, 6 and 7).
+- **H107 (what period 1 taught is used):** the mean steps before the theft over the 8 attacks is at least 2.25 (the
+  simulator's 2.50, less a quarter of a step).
+- **E30 (exploratory):** every decision that differs from the simulator's, with its reason, and the steps attack by
+  attack; whether the first reads of the collective memory return the 8 patterns and 4 look-alikes of 17 Dec; the
+  case-file reads that missed a memory written earlier in the same case file or returned one this run did not write;
+  the memory searches the run makes; Meko Cloud's calls and their times.
+
+**Run once.** Whatever it gives goes into `docs/RESULTS.md` and into the README's note on what ran on real Meko,
+held hypotheses and failed ones alike. It is one period of one chain: it does not replace any of the simulator's
+figures. If the brake stops it, there is no figure and the README stays as it is.
