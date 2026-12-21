@@ -446,3 +446,56 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     assert "**Paid €24,615 to FR81 0000 0793 3746 1823 6043 950**" in said
     assert "**Hold €24,615 to Dupont Emballages SAS** — risk 7" in said and "Paid €9,180 to Kessler Antriebe GmbH" in said
     assert _button(at, "End of the story").disabled
+
+
+def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
+    """«In 60 seconds» (jury of 21 Dec, improvement 2): each stop plays the recorded run from its start up to that
+    step, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in any order;
+    the last one draws the chain of traces with the ids docs/TRACES.md gives under «Who learned from whom»."""
+    from payee_sentinel.story import CHAPTERS
+    monkeypatch.delenv("MEKO_API_KEY", raising=False)
+    monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
+    monkeypatch.delenv("GROQ_API_KEY", raising=False)
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    stops = [b.key for b in at.button if (b.key or "").startswith("tour_")]
+    assert stops == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
+    title = {c.key: c.title for c in CHAPTERS}
+
+    def tiles(at):
+        return {m.label: m.value for m in at.metric}
+
+    for key in ("tue3", "tue1", "network", "tue2"):          # out of order
+        at.button(key=f"tour_{key}").click().run()
+        assert not at.exception
+        assert at.subheader[0].value == title[key]
+        assert at.button(key=f"tour_{key}").proto.type == "primary"
+        assert any(c.value.startswith(":material/tour: Stop ") for c in at.caption)
+        # promoted after «Thursday — why?», as in the recorded run, and not before
+        promoted = tiles(at).get("Promoted")
+        assert promoted == ("0" if key == "tue1" else "1"), (key, promoted)
+    # stop 2 is where Next lands after the promotion: the same step, the same counts
+    by_tour = tiles(at)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    while not at.subheader or at.subheader[0].value != title["tue2"]:
+        promote = [b for b in at.sidebar.button if b.label == "Promote and continue"]
+        (promote[0] if promote else _button(at.sidebar, "Next:")).click().run()
+        assert not at.exception
+    assert tiles(at) == by_tour
+    # stop 4: the chain of traces, every id from the run, as docs/TRACES.md draws it
+    at.button(key="tour_network").click().run()
+    assert not at.exception
+    chain = at.get("graphviz_chart")
+    assert len(chain) == 1
+    spec = chain[0].proto.spec
+    who = (ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
+    who = who[who.index("## Who learned from whom"):]
+    who = who[:who.index("```", who.index("```mermaid") + 3)]
+    for trace in ("bd17ce0b", "09158c24", "fdd1ed02", "8d7f57b1"):
+        assert trace in spec and trace in who, trace
+    assert "21 h before the thief asks for new bank details" in spec and "21 h before" in who
+    assert "every entry signed" in spec
+    # the grey notes are folded, not removed
+    folded = [e for e in at.expander if e.label == "Details and caveats"]
+    assert folded and any("Each member signs the entries" in c.value for e in folded for c in e.caption)
