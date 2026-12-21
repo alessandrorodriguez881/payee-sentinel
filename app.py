@@ -881,8 +881,8 @@ with results_tab:
         ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
          ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
-    st.markdown("**What Meko adds over a shared table:** it acts about 56 hours earlier (2.88 steps before the theft, "
-                "against 1.51), from what a person approved; it recognises a scam retold by meaning (56 of 56; a "
+    st.markdown("**What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on average, "
+                "against 1.51 (in hours: a median of 5, a mean of 56); it recognises a scam retold by meaning (56 of 56; a "
                 "vector table finds 54, with 1 false alarm); and companies share what they confirmed, signed. A table "
                 "stops the same 319, and acts as early once it also learns what a person approves. The cost: 4.2 "
                 "false positives per six-week period, against 3.8 for a table and 0 in silos.")
@@ -963,8 +963,8 @@ with results_tab:
                    "Shared table": "3.83", "Meko": "4.20"},
                   {"": "Hours before the target run (periods 2-4)", "Silos, no best practices": "—",
                    "Silos with best practices": "61.7", "Shared table": "80.8", "Meko": "136.7"}])
-        st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko about 56 "
-                   "hours earlier (a shared table that also learns what a person approves acts as early, round 19); "
+        st.caption("With best practices in every lane, silos stop 305; a shared table and Meko both stop 319, Meko 1.4 steps earlier on "
+                   "average (in hours: a median of 5, a mean of 56; a shared table that also learns what a person approves acts as early, round 19); "
                    "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                    "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                    "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
@@ -1113,7 +1113,8 @@ with results_tab:
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "
                     "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
-                    "20): 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
+                    "20): 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model "
+                    "(gpt-oss-120b) in "
                     "seven languages. Against a crew that keeps doing it, "
                     "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "
                     "Meko **€0**, at the same friction (3.35 and 3.36 per period; round 16). On round 7's emails, a plain "

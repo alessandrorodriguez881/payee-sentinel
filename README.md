@@ -24,8 +24,8 @@ get this app back up!** and give it about a minute) · **The slides:**
    41, with 9 false alarms (52, with 13, without one-letter words; round 20).
 
 **The cost and the limits.** 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table, 0
-in silos). A shared table stops the same 319; Meko acts about 56 hours earlier, from what a person approved, and a
-table that also learns that acts as early; a vector table finds 54 of the 56, with 1 false alarm. Each number with its
+in silos). A shared table stops the same 319; Meko acts earlier, from what a person approved: 2.88 steps before the theft on
+average, against 1.51 (in hours: a median of 5, a mean of 56), and a table that also learns that acts as early; a vector table finds 54 of the 56, with 1 false alarm. Each number with its
 round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
@@ -110,8 +110,8 @@ the server as a client would and asks it this through the protocol: block, and i
 | A known scam rewritten by another model in seven languages (16 cases): recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56** [93.6-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-**What Meko adds over a shared table:** it acts about 56 hours earlier (2.88 steps before the theft, against 1.51),
-from what a person approved; it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with 1 false
+**What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on
+average, against 1.51 (in hours: a median of 5, a mean of 56); it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with 1 false
 alarm); and companies share what they confirmed, signed. A table stops the same 319, and acts as early once it also
 learns what a person approves. The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in
 silos.
@@ -135,7 +135,7 @@ every one as on our simulator ([period 2](docs/RESULTS.md#round-13-on-meko-cloud
 False positives and [steps](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
-other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English, each rewritten once by
+other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by
 another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
 pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
 and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds more scams and raises
@@ -157,7 +157,7 @@ keep that pattern in a shared memory in Meko.
 **Recall by meaning:** Meko recognises a known scam told again in other words. On real Meko, 56 of 56
 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 %]), with no false alarm on 56
 rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round 20): 16 cases
-an analyst confirmed in English, each
+an analyst confirmed in English (8 scams and 8 legitimate changes), each
 rewritten once by another model (gpt-oss-120b) in seven languages. Against a crew that keeps doing it, over 75 periods on the simulator with round 7's
 verdicts, a shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period;
 round 16). On round 7's emails, a plain vector table came within one email of Meko: 30 of 32 scams, with 1 false
@@ -177,8 +177,8 @@ and steps count periods 2-4 of each chain.
 ## Four numbers
 | What was tested | Result | 95 % interval |
 |---|---|---|
-| Known scams sent again in seven languages, on real Meko (round 20) | 16 cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in seven languages: Meko recognises **56 of 56** rewrites of the scams, with no false alarm on the 56 of legitimate changes; keyword search 41, with 9 false alarms; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
-| 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, about 56 hours later unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
+| Known scams sent again in seven languages, on real Meko (round 20) | 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model (gpt-oss-120b) in seven languages: Meko recognises **56 of 56** rewrites of the scams, with no false alarm on the 56 of legitimate changes; keyword search 41, with 9 false alarms; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
+| 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, later (in hours: a median of 5, a mean of 56) unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn | 1.46 to 1.65 steps |
 
@@ -230,7 +230,7 @@ search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on t
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
 nothing through (on the same emails, round 15, it is one email from Meko each way), and Meko local as it ships,
 with an English embedding model, lets
-€222,441 through. Meko also acts about 56 hours before the shared table in round 4, because it
+€222,441 through. Meko also acts before the shared table in round 4 (in hours: a median of 5, a mean of 56), because it
 learns the patterns a person approves (promotion and collective memory in Meko); a shared table that learns them
 too acts as early (round 19).
 
@@ -307,7 +307,7 @@ the demo replays the run recorded on real Meko and the measurement runs on the o
 ```bash
 pip install -r requirements.txt
 python -m pytest -q
-python -m payee_sentinel.verify                       # every headline number of this README, recomputed (~1 min)
+python -m payee_sentinel.verify                       # every headline number of this README, recomputed (about two minutes)
 streamlit run app.py                                  # the demo: siloed agents vs Meko, then a consortium
 python -m payee_sentinel.evaluate --seeds 1-5         # rounds 1-2's lanes on five invented periods, as a table
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports

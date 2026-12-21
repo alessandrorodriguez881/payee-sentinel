@@ -127,7 +127,8 @@ and a callback that follows the payment policy (the number on file 60 days earli
   lost falls from €710,176 to €12,535 (one careful attacker, in period 4). The price: about 3.8 frictions per period
   (legitimate changes held for a call, false holds), where silos with best practices have none.
 - **H14 holds.** Meko stops the same attacks as the table, and on the 239 attacks both stop in periods 2-4 it acts
-  55.9 hours earlier on average (the bar was 24); its frictions are 4.20 per period against 3.83 (the bar was 4.33).
+  55.9 hours earlier on average (the bar was 24; the median is 5 hours,
+  so the mean rests on a long tail); its frictions are 4.20 per period against 3.83 (the bar was 4.33).
   What Meko adds over a shared table is timing, from what people approved, not more attacks caught.
 - **E4 (exploratory).** Silos with best practices miss 15 attacks: 9 by the careful attacker, whose own-name account
   passes VoP, and 6 others whose callback did not follow the policy; the shared lanes miss one careful attack. With

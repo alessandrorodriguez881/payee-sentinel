@@ -197,12 +197,15 @@ def round4(c: Checks) -> None:
            src + "; the attacks both stop before money moves, periods 2-4")
     both = [(a, b) for ct, cm in zip(lanes["shared"], lanes["learning2"]) for rt, rm in zip(ct[1:], cm[1:])
             for a, b in zip(rt.attacks, rm.attacks) if a.stopped and b.stopped]
-    hours = statistics.mean((b.hours_before_target or 0) - (a.hours_before_target or 0) for a, b in both)
-    c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; so does a shared table, about "
-           f"{fixed(hours, 0)} hours later unless it also learns what a person approves (round 19); silos stop "
-           f"{s['stopped']} and lose €{s['money']:,}", src)
-    c.says(f"it acts about {fixed(hours, 0)} hours earlier ({fixed(m['steps'], 2)} steps before the theft, against "
-           f"{fixed(t['steps'], 2)}), from what a person approved", src + "; what Meko adds over a shared table")
+    gaps = [(b.hours_before_target or 0) - (a.hours_before_target or 0) for a, b in both]
+    hours, median = statistics.mean(gaps), statistics.median(gaps)     # a long tail: the median is said too
+    in_hours = f"(in hours: a median of {fixed(median, 0)}, a mean of {fixed(hours, 0)})"
+    c.says(f"Meko stops **{m['stopped']}** and lets €{m['money']:,} through; so does a shared table, later {in_hours} "
+           f"unless it also learns what a person approves (round 19); silos stop {s['stopped']} and lose "
+           f"€{s['money']:,}", src)
+    c.says(f"acts earlier, from what a person approved: {fixed(m['steps'], 2)} steps before the theft on average, "
+           f"against {fixed(t['steps'], 2)} {in_hours}", src + "; what Meko adds over a shared table, the hours "
+           f"over the {len(gaps)} attacks both stop in periods 2-4")
     c.says(f"The cost: {fixed(m['frictions'], 1)} false positives per six-week period, against "
            f"{fixed(t['frictions'], 1)} for a table and {fixed(s['frictions'], 0)} in silos.", src)
     c.interval("| 320 attacks, with best practices in every team (round 4) |", m["stopped"], n, src)
@@ -241,8 +244,9 @@ def round20(c: Checks) -> None:
     by_scam = sum(all(r["meko"]["flagged"] for r in data["rows"] if r["source"] == s) for s in scams)
     lo8, hi8 = exact_interval(by_scam, len(scams))
     per_scam = f"(by scam, {by_scam} of {len(scams)} [{pct(lo8)}-{pct(hi8)} %])"
-    source = (f"{cases} cases an analyst confirmed in English, each rewritten once by another model (gpt-oss-120b) in "
-              f"seven languages")
+    legit = len({r["source"] for r in data["rows"] if r["label"] != "scam"})
+    source = (f"{cases} cases an analyst confirmed in English ({len(scams)} scams and {legit} legitimate changes), "
+              f"each rewritten once by another model (gpt-oss-120b) in seven languages")
     src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
     c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases): recognised, of {n} | — | "
            f"keyword search {hit['keywords']} ({false['keywords']} false alarms), an exact table {none} | "
