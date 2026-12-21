@@ -3,31 +3,39 @@
 **A thief takes over one of your suppliers' accounts and asks you to pay its next invoice into a new bank account.
 Payee Sentinel stops that payment before the money leaves.** Each system of an accounts-payable team sees one clue (the
 supplier portal, the inbox, the support line, the vendor master, the payment run); the agents share what each of them
-sees through [Meko](https://mekodata.ai), so the clues meet in time, and a known scam is recognised even when it is told
-again in another language. Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account
-takeover), from the side of the company that pays.
+sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
+(account takeover), from the side of the company that pays.
+
+**The idea: remember the attacker, not the words.** What one agent, one language or one company confirmed, the others
+recognise when it comes back told another way, with a trace back to the person who approved it.
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
 get this app back up!** and give it about a minute) · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
 **Three numbers.**
-1. **€85,250 → €0.** In the demo's first two weeks, recorded on real Meko, agents in silos pay the thieves €85,250;
+1. **56 of 56** retellings of 8 known scams, each rewritten by another model in seven languages, recognised on real
+   Meko (95 % interval 93.6-100 %), with no false alarm on the 56 retellings of honest changes; keyword search finds
+   41, with 9 false alarms (52, with 13, without one-letter words), and a plain vector table 54, with 1 (round 20).
+2. **21 hours early.** In week 3 of the demo, Weller Maschinenbau, a second company of a consortium on a second Meko
+   account, freezes the supplier 21 hours before the thief asks for new bank details, with what the first company
+   confirmed and a person approved; alone, it stops the thief only at that request. The thief's bank account crosses
+   as a fingerprint, signed, and never leaves the company that confirmed it.
+3. **€85,250 → €0.** In the demo's first two weeks, recorded on real Meko, agents in silos pay the thieves €85,250;
    the same agents sharing memory in Meko pay nothing. Here neither team checks names with the bank and the siloed
    vendor master keeps no change log (the silos are replayed on our simulator). In a week recorded with name checks
    and call-backs to the number from 60 days earlier in both teams, a careful thief takes €24,615 from the silos and
    nothing from Meko (round 21: one week and one attack, the clerk's lapse included).
-2. **319 of 320** attacks stopped before the theft, against 305 for the same agents in silos, with Verification of
-   Payee and a call-back in every team (€12,535 lost against €710,176; 320 attacks on our simulator of Meko, round 4).
-3. **56 of 56** retellings of 8 known scams, each rewritten by another model in seven languages, recognised on real
-   Meko (95 % interval 93.6-100 %), with no false alarm on the 56 retellings of honest changes; keyword search finds
-   41, with 9 false alarms (52, with 13, without one-letter words; round 20).
 
-**The cost and the limits.** 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table, 0
-in silos). A shared table stops the same 319; Meko acts earlier, from what a person approved: 2.88 steps before the theft on
-average, against 1.51 (in hours: a median of 5, a mean of 56), and a table that also learns that acts as early; a vector table finds 54 of the 56, with 1 false alarm. Each number with its
-round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in one table:
-[docs/DETAILS.md](docs/DETAILS.md#key-numbers).
+> [!NOTE]
+> **The limits, in one place.** With Verification of Payee and a call-back in every team, a shared table stops the same
+> 319 of 320 attacks as Meko, against 305 in silos (€12,535 lost against €710,176; 320 attacks on our simulator of Meko,
+> round 4). Meko acts earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in
+> hours: a median of 5, a mean of 56), and a table that also learns acts as early (round 19). A vector table finds 54 of
+> the 56; in English, keyword search does as well as Meko (round 6). Most rounds ran on our simulator, which matches
+> words, not meaning. The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table,
+> 0 in silos). Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in
+> one table: [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
