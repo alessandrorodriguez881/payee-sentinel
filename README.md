@@ -107,7 +107,7 @@ the server as a client would and asks it this through the protocol: block, and i
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 | Steps before the theft, on average | 1.34 | 1.51 | **2.88** |
-| A known scam rewritten by another model in seven languages (16 cases): recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56** [93.6-100 %], no false alarm |
+| A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56** [93.6-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
 **What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on

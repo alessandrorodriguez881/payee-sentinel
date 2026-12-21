@@ -175,6 +175,72 @@ def stopped(at: datetime | None, asked: datetime, verb: str) -> str:
     return f"{verb} {at:%a %d %b %H:%M}, {hours:.0f} hours {'before' if at < asked else 'after'} the attacker asked"
 
 
+SEARCHES = ("memory_search", "memory_list", "memory_get_all", "context_search", "knowledgebase_search",
+            "selflearning_verify")
+
+
+def sent_back(t: dict) -> int:
+    """The tokens Meko sent back for one context search: memories and knowledge-base files (`tokens_sent`)."""
+    return sum((t.get(b) or {}).get("tokens_sent") or 0 for b in ("memory", "knowledge_base"))
+
+
+def tally(story: Story) -> dict:
+    """What the tab «What Meko recorded» counts in the steps played so far: Meko's calls in the buyer's account, the
+    tokens Meko counted in every context search (both companies' accounts), and every model call at the price Groq
+    lists, the investigator's included (it asks outside any agent's conversation, so Meko does not track it)."""
+    lane, weller = story.lanes["learning2"], story.act.get("consortium")
+    calls = lane.store.calls
+    accounts = [(BUYER, lane.store)] + ([(BUYER2, weller.store)] if weller is not None and story.week3_on_meko
+                                        and weller.store is not lane.store else [])
+    counted = [(who, s) for who, src in accounts for s in getattr(src, "context_searches", []) if s["token_savings"]]
+    model_calls = [c for c in (story.reader.calls if story.reader else []) if c.get("input_tokens")]
+    inv = getattr(lane, "investigator", None)
+    asked = [x for x in (inv.log if inv is not None else []) if x.get("input_tokens")]
+    read, wrote = (sum(c[k] for c in model_calls) for k in ("input_tokens", "output_tokens"))
+    return dict(written=sum(c.tool == "memory_add" for c in calls), searches=sum(c.tool in SEARCHES for c in calls),
+                traces=sum(c.tool == "conversation_add_message" for c in calls),
+                # what a person approved here; the consortium's copy of an approved pattern into the next company is
+                # not counted
+                promoted=sum(bool(c.get("promoted")) for c in lane.candidates.values()),
+                counted=counted, weighed=sum(s["token_savings"].get("total_tokens") or 0 for _, s in counted),
+                sent=sum(sent_back(s["token_savings"]) for _, s in counted), model_calls=model_calls, asked=asked,
+                read=read, wrote=wrote,
+                priced=bool(model_calls) and all(c.get("model") == GROQ_MODEL for c in model_calls),
+                cost=((read + sum(x["input_tokens"] for x in asked)) * GROQ_PRICE["read"]
+                      + (wrote + sum(x["output_tokens"] for x in asked)) * GROQ_PRICE["written"]) / 1e6)
+
+
+@st.cache_data(show_spinner=False)
+def whole_run(engine: str, recording: str) -> dict | None:
+    """The tab's counts for a recorded run played to its end, the pattern promoted where a person promoted it (a replay
+    plays in a blink). None if a model would be asked live, or if the run went off its recording. The recording's
+    path is part of the cache's key: another file under the same engine is another run."""
+    whole = new_story(engine)
+    if whole.reader is not None and not isinstance(whole.reader, ReplayReader):
+        return None
+    try:
+        while whole.next_chapter:
+            whole.advance()
+            if whole.done[-1][0].kind == "audit" and not whole.lanes["learning2"].candidates.get(
+                    "V001", {}).get("promoted", True):
+                whole.promote("V001")
+    except ReplayMismatch:
+        return None
+    return {k: len(v) if isinstance(v, list) else v for k, v in tally(whole).items()}
+
+
+def in_one_line(t: dict) -> str:
+    """A whole recorded run's counts, as the tab shows them at its end."""
+    n = t["promoted"]
+    return (f"{t['written']} memories written, {t['searches']} searches, {t['traces']} decision traces and {n} "
+            f"pattern{'' if n == 1 else 's'} promoted by a person"
+            + (f"; {t['counted']} context searches, in which Meko counted {t['weighed']:,} tokens and sent back "
+               f"{t['sent']:,}, {1 - t['sent'] / t['weighed']:.0%} fewer" if t["counted"] and t["weighed"] else "")
+            + (f"; {t['model_calls'] + t['asked']} model calls"
+               + (f", the investigator's {t['asked']} included" if t["asked"] else "")
+               + f", \\${t['cost']:.4f} at the price Groq lists" if t["priced"] else ""))
+
+
 ss = st.session_state
 if "story" not in ss:
     ss.engine = DEFAULT_ENGINE
@@ -207,12 +273,18 @@ with st.sidebar:
     nxt = story.next_chapter
     waiting = bool(story.done and story.done[-1][0].kind == "audit"
                    and not meko_lane.candidates.get("V001", {}).get("promoted", True))
+    # in the recorded run a person promoted the pattern here, before the next step: one click, named after the
+    # approval, does both (review of 21 Dec: a grey Next until «Promote» was found in Meko's column)
+    promote_first = replaying and waiting and nxt is not None
     st.progress(len(story.done) / len(story.chapters), text=f"Step {len(story.done)} of {len(story.chapters)}")
-    clicked = st.button(f"Next: {nxt.title}" if nxt else "End of the story", type="secondary" if waiting else "primary",
-                        disabled=nxt is None or (replaying and waiting), width="stretch", icon=":material/play_arrow:")
-    if replaying and waiting:
-        st.info("**Press «Promote to collective memory»**, in the step under Meko's column, to go on: in the "
-                "recorded run a person promoted the pattern here.", icon=":material/touch_app:")
+    clicked = st.button("Promote and continue" if promote_first else f"Next: {nxt.title}" if nxt else
+                        "End of the story", type="secondary" if waiting and not promote_first else "primary",
+                        disabled=nxt is None, width="stretch",
+                        icon=":material/hub:" if promote_first else ":material/play_arrow:")
+    if promote_first:
+        st.info(f"In the recorded run a person promoted the attack pattern here. **Promote and continue** does that, "
+                f"then goes on to {nxt.title}; «Promote to collective memory», in Meko's column, only promotes.",
+                icon=":material/touch_app:")
     restart = st.button("Start again", width="stretch", icon=":material/restart_alt:")
     engine = ss.engine
     if len(ENGINES) > 1:
@@ -247,6 +319,9 @@ if engine != ss.engine or restart:
     st.rerun()
 
 if (ss.pop("start", False) or clicked) and nxt:
+    if promote_first:                         # «Promote and continue»: the person's approval first, as recorded
+        story.promote("V001")
+        ss.promoted_now = True
     with st.status(f"Agents at work: {nxt.title}") as status:
         try:
             story.advance()
@@ -374,6 +449,9 @@ with story_tab:
         ch, outcomes = story.done[-1]
         st.subheader(ch.title)
         st.caption(f"{ch.when:%A %d %B %Y, %H:%M}")
+        if ss.pop("promoted_now", False):
+            st.success("Promoted to Meko's collective memory, as in the recorded run: every agent will check new "
+                       "vendors against it.", icon=":material/hub:")
         st.write(ch.story)
         if ch.act:
             shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
@@ -432,8 +510,8 @@ with story_tab:
                     st.markdown(f"- {line}")
             with right:
                 st.markdown(f"**{LANES['learning2']}**")
-                # what a person has to decide first, where it is seen without scrolling (in the replay, Next waits for
-                # it); the decision's whole trace, rebuilt from Meko, after the boxes
+                # what a person has to decide first, where it is seen without scrolling (in the replay, Next becomes
+                # «Promote and continue»); the decision's whole trace, rebuilt from Meko, after the boxes
                 cand = meko_lane.candidates.get("V001")
                 if cand:
                     with st.container(border=True):
@@ -445,8 +523,9 @@ with story_tab:
                         else:
                             (st.info if replaying and waiting else st.caption)(
                                 "A person decides. Promoting moves it into Meko's collective memory, where every agent "
-                                "finds it." + (" **Press Promote to go on:** Next waits for it, as in the recorded run."
-                                               if replaying and waiting else ""))
+                                "finds it." + (" In the recorded run a person promoted it here: **Promote and "
+                                               "continue**, in the sidebar and at the end of this step, does that and "
+                                               "goes on." if promote_first else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
                                       on_click=promote_pattern)
                 if outcomes["learning2"].learning:
@@ -643,11 +722,12 @@ with story_tab:
                                + "The signature binds what the person approved: a bank change made before the "
                                  "approval is still the agents' job.")
         if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
-            st.button(f"Next: {nxt.title}", type="secondary" if waiting else "primary", key="next_main",
-                      disabled=replaying and waiting, icon=":material/play_arrow:", on_click=start)
-            if replaying and waiting:
-                st.caption(":material/arrow_upward: Next waits for «Promote to collective memory», above, in Meko's "
-                           "column.")
+            st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
+                      type="secondary" if waiting and not promote_first else "primary", on_click=start,
+                      icon=":material/hub:" if promote_first else ":material/play_arrow:")
+            if promote_first:
+                st.caption(f"Promotes the pattern, as a person did in the recorded run, then goes on to {nxt.title}. "
+                           ":material/arrow_upward: «Promote to collective memory», in Meko's column, only promotes.")
         if len(story.done) > 1:
             with st.expander("Earlier steps", icon=":material/history:"):
                 for c, out in story.done[:-1]:
@@ -662,18 +742,23 @@ with meko_tab:
     names = getattr(store, "datapacks", None) or getattr(store, "_datapacks", {})
     dp_name = {v: k for k, v in names.items()}
     calls = store.calls
+    now, played, steps = tally(story), len(story.done), len(story.chapters)
+    so_far = played < steps
+    # the counts grow with each step: whoever opens this tab halfway sees the steps played so far, and a replay says
+    # its whole run next to them, as the README and docs/DETAILS.md quote it (review of 21 Dec)
+    whole = whole_run(ss.engine, str(REPLAYS[ss.engine])) if replaying and so_far else None
+    st.markdown(f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**"
+                + (" The counts below grow with each step" + (f"; the whole recorded run: {in_one_line(whole)}."
+                                                              if whole else ".") if so_far else ""))
     counts = st.columns(4)
-    counts[0].metric("Memories written", sum(c.tool == "memory_add" for c in calls), border=True)
-    counts[1].metric("Searches", sum(c.tool in ("memory_search", "memory_list", "memory_get_all", "context_search",
-                                                "knowledgebase_search", "selflearning_verify") for c in calls),
-                     border=True)
+    counts[0].metric("Memories written", now["written"], border=True)
+    counts[1].metric("Searches", now["searches"], border=True)
     # short labels: at 1,024 px st.metric cuts anything longer than "Memories written", or than "Decision traces"
     # with a help icon (measured on the public demo, 18 Dec: "Promoted by hand" was cut)
-    counts[2].metric("Decision traces", sum(c.tool == "conversation_add_message" for c in calls), border=True,
+    counts[2].metric("Decision traces", now["traces"], border=True,
                      help="Every decision saved in Meko with its reasoning, the allows included")
-    # what a person approved here; the consortium's copy of an approved pattern into the next company is not counted
-    counts[3].metric("Promoted", sum(bool(c.get("promoted")) for c in meko_lane.candidates.values()),
-                     border=True, help="Patterns a person promoted by hand to Meko's collective memory")
+    counts[3].metric("Promoted", now["promoted"], border=True,
+                     help="Patterns a person promoted by hand to Meko's collective memory")
     weller_lane = story.act.get("consortium")
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
@@ -689,24 +774,13 @@ with meko_tab:
             right.image(str(portal / "meko_portal_consortium.png"),
                         caption="The consortium's datapack: what its members promoted, in a collective memory every "
                                 "member reads")
-    # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked
-    accounts = [(BUYER, store)] + ([(BUYER2, weller_lane.store)] if weller_lane is not None and story.week3_on_meko
-                                   and weller_lane.store is not store else [])
-    counted = [(who, s) for who, src in accounts for s in getattr(src, "context_searches", []) if s["token_savings"]]
-    model_calls = [c for c in (story.reader.calls if story.reader else []) if c.get("input_tokens")]
+    # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked;
+    # the money: every model call at Groq's list price, the investigator's too (tally)
+    counted, model_calls, asked = now["counted"], now["model_calls"], now["asked"]
     if counted or model_calls:
         st.markdown("**Tokens, by Meko's own count**")
-        sent_of = lambda t: sum((t.get(b) or {}).get("tokens_sent") or 0 for b in ("memory", "knowledge_base"))  # noqa: E731
-        weighed = sum(s["token_savings"].get("total_tokens") or 0 for _, s in counted)
-        sent = sum(sent_of(s["token_savings"]) for _, s in counted)
-        read, wrote = (sum(c[k] for c in model_calls) for k in ("input_tokens", "output_tokens"))
-        # the money: every model call of the run at Groq's list price, the investigator's too (it is not tracked in
-        # Meko: it asks outside any agent's conversation)
-        inv = getattr(meko_lane, "investigator", None)
-        asked = [x for x in (inv.log if inv is not None else []) if x.get("input_tokens")]
-        priced = model_calls and all(c.get("model") == GROQ_MODEL for c in model_calls)
-        cost = ((read + sum(x["input_tokens"] for x in asked)) * GROQ_PRICE["read"]
-                + (wrote + sum(x["output_tokens"] for x in asked)) * GROQ_PRICE["written"]) / 1e6
+        weighed, sent, read, wrote, cost = (now[k] for k in ("weighed", "sent", "read", "wrote", "cost"))
+        later, whose = (" so far", "the") if so_far else ("", "the run's")
         tiles = st.columns(3)
         if counted:
             tiles[0].metric("Context Meko counted", f"{weighed:,}", border=True,
@@ -720,21 +794,22 @@ with meko_tab:
             (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it counted for "
              f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
              f"context efficiency, against an unfiltered baseline. Here the agents of "
-             f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} times: Meko "
-             f"counted {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer for the agents to "
-             f"read. " if counted and weighed else "")
-            + (f"The model's {len(model_calls)} calls went to Meko too (`track_token_usage`), against the conversation "
-               f"of the agent that asked: {read:,} tokens read and {wrote:,} written by "
+             f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} "
+             f"times{later}: Meko counted {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
+             f"for the agents to read. " if counted and weighed else "")
+            + (f"The model's {len(model_calls)} calls{later} went to Meko too (`track_token_usage`), against the "
+               f"conversation of the agent that asked: {read:,} tokens read and {wrote:,} written by "
                f"{model_calls[0].get('model', 'the model')}." if model_calls else "")
             # "\$": a literal dollar in Streamlit's markdown, where a pair of $ would start LaTeX
             + (f" At the price Groq lists for it (read on 14 Dec 2026: \\${GROQ_PRICE['read']} per million tokens "
-               f"read, \\${GROQ_PRICE['written']} per million written), the run's {len(model_calls) + len(asked)} "
-               "model calls" + (f", the investigator's {len(asked)} included," if asked else "")
+               f"read, \\${GROQ_PRICE['written']} per million written), {whose} "
+               f"{len(model_calls) + len(asked)} model calls{later}"
+               + (f", the investigator's {len(asked)} included," if asked else "")
                + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
-               if priced else ""))
+               if now["priced"] else ""))
         st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
                            agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]), match=s["quality"],
-                           weighed=s["token_savings"].get("total_tokens"), sent_back=sent_of(s["token_savings"]),
+                           weighed=s["token_savings"].get("total_tokens"), sent_back=sent_back(s["token_savings"]),
                            results=s["found"], measured_here=s["tokens_sent"]) for who, s in counted],
                      hide_index=True, alt="Meko's token count for every context search",
                      column_config={"weighed": st.column_config.NumberColumn("counted (total_tokens)"),
@@ -878,7 +953,7 @@ with results_tab:
         ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
         ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
         ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
-        ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
+        ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
          ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
     st.markdown("**What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on average, "

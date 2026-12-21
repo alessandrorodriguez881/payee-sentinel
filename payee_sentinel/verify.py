@@ -248,7 +248,8 @@ def round20(c: Checks) -> None:
     source = (f"{cases} cases an analyst confirmed in English ({len(scams)} scams and {legit} legitimate changes), "
               f"each rewritten once by another model (gpt-oss-120b) in seven languages")
     src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
-    c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases): recognised, of {n} | — | "
+    c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases: "
+           f"{len(scams)} scams and {legit} legitimate changes): recognised, of {n} | — | "
            f"keyword search {hit['keywords']} ({false['keywords']} false alarms), an exact table {none} | "
            f"**{hit['meko']}** {iv}, {meko_false} |", src)
     c.says(f"{source}: Meko recognises **{hit['meko']} of {n}** rewrites of the scams, with {meko_false} on the "

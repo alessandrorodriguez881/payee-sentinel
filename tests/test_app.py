@@ -181,7 +181,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert board.loc["Steps before the theft, on average", col] == r4["steps"]
     # ... and rows 5 and 6 as the README's scoreboard has them
     top = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
-    for label in ("A known scam rewritten by another model in seven languages (16 cases): recognised, of 56",
+    for label in ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
                   "Money let through in 75 periods by a crew that keeps telling scams again"):
         silos, table, meko = (board.loc[label, c] for c in ("Each agent in its own system", "A shared table",
                                                             "Shared memory in Meko"))
@@ -230,7 +230,11 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # no memory id in full on screen: since 11 Dec the model keeps ids out of its sentences, and an id in an older
     # recording's text shows by its first 8 characters
     assert not any(re.search(r"[0-9a-f]{8}-[0-9a-f]{4}-", m.value) for m in at.markdown)
-    assert _button(at, "Next:").disabled                 # in the recorded run a person promoted the pattern here
+    # in the recorded run a person promoted the pattern here: Next is «Promote and continue», in the sidebar and at the
+    # end of the step; «What Meko recorded» says its counts are the steps so far, and gives the whole run's
+    assert not any(b.label.startswith("Next:") for b in at.button)
+    assert sorted(b.key == "next_main" for b in at.button if b.label == "Promote and continue") == [False, True]
+    so_far = next(m.value for m in at.markdown if m.value.startswith("**So far: step 4 of 11.**"))
     _button(at, "Promote to collective memory").click()
     at.run()
     while (b := next((b for b in at.button if b.label.startswith("Next:")), None)) and not b.disabled:
@@ -270,6 +274,14 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert tiles["Context Meko counted"] == f"{weighed:,}" and tiles["Sent back to the agents"] == f"{sent:,}"
     assert tiles["Model tokens in Meko"] == f"{used:,}"
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
+    # the whole run's counts, said at step 4 next to the steps so far, are the ones the tab shows at the end
+    assert any(m.value == "**The whole run: step 11 of 11.**" for m in at.markdown)
+    assert so_far == ("**So far: step 4 of 11.** The counts below grow with each step; the whole recorded run: "
+                      f"{tiles['Memories written']} memories written, {tiles['Searches']} searches, "
+                      f"{tiles['Decision traces']} decision traces and {tiles['Promoted']} pattern promoted by a "
+                      f"person; {len(counts)} context searches, in which Meko counted {weighed:,} tokens and sent "
+                      f"back {sent:,}, {1 - sent / weighed:.0%} fewer; {len(rec['llm']['answers'])} model calls, "
+                      f"\\${_groq_cost(rec):.4f} at the price Groq lists.")
     # the money: every model call of the run at the price Groq lists for gpt-oss-120b ($0.33 and $0.71 per million)
     assert any(f"the run's {len(rec['llm']['answers'])} model calls cost **\\${_groq_cost(rec):.4f}**; the recording "
                "used a free key." in c.value for c in at.caption)
@@ -336,9 +348,13 @@ def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
         _button(at, "Next:").click()
         at.run()
         assert not at.exception
-    assert _button(at, "Next:").disabled                 # the recorded run had a promotion here
-    _button(at, "Promote to collective memory").click()
+    # the recorded run had a promotion here: the sidebar's «Promote and continue» promotes, as recorded, and goes on
+    assert not any(b.label.startswith("Next:") for b in at.button)
+    next(b for b in at.sidebar.button if b.label == "Promote and continue").click()
     at.run()
+    assert not at.exception and at.subheader[0].value == CHAPTERS[4].title
+    assert any("Promoted to Meko's collective memory, as in the recorded run" in s.value for s in at.success)
+    assert {m.label: m.value for m in at.metric}["Promoted"] == "1"
     while at.subheader[0].value != "Two weeks later":
         _button(at, "Next:").click()
         at.run()
@@ -361,10 +377,12 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     _engine(at).set_value("Replay with the investigator (14 Dec)").run()
     assert not at.exception
     for i in range(7):                                   # Monday to week 2's Thursday
-        if i == 4:                                       # in the recorded run a person promoted the pattern here
-            _button(at, "Promote to collective memory").click()
-            at.run()
-        _button(at, "Next:").click()
+        if i == 4:                                       # in the recorded run a person promoted the pattern here:
+            go = next(b for b in at.button if b.key == "next_main")       # the button at the end of the step
+            assert go.label == "Promote and continue"                     # promotes, as recorded, and goes on
+        else:
+            go = _button(at, "Next:")
+        go.click()
         at.run()
         assert not at.exception
     assert at.subheader[0].value == "Week 2, Thursday · the payment run"
