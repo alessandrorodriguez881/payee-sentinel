@@ -497,6 +497,13 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
     assert "21 h before the thief asks for new bank details" in spec and "21 h before" in who
     assert "both signed by the member that shares them" in spec
     assert any(c.value == "Every lane with Verification of Payee and policy callbacks." for c in at.caption)
+    # the investigator's replay (14 Dec) has the same four stops; its chain has its own ids, so it points to the 10 Dec one
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.sidebar.radio[0].set_value("Replay with the investigator (14 Dec)").run()
+    assert [b.key for b in at.button if (b.key or "").startswith("tour_")] == stops
+    at.button(key="tour_network").click().run()
+    assert not at.exception and len(at.get("graphviz_chart")) == 1
+    assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
     # the grey notes are folded, not removed
     folded = [e for e in at.expander if e.label == "Details and caveats"]
     assert folded and any("Each member signs the entries" in c.value for e in folded for c in e.caption)

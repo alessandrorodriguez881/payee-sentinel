@@ -702,7 +702,8 @@ with story_tab:
             if chain:
                 with st.container(border=True):
                     st.markdown("**The chain of traces in this run**: who learned from whom, each box a decision "
-                                "trace or a memory in Meko (as in docs/TRACES.md)")
+                                "trace or a memory in Meko " + ("(as in docs/TRACES.md)" if ss.engine == REPLAY else
+                                                                "(docs/TRACES.md draws it for the replay of 10 Dec)"))
                     st.graphviz_chart(chain, width="stretch",
                                       alt="The chain of traces: the block at Hallberg, the pattern a person approved, "
                                           "the freeze at Hallberg in week 2 and the freeze at Weller in week 3")
