@@ -280,10 +280,10 @@ def trace_chain(story: Story, net: dict) -> str | None:
                      and x["outcome"] == "freeze"), None)
 
     week2, week3 = frozen(hallberg, "V002"), frozen(joined, "V101")
-    by_pattern = any(f.vendor_id == "V101" and f.agent == "inbox" and f.ref in joined.shared_patterns
-                     for f in joined.mem.freezes)
+    copy = next((f.ref for f in joined.mem.freezes if f.vendor_id == "V101" and f.agent == "inbox"
+                 and f.ref in joined.shared_patterns), None)          # Weller's copy of the shared pattern
     account = next((r for r in net["rows"] if r["what"] == "bank account"), None)
-    if None in (week2, week3, account, net["consortium"], net["asked"]) or not by_pattern:
+    if None in (week2, week3, copy, account, net["consortium"], net["asked"]):
         return None
 
     def when(t: datetime) -> str:
@@ -302,12 +302,14 @@ def trace_chain(story: Story, net: dict) -> str | None:
         "signals": [f"{BUYER.split()[0]} · week 1", f"{len(stop['signals'])} signals in Meko, written by",
                     ", ".join(f"the {AGENT_NAMES[a].lower()} ({n})" for a, n in writers.most_common())],
         "block": [f"{when(stop['at'])} · {AGENT_NAMES[stop['agent']]}:", stop["what"], trace(stop)],
-        "pattern": [f"{when(hallberg.confirmed['V001'])} · the analyst confirms the attack;",
-                    "a person promotes the auditor's pattern", f"to Meko's collective memory: {cand['ids'][0][:8]}"],
+        "pattern": [f"{when(hallberg.confirmed['V001'])} · the analyst confirms the attack,",
+                    "and the auditor agent writes the pattern;",
+                    f"then a person promotes it to collective memory: pattern {cand['ids'][0][:8]}"],
         "week2": [f"{BUYER.split()[0]} · week 2 · {when(week2['at'])}",
                   f"{AGENT_NAMES['inbox']} freezes {name(hallberg, 'V002')} with that pattern", trace(week2)],
         "shared": [f"The consortium's datapack, shared with {other}'s Meko account:",
-                   f"the pattern, and the bank account as fingerprint {account['fingerprint'][:11]}",
+                   f"the pattern ({other}'s copy {str(copy)[:8]})",
+                   f"and the bank account, as fingerprint {account['fingerprint'][:11]};",
                    "every entry signed by the member that shares it" if net["signed"] else "entries not signed"],
         "week3": [f"{other} · week 3 · {when(week3['at'])}",
                   f"{AGENT_NAMES['inbox']} freezes {name(joined, 'V101')} with it,",

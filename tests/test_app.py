@@ -492,7 +492,7 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
     who = (ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
     who = who[who.index("## Who learned from whom"):]
     who = who[:who.index("```", who.index("```mermaid") + 3)]
-    for trace in ("bd17ce0b", "09158c24", "fdd1ed02", "8d7f57b1"):
+    for trace in ("bd17ce0b", "09158c24", "fdd1ed02", "7b1bd6d5", "8d7f57b1"):   # 7b1bd6d5: Weller's copy
         assert trace in spec and trace in who, trace
     assert "21 h before the thief asks for new bank details" in spec and "21 h before" in who
     assert "every entry signed" in spec
