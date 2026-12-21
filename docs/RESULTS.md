@@ -331,7 +331,7 @@ Hours and steps are means over the attacks each lane stopped in periods 2-4 (ste
 - **H28 holds.** Meko lets through €12,030, 0.064 % of the €18,865,041 the reference lane sends to attackers (the bar
   was 1 %).
 - **E9 (exploratory).** On the 239 attacks that the shared table and Meko both stop in periods 2-4, Meko acts 52.8
-  hours and 1.29 steps earlier (round 4: 55.9 hours and 1.37 steps). The real book is concentrated: the 100 largest of
+  hours and 1.29 steps earlier (round 4: 55.9 hours on average, with a median of 5, and 1.37 steps). The real book is concentrated: the 100 largest of
   the 3,272 companies received 88.6 % of the €3.07 billion paid to companies in 2025. Silos with best practices miss
   11 attacks: 8 by the careful attacker, 2 portal takeovers and 1 slow burn.
 - **What it means.** Round 4's result is not an artefact of invented suppliers: on a real public payer's book, with
@@ -916,7 +916,7 @@ its engine and agents are Meko's lane's. Data: `data/round19/test.json`
 | Meko (learning v2) | 319 | €12,535.22 | 4.20 (17, 81, 28) | 2.88 | 136.7 |
 
 Hours count the attacks each lane stopped before money moved. The table's and Meko's lanes give round 4's numbers
-again, and so does Meko's lead over the table that does not learn: 1.37 steps on 239 attacks, 55.9 hours.
+again, and so does Meko's lead over the table that does not learn: 1.37 steps on 239 attacks, 55.9 hours on average (a median of 5).
 
 - **H66 holds.** The learning table stops 319 of 320 and lets €12,535.22 through, to the cent what Meko lets
   through. The plan wrote the bar in euros (€12,535, as the README rounds it); the first version of the check
@@ -935,7 +935,7 @@ again, and so does Meko's lead over the table that does not learn: 1.37 steps on
   every page (`round19.meko_every_page`), gives the learning table's numbers on every attack (239 of 239 at the same
   step) and in every period.
 
-**What this changes.** Meko's lead over a shared table in round 4 (1.37 steps, about 56 hours) comes from learning
+**What this changes.** Meko's lead over a shared table in round 4 (1.37 steps; in hours, a mean of 56 and a median of 5) comes from learning
 the patterns a person approves, which a shared table can do too: in the simulator, Meko's lane matches the approved
 patterns by their signal types, with no search by meaning. The README, the demo and `docs/DETAILS.md` now say so.
 What Meko adds over a table that learns is recognising a known scam told again in other words (rounds 7 and 16),
@@ -1636,7 +1636,7 @@ Meko's approved patterns stop about two thirds of them three steps or more befor
 - **A stolen Meko key could switch the network off; signatures switch it back on** (round 8): forged revocations cut the consortium's early stops from 61 to 34 of 160 and lost €55,661; with every record signed by the member it names, nothing changed (61, €0) and none of 373 forged records was acted on.
 - **On a real payer's supplier book the result holds** (round 9): with 60 of the City of Madrid's suppliers per period, their real amounts and rhythm, Meko stops 319 of 320 invented attacks and lets through 0.064 % of the money silos would lose, at 4.33 frictions per period.
 - **Meko stops attacks more steps before the theft** (every round, measured since 5 Dec): 2.8-2.9 steps before it in rounds 4 and 9, against about 1.5 for a shared table, which mostly stops an attack when only the payment is left.
-- **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,176 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts about 56 hours earlier.
+- **Against best practices, the honest claim is narrower** (round 4): VoP and policy callbacks close most of the gap on their own; sharing still stops the rest (319 of 320 against 305) and cuts losses from €710,176 to €12,535 over 40 periods, at about 4 frictions per period; Meko matches a shared table on attacks and acts earlier (1.37 steps on average; in hours, a median of 5 and a mean of 56).
 - **Shared memory is the result to show.** In two independent sets of 20 periods it stops about twice as many attacks
   as siloed agents (156-158 against 81-82) and cuts the money lost from €2.27M to €0.13M (round 1) and from €3.17M to
   €7,274 (round 2), at a cost of about one false hold, four step-up calls and four or five bank-change calls per six
