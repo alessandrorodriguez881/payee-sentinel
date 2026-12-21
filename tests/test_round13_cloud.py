@@ -209,3 +209,69 @@ def test_the_second_accounts_run_replays_from_its_tape_as_its_summary_says(tmp_p
     assert naming == summary["reads_naming_more_than_one_supplier"]
     assert summary["e22"]["case_file_reads"] + naming["reads"] == summary["memory_searches"]
     assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it
+
+
+# ---------- round 4's second period on the second account (docs/HYPOTHESES.md H104-H107 and E30, 21 Dec) ----------
+
+class _Approved(_Datapacks):
+    """The second account's datapacks after the first period: how many approved memories each one holds."""
+    def __init__(self, names, approved):
+        super().__init__(names)
+        self.approved = approved
+
+    def promoted_list(self, datapack_id):
+        return [object()] * self.approved.get(datapack_id.removeprefix("id-"), 0)
+
+
+def test_the_second_period_stops_unless_it_finds_what_the_first_one_approved():
+    cloud = _script()
+    names, dp = list(cloud.DATAPACKS_2.values()), cloud.DATAPACKS_2
+    as_left = {dp["patterns"]: 8, dp["legit"]: 4, dp["signals"]: 0}
+    assert cloud.ready(_Approved(names, as_left), dp, (), cloud.PERIOD2["carried"]) == {
+        k: f"id-{v}" for k, v in dp.items()}
+    for wrong in ({**as_left, dp["patterns"]: 0}, {**as_left, dp["legit"]: 5}):
+        with pytest.raises(SystemExit, match="not the .* the first period approved"):
+            cloud.ready(_Approved(names, wrong), dp, (), cloud.PERIOD2["carried"])
+    with pytest.raises(SystemExit, match="second account"):
+        cloud.main(["--account", "1", "--period", "2"])
+
+
+def test_the_second_period_starts_from_what_the_first_approved_and_follows_the_simulator(tmp_path):
+    """Seed 502 on the second account's datapacks after seed 501 ran there, as on Meko Cloud since 17 Dec: recorded on
+    the simulator and replayed, it is the simulator's second period (`carry_learning`), and H104-H107 hold."""
+    cloud = _script()
+    base = LocalMeko()
+    run(generate(501), "learning2", base, True, 0.7, datapacks=cloud.DATAPACKS_2, case_files=True)
+    ids = {k: base.ensure_datapack(name) for k, name in cloud.DATAPACKS_2.items()}
+    assert {k: len(base.promoted_list(ids[k])) for k in cloud.PERIOD2["carried"]} == cloud.PERIOD2["carried"]
+    store = Recorder(base, "simulator")
+    recorded = run(generate(502), "learning2", store, True, 0.7, datapacks=cloud.DATAPACKS_2, case_files=True)
+    tape = store.save(tmp_path / "tape.json", "test", round13_cloud=dict(seed=502, after=[501]))
+    replayed = run(generate(502), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS_2,
+                   case_files=True)
+    sim = run_chain([501, 502], "learning2", True, 0.7)[1]
+    rows = [cloud.outcome(r) for r in (recorded, replayed, sim)]
+    assert rows[0] == rows[1] == rows[2]
+    want = {k: v for k, v in cloud.PERIOD2["simulator"].items() if k != "mean_steps"}
+    assert {k: rows[2][k] for k in want} == want                    # worked out before the run (H104-H106)
+    assert cloud.steps(replayed) == cloud.steps(sim)
+    assert cloud.steps(sim)["mean"] == cloud.PERIOD2["simulator"]["mean_steps"]         # H107
+    assert all(v["holds"] for v in cloud.verdicts_p2(rows[2], rows[1], cloud.steps(replayed)).values())
+    entries = json.loads(tape.read_text(encoding="utf-8"))["entries"]
+    assert sum(e["method"] == "memory_search" for e in entries) == 292 < cloud.PERIOD2["brake"]
+    assert cloud.first_collective_reads(entries, ids) == cloud.PERIOD2["carried"]      # E30: the 8 and 4 carried
+
+
+def test_h104_to_h107_fail_as_written():
+    cloud = _script()
+    sim = cloud.outcome(run_chain([501, 502], "learning2", True, 0.7)[1])
+    good = dict(mean=2.25)
+    assert all(v["holds"] for v in cloud.verdicts_p2(sim, sim, good).values())
+    assert not cloud.verdicts_p2(sim, sim, dict(mean=2.24))["H107"]["holds"]
+    assert not cloud.verdicts_p2(sim, sim, dict(mean=None))["H107"]["holds"]
+    assert not cloud.verdicts_p2(sim, dict(sim, patterns_approved=4), good)["H106"]["holds"]
+    assert not cloud.verdicts_p2(sim, dict(sim, lookalikes_approved=8), good)["H106"]["holds"]
+    assert not cloud.verdicts_p2(sim, dict(sim, frictions=7), good)["H105"]["holds"]
+    assert cloud.verdicts_p2(sim, dict(sim, frictions=6), good)["H105"]["holds"]
+    lost = dict(sim, money=100.0)
+    assert not cloud.verdicts_p2(sim, lost, good)["H104"]["holds"]
