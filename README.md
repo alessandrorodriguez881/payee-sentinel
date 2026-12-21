@@ -117,7 +117,8 @@ learns what a person approves. The cost: 4.2 false positives per six-week period
 silos.
 
 **Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko; two
-periods also ran on Meko Cloud and gave the simulator's results (the first one on its second run). A plain vector
+periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each
+(the first on its second run; the second starting from what the first learned). A plain vector
 table comes close on rows 5 and 6 and on round 7's emails (row 5: 54 of 56, with 1 false alarm). How each row was
 measured is just below.
 
@@ -126,12 +127,12 @@ measured is just below.
 
 Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
-column again on Meko local: the same 319). One period also ran on Meko Cloud: 8 of 8 attacks stopped, €0 lost, 4
-false positives and 8 patterns learned, every one as on our simulator, once one read stopped relying on Meko's
-ranking to find a memory written seconds before (the first run, on 16 Dec, learned none: [round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-again-the-same-period-on-a-second-account-run-on-2026-12-17-1231-1236-cet)).
-The next period of that chain ran there on 21 Dec, on a world Meko Cloud had not seen, starting from what the first
-one approved: 8 of 8 attacks stopped, €0 lost, 5 false positives, 6 patterns learned and 2.50 steps before the theft,
-every one as on our simulator ([period 2](docs/RESULTS.md#round-13-on-meko-cloud-period-2-a-new-world-with-what-period-1-learned-run-on-2026-12-21-1208-1215-cet)).
+column again on Meko local: the same 319). Two periods also ran on Meko Cloud, 8 of 8 attacks stopped early in
+each, every one as on our simulator. The first: €0 lost, 4 false positives and 8 patterns learned, once one read
+stopped relying on Meko's ranking to find a memory
+written seconds before (the first run, on 16 Dec, learned none: [round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-again-the-same-period-on-a-second-account-run-on-2026-12-17-1231-1236-cet)).
+The second ran there on 21 Dec, on a world Meko Cloud had not seen, starting from what the first one approved: €0
+lost, 5 false positives, 6 patterns learned and 2.50 steps before the theft ([period 2](docs/RESULTS.md#round-13-on-meko-cloud-period-2-a-new-world-with-what-period-1-learned-run-on-2026-12-21-1208-1215-cet)).
 False positives and [steps](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
