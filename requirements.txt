@@ -1,8 +1,8 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 19 Dec 2026, about 08:06, for that restart: payee_sentinel/agents.py and evaluate.py gain round 25's switch
-# (consortium_witness, off by default); before it, they gained round 26's (freeze_needs_evidence, also off by
-# default) and its stress variant.
+# 22 Dec 2026, about 00:57, for that restart: app.py imports written_by, new in payee_sentinel/story.py
+# (the 60-second tour, 42788ee). Before it, on 19 Dec: agents.py and evaluate.py gained round 25's switch
+# (consortium_witness, off by default), after round 26's (freeze_needs_evidence, also off by default).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
