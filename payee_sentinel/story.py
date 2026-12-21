@@ -536,6 +536,22 @@ class Outcome:
     warn_to: str = ""                                   # where it goes: the contact on file before the change
 
 
+def written_by(signals: list, own: str) -> str:
+    """Who wrote a decision's signals, the other agents first: «6 from the portal agent, 3 from the inbox agent and 2
+    of its own»; empty when the agent wrote them all."""
+    others: dict[str, int] = {}
+    for s in signals:
+        if s.agent != own:
+            name = AGENT_NAMES[s.agent].lower()
+            others[name] = others.get(name, 0) + 1
+    if not others:
+        return ""
+    parts = [f"{n} from the {a}" for a, n in sorted(others.items(), key=lambda x: -x[1])]
+    mine = len(signals) - sum(others.values())
+    parts += [f"{mine} of its own"] if mine else []
+    return ", ".join(parts[:-1]) + " and " + parts[-1] if len(parts) > 1 else parts[0]
+
+
 def _n(count: int, word: str) -> str:
     return f"{count} {word}" if count == 1 else f"{count} {word}s"
 
@@ -829,9 +845,9 @@ class Lane:
             own_reads = [(vid, sigs) for who, vid, sigs in self.mem.reads[r0:] if who == agent]
             if e.kind == "callback" and own_reads:
                 vid, sigs = own_reads[-1]
-                others = sorted({AGENT_NAMES[s.agent] for s in sigs if s.agent != agent})
+                said = written_by(sigs, agent)          # the same words as the chain of traces
                 step.lines.append(f"Searched memory for {self.vendors[vid].name}: {_n(len(sigs), 'signal')} in 30 days"
-                                  + (f", from {', '.join(others)}" if others else ", none from other agents"))
+                                  + (f" ({said})" if said else ", none from other agents"))
             for f in self.mem.freezes[f0:]:
                 step.tone = "good"
                 step.lines.append(f"**Matches an attack pattern a person approved: bank details frozen** "

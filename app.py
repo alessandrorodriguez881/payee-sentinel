@@ -5,7 +5,6 @@ memory through Meko. Run it from this folder (so the theme in .streamlit/ loads)
 """
 from __future__ import annotations
 
-from collections import Counter
 from datetime import datetime
 import json
 import os
@@ -22,7 +21,7 @@ from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
 from payee_sentinel.verify import FAMILIES, FAMILY_LANES, euros
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, HISTORY, LANES, RUNS, VENDORS, Story,
-                                  learning_series_report)
+                                  learning_series_report, written_by)
 
 st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock:", layout="wide")
 # At phone width (375 px) a wide markdown table scrolls in its own box instead of sliding the whole page
@@ -243,25 +242,28 @@ def in_one_line(t: dict) -> str:
 
 
 
-def details(text: str) -> None:
-    """A grey note, folded (jury of 21 Dec, improvement 2: a step a judge reads in seconds). Nothing is removed: the
-    note is one click away, where it was."""
-    with st.expander("Details and caveats", icon=":material/info:"):
+def details(label: str, text: str) -> None:
+    """A long explanation, folded under a label that says what it holds (review of 22 Dec: what proves a number or
+    keeps it honest stays in sight, and only the long explanations fold). Nothing is removed."""
+    with st.expander(label, icon=":material/info:"):
         st.caption(text)
 
 
-# the 60-second tour (jury of 21 Dec, improvement 2): four stops of the recorded run, one click each
+# the 60-second tour (jury of 21 Dec, improvement 2; review of 22 Dec): the story in four moments, each in a sentence
+# with its number, under the title; each button replays the recorded run up to that point
 TOUR = (("tue1", "Week 1: the block",
-         "the vendor-master agent finds what the portal and inbox agents wrote to Meko and blocks the bank change; "
-         "in silos it goes through."),
+         "Tuesday 16:40: the vendor-master agent reads what the portal and inbox agents wrote to Meko and blocks the "
+         "thief's new bank account. In silos the change goes through, and on Thursday €48,300 goes to the attackers."),
         ("tue2", "Week 2: the German email",
-         "the pattern a person approved after week 1 freezes Bergmann as soon as the crew's email, now in German, "
-         "arrives."),
-        ("tue3", "Week 3: 21 h early",
-         "at Weller, another company of the consortium, Hallberg's pattern froze the supplier on Monday; on its own, "
-         "Weller stops the thief only at this request."),
-        ("network", "The chain of traces",
-         "who learned from whom: each decision of the three weeks, with its trace in Meko."))
+         "The crew writes in German now. The pattern a person approved after week 1 freezes Bergmann at 09:05, as soon "
+         "as the email arrives. In silos, the two weeks cost €85,250."),
+        ("tue3", "Week 3: 21 hours early",
+         "At Weller, another company in the consortium, the pattern Hallberg approved froze Brenner, one of Weller's "
+         "suppliers, on Monday at 13:20: 21 hours before the thief asked for new bank details, on Tuesday at 10:05."),
+        ("network", "Who learned from whom",
+         "The chain of traces: the three decisions that rest on what another agent, or another company, learned, and "
+         "the pattern a person approved between them, each with its id in Meko."))
+TOUR_KEYS = [key for key, *_ in TOUR]
 
 
 def trace_chain(story: Story, net: dict) -> str | None:
@@ -295,13 +297,12 @@ def trace_chain(story: Story, net: dict) -> str | None:
     def trace(d: dict) -> str:
         return f"trace {str(d['trace_id'])[:8]}"
 
-    writers = Counter(s.agent for s in stop["signals"])
     hours = round((net["asked"] - net["consortium"]).total_seconds() / 3600)
     other = BUYER2.split()[0]
     nodes = {
-        "signals": [f"{BUYER.split()[0]} · week 1", f"{len(stop['signals'])} signals in Meko, written by",
-                    ", ".join(f"the {AGENT_NAMES[a].lower()} ({n})" for a, n in writers.most_common())],
-        "block": [f"{when(stop['at'])} · {AGENT_NAMES[stop['agent']]}:", stop["what"], trace(stop)],
+        "block": [f"{BUYER.split()[0]} · week 1 · {when(stop['at'])}", f"{AGENT_NAMES[stop['agent']]}: {stop['what']}",
+                  f"on {len(stop['signals'])} signals in Meko:", written_by(stop["signals"], stop["agent"]),
+                  trace(stop)],
         "pattern": [f"{when(hallberg.confirmed['V001'])} · the analyst confirms the attack,",
                     "and the auditor agent writes the pattern;",
                     f"then a person promotes it to collective memory: pattern {cand['ids'][0][:8]}"],
@@ -315,8 +316,7 @@ def trace_chain(story: Story, net: dict) -> str | None:
                   f"{AGENT_NAMES['inbox']} freezes {name(joined, 'V101')} with it,",
                   f"{hours} h before the thief asks for new bank details ({when(net['asked'])})", trace(week3)],
     }
-    edges = (("signals", "block"), ("block", "pattern"), ("pattern", "week2"), ("pattern", "shared"),
-             ("shared", "week3"))
+    edges = (("block", "pattern"), ("pattern", "week2"), ("pattern", "shared"), ("shared", "week3"))
     body = "\n".join(f'  {k} [label="' + "\\n".join(v) + '"];' for k, v in nodes.items())
     return ("digraph chain {\n  rankdir=TB; nodesep=0.3; ranksep=0.25;\n"
             '  node [shape=box, style="rounded,filled", fillcolor="#f0f2f6", color="#9aa0a6", fontsize=11, '
@@ -324,10 +324,41 @@ def trace_chain(story: Story, net: dict) -> str | None:
             + body + "\n" + "\n".join(f"  {a} -> {b};" for a, b in edges) + "\n}")
 
 
+def who_is_who(story: Story) -> str:
+    """The diagram's legend (review of 22 Dec): who pays, and whose supplier each one is."""
+    hallberg, joined = story.lanes["learning2"], story.act["consortium"]
+    return (f"Who is who: {BUYER} and {BUYER2} pay their suppliers, and share in the consortium what they confirm. "
+            f"{hallberg.vendors['V001'].name} and {hallberg.vendors['V002'].name} supply {BUYER.split()[0]}, and "
+            f"{joined.vendors['V101'].name} supplies {BUYER2.split()[0]}: the same crew took over the three suppliers' "
+            "accounts.")
+
+
+def replay_to(key: str) -> None:
+    """A stop of the tour: the run played again from its start up to that step, with the pattern promoted where a
+    person promoted it in the recorded run: the steps Next plays, in the same order."""
+    s = new_story(ss.engine)
+    target = next(i for i, c in enumerate(s.chapters) if c.key == key)
+    try:
+        while len(s.done) <= target:
+            s.advance()
+            if s.done[-1][0].kind == "audit" and not s.lanes["learning2"].candidates.get(
+                    "V001", {}).get("promoted", True):
+                s.promote("V001")
+    except ReplayMismatch as exc:
+        ss.tour_error = str(exc)
+        return
+    for k in ("revoked_note", "forged_note", "approval_check", "promoted_now"):
+        ss.pop(k, None)
+    ss.story = s
+
+
 ss = st.session_state
 if "story" not in ss:
     ss.engine = DEFAULT_ENGINE
     ss.story = new_story(DEFAULT_ENGINE)
+if "tour_goto" in ss:              # a tour button: the replay runs here, with a word while it does (review of 22 Dec)
+    with st.spinner("Replaying the recorded run to this stop…"):
+        replay_to(ss.pop("tour_goto"))
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
@@ -349,37 +380,25 @@ def start() -> None:
 
 
 def go_to(key: str) -> None:
-    """A stop of the tour: the run played again from its start up to that step (a replay plays in a blink), with the
-    pattern promoted where a person promoted it in the recorded run: the steps Next plays, in the same order."""
-    s = new_story(ss.engine)
-    target = next(i for i, c in enumerate(s.chapters) if c.key == key)
-    try:
-        while len(s.done) <= target:
-            s.advance()
-            if s.done[-1][0].kind == "audit" and not s.lanes["learning2"].candidates.get(
-                    "V001", {}).get("promoted", True):
-                s.promote("V001")
-    except ReplayMismatch as exc:
-        ss.tour_error = str(exc)
-        return
-    for k in ("revoked_note", "forged_note", "approval_check", "promoted_now"):
-        ss.pop(k, None)
-    ss.story = s
+    """A tour button: the replay up to its stop runs in the page, under a spinner (it can take a moment online)."""
+    ss.tour_goto = key
 
 
 def tour_bar() -> None:
-    """«In 60 seconds» at the top of the story: the four stops, the one shown highlighted, and what to look at."""
+    """«In 60 seconds», under the title (review of 22 Dec): the story in four moments at once, each in a sentence with
+    its number, the one shown highlighted; each button replays the recorded run up to that point."""
     at = story.done[-1][0].key if story.done else None
     with st.container(border=True):
-        st.markdown("**In 60 seconds:** four stops of the recorded run, one click each; each plays the run from its "
-                    "start up to that step, as Next does.")
-        with st.container(horizontal=True):
-            for i, (key, label, _) in enumerate(TOUR, 1):
-                st.button(f"{i} · {label}", key=f"tour_{key}", on_click=go_to, args=(key,),
-                          type="primary" if key == at else "secondary")
-        here = next(((i, text) for i, (key, _, text) in enumerate(TOUR, 1) if key == at), None)
-        if here:
-            st.caption(f":material/tour: Stop {here[0]} of {len(TOUR)}: {here[1]}")
+        st.markdown("**In 60 seconds:** the story in four moments. Each button replays the recorded run up to that "
+                    "point.")
+        for i, (key, label, line) in enumerate(TOUR, 1):
+            left, right = st.columns([1, 3], vertical_alignment="center")
+            left.button(f"{i} · {label}", key=f"tour_{key}", on_click=go_to, args=(key,),
+                        type="primary" if key == at else "secondary", width="stretch")
+            if key == at:
+                right.info(line, icon=":material/tour:")
+            else:
+                right.markdown(line)
     if "tour_error" in ss:
         st.error(f"{ss.pop('tour_error')}. Press Start again.", icon=":material/error:")
 
@@ -456,8 +475,6 @@ story_tab, meko_tab, results_tab, pilot_tab = st.tabs(
 
 # ---------- the story ----------
 with story_tab:
-    if replaying and not story.careful_week:
-        tour_bar()
     if not story.done and story.careful_week:       # round 21's week: both best practices against a careful thief
         st.subheader("Both best practices, and a careful thief. Who notices?")
         st.markdown(f"**A week of its own, recorded once on 18 Dec (round 21): the team sharing memory on real Meko, the siloed team on our simulator.** At {BUYER}, both teams "
@@ -499,6 +516,8 @@ with story_tab:
                    "step, moves on. All data is invented.")
     elif not story.done:
         st.subheader("A thief takes over your supplier's account. Who notices?")
+        if replaying:
+            tour_bar()
         st.markdown("Someone takes over a supplier's account on your supplier portal, changes its email and phone, and "
                     "asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands "
                     "in a different system, so nobody sees the whole picture. Two teams of agents watch the same events "
@@ -570,6 +589,9 @@ with story_tab:
         ch, outcomes = story.done[-1]
         st.subheader(ch.title)
         st.caption(f"{ch.when:%A %d %B %Y, %H:%M}")
+        stop_no = TOUR_KEYS.index(ch.key) if replaying and not story.careful_week and ch.key in TOUR_KEYS else None
+        if stop_no is not None:
+            tour_bar()
         if ss.pop("promoted_now", False):
             st.success("Promoted to Meko's collective memory, as in the recorded run: every agent will check new "
                        "vendors against it.", icon=":material/hub:")
@@ -577,28 +599,31 @@ with story_tab:
         if ch.act:
             shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
                       "accounts, phones and devices only as fingerprints.")
-            details(":material/hub: Weller is a Meko account of its own. Hallberg's account hosts the `consortium` "
-                       "datapack and invited Weller's account to it as a contributor. Each member writes what it "
-                       "shares with its own key and Hallberg's account, the owner, promotes it: on Meko a contributor "
-                       "lists only its own memories and cannot promote, so a record reaches the other members once "
-                       "the owner promotes it. Weller's agents read the promoted records with Weller's key, and "
-                       "Hallberg's other datapacks stay out of Weller's reach. Weller on its own, the comparison, runs "
-                       "on the offline simulator." + shared
-                       if story.week3_on_meko and story.two_accounts and story.promoted_sharing else
-                       ":material/hub: Weller is a Meko account of its own. Hallberg's account hosts the `consortium` "
-                       "datapack and invited Weller's account to it as a contributor: Hallberg writes what it shares "
-                       "with its own key, Weller's agents read it with Weller's key, and Hallberg's other datapacks "
-                       "stay out of Weller's reach. Weller on its own, the comparison, runs on the offline simulator."
-                       + shared if story.week3_on_meko and story.two_accounts else
-                       ":material/hub: Weller's consortium team runs in the same Meko as Hallberg's: its own "
-                       "memories (by run), its own patterns and case files, and the `consortium` datapack they share. "
-                       "Weller on its own, the comparison, runs on the offline simulator." + shared
-                       if story.week3_on_meko else
-                       ":material/hub: Week 3 runs on the offline simulator of Meko in this mode, on two simulated "
-                       "accounts: Hallberg's, which hosts the consortium's datapack, and Weller's, invited to it."
-                       + shared)
+            if story.week3_on_meko and story.two_accounts:   # what keeps the comparison honest stays in sight
+                st.caption(":material/hub: Weller is a Meko account of its own, apart from Hallberg's. Weller on its "
+                           "own, the comparison, runs on the offline simulator.")
+                details("How the two Meko accounts share",
+                        "Hallberg's account hosts the `consortium` datapack and invited Weller's account to it as a "
+                        "contributor. Each member writes what it shares with its own key and Hallberg's account, the "
+                        "owner, promotes it: on Meko a contributor lists only its own memories and cannot promote, so "
+                        "a record reaches the other members once the owner promotes it. Weller's agents read the "
+                        "promoted records with Weller's key, and Hallberg's other datapacks stay out of Weller's reach."
+                        + shared if story.promoted_sharing else
+                        "Hallberg's account hosts the `consortium` datapack and invited Weller's account to it as a "
+                        "contributor: Hallberg writes what it shares with its own key, Weller's agents read it with "
+                        "Weller's key, and Hallberg's other datapacks stay out of Weller's reach." + shared)
+            elif story.week3_on_meko:
+                st.caption(":material/hub: Weller's consortium team runs in the same Meko as Hallberg's. Weller on its "
+                           "own, the comparison, runs on the offline simulator.")
+                details("How the consortium shares in one Meko",
+                        "Weller's team has its own memories (by run), its own patterns and case files, and the "
+                        "`consortium` datapack they share." + shared)
+            else:
+                st.caption(":material/hub: Week 3 runs on the offline simulator of Meko in this mode, on two simulated "
+                           "accounts: Hallberg's, which hosts the consortium's datapack, and Weller's, invited to it."
+                           + shared)
         if ch.key == ("tue2" if story.german_week2 else "tue3"):   # why memory, and not a table that learns?
-            details(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
+            st.caption(":material/translate: The crew writes in German now. A table holding the same confirmed cases "
                        "matches only exact accounts, phones and names, so it misses every rewritten email. On real "
                        "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
                        "languages, were recognised by meaning 56 times out of 56 [93.6-100 %] (by scam, 8 of 8 "
@@ -654,7 +679,8 @@ with story_tab:
                         st.markdown("**Meko's self-learning loop, run by the auditor agent**")
                         for line in outcomes["learning2"].learning:
                             st.markdown(f"- {line}")
-                        details("Meko grades every open question an agent asks it and lists the weak ones. The "
+                        details("How Meko's self-learning loop works",
+                                "Meko grades every open question an agent asks it and lists the weak ones. The "
                                    "fix is new context; the replay checks it. Next week's request will be asked the "
                                    "same way.")
                 if outcomes["learning2"].lookback:
@@ -662,7 +688,8 @@ with story_tab:
                         st.markdown("**Looking back with what was just confirmed**")
                         for line in outcomes["learning2"].lookback:
                             st.markdown(f"- {line}")
-                        details("Searching forward catches the attackers' next try; looking back finds what they "
+                        details("Why looking back matters",
+                                "Searching forward catches the attackers' next try; looking back finds what they "
                                    "already did. In silos nobody can: the portal's log and the confirmed case sit in "
                                    "different systems.")
                 if outcomes["learning2"].claude:
@@ -670,7 +697,7 @@ with story_tab:
                         st.markdown(f"**{story.reader.label} explains it in plain words**")
                         for line in outcomes["learning2"].claude:
                             st.markdown(f"- {short_ids(line)}")
-                        details(f"{story.reader.label} reads the decision's trace in Meko. A sentence that "
+                        st.caption(f"{story.reader.label} reads the decision's trace in Meko. A sentence that "
                                    "cites a memory or a number the trace does not hold is dropped before it is "
                                    "shown.")
                 if outcomes["learning2"].pattern:
@@ -678,7 +705,7 @@ with story_tab:
                         st.markdown(f"**{story.reader.label} writes the attack pattern for the other agents**")
                         for line in outcomes["learning2"].pattern:
                             st.markdown(f"- {short_ids(line)}")
-                        details("Checked against the case's trace, then saved in Meko next to the case files, "
+                        st.caption("Checked against the case's trace, then saved in Meko next to the case files, "
                                    "so the next agent and the analyst read it. The rules still decide.")
                 if outcomes["learning2"].warning:
                     with st.container(border=True):
@@ -687,7 +714,8 @@ with story_tab:
                             st.caption(f":material/mail: To {outcomes['learning2'].warn_to}")
                         for line in outcomes["learning2"].warning:
                             st.markdown(f"- {line}")
-                        details("The supplier may not know its account is in a thief's hands. A bank cannot "
+                        details("Why warn the supplier, and who sends it",
+                                "The supplier may not know its account is in a thief's hands. A bank cannot "
                                    "warn it; the company that pays can. The address comes from the vendor master's "
                                    "history (the contact on file 60 days earlier, since the thief changed it), never "
                                    "from the model, and a sentence with any email, phone or bank account is dropped. "
@@ -704,6 +732,7 @@ with story_tab:
                     st.markdown("**The chain of traces in this run**: who learned from whom, each box a decision "
                                 "trace or a memory in Meko " + ("(as in docs/TRACES.md)" if ss.engine == REPLAY else
                                                                 "(docs/TRACES.md draws it for the replay of 10 Dec)"))
+                    st.caption(who_is_who(story))
                     st.graphviz_chart(chain, width="stretch",
                                       alt="The chain of traces: the block at Hallberg, the pattern a person approved, "
                                           "the freeze at Hallberg in week 2 and the freeze at Weller in week 3")
@@ -712,7 +741,7 @@ with story_tab:
                     st.markdown(f"**Meko's self-learning loop at {BUYER2}, after Brenner's confirmed case**")
                     for line in outcomes["consortium"].learning:
                         st.markdown(f"- {line}")
-                    details("Weller's auditor agent runs the loop in Weller's own datapacks: its question about the "
+                    st.caption("Weller's auditor agent runs the loop in Weller's own datapacks: its question about the "
                                "mule account, weak before Weller confirmed the case, is replayed with the case file "
                                "added.")
             left, right = st.columns(2, gap="large")
@@ -741,7 +770,8 @@ with story_tab:
                           for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"),
                                              ("100 %", "27", "38", "61"))])
                 st.caption("Every lane with Verification of Payee and policy callbacks.")
-                details("More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
+                details("More from round 5: a day early, and the frictions",
+                        "More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
                         "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. "
                         "Details in docs/RESULTS.md.")
             st.markdown("**The consortium's datapack after week 3**")
@@ -750,21 +780,23 @@ with story_tab:
                            "confirmed by": "; ".join(r["by"])} for r in net["rows"]], hide_index=True,
                          column_config={"confirmed by": st.column_config.TextColumn(width="large")},
                          alt="Fingerprints of the attacker infrastructure the member companies confirmed")
-            details("Only what an analyst confirmed and a person approved goes in, each entry with the decision "
-                       "trace it came from, and never an account, phone or device in clear: a fingerprint is "
-                       "HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. Weller's agents "
-                       "fingerprint what their own systems log and look it up here: the account in Brenner's request "
-                       "matched the one from Hallberg's Nordwind case. The signal memories, payments and vendor records "
-                       "stay inside each company; a shared case file names the case and summarises its signals, with "
-                       "fingerprints in place of every account, phone, device and email address.")
+            st.caption("Only what an analyst confirmed and a person approved goes in, each entry with the decision "
+                       "trace it came from, and never an account, phone or device in clear.")
+            details("How the fingerprints are made, and what stays inside each company",
+                    "A fingerprint is HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. "
+                    "Weller's agents fingerprint what their own systems log and look it up here: the account in "
+                    "Brenner's request matched the one from Hallberg's Nordwind case. The signal memories, payments and "
+                    "vendor records stay inside each company; a shared case file names the case and summarises its "
+                    "signals, with fingerprints in place of every account, phone, device and email address.")
             if net["signed"]:
                 dropped = "; ".join(f"a {kind} in {company}'s name for the {case} case, not signed by it"
                                     for kind, company, case in net["rejected"])
-                details(":material/verified: Each member signs the entries, patterns, scam emails and revocations "
-                           "it shares here with its own key, kept out of Meko, and every reader checks each one "
-                           "against the public key of the member it names (Ed25519, round 8; the case files, uploaded "
-                           f"as documents, are not signed): {net['valid']} records verified"
-                           + (f"; dropped: {dropped}." if dropped else "."))
+                st.caption(":material/verified: Each member signs what it shares here with its own key, kept out of "
+                           "Meko (the case files, uploaded as documents, are not signed): "
+                           f"{net['valid']} records verified" + (f"; dropped: {dropped}." if dropped else "."))
+                details("How the signatures are checked",
+                        "The entries, patterns, scam emails and revocations each member shares are signed, and every "
+                        "reader checks each one against the public key of the member it names (Ed25519, round 8).")
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
                 with st.form("revoke"):
@@ -828,7 +860,7 @@ with story_tab:
                     st.markdown("**Meko's self-learning loop, after Bergmann's confirmed case**")
                     for line in outcomes["learning2"].learning:
                         st.markdown(f"- {line}")
-                    details("The same loop as after week 1, run again for week 2's case: every confirmed case "
+                    st.caption("The same loop as after week 1, run again for week 2's case: every confirmed case "
                                "adds the context its weak question lacked. The curve, case by case, is under «What "
                                "Meko recorded».")
             with st.container(border=True):              # a person's approval, bound to the payment it approves
@@ -847,15 +879,20 @@ with story_tab:
                 if check:
                     (st.success if check["back_to_person"] else st.error)(
                         check["line"], icon=":material/verified_user:" if check["back_to_person"] else ICON["bad"])
-                    details("Checked here, with no call to Meko; nothing else in the story changes. "
+                    st.caption("Checked here, with no call to Meko; nothing else in the story changes. "
                                + ("Unchanged, the same approval verifies and the payment goes into the bank file. "
                                   if check["as_approved_in_file"] else "")
                                + "The signature binds what the person approved: a bank change made before the "
                                  "approval is still the agents' job.")
         if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
-            st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
-                      type="secondary" if waiting and not promote_first else "primary", on_click=start,
-                      icon=":material/hub:" if promote_first else ":material/play_arrow:")
+            with st.container(horizontal=True):
+                st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
+                          type="secondary" if waiting and not promote_first else "primary", on_click=start,
+                          icon=":material/hub:" if promote_first else ":material/play_arrow:")
+                if stop_no is not None and stop_no + 1 < len(TOUR):      # the tour goes on from its own stops
+                    key, label, _ = TOUR[stop_no + 1]
+                    st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
+                              icon=":material/arrow_forward:")
             if promote_first:
                 st.caption(f"Promotes the pattern, as a person did in the recorded run, then goes on to {nxt.title}. "
                            ":material/arrow_upward: «Promote to collective memory», in Meko's column, only promotes.")

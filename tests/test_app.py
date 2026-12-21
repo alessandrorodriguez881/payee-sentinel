@@ -448,10 +448,21 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     assert _button(at, "End of the story").disabled
 
 
-def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
-    """«In 60 seconds» (jury of 21 Dec, improvement 2): each stop plays the recorded run from its start up to that
-    step, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in any order;
-    the last one draws the chain of traces with the ids docs/TRACES.md gives under «Who learned from whom»."""
+def _in_sight(at) -> list[str]:
+    """The captions a judge sees without opening anything: every caption but those inside an expander."""
+    shown = [c.value for c in at.caption]
+    for e in at.expander:
+        for c in e.caption:
+            shown.remove(c.value)
+    return shown
+
+
+def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_order(monkeypatch):
+    """«In 60 seconds» (jury of 21 Dec, improvement 2; review of 22 Dec): under the title, the story in four moments,
+    each in a sentence with its number, the one shown highlighted. Each button replays the recorded run up to that
+    point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in any order;
+    «Next stop» goes on from each stop, and the last one draws the chain of traces with the ids docs/TRACES.md gives
+    under «Who learned from whom». What proves a number or keeps it honest stays in sight."""
     from payee_sentinel.story import CHAPTERS
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -461,7 +472,9 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
     assert not at.exception
     stops = [b.key for b in at.button if (b.key or "").startswith("tour_")]
     assert stops == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
+    assert not [i for i in at.info if i.icon == ":material/tour:"]       # on the first screen, no stop is shown yet
     title = {c.key: c.title for c in CHAPTERS}
+    figure = {"tue1": "16:40", "tue2": "09:05", "tue3": "13:20"}         # each moment's number, as its step shows it
 
     def tiles(at):
         return {m.label: m.value for m in at.metric}
@@ -471,7 +484,15 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
         assert not at.exception
         assert at.subheader[0].value == title[key]
         assert at.button(key=f"tour_{key}").proto.type == "primary"
-        assert any(c.value.startswith(":material/tour: Stop ") for c in at.caption)
+        here = [i.value for i in at.info if i.icon == ":material/tour:"]
+        assert len(here) == 1, key
+        if key in figure:
+            assert figure[key] in here[0] and any(figure[key] in s.value for s in at.success), key
+        shown = _in_sight(at)
+        if key == "tue2":                                     # round 20's number, with where it comes from
+            assert any("56 times out of 56" in v and "round 20" in v for v in shown)
+        if key in ("tue3", "network"):                        # the comparison is simulated, and it says so
+            assert any("Weller on its own, the comparison, runs on the offline simulator" in v for v in shown)
         # promoted after «Thursday — why?», as in the recorded run, and not before
         promoted = tiles(at).get("Promoted")
         assert promoted == ("0" if key == "tue1" else "1"), (key, promoted)
@@ -483,9 +504,16 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
         (promote[0] if promote else _button(at.sidebar, "Next:")).click().run()
         assert not at.exception
     assert tiles(at) == by_tour
-    # stop 4: the chain of traces, every id from the run, as docs/TRACES.md draws it
-    at.button(key="tour_network").click().run()
-    assert not at.exception
+    # «Next stop» goes on from each stop, and the last one has none
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.button(key="tour_tue1").click().run()
+    said = [m.value for m in at.markdown if "Searched memory for Nordwind" in m.value and "11 signals" in m.value]
+    assert said and "(6 from the portal agent, 3 from the inbox agent and 2 of its own)" in said[0]
+    for key in ("tue2", "tue3", "network"):
+        at.button(key="tour_next").click().run()
+        assert not at.exception and at.subheader[0].value == title[key]
+    assert not [b for b in at.button if b.key == "tour_next"]
+    # stop 4: the chain of traces, every id from the run, as docs/TRACES.md draws it, with who is who
     chain = at.get("graphviz_chart")
     assert len(chain) == 1
     spec = chain[0].proto.spec
@@ -494,9 +522,20 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
     who = who[:who.index("```", who.index("```mermaid") + 3)]
     for trace in ("bd17ce0b", "09158c24", "fdd1ed02", "7b1bd6d5", "8d7f57b1"):   # 7b1bd6d5: Weller's copy
         assert trace in spec and trace in who, trace
+    assert "6 from the portal agent, 3 from the inbox agent and 2 of its own" in spec      # as step 2 says it
     assert "21 h before the thief asks for new bank details" in spec and "21 h before" in who
     assert "both signed by the member that shares them" in spec
-    assert any(c.value == "Every lane with Verification of Payee and policy callbacks." for c in at.caption)
+    assert any(c.value.startswith("Who is who: Hallberg Components GmbH and Weller Maschinenbau GmbH pay")
+               for c in at.caption)
+    # in sight: the round-5 table's condition, and the signatures with what they do not cover; the long explanations
+    # fold under a label that says what they hold
+    shown = _in_sight(at)
+    assert "Every lane with Verification of Payee and policy callbacks." in shown
+    assert any(v.startswith(":material/verified: Each member signs what it shares") and "not signed" in v
+               and "records verified" in v for v in shown)
+    labels = [e.label for e in at.expander]
+    assert "Details and caveats" not in labels
+    assert {"How the two Meko accounts share", "How the signatures are checked"} <= set(labels)
     # the investigator's replay (14 Dec) has the same four stops; its chain has its own ids, so it points to the 10 Dec one
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.sidebar.radio[0].set_value("Replay with the investigator (14 Dec)").run()
@@ -504,6 +543,3 @@ def test_the_60_second_tour_jumps_to_its_four_stops_in_any_order(monkeypatch):
     at.button(key="tour_network").click().run()
     assert not at.exception and len(at.get("graphviz_chart")) == 1
     assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
-    # the grey notes are folded, not removed
-    folded = [e for e in at.expander if e.label == "Details and caveats"]
-    assert folded and any("Each member signs the entries" in c.value for e in folded for c in e.caption)
