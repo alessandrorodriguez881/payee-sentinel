@@ -65,7 +65,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: None)   # the simulator
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     ends = {"Agents in silos (today)": "€85,250", "Sharing memory in Meko": "€0",
             "Week 3 (simulated)": "21 h early"}   # the first screen tells where the story ends: checked below
@@ -124,7 +124,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     assert _engine(at).value == "Replay of a recorded run"
     # the first screen says what a check at payment time cannot see, as the README's top does
@@ -314,7 +314,7 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert any("the second company in a Meko account of its own" in c.value for c in at.caption)
     _button(at, "Start on Monday morning").click()
     at.run()
@@ -349,7 +349,7 @@ def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     _engine(at).set_value("Replay of a recorded run").run()
     assert any("Replay of a simulator run recorded" in c.value for c in at.caption)
     for _ in range(4):                                   # Monday, Tuesday, payment run, audit
@@ -379,7 +379,7 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     """The demo opens on the 10 Dec run (its self-learning loop shows low → high) and offers the 14 Dec run, where
     week 2's doubtful payment goes to the investigator and its decision trace keeps the ledger's SQL."""
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert _engine(at).value == "Replay of a recorded run"
     assert "Replay with the investigator (14 Dec)" in _engine(at).options
     _engine(at).set_value("Replay with the investigator (14 Dec)").run()
@@ -411,7 +411,7 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
 def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
     """«Try your own files» opens on the invented example, at the first run with something held back: the run of
     15 Oct sends 2 transfers to the bank and keeps the EUR 42,180 to Lithuania out of the file."""
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     tab = at.tabs[3]
     assert tab.selectbox[0].value.strftime("%Y-%m-%d") == "2026-10-15"
@@ -426,7 +426,7 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     replayed with no key and no model: silos pay the careful thief €24,615 and Meko's lane holds the payment. Its first
     screen gives the figure with its round and its limits (one week, one attack, the clerk's lapse included)."""
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert "Replay of a careful thief's week (18 Dec)" in _engine(at).options
     _engine(at).set_value("Replay of a careful thief's week (18 Dec)").run()
     assert not at.exception

@@ -3,13 +3,13 @@
 Two models can do it, both optional: gpt-oss on Groq, with a free key (`GROQ_API_KEY`), or Claude (`ANTHROPIC_API_KEY`).
 Without a key the demo and the measurements run exactly as before. Two jobs:
 
-- `Reader.read_email`: the inbox agent asks Claude for the red flags in an email to accounts payable. Each flag must
-  quote the email word for word, and a quote that is not in the email is dropped here, in code, so nothing Claude
-  invents reaches memory. So is a flag whose reason uses a number the email does not hold: when the email gives no
+- `Reader.read_email`: the inbox agent asks the model for the red flags in an email to accounts payable. Each flag
+  must quote the email word for word, and a quote that is not in the email is dropped here, in code, so nothing the
+  model invents reaches memory. So is a flag whose reason uses a number the email does not hold: when the email gives no
   account, amount or date, a model tends to supply a plausible one, and here it is rejected, not shown.
   Flags carry no weight: they help the analyst and the auditor and never move a payment.
   Giving them weight would change the measured rules, which would need a new pre-registered round.
-- `Reader.explain`: the auditor asks Claude to explain one decision in plain words from its trace: the rule, the risk
+- `Reader.explain`: the auditor asks the model to explain one decision in plain words from its trace: the rule, the risk
   and the signals with their memory ids. A sentence that cites a memory id or a number the trace does not hold is
   dropped.
 

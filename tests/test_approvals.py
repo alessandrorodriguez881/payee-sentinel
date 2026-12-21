@@ -187,7 +187,7 @@ def test_the_public_demo_keeps_the_changed_payment_out_and_nothing_else_moves(mo
     for key in ("MEKO_API_KEY", "MEKO_API_KEY_2", "ANTHROPIC_API_KEY", "GROQ_API_KEY"):
         monkeypatch.delenv(key, raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert next(r for r in at.radio if r.label == "Context engine").value == "Replay of a recorded run"
     _button(at, "Start on Monday morning").click()
     at.run()

@@ -116,6 +116,9 @@ alarm); and companies share what they confirmed, signed. A table stops the same 
 learns what a person approves. The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in
 silos.
 
+**Tokens, counted by Meko:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of the
+61,000 tokens Meko counted, 79 % fewer (`token_savings`; [docs/DETAILS.md](docs/DETAILS.md#key-numbers)).
+
 **Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko; two
 periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each
 (the first on its second run; the second starting from what the first learned). A plain vector

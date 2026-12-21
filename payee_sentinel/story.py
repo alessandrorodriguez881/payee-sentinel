@@ -691,7 +691,7 @@ class Lane:
         return question
 
     def _claude_reads(self, e: Event) -> list[str]:
-        """Claude reads the email: each red flag with its quote, checked against the email's text. Nothing it says
+        """The model reads the email: each red flag with its quote, checked against the email's text. Nothing it says
         carries weight, so the decisions stay those of the measured rules."""
         v = self.vendors[e.vendor_id]
         conv = self.mem.conversation("inbox") if self.reader.store is not None else None

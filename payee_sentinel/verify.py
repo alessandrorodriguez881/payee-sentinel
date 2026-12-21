@@ -388,6 +388,17 @@ def demo(c: Checks) -> None:
     c.says(f"send **€{lost['siloed']['lost']:,.0f}** to the thieves; the same agents sharing memory in Meko send "
            f"**€{lost['learning2']['lost']:,.0f}**",
            f"{path.relative_to(ROOT).as_posix()}, the run on real Meko the demo opens on, replayed call by call")
+    # Meko's own count in each context_search answer (`token_savings`), in both companies' accounts, as the demo's
+    # tab «What Meko recorded» adds it up
+    lane, weller = story.lanes["learning2"], story.act.get("consortium")
+    stores = [lane.store] + ([weller.store] if weller is not None and story.week3_on_meko
+                             and weller.store is not lane.store else [])
+    counts = [s["token_savings"] for st in stores for s in st.context_searches if s["token_savings"]]
+    counted = sum(t.get("total_tokens") or 0 for t in counts)
+    sent = sum((t.get(b) or {}).get("tokens_sent") or 0 for t in counts for b in ("memory", "knowledge_base"))
+    c.says(f"the agents' {len(counts)} context searches got back {sent:,} of the {counted:,} tokens Meko counted, "
+           f"{fixed(100 * (1 - sent / counted), 0)} % fewer",
+           f"{path.relative_to(ROOT).as_posix()}, Meko's `token_savings` in each context_search answer on the tape")
 
 
 def mcp_tool(c: Checks) -> None:

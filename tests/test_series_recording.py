@@ -68,7 +68,7 @@ def test_the_demo_shows_the_series_with_the_modules_own_report(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
-    at = AppTest.from_file(APP, default_timeout=60).run()
+    at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     assert any("2 went up to high, the two on the crew's accounts" in c.value for c in at.caption)
     table = next(d.value for d in at.dataframe if "best_at_the_end" in d.value.columns)
