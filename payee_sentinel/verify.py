@@ -328,17 +328,24 @@ def round13(c: Checks) -> None:
     same = all(second["verdicts"][h]["holds"] for h in ("H104", "H105", "H106", "H107")) \
         and not any(second["differences"].values()) and steps2["meko_cloud"] == steps2["simulator"] \
         and all(r2[k] == sim2[k] for k in ("stopped", "money", "frictions", "patterns_approved", "lookalikes_approved"))
-    # both periods, attack by attack: stopped early, as on our simulator (the submission text says it the same way)
-    early = [sum(x["stopped"] and x["stage"] == "early" for x in row["cases"]) for row in (r, r2)]
-    each = (f"{early[0]} of {r['attacks']}" if early[0] == early[1] and r["attacks"] == r2["attacks"]
-            else f"{early[0]} of {r['attacks']} and {early[1]} of {r2['attacks']}")
-    alike = every and same
-    src = ("data/round13/cloud_501_account2.json and cloud_502_after_501_account2.json, periods 1 and 2 of round 4 "
-           "(seeds 501 and 502) on Meko Cloud, recorded on 17 and 21 Dec")
-    c.says(f"two periods also ran on Meko Cloud and "
+    third = json.loads((ROOT / "data" / "round13" / "cloud_511_account1.json").read_text(encoding="utf-8"))
+    r3, sim3, steps3 = third["rows"]["meko_cloud"], third["rows"]["simulator"], third["steps"]
+    world = all(third["verdicts"][h]["holds"] for h in ("H108", "H109", "H110", "H111")) \
+        and not any(third["differences"].values()) and steps3["meko_cloud"] == steps3["simulator"] \
+        and all(r3[k] == sim3[k] for k in ("stopped", "money", "frictions", "patterns_approved", "lookalikes_approved"))
+    # the three periods, attack by attack: stopped early, as on our simulator (the submission text says it the same way)
+    rows = (r, r2, r3)
+    early = [sum(x["stopped"] and x["stage"] == "early" for x in row["cases"]) for row in rows]
+    each = (f"{early[0]} of {r['attacks']}" if len(set(early)) == 1 and len({row["attacks"] for row in rows}) == 1
+            else ", ".join(f"{e} of {row['attacks']}" for e, row in zip(early, rows)))
+    alike = every and same and world
+    src = ("data/round13/cloud_501_account2.json, cloud_502_after_501_account2.json and cloud_511_account1.json, "
+           "periods 1 and 2 of round 4's first chain and period 1 of its second (seeds 501, 502 and 511) on Meko "
+           "Cloud, recorded on 17, 21 and 23 Dec")
+    c.says(f"three periods also ran on Meko Cloud and "
            f"{'gave the simulator' + chr(39) + 's result attack by attack' if alike else 'differed from the simulator'}, "
            f"{each} stopped early in each", src)
-    c.says(f"Two periods also ran on Meko Cloud, {each} attacks stopped early in each"
+    c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
            "patterns learned, once one read stopped relying on Meko's ranking",
@@ -347,6 +354,11 @@ def round13(c: Checks) -> None:
            f"{r2['patterns_approved']} patterns learned and {steps2['meko_cloud']['mean']:.2f} steps before the theft",
            "data/round13/cloud_502_after_501_account2.json, the next period of round 4 (seed 502) on Meko Cloud, "
            "recorded on 21 Dec")
+    c.says(f"The third ran on 23 Dec on the first account, the first period of another chain: {euros(r3['money'])} "
+           f"lost, {r3['frictions']} false positives, {r3['patterns_approved']} patterns learned and "
+           f"{steps3['meko_cloud']['mean']:.2f} steps before the theft",
+           "data/round13/cloud_511_account1.json, the first period of round 4's second chain (seed 511) on Meko Cloud, "
+           "recorded on 23 Dec")
     none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")

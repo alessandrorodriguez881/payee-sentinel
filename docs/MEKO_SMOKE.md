@@ -437,6 +437,21 @@ from the 8 patterns and 4 look-alikes the first period approved on that account:
 | The service | 832 calls in 6 min 29 s; median 367 ms, 95th percentile 905 ms, slowest 6.9 s; no request failed |
 | Recording | `recordings/round13_cloud/real-meko-2026-12-21-r13cloud2p2-1797851318.json`, 836 entries, published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_502_after_501_account2.json` |
 
+## A third world on Meko Cloud, on the first account, with a read cache, recorded (2026-12-23, 00:46-00:50 CET)
+Seed 511, the first period of round 4's second chain (`docs/HYPOTHESES.md`, "Round 13 on Meko Cloud, a third world",
+pushed before the run), on a world no run on Meko Cloud had seen (round 13 ran it on Meko local), on the first account,
+with Hallberg's key: `python scripts/round13_cloud.py --world 511`. That account had about 241 memory searches left and
+the period needs 286, so a read cache in the script's client answered each case-file search that repeated an earlier
+one with nothing written into that case file and nothing promoted in its datapack since.
+
+| Live pass, `r13cloud1w511-1797983180` | Result |
+|---|---|
+| Set-up | The four datapacks of 16 Dec, none created or deleted, and none of the account's others touched. Before any search the script found `sl-probe-a_case` and `sl-probe-b_cards` empty, and would have stopped otherwise; `sentinel-smoke` held 204 memories (69 of 8 Nov, 135 of 16 Dec). A brake would have stopped the run at a quota error or before a 191st memory search, keeping 50 for January |
+| Outcome | 8 of 8 attacks stopped early, €0 sent to the attackers, 4 frictions, 7 patterns and 9 look-alikes approved, 2.50 steps before the theft: the simulator's figures, with each attack first acted on at the same time, by the same action, at the same risk and for the same reasons (H108-H111 hold) |
+| Case files | 165 memory searches, all through a supplier's case file: each returned every memory written before it in that case file and none from elsewhere, so none of the 204 came back. The cache answered 121 more, the count worked out on the simulator before the run |
+| The service | 686 calls in 3 min 46 s; median 308 ms, 95th percentile 676 ms, slowest 1.5 s; no request failed. 66 new conversations, 171 memories written, 268 reads of the collective memory, 165 memory searches, 16 promotions |
+| Recording | `recordings/round13_cloud/real-meko-2026-12-23-r13cloud1w511-1797983180.json`, 811 entries (the 121 the cache answered have no call to Meko), published as on 16 Dec; `tests/test_round13_cloud.py` replays it with no key; summary in `data/round13/cloud_511_account1.json` |
+
 ## The MCP tool's check on real Meko, one run at a time (2026-12-18, 22:23-22:29 CET)
 `check_bank_change` asked of real Meko (first account), with the question of walkthrough 3: Nordwind's new IBAN on
 Tuesday 17 Nov at 16:40, after a call-back to the number the thief gave. `--source recording` answers BLOCK at risk 19,

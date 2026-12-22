@@ -429,3 +429,38 @@ def test_world_511_runs_alone_on_the_first_account_and_needs_only_its_approved_m
     for argv in (["--world", "511", "--account", "2"], ["--world", "511", "--account", "2", "--period", "2"]):
         with pytest.raises(SystemExit, match="first account"):
             cloud.main(argv)
+
+
+def test_world_511_replays_from_its_tape_as_its_summary_says(tmp_path):
+    """World 511 recorded on Meko Cloud on 23 Dec (`recordings/round13_cloud/`), replayed with no key: the outcome, the
+    steps and the verdicts of `data/round13/cloud_511_account1.json` (H108-H111); the reads the cache answered are the
+    tape's memory searches with no call to Meko, and no read Meko answered returned a memory the run did not write
+    (E31)."""
+    cloud = _script()
+    summary_path = ROOT / "data" / "round13" / cloud.WORLD["out"]
+    if not summary_path.exists():
+        pytest.skip("world 511 has not run yet")
+    summary = json.loads(summary_path.read_text(encoding="utf-8"))
+    kept = json.loads((ROOT / summary["tape"]).read_text(encoding="utf-8"))
+    seed, how = cloud.WORLD["seed"], kept["round13_cloud"]
+    assert kept["engine"] == "real Meko" and how["datapacks"] == cloud.DATAPACKS and how["read_cache"]
+    assert how["seed"] == summary["seed"] == seed and how["after"] == [] and how["brake"] == cloud.WORLD["brake"]
+    assert how["account"] == summary["account"] == cloud.WORLD["account"] and not kept["crashed"]
+    head = cloud.restored(kept, generate(seed))
+    assert not cloud.PLACEHOLDER.search(json.dumps(head))
+    tape = tmp_path / "as_run.json"
+    tape.write_text(json.dumps(head), encoding="utf-8")
+    replayed = run(generate(seed), "learning2", Replayer(tape), True, 0.7, datapacks=cloud.DATAPACKS, case_files=True)
+    simulated = run_chain([seed], "learning2", True, 0.7)[0]
+    real, sim = cloud.outcome(replayed), cloud.outcome(simulated)
+    assert real == summary["rows"]["meko_cloud"] and sim == summary["rows"]["simulator"]
+    assert cloud.steps(replayed) == summary["steps"]["meko_cloud"]
+    assert cloud.steps(simulated) == summary["steps"]["simulator"]
+    assert cloud.verdicts_world(sim, real, cloud.steps(replayed)) == summary["verdicts"]
+    reads = [e for e in head["entries"] if e["method"] == "memory_search"]
+    asked = [e for e in reads if e["calls"]]
+    assert len(asked) == summary["memory_searches"] == kept["memory_searches"] == \
+        summary["read_cache"]["memory_searches"] <= cloud.WORLD["brake"]
+    assert len(reads) - len(asked) == summary["read_cache"]["answered_by_cache"] == kept["answered_by_cache"]
+    assert summary["e22"]["case_file_reads"] == len(asked) and not summary["e22"]["reads_with_foreign_memories"]
+    assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it

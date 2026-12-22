@@ -127,9 +127,10 @@ silos.
 **Tokens, counted by Meko:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of the
 61,000 tokens Meko counted, 79 % fewer (`token_savings`; [docs/DETAILS.md](docs/DETAILS.md#key-numbers)).
 
-**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko; two
-periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each
-(the first on its second run; the second starting from what the first learned). A plain vector
+**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
+three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each
+(the first on its second run; the second starting from what the first learned; the third from another chain, on the
+first account). A plain vector
 table comes close on rows 5 and 6 and on round 7's emails (row 5: 54 of 56, with 1 false alarm). How each row was
 measured is just below.
 
@@ -138,12 +139,15 @@ measured is just below.
 
 Rows 1-4 are [round 4](docs/RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
-column again on Meko local: the same 319). Two periods also ran on Meko Cloud, 8 of 8 attacks stopped early in
+column again on Meko local: the same 319). Three periods also ran on Meko Cloud, 8 of 8 attacks stopped early in
 each, every one as on our simulator. The first: €0 lost, 4 false positives and 8 patterns learned, once one read
 stopped relying on Meko's ranking to find a memory
 written seconds before (the first run, on 16 Dec, learned none: [round 13 on Meko Cloud](docs/RESULTS.md#round-13-on-meko-cloud-again-the-same-period-on-a-second-account-run-on-2026-12-17-1231-1236-cet)).
 The second ran there on 21 Dec, on a world Meko Cloud had not seen, starting from what the first one approved: €0
 lost, 5 false positives, 6 patterns learned and 2.50 steps before the theft ([period 2](docs/RESULTS.md#round-13-on-meko-cloud-period-2-a-new-world-with-what-period-1-learned-run-on-2026-12-21-1208-1215-cet)).
+The third ran on 23 Dec on the first account, the first period of another chain: €0 lost, 4 false positives, 7 patterns
+learned and 2.50 steps before the theft; a cache in our client answered the 121 reads that repeated an earlier one
+with nothing new written since, so Meko answered 165 ([a third world](docs/RESULTS.md#round-13-on-meko-cloud-a-third-world-the-first-period-of-the-second-chain-on-the-first-account-with-a-read-cache-run-on-2026-12-23-0046-0050-cet)).
 False positives and [steps](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
@@ -361,9 +365,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   payment the rules release.
 - Rounds 6, 7, 20, 21, 22 and 27, on real Meko, are small. Five of them search the same 16 confirmed cases with new
   emails, all written for the test (the new ones by another model): 160 in rounds 6 and 7, 112 in round 20, 48 in
-  round 22 and 29 in round 27. Round 21 records one week of the story. Two of round 4's 40 periods also ran on Meko
-  Cloud (the second on 21 Dec, on a world Meko Cloud had not seen); all 40 ran on our simulator and, Meko's column, on
-  Meko local (round 13).
+  round 22 and 29 in round 27. Round 21 records one week of the story. Three of round 4's 40 periods also ran on
+  Meko Cloud (the second and the third, on 21 and 23 Dec, on worlds Meko Cloud had not seen); all 40 ran on our
+  simulator and, Meko's column, on Meko local (round 13).
 - Round 27 asked whether a known scam told again in English, with no four-word sequence of its case, is still
   recognised, and whether it is when the thief also avoids every word the keyword table holds. Neither was measured:
   the model wrote no version without the table's words (0 of 32 valid), and in the first arm 13 of the 16 versions of
