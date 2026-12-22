@@ -1915,3 +1915,72 @@ run on Meko and are given for context only.
 **Run once.** Whatever it gives goes into `docs/RESULTS.md` and into the README's note on what ran on real Meko,
 held hypotheses and failed ones alike. It is one period of one chain: it does not replace any of the simulator's
 figures. If the brake stops it, there is no figure and the README stays as it is.
+
+## Round 13 on Meko Cloud, a third world: the first period of round 4's second chain, on the first account, with a read cache (written 2026-12-23 at about 00:30 CET, after a count on the simulator, before the cache's code and before any search; the commit time is the time of writing)
+
+**Why.** Two periods of round 4 have run on Meko Cloud, seeds 501 and 502, both from the first of its ten chains and
+both on the second account; each gave what the simulator gives. Round 4's figures come from 40 periods on the simulator.
+This runs a third world: seed 511, the first period of the second chain, the next one in round 4's order that no run on
+Meko Cloud has seen (Meko local ran it in round 13, and it is not among the periods that differed there from the
+simulator).
+
+**Setup.** As on 21 Dec: Meko's lane (learning v2) with best practices, call-backs that follow the policy 70 % of the
+time, case files read with Meko's `run_id`, the auditor's write-up read through the case file, and the newest 20
+approved patterns and look-alikes. A chain's first period starts with nothing approved, so it runs on the first
+account, whose two datapacks of approved memories, `sl-probe-a_case` and `sl-probe-b_cards`, are empty (on 16 Dec
+nothing was approved there); the run stops before any search if either holds a memory. The signals go into
+`sentinel-smoke`, as on 16 Dec. The demo does not read it, and it holds 204 memories: 69 from the smoke tests of
+8 Nov and the 135 that the period of 16 Dec wrote. Every search of the period goes through a supplier's case file, a
+conversation the run creates, so none of the 204 should come back: on 16 Dec the 165 case-file reads returned none of
+the 69 then there, and on 21 Dec the 292 returned none of the 141 of 17 Dec. Checked on the simulator before writing
+this: the period makes no search outside a case file and no `context_search`, and with its signals datapack first
+filled as the first account's is (69 signals like the smoke tests' and the whole period of 16 Dec, its write-up read by
+ranking as then), it makes the same decisions and every read returns the same memories. The decisions datapack is
+`weller-patterns`, which a period of round 4 neither writes nor searches (on 16 Dec all 135 writes and 179 searches were
+in `sentinel-smoke`). No datapack is created or deleted, and the account's other datapacks are not touched. The run
+is recorded with the `Recorder`, kept as round 12 publishes it, and a test replays it.
+
+**The cache.** The first account has about 241 memory searches left by our count (249 after 16 Dec, by its portal; then
+5 on 18 Dec and 3 on 19 Dec, for the live MCP call), and 50 are kept for January. Without a cache, the simulator counts
+286 memory searches for this period, so it would not fit. In a period, a supplier's case file is often read again with
+the same words with nothing written into it in between (on the simulator, 70 of the 121 repeats below are the payment
+agent's, reading again a supplier it had read, with no new signal since), and each time Meko returns every memory of
+that case file: 709 case-file reads on Meko Cloud (E22, E23, E30), none missed a memory written before it in its case
+file or returned one from elsewhere. So the script's client (`scripts/round13_cloud.py`, not the agents) answers a
+memory search through a case file that repeats an earlier one exactly (the same datapack, case file, query and limit)
+with what Meko returned then, provided nothing has been written into that case file and nothing promoted in that
+datapack since. It changes nothing in what an agent does with an answer. On the simulator, with this cache, the period
+makes 165 memory searches and the cache answers 121, and every decision is the one made without it, in this world and in
+the first periods of chains 3 to 10 (seeds 521 to 591); over those nine worlds a period makes 153 to 169 memory searches
+with the cache. A cache forgotten at any write in the datapack would leave 231 to 247, which would not fit. The tape
+keeps every read, the cache's too: an entry with no call to Meko is one the cache answered.
+
+**Brakes and budget.** The run stops at once if Meko answers 402 or 429 or with an error about a limit or a quota, and
+before a 191st memory search, which keeps 50 for January if our count of about 241 is right. Then there is no figure:
+the tape is kept, and `docs/RESULTS.md` says where it stopped. A request that fails in transit or with 5xx is tried
+again, up to three times, and counted. The command is `python scripts/round13_cloud.py --world 511`, and the summary
+goes to `data/round13/cloud_511_account1.json`.
+
+**What the simulator gives, worked out now** (`run_chain([511], "learning2", True, 0.7)`, the same as the period run
+with case files and the first account's datapack names): 8 of 8 attacks stopped early, €0 sent to the attackers,
+4 frictions (blocked bank changes of V048, V026, V041 and V003), 7 patterns and 9 look-alikes approved. Three attacks
+(ATK-03, ATK-07 and ATK-08) are stopped by a freeze on a pattern approved earlier in the same period. Steps before the
+theft, attack by attack (ATK-01 to ATK-08): 3, 1, 4, 2, 3, 1, 3 and 3, a mean of 2.50. In the same world with the same
+best practices, the simulator's silos average 1.62 and its shared table 1.88; those two lanes do not run on Meko and
+are given for context only.
+
+- **H108 (the same attacks stopped):** the same 8 attacks are stopped at the same stage as on the simulator (early),
+  and €0 is sent to the attackers.
+- **H109 (the frictions):** within 1 of the simulator's 4.
+- **H110 (it learns within the period):** the period approves 6 or 7 patterns and 8 or 9 look-alikes (the simulator,
+  7 and 9).
+- **H111 (as early as on the simulator):** the mean steps before the theft over the 8 attacks is at least 2.25 (the
+  simulator's 2.50, less a quarter of a step).
+- **E31 (exploratory):** every decision that differs from the simulator's, with its reason, and the steps attack by
+  attack; the case-file reads that missed a memory written earlier in the same case file or returned one this run did
+  not write (any of the 204 among them); the memory searches Meko answered and those the cache answered; Meko Cloud's
+  calls and their times.
+
+**Run once.** Whatever it gives goes into `docs/RESULTS.md` and into the README's note on what ran on real Meko,
+held hypotheses and failed ones alike. It is one period of one chain: it does not replace any of the simulator's
+figures. If the brake stops it, there is no figure and the README stays as it is.
