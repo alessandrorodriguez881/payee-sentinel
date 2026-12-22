@@ -6,8 +6,8 @@ supplier portal, the inbox, the support line, the vendor master, the payment run
 sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
 (account takeover), from the side of the company that pays.
 
-**The idea: remember the attacker, not the words.** What one agent confirmed, in one language or at one company, the
-others recognise when it comes back told another way, with a trace back to the approval behind it.
+**The idea: remember the attacker, not the words.** What one agent caught and a person confirmed, in one language or at
+one company, the others recognise when it comes back told another way, with a trace back to the approval behind it.
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
 get this app back up!** and give it about a minute) · **The slides:**
