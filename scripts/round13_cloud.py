@@ -4,6 +4,7 @@ period of round 4, seed 501, the first of chain 1, on Meko Cloud instead of Meko
     python scripts/round13_cloud.py             # reads MEKO_API_KEY from .env; prints no key
     python scripts/round13_cloud.py --account 2 # the same period on the second account (MEKO_API_KEY_2), H74-H75
     python scripts/round13_cloud.py --account 2 --period 2   # seed 502 after what seed 501 approved there, H104-H107
+    python scripts/round13_cloud.py --world 511 # seed 511 on the first account, with the read cache, H108-H111
 
 The Free plan gives an account 1,000 memory searches for its life and the period makes about 252, so it runs once. The
 account holds the 10 datapacks the plan allows, so the period writes into four of the account's datapacks that the demo
@@ -16,6 +17,9 @@ simulator on the same world. The simulator's worlds use IBANs, phones and domain
 is kept as round 12 publishes them (`round12.public`): numbered placeholders and `.example` domains, numbered in a
 fixed order from the world itself, so that `restored` puts them back from the seed alone and the tape replays. Out: `data/round13/cloud_501.json`, with every decision that differs, the case-file reads
 that missed a memory the run had written or returned one it had not (E22), and Meko's calls with their times.
+The third world (`WORLD`, 23 Dec) runs on the first account, whose searches left do not cover a period, so a read cache
+sits in front of the client (`Cached`): a search through a case file that repeats an earlier one, with nothing written
+into that case file or promoted in its datapack since, gets what Meko returned then, and is not a memory search.
 """
 from __future__ import annotations
 
@@ -60,6 +64,14 @@ PERIOD2 = dict(seed=502, after=[501], tag="r13cloud2p2", out="cloud_502_after_50
                carried=dict(patterns=8, legit=4),
                simulator=dict(stopped=8, money=0.0, frictions=5, patterns_approved=6, lookalikes_approved=7,
                               mean_steps=2.5))
+# A third world (docs/HYPOTHESES.md H108-H111 and E31, 23 Dec): seed 511, the first period of round 4's second chain, on
+# the first account, whose two datapacks of approved memories are empty (nothing was approved there on 16 Dec), with
+# the read cache (`Cached`). The account has about 241 memory searches left and keeps 50 for January, so the run stops
+# before a 191st. Worked out before the run, with 286 memory searches without the cache and 165 with it.
+WORLD = dict(seed=511, account=1, tag="r13cloud1w511", out="cloud_511_account1.json", brake=190,
+             simulator=dict(stopped=8, money=0.0, frictions=4, patterns_approved=7, lookalikes_approved=9,
+                            mean_steps=2.5),
+             memory_searches=dict(without_cache=286, with_cache=165, answered_by_cache=121))
 BRAKE = 320                     # the most memory searches a run may make (the simulator counts 252 for the period)
 TRANSIENT = (500, 502, 503, 504)
 STOP = (402, 429)               # a limit or a quota: the searches are for the account's life, so never tried again
@@ -118,6 +130,66 @@ class Patient(meko.MekoClient):
         self.reads.append(dict(datapack=datapack_id, run_id=run_id, query=query, limit=limit,
                                ids=[h.id for h in hits], t=time.time()))
         return hits
+
+
+class Cache:
+    """The third world's read cache (docs/HYPOTHESES.md H108-H111, 23 Dec). A memory search through a case file
+    (`run_id`) that repeats an earlier one exactly, the same datapack, case file, query and limit, gets what Meko
+    returned then, provided nothing has been written into that case file and nothing promoted in that datapack since.
+    Meko returns every memory of a case file each time (E22, E23, E30: 709 reads), so this is the answer it would give
+    again; the agents are not changed. A search outside a case file is never kept."""
+
+    def __init__(self):
+        self.held: dict[tuple, list] = {}
+        self.answered: list[dict] = []     # each read the cache answered: datapack, case file, query, limit, ids, when
+
+    def get(self, datapack_id, run_id, query, limit):
+        hits = self.held.get((datapack_id, run_id, query, limit)) if run_id else None
+        if hits is None:
+            return None
+        self.answered.append(dict(datapack=datapack_id, run_id=run_id, query=query, limit=limit,
+                                  ids=[h.id for h in hits], t=time.time()))
+        return copy.deepcopy(hits)
+
+    def keep(self, datapack_id, run_id, query, limit, hits) -> None:
+        if run_id:
+            self.held[(datapack_id, run_id, query, limit)] = copy.deepcopy(hits)
+
+    def written(self, datapack_id, conversation_id) -> None:
+        for k in [k for k in self.held if k[0] == datapack_id and k[1] == conversation_id]:
+            del self.held[k]
+
+    def promoted(self, datapack_id) -> None:
+        for k in [k for k in self.held if k[0] == datapack_id]:
+            del self.held[k]
+
+
+class Cached:
+    """A store with the read cache (`Cache`) in front of it: `CachedPatient` on Meko Cloud, the simulator in the tests.
+    The cache comes before the brake, so a read it answers is no memory search and asks Meko nothing."""
+
+    def __init__(self, *a, **kw):
+        super().__init__(*a, **kw)
+        self.cache = Cache()
+
+    def memory_add(self, datapack_id, conversation_id, agent_id, text, metadata=None):
+        self.cache.written(datapack_id, conversation_id)
+        return super().memory_add(datapack_id, conversation_id, agent_id, text, metadata)
+
+    def promote(self, datapack_id, memory_ids):
+        self.cache.promoted(datapack_id)
+        return super().promote(datapack_id, memory_ids)
+
+    def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None):
+        hits = self.cache.get(datapack_id, run_id, query, limit)
+        if hits is None:
+            hits = super().memory_search(datapack_id, conversation_id, agent_id, query, limit, run_id)
+            self.cache.keep(datapack_id, run_id, query, limit, hits)
+        return hits
+
+
+class CachedPatient(Cached, Patient):
+    """`Patient` with the read cache in front: the third world's client (`--world 511`)."""
 
 
 def case_file_reads(writes: list[dict], reads: list[dict]) -> dict:
@@ -265,11 +337,11 @@ def steps(r) -> dict:
     return dict(per_attack={a.id: a.steps_before for a in r.attacks}, mean=mean_steps(r.attacks))
 
 
-def verdicts_p2(sim: dict, real: dict, real_steps: dict) -> dict:
+def verdicts_p2(sim: dict, real: dict, real_steps: dict, want: dict | None = None) -> dict:
     """H104-H107 (docs/HYPOTHESES.md): the second period against the simulator's. H104 is H72's test and H105 is H73's;
     H106 allows one pattern and one look-alike fewer than the simulator; H107 asks for a mean at most a quarter of a
-    step below the simulator's."""
-    v, want = verdicts(sim, real), PERIOD2["simulator"]
+    step below the simulator's. `want`: what the simulator gives, worked out before the run."""
+    v, want = verdicts(sim, real), want or PERIOD2["simulator"]
     p, lk, mean = real["patterns_approved"], real["lookalikes_approved"], real_steps["mean"]
     return {"H104": dict(holds=v["H72"]["holds"], stopped=real["stopped"], money=real["money"]),
             "H105": dict(holds=v["H73"]["holds"], frictions=real["frictions"]),
@@ -277,6 +349,13 @@ def verdicts_p2(sim: dict, real: dict, real_steps: dict) -> dict:
                          and want["lookalikes_approved"] - 1 <= lk <= want["lookalikes_approved"],
                          patterns=p, lookalikes=lk),
             "H107": dict(holds=mean is not None and mean >= want["mean_steps"] - 0.25, mean_steps=mean)}
+
+
+def verdicts_world(sim: dict, real: dict, real_steps: dict) -> dict:
+    """H108-H111 (docs/HYPOTHESES.md): the third world against the simulator's, with H104-H107's tests and the figures
+    worked out for seed 511 (`WORLD`)."""
+    v = verdicts_p2(sim, real, real_steps, WORLD["simulator"])
+    return {new: v[old] for new, old in (("H108", "H104"), ("H109", "H105"), ("H110", "H106"), ("H111", "H107"))}
 
 
 def first_collective_reads(entries: list[dict], ids: dict[str, str]) -> dict:
@@ -320,11 +399,16 @@ def main(argv: list[str] | None = None) -> None:
     parser.add_argument("--account", type=int, choices=sorted(ACCOUNTS), default=1)
     parser.add_argument("--period", type=int, choices=(1, 2), default=1,
                         help="2: seed 502 after what seed 501 approved on the second account (H104-H107)")
+    parser.add_argument("--world", type=int, choices=(WORLD["seed"],),
+                        help="511: the first period of round 4's second chain, on the first account, with the read "
+                             "cache (H108-H111)")
     args = parser.parse_args(argv)
-    n, p2 = args.account, args.period == 2
+    n, p2, w = args.account, args.period == 2, args.world is not None
     if p2 and n != 2:
         sys.exit("the second period runs on the second account, which holds what the first one approved")
-    seed, after = (PERIOD2["seed"], PERIOD2["after"]) if p2 else (SEED, [])
+    if w and (p2 or n != WORLD["account"]):
+        sys.exit("world 511 runs on its own, on the first account, whose datapacks of approved memories are empty")
+    seed, after = (PERIOD2["seed"], PERIOD2["after"]) if p2 else (WORLD["seed"], []) if w else (SEED, [])
     account = ACCOUNTS[n]
     datapacks = account["datapacks"]
     load_env()
@@ -332,13 +416,14 @@ def main(argv: list[str] | None = None) -> None:
     key = os.environ.get(account["key"], "")
     if not key.startswith("mko_tkn_"):
         sys.exit(f"{account['key']} is not in .env (it starts with mko_tkn_)")
-    inner = Patient(api_key=key, timeout=120.0, collective_window=20)
+    inner = (CachedPatient if w else Patient)(api_key=key, timeout=120.0, collective_window=20)
     ids = ready(inner, datapacks, () if p2 else account["empty"],     # approved memories are read from patterns
                 PERIOD2["carried"] if p2 else None)                      # and legit
     before = {k: len(inner.memory_list(ids[k])) for k in ("signals", "audit")}
     inner.calls.clear()
-    inner.brake = PERIOD2["brake"] if p2 else BRAKE
-    began, tag = time.strftime("%Y-%m-%d %H:%M"), f"{PERIOD2['tag'] if p2 else account['tag']}-{int(time.time())}"
+    inner.brake = PERIOD2["brake"] if p2 else WORLD["brake"] if w else BRAKE
+    name = PERIOD2["tag"] if p2 else WORLD["tag"] if w else account["tag"]
+    began, tag = time.strftime("%Y-%m-%d %H:%M"), f"{name}-{int(time.time())}"
     store, real, crashed = Recorder(inner, "real Meko"), None, None
     try:
         real = run(generate(seed), "learning2", store, True, 0.7, datapacks=datapacks, case_files=True)
@@ -349,13 +434,15 @@ def main(argv: list[str] | None = None) -> None:
         tape = store.save(ROOT / "recordings" / "round13_cloud" / f"real-meko-{time.strftime('%Y-%m-%d')}-{tag}.json",
                           tag, round13_cloud=dict(seed=seed, after=after, mode="learning2", best_practices=True,
                                                   compliance=0.7, case_files=True, collective_window=20,
-                                                  datapacks=datapacks, account=n, brake=inner.brake),
-                          crashed=crashed, retries=inner.retries, memory_searches=len(inner.reads))
+                                                  datapacks=datapacks, account=n, brake=inner.brake, read_cache=w),
+                          crashed=crashed, retries=inner.retries, memory_searches=len(inner.reads),
+                          **({"answered_by_cache": len(inner.cache.answered)} if w else {}))
         raw = json.loads(tape.read_text(encoding="utf-8"))
         tape.write_text(json.dumps(published(raw, generate(seed)), indent=1, default=str), encoding="utf-8",
                         newline="\n")
         print(f"tape: {tape.relative_to(ROOT)} ({len(store.entries)} calls; {len(inner.reads)} memory searches; "
-              f"crashed: {crashed})", flush=True)
+              + (f"{len(inner.cache.answered)} reads answered by the cache; " if w else "")
+              + f"crashed: {crashed})", flush=True)
     sim = run_chain(after + [seed], "learning2", True, 0.7)[-1]
     ms = [c.latency_ms for c in inner.calls if c.latency_ms is not None]
     by_tool = Counter(c.tool for c in inner.calls)
@@ -364,6 +451,7 @@ def main(argv: list[str] | None = None) -> None:
                    account=n, tape=str(tape.relative_to(ROOT)).replace("\\", "/"), datapacks=datapacks,
                    memories_already_there=before, rows=rows, worked_out_before=SIMULATOR,
                    verdicts=(verdicts_p2(rows["simulator"], rows["meko_cloud"], steps(real)) if p2 else
+                             verdicts_world(rows["simulator"], rows["meko_cloud"], steps(real)) if w else
                              (verdicts_2 if n == 2 else verdicts)(rows["simulator"], rows["meko_cloud"])),
                    differences=compare(sim, real), e22=case_file_reads(inner.writes, inner.reads),
                    reads_naming_more_than_one_supplier=writeup_reads(raw["entries"]), retries=inner.retries,
@@ -377,11 +465,16 @@ def main(argv: list[str] | None = None) -> None:
         summary.update(after=after, worked_out_before=PERIOD2["simulator"], datapack_ids=ids,
                        steps=dict(meko_cloud=steps(real), simulator=steps(sim)),
                        e30_first_collective_reads=first_collective_reads(raw["entries"], ids))
-    out = ROOT / "data" / "round13" / (PERIOD2["out"] if p2 else account["out"])
+    if w:                                      # H108-H111 and E31
+        summary.update(worked_out_before=WORLD["simulator"], datapack_ids=ids,
+                       steps=dict(meko_cloud=steps(real), simulator=steps(sim)),
+                       read_cache=dict(memory_searches=len(inner.reads), answered_by_cache=len(inner.cache.answered),
+                                       worked_out_before=WORLD["memory_searches"]))
+    out = ROOT / "data" / "round13" / (PERIOD2["out"] if p2 else WORLD["out"] if w else account["out"])
     out.parent.mkdir(parents=True, exist_ok=True)
     out.write_text(json.dumps(summary, indent=1, default=str), encoding="utf-8", newline="\n")
     print(json.dumps({k: summary[k] for k in ("verdicts", "differences", "e22", "retries", "memory_searches", "calls",
-                                              "call_ms")}, indent=1, default=str)[:4000])
+                                              "call_ms", "read_cache") if k in summary}, indent=1, default=str)[:4000])
 
 
 if __name__ == "__main__":

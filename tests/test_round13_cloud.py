@@ -1,6 +1,7 @@
 """Round 13 on Meko Cloud (`scripts/round13_cloud.py`, docs/HYPOTHESES.md H72-H73): one period of round 4 recorded on
 Meko Cloud. These tests need no key: the period is recorded on the simulator and replayed from its tape, as the run on
 Meko Cloud is, and the E22 count is checked on a made-up log."""
+from datetime import datetime, timedelta
 import importlib.util
 import json
 from pathlib import Path
@@ -8,6 +9,8 @@ from pathlib import Path
 import httpx
 import pytest
 
+from payee_sentinel.agents import Signal
+from payee_sentinel.context.base import Hit
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoError
 from payee_sentinel.context.replay import Recorder, Replayer, latest_recording
@@ -310,3 +313,119 @@ def test_the_second_period_replays_from_its_tape_as_its_summary_says(tmp_path):
     assert naming == summary["reads_naming_more_than_one_supplier"]
     assert summary["e22"]["case_file_reads"] + naming["reads"] == summary["memory_searches"]
     assert latest_recording().name == "real-meko-2026-12-10-0df69c53.json"      # the demo does not pick it
+
+
+# ---------- a third world: seed 511 on the first account, with a read cache (docs/HYPOTHESES.md H108-H111) ----------
+
+def _cached_simulator(cloud):
+    return type("CachedLocal", (cloud.Cached, LocalMeko), {})()
+
+
+def test_the_read_cache_changes_no_decision_and_world_511_fits_the_brake():
+    """On the simulator, world 511 with the read cache makes every decision it makes without it, with 165 memory
+    searches instead of 286 (the cache answers 121), and gives the figures worked out before the run."""
+    cloud = _script()
+    plain, cached = LocalMeko(), _cached_simulator(cloud)
+    seed, want = cloud.WORLD["seed"], cloud.WORLD["simulator"]
+    a = run(generate(seed), "learning2", plain, True, 0.7, datapacks=cloud.DATAPACKS, case_files=True)
+    b = run(generate(seed), "learning2", cached, True, 0.7, datapacks=cloud.DATAPACKS, case_files=True)
+    assert cloud.outcome(a) == cloud.outcome(b) and cloud.steps(a) == cloud.steps(b)
+    assert cloud.compare(a, b) == dict(attacks=[], only_on_meko_cloud=[], only_on_simulator=[])
+    searches = lambda store: sum(c.tool == "memory_search" for c in store.calls)  # noqa: E731
+    assert dict(without_cache=searches(plain), with_cache=searches(cached),
+                answered_by_cache=len(cached.cache.answered)) == cloud.WORLD["memory_searches"]
+    assert searches(cached) < cloud.WORLD["brake"] < searches(plain)
+    sim = run_chain([seed], "learning2", True, 0.7)[0]
+    row = cloud.outcome(sim)
+    assert row == cloud.outcome(a) and {k: row[k] for k in want if k != "mean_steps"} == {
+        k: v for k, v in want.items() if k != "mean_steps"}
+    assert cloud.steps(sim)["mean"] == want["mean_steps"]
+    assert cloud.verdicts_world(row, cloud.outcome(b), cloud.steps(b)) == {
+        "H108": dict(holds=True, stopped=8, money=0.0), "H109": dict(holds=True, frictions=4),
+        "H110": dict(holds=True, patterns=7, lookalikes=9), "H111": dict(holds=True, mean_steps=2.5)}
+
+
+def test_the_memories_already_in_the_signals_datapack_change_nothing():
+    """`sentinel-smoke` holds 69 memories of the smoke tests of 8 Nov and the 135 that the period of 16 Dec wrote. Every
+    read of world 511 goes through a supplier's case file, so on the simulator, with that datapack filled first in the
+    same way, it makes the same decisions, and no read returns a memory written before the run."""
+    cloud = _script()
+
+    class Watched(cloud.Cached, LocalMeko):
+        outside = 0                                      # memory searches outside a case file
+
+        def memory_search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None):
+            self.outside += run_id is None
+            return super().memory_search(datapack_id, conversation_id, agent_id, query, limit, run_id)
+
+    filled = Watched()
+    dp = filled.ensure_datapack(cloud.DATAPACKS["signals"], "smoke tests")
+    conv = filled.conversation_create(dp, "smoke", "smoke test of 8 Nov")
+    for i in range(69):
+        v = f"V{i % 60 + 1:03d}"
+        sig = Signal(("bank.foreign_iban", "email.bank_change_request", "contact.phone_changed")[i % 3], v,
+                     datetime(2026, 10, 1) + timedelta(hours=17 * i), "smoke", ["smoke test"], "A smoke-test signal.")
+        filled.memory_add(dp, conv, "smoke", f"Risk signal {sig.type} for vendor {v} at {sig.at:%Y-%m-%d %H:%M}. "
+                          f"risk signals for vendor {v}", sig.metadata())
+    run(generate(cloud.SEED), "learning2", filled, True, 0.7, case_files=True, writeup_case_file=False,
+        datapacks=dict(cloud.DATAPACKS, patterns="patterns of 16 Dec", legit="look-alikes of 16 Dec"))
+    there = set(filled.memories)
+    assert len(there) > 69 + 100 and filled.outside > 0                  # 16 Dec's write-up read went by ranking
+    filled.outside, seed = 0, cloud.WORLD["seed"]
+    store = Recorder(filled, "simulator")
+    after = run(generate(seed), "learning2", store, True, 0.7, datapacks=cloud.DATAPACKS, case_files=True)
+    clean = run(generate(seed), "learning2", _cached_simulator(cloud), True, 0.7, datapacks=cloud.DATAPACKS,
+                case_files=True)
+    assert cloud.outcome(after) == cloud.outcome(clean) and cloud.steps(after) == cloud.steps(clean)
+    assert filled.outside == 0 and not filled.context_searches
+    reads = [e for e in store.entries if e["method"] == "memory_search"]
+    assert len(reads) == cloud.WORLD["memory_searches"]["without_cache"]
+    assert not [h for e in reads for h in e["result"] if h["__hit__"]["id"] in there]
+
+
+def test_a_read_the_cache_answers_asks_meko_nothing_and_is_no_memory_search(monkeypatch):
+    cloud = _script()
+    asked = []
+
+    def search(self, datapack_id, conversation_id, agent_id, query, limit=10, run_id=None):
+        asked.append((datapack_id, run_id, query))
+        return [Hit(f"m{len(asked)}", "a signal", 1.0, {"kind": "signal"})]
+
+    monkeypatch.setattr(cloud.meko.MekoClient, "memory_search", search)
+    monkeypatch.setattr(cloud.meko.MekoClient, "memory_add", lambda self, *a, **kw: ["new"])
+    monkeypatch.setattr(cloud.meko.MekoClient, "promote", lambda self, datapack_id, ids: list(ids))
+    client = cloud.CachedPatient(api_key="mko_tkn_test", transport=httpx.MockTransport(
+        lambda request: httpx.Response(500, text="no request expected")))
+    client.brake = 2
+    first = client.memory_search("dp", "agent session", "payments", "q", 100, run_id="case 1")
+    again = client.memory_search("dp", "another session", "auditor", "q", 100, run_id="case 1")
+    assert again == first and again is not first and len(asked) == len(client.reads) == 1
+    client.memory_add("dp", "case 2", "portal", "a signal of another supplier")
+    assert client.memory_search("dp", "s", "payments", "q", 100, run_id="case 1") == first and len(asked) == 1
+    client.memory_add("dp", "case 1", "portal", "a new signal of this supplier")       # its case file changed
+    client.memory_search("dp", "s", "payments", "q", 100, run_id="case 1")
+    assert len(asked) == len(client.reads) == 2
+    with pytest.raises(cloud.Brake, match="2 memory searches made"):                 # only Meko's count
+        client.memory_search("dp", "s", "payments", "another query", 100, run_id="case 1")
+    assert client.memory_search("dp", "s", "payments", "q", 100, run_id="case 1")    # the cache still answers
+    client.promote("dp", ["new"])                                                     # a promotion forgets the datapack
+    with pytest.raises(cloud.Brake):
+        client.memory_search("dp", "s", "payments", "q", 100, run_id="case 1")
+    client.brake = None
+    client.memory_search("dp", "s", "payments", "q", 20)                              # no case file: never kept
+    client.memory_search("dp", "s", "payments", "q", 20)
+    assert len(asked) == 4 and len(client.cache.answered) == 3
+
+
+def test_world_511_runs_alone_on_the_first_account_and_needs_only_its_approved_memories_empty():
+    cloud = _script()
+    names, empty = list(cloud.DATAPACKS.values()), cloud.ACCOUNTS[cloud.WORLD["account"]]["empty"]
+    smoke = [cloud.DATAPACKS["signals"]]                                 # sentinel-smoke holds 204 memories
+    assert cloud.ready(_Datapacks(names, full=smoke), cloud.DATAPACKS, empty) == {
+        k: f"id-{v}" for k, v in cloud.DATAPACKS.items()}
+    for k in ("patterns", "legit"):
+        with pytest.raises(SystemExit, match="is not empty"):
+            cloud.ready(_Datapacks(names, full=smoke + [cloud.DATAPACKS[k]]), cloud.DATAPACKS, empty)
+    for argv in (["--world", "511", "--account", "2"], ["--world", "511", "--account", "2", "--period", "2"]):
+        with pytest.raises(SystemExit, match="first account"):
+            cloud.main(argv)
