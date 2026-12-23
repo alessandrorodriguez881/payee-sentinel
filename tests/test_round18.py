@@ -1,18 +1,24 @@
 """Round 18 (docs/HYPOTHESES.md, written before this code): a call announcing a bank change leaves a note that only one
-rule reads, and the supplier's own calls before a share of the legitimate changes."""
+rule reads, and the supplier's own calls before a share of the legitimate changes (`scripts/round18.py`)."""
 from dataclasses import asdict
 from datetime import timedelta
+from pathlib import Path
+import sys
 
 import pytest
 
-from payee_sentinel import agents, round17, round18
-from payee_sentinel.agents import (ANNOUNCED, NOTES, Memory, Signal, SupportAgent, VendorMasterAgent, observable,
-                                   pattern_match, risk_of)
-from payee_sentinel.context.base import Hit
-from payee_sentinel.context.local import LocalMeko
-from payee_sentinel.crew import Crew, Insider
-from payee_sentinel.evaluate import carry_learning, run
-from payee_sentinel.scenario import generate, load_book, load_logins
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from payee_sentinel import agents  # noqa: E402
+from payee_sentinel.agents import (ANNOUNCED, NOTES, Memory, Signal, SupportAgent, VendorMasterAgent,  # noqa: E402
+                                   observable, pattern_match, risk_of)
+from payee_sentinel.context.base import Hit  # noqa: E402
+from payee_sentinel.context.local import LocalMeko  # noqa: E402
+from payee_sentinel.crew import Crew, Insider  # noqa: E402
+from payee_sentinel.evaluate import carry_learning, run  # noqa: E402
+from payee_sentinel.scenario import generate, load_book, load_logins  # noqa: E402
+import round17  # noqa: E402
+import round18  # noqa: E402
 
 BOOK = load_book("data/madrid_2025_book.csv")
 LOGINS = load_logins("data/rba_login_profile.json")

@@ -4,7 +4,7 @@ Round 10's worlds (the Madrid book, real login fingerprints, best practices in e
 attacks (`static`) and three replicates of the adaptive crew (`crew.py`), in silos, the shared table, Meko (learning v2)
 and Meko with the red team. Each lane carries its collective memory from one period to the next, and each crew its own.
 
-    python -m payee_sentinel.round11 --chains 1-4 --out runs/round11_dev.json
+    python scripts/round11.py --chains 1-4 --out runs/round11_dev.json
 """
 from __future__ import annotations
 
@@ -15,11 +15,15 @@ import json
 from pathlib import Path
 import random
 import statistics
+import sys
 
-from .context.local import LocalMeko
-from .crew import Crew
-from .evaluate import RunResult, _seeds, carry_learning, run
-from .scenario import generate, load_book, load_logins
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from payee_sentinel.context.local import LocalMeko  # noqa: E402
+from payee_sentinel.crew import Crew  # noqa: E402
+from payee_sentinel.evaluate import RunResult, _seeds, carry_learning, run  # noqa: E402
+from payee_sentinel.scenario import generate, load_book, load_logins  # noqa: E402
 
 LANES = (("silos", "siloed", False), ("table", "shared", False), ("meko", "learning2", False),
          ("meko_redteam", "learning2", True))

@@ -8,7 +8,7 @@ payment policy requires instead of applying a change whose call-back was skipped
 supplier calls the support line before a share of the legitimate bank changes (`announce`). Everything else is round 17
 (`round17.collect`): its worlds, lanes, crews, replicates and replays.
 
-    python -m payee_sentinel.round18 --share 0.5 --chains 1-4 --out <file>
+    python scripts/round18.py --share 0.5 --chains 1-4 --out <file>
 """
 from __future__ import annotations
 
@@ -21,10 +21,13 @@ from pathlib import Path
 import random
 import sys
 
-from . import round17
-from .evaluate import RunResult, _seeds
-from .round17 import LATER, NAMES, WHO, _before_money, _mean, _pairs, _series, lead
-from .scenario import Event, World, load_book, load_logins
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from payee_sentinel.evaluate import RunResult, _seeds  # noqa: E402
+from payee_sentinel.scenario import Event, World, load_book, load_logins  # noqa: E402
+import round17  # noqa: E402  # scripts/round17.py, next to this file
+from round17 import LATER, NAMES, WHO, _before_money, _mean, _pairs, _series, lead  # noqa: E402
 
 SHARES = (0.25, 0.5)              # the pre-registered shares of legitimate changes the supplier announces
 BINDING_SHARE = 0.5               # H59, H61 and H63 are read at this share

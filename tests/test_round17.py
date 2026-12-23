@@ -1,14 +1,19 @@
-"""Round 17 (docs/HYPOTHESES.md, written before this code): the insider, and the same attempts in every lane."""
+"""Round 17 (docs/HYPOTHESES.md, written before this code; `scripts/round17.py`): the insider, and the same attempts in
+every lane."""
 from dataclasses import asdict
+from pathlib import Path
 import random
+import sys
 
 import pytest
 
-from payee_sentinel import round17
-from payee_sentinel.context.local import LocalMeko
-from payee_sentinel.crew import DIMENSIONS, INSIDER, MULES, Crew, Insider, Scripted, build, effective
-from payee_sentinel.evaluate import carry_learning, run
-from payee_sentinel.scenario import generate, load_book, load_logins
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from payee_sentinel.context.local import LocalMeko  # noqa: E402
+from payee_sentinel.crew import DIMENSIONS, INSIDER, MULES, Crew, Insider, Scripted, build, effective  # noqa: E402
+from payee_sentinel.evaluate import carry_learning, run  # noqa: E402
+from payee_sentinel.scenario import generate, load_book, load_logins  # noqa: E402
+import round17  # noqa: E402
 
 BOOK = load_book("data/madrid_2025_book.csv")
 LOGINS = load_logins("data/rba_login_profile.json")

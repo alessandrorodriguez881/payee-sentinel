@@ -7,7 +7,7 @@ practices, the policy followed 70 % of the time) in three lanes: the shared tabl
 learns (`context.table.LearningTable`: what a person approves in a plain SQL table, with Meko's lane's engine and
 agents), and Meko (learning v2). The measures are round 4's scoreboard's (`verify.round4`).
 
-    python -m payee_sentinel.round19 --out data/round19/test.json
+    python scripts/round19.py --out data/round19/test.json
 """
 from __future__ import annotations
 
@@ -15,11 +15,15 @@ import argparse
 import json
 from pathlib import Path
 import statistics
+import sys
 
-from .context.table import LearningTable
-from .evaluate import RunResult, _seeds, mean_steps, run, run_chain
-from .scenario import generate
-from .verify import ROUND4_CHAINS
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from payee_sentinel.context.table import LearningTable  # noqa: E402
+from payee_sentinel.evaluate import RunResult, _seeds, mean_steps, run, run_chain  # noqa: E402
+from payee_sentinel.scenario import generate  # noqa: E402
+from payee_sentinel.verify import ROUND4_CHAINS  # noqa: E402
 
 LANES = ("shared_table", "learning_table", "meko")
 BEFORE_MONEY = ("early", "at_payment")          # stopped before any money moved
@@ -45,8 +49,8 @@ def meko_every_page(chains: list[list[int]], compliance: float = 0.7) -> list[li
     `memory_get_all(promoted=True)`) instead of the 20 newest. If the two lanes part only because of that page, this
     lane gives the learning table's numbers, attack by attack."""
     from unittest import mock
-    from .context.base import Hit
-    from .context.local import LocalMeko
+    from payee_sentinel.context.base import Hit
+    from payee_sentinel.context.local import LocalMeko
 
     def every(self, datapack_id, conversation_id, agent_id):
         memories = reversed(list(self._at(datapack_id).memories.values()))

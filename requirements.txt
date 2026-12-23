@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on 23 Dec 2026,
-# about 23:12, because payee_sentinel/tokens.py and verify.py changed: the token table's section on real Meko and its
-# check of the README. Before it, at about 21:05: verify.py checked the README's new top.
+# about 23:28, because payee_sentinel/story.py was split into story.py, lane.py and world.py, and rounds 11 and 17-19
+# moved to scripts/. Before it, at about 23:12: tokens.py and verify.py, for the token table on real Meko.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

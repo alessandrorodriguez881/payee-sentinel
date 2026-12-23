@@ -5,7 +5,7 @@ Round 10's worlds face round 10's planted attacks (`static`), the insider (`crew
 learner plays its home lane; its attempts are then played unchanged (`crew.Scripted`) in the other two lanes, so every
 lane meets the same attempts. Each lane carries its collective memory from one period to the next.
 
-    python -m payee_sentinel.round17 --chains 1-4 --out data/round17/dev.json
+    python scripts/round17.py --chains 1-4 --out data/round17/dev.json
 """
 from __future__ import annotations
 
@@ -16,11 +16,15 @@ import json
 from pathlib import Path
 import random
 import statistics
+import sys
 
-from .context.local import LocalMeko
-from .crew import Crew, Insider, Scripted
-from .evaluate import RunResult, _seeds, carry_learning, run
-from .scenario import World, generate, load_book, load_logins
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+from payee_sentinel.context.local import LocalMeko  # noqa: E402
+from payee_sentinel.crew import Crew, Insider, Scripted  # noqa: E402
+from payee_sentinel.evaluate import RunResult, _seeds, carry_learning, run  # noqa: E402
+from payee_sentinel.scenario import World, generate, load_book, load_logins  # noqa: E402
 
 LANES = (("silos", "siloed"), ("table", "shared"), ("meko", "learning2"))
 NAMES = [lane for lane, _ in LANES]

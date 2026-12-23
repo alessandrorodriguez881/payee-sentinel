@@ -1,6 +1,11 @@
-"""Round 19's shared table that also learns (payee_sentinel/context/table.py) and its lane (payee_sentinel/round19.py)."""
-from payee_sentinel.context.table import LearningTable
-from payee_sentinel.round19 import analyze, collect
+"""Round 19's shared table that also learns (payee_sentinel/context/table.py) and its lane (scripts/round19.py)."""
+from pathlib import Path
+import sys
+
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+
+from payee_sentinel.context.table import LearningTable  # noqa: E402
+from round19 import analyze, collect  # noqa: E402
 
 
 def test_the_table_keeps_what_a_person_approves_and_gives_every_row():

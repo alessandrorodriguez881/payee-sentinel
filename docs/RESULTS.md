@@ -416,12 +416,13 @@ before the theft):
 
 ## Round 11: a crew that learns too (run on 2026-12-11, 14:28-14:33 CET)
 
-Pre-registered at 14:10 (`1857f44`), before any code; the code (`78c07d7`) was committed at 14:27, before the run,
-after rounds 1-10 rerun on development seeds came out the same, decision by decision. Round 10's world is kept (the
-real payer's book, the real login fingerprints, the portal agent with its memory of countries) on new seeds: ten
-chains of four periods, 1101-1194 (`python -m payee_sentinel.round11`). Four lanes: silos with best practices, the
-shared table, Meko (learning v2) and Meko with a red team. Each lane meets the static crew of rounds 1-10 and, apart,
-three replicates of a crew that learns (`payee_sentinel/crew.py`; the design in `docs/HYPOTHESES.md`, round 11).
+Pre-registered at 14:10 (`1857f44`), before any code; the code (`78c07d7`) was committed at 14:27, before the run, after
+rounds 1-10 rerun on development seeds came out the same, decision by decision. Round 10's world is kept (the real
+payer's book, the real login fingerprints, the portal agent with its memory of countries) on new seeds: ten chains of
+four periods, 1101-1194 (`python scripts/round11.py`; until 23 Dec 2026 the round was `payee_sentinel/round11.py`, as
+were rounds 17-19). Four lanes: silos with best practices, the shared table, Meko (learning v2) and Meko with a red
+team. Each lane meets the static crew of rounds 1-10 and, apart, three replicates of a crew that learns
+(`payee_sentinel/crew.py`; the design in `docs/HYPOTHESES.md`, round 11).
 
 The crew that learns keeps each planted attack's slot and request day and settles how to run it a week before the
 request, or when the planted attack would have started, if that is sooner. A few working hours after each attempt it sees what stopped it: an email rejected as phishing, a
@@ -774,7 +775,7 @@ In English, Meko local flags all 16 scams and 1 of the 16 legitimate changes.
 Pre-registered at 16:30 (`635a53e`), before any code. The code (`8e27b45`) was committed at 16:38, before the run,
 with a dated correction to the expected rate written after the development chain (16:37): the supplier's real invoice
 is unusual a third of the time, so about 10 % rather than 15 %. Round 10's world on new seeds: ten chains of four
-periods, 1701-1794 (`python -m payee_sentinel.round17`; the summary is `data/round17/test.json`). Three lanes: silos
+periods, 1701-1794 (`python scripts/round17.py`; the summary is `data/round17/test.json`). Three lanes: silos
 with best practices, the shared table and Meko (learning v2). Three crews: round 10's planted attacks; round 11's
 learner, which plays one lane, its home lane, and whose attempts are then played unchanged in the other two
 (`crew.Scripted`, with the same random numbers; a test checks that a replay in the home lane ends the same, attempt by
@@ -835,7 +836,7 @@ and before the ten test chains. Round 17's world, lanes, crews and seeds (1701-1
 a call to the support line announces a bank change, the vendor-master agent does not apply that supplier's bank change
 with its call-back skipped, and asks for the policy's call-back instead (`announce_rule`, off in rounds 1-17 and in
 the demo). The real suppliers call first before a share s of their legitimate bank changes, 25 % and 50 %
-(`python -m payee_sentinel.round18`; the summaries are `data/round18/test_s50.json` and `test_s25.json`). With the
+(`python scripts/round18.py`; the summaries are `data/round18/test_s50.json` and `test_s25.json`). With the
 switch off, the same code gives round 17 again (`data/round18/check_no_rule.json`: all 75 lane figures and the
 learner's matrix are equal).
 
@@ -902,12 +903,12 @@ that was weak when asked.
 ## Round 19: a shared table that also learns (run on 2026-12-15, 23:04-23:06 CET)
 
 Written before the code in `docs/HYPOTHESES.md` (round 19, 23:01, commit `aa02f29`); the code
-(`payee_sentinel/round19.py`, `payee_sentinel/context/table.py`) was committed at 23:04, before the run, with only a
-smoke run on seeds 1-2 before it. Round 4 again: ten chains of four periods (seeds 501-594), best practices in every
-lane, the policy followed 70 % of the time. The new lane keeps what a person approves (confirmed attack patterns and
-legitimate look-alikes) in a plain SQL table, read whole at every check, with no ranking and no search by meaning;
-its engine and agents are Meko's lane's. Data: `data/round19/test.json`
-(`python -m payee_sentinel.round19 --out data/round19/test.json`, under a minute).
+(`payee_sentinel/round19.py`, now `scripts/round19.py`, and `payee_sentinel/context/table.py`) was committed at 23:04,
+before the run, with only a smoke run on seeds 1-2 before it. Round 4 again: ten chains of four periods (seeds 501-594),
+best practices in every lane, the policy followed 70 % of the time. The new lane keeps what a person approves (confirmed
+attack patterns and legitimate look-alikes) in a plain SQL table, read whole at every check, with no ranking and no
+search by meaning; its engine and agents are Meko's lane's. Data: `data/round19/test.json` (`python scripts/round19.py
+--out data/round19/test.json`, under a minute).
 
 | Lane | Attacks stopped (of 320) | Money that reached the thieves | False positives per period, periods 2-4 (honest payments held, changes blocked, suppliers frozen, in all) | Steps before the theft, periods 2-4 | Hours before the target run, periods 2-4 |
 |---|---|---|---|---|---|
