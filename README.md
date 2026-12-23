@@ -9,33 +9,40 @@ sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everyth
 **The idea: remember the attacker, not the words.** What one agent caught and a person confirmed, in one language or at
 one company, the others recognise when it comes back told another way, with a trace back to the approval behind it.
 
+**Why Meko:** one place for what would otherwise sit in separate stores: each agent's signals, the patterns a person
+approved, every decision's trace, the payment ledger (Postgres inside a datapack) and a datapack two companies share.
+
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
 get this app back up!** and give it about a minute) · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
 **Three numbers.**
 1. **56 of 56** retellings of 8 known scams, each rewritten by another model in seven languages, recognised on real
-   Meko (95 % interval 93.6-100 %), with no false alarm on the 56 retellings of honest changes; keyword search finds
-   41, with 9 false alarms (52, with 13, without one-letter words), and a plain vector table 54, with 1 (round 20).
-2. **21 hours early.** In week 3 of the demo, Weller Maschinenbau, a second company of a consortium on a second Meko
-   account, freezes the supplier 21 hours before the thief asks for new bank details, with what the first company
-   confirmed and a person approved; alone, it stops the thief only at that request. The thief's bank account crosses
-   as a fingerprint, signed, and never leaves the company that confirmed it.
-3. **€85,250 → €0.** In the demo's first two weeks, recorded on real Meko, agents in silos pay the thieves €85,250;
-   the same agents sharing memory in Meko pay nothing. Here neither team checks names with the bank and the siloed
-   vendor master keeps no change log (the silos are replayed on our simulator). In a week recorded with name checks
-   and call-backs to the number from 60 days earlier in both teams, a careful thief takes €24,615 from the silos and
-   nothing from Meko (round 21: one week and one attack, the clerk's lapse included).
+   Meko, with no false alarm on the 56 retellings of honest changes; keyword search found 41, with 9 false alarms, and a
+   plain vector table 54, with 1 (round 20).
+2. **21 hours early.** In week 3 of the demo, a second company of a consortium, on a second Meko account, freezes the
+   supplier 21 hours before the thief asks for new bank details, from what the first company confirmed and a person
+   approved; alone, it stops the thief only at that request.
+3. **€85,250 → €0.** In the demo's first two weeks, where neither team checks the payee's name with the bank or calls
+   back the number on file 60 days earlier, and the siloed vendor master keeps no change log, agents in silos pay the
+   thieves €85,250; the same agents sharing memory in Meko, recorded on real Meko, pay nothing.
 
 > [!NOTE]
-> **The limits, in one place.** With Verification of Payee and a call-back in every team, a shared table stops the same
-> 319 of 320 attacks as Meko, against 305 in silos (€12,535 lost against €710,176; 320 attacks on our simulator of Meko,
-> round 4). Meko acts earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in
-> hours: a median of 5, a mean of 56), and a table that also learns acts as early (round 19). A vector table finds 54 of
-> the 56; in English, keyword search does as well as Meko (round 6). Most rounds ran on our simulator, which ranks
-> memories by shared words and exact entities, not by meaning. The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table,
-> 0 in silos). Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in
-> one table: [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
+> **The limits, in one place.**
+> - The demo's silos, and week 3's company on its own, run on our simulator. In one week recorded with name checks and
+>   call-backs to the number from 60 days earlier in both teams, a careful thief takes €24,615 from the silos, through a
+>   clerk's lapse, and nothing from Meko; a shared table holds that payment too (round 21).
+> - With Verification of Payee and a call-back in every team, a shared table stops the same 319 of 320 attacks as Meko,
+>   against 305 in silos (on our simulator, round 4). Meko acts earlier, 2.88 steps before the theft against 1.51, but a
+>   table that also learns acts as early (round 19).
+> - Round 20's datapack held only the 16 cases it retells; there, a vector table finds 54 of the 56. In English, keyword
+>   search does as well as Meko (round 6).
+> - Most rounds ran on our simulator, which ranks memories by shared words and exact entities, not by meaning; three of
+>   round 4's periods also ran on Meko Cloud, with the simulator's result attack by attack.
+> - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table, 0 in silos).
+>
+> Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in one table:
+> [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
 
@@ -63,7 +70,7 @@ block week 1 too: round 24, under «Honest notes»); with the first two, silos s
 (round 4, at the top). In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko account.
 Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
 company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
-fingerprint, while the account itself never leaves the company that confirmed it.
+signed fingerprint, while the account itself never leaves the company that confirmed it.
 
 **The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
 decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
@@ -154,8 +161,8 @@ a shared table that also learns them acts at the same step on 238 of these 239 a
 other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by
 another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
 pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
-and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds more scams and raises
-more false alarms). On round 7's
+and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds 52, with 13 false
+alarms). On round 7's
 German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
 period). Decisions explained from their traces: nine, in [docs/TRACES.md](docs/TRACES.md).
 
