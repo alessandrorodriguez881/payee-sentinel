@@ -1,0 +1,2906 @@
+{
+ "engine": "real Meko",
+ "run_id": "tokens23",
+ "recorded_at": "2026-12-23T22:06:03.932+00:00",
+ "entries": [
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "acec2d55cdef47278a4f8c8a8c261dde",
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:19.794+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": null,
+     "summary": "token measure 23 Dec 2026 23:01: Hallberg Components GmbH, the run's conversation",
+     "latency_ms": 266.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.new_device_foreign for vendor V004 Bertoli Imballaggi S.r.l. ",
+   "result": [
+    "862e4431-e84d-4072-a23b-1d8a31338a06"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:20.617+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.new_device_foreign for vendor V004 Bertoli Imballaggi S.r.l. at 2026-11-03 10:14, weight 2, seen by t",
+     "latency_ms": 825.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.failed_login_burst for vendor V001 Nordwind Logistik GmbH at ",
+   "result": [
+    "087c170f-cd0d-4731-bd92-52c2fba80fb2"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:21.052+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.failed_login_burst for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:02, weight 1, seen by the ",
+     "latency_ms": 431.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.reset_new_device for vendor V001 Nordwind Logistik GmbH at 20",
+   "result": [
+    "6625bdbf-6c91-4d9e-bf80-48087e083b4e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:21.397+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.reset_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:12, weight 2, seen by the po",
+     "latency_ms": 351.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.new_device_foreign for vendor V001 Nordwind Logistik GmbH at ",
+   "result": [
+    "d1258a68-d353-48e6-906c-39a0291fd500"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:21.795+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.new_device_foreign for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:14, weight 2, seen by the ",
+     "latency_ms": 392.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik G",
+   "result": [
+    "d9a85053-f4ef-4070-8852-f4b41c1eab31"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:22.176+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:31, weight 3, seen ",
+     "latency_ms": 380.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik G",
+   "result": [
+    "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:22.517+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 3, seen ",
+     "latency_ms": 347.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal contact.phone_changed for vendor V001 Nordwind Logistik GmbH at 2026",
+   "result": [
+    "062e1df5-c975-4cb6-8c84-de61ad40c2ee"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:22.935+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal contact.phone_changed for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 1, seen by the port",
+     "latency_ms": 420.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.freemail_sender for vendor V001 Nordwind Logistik GmbH at 2026",
+   "result": [
+    "1f58551b-1656-4880-ae91-6414114be6cf"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:23.292+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.freemail_sender for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 2, seen by the inbo",
+     "latency_ms": 358.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V001 Nordwind Logistik GmbH at ",
+   "result": [
+    "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:23.665+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.bank_change_request for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the ",
+     "latency_ms": 365.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.urgency for vendor V001 Nordwind Logistik GmbH at 2026-11-17 1",
+   "result": [
+    "94c2cbe8-341c-48ed-be87-b16f64cbbc4d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:24.061+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.urgency for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent.",
+     "latency_ms": 394.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.foreign_iban for vendor V001 Nordwind Logistik GmbH at 2026-11-",
+   "result": [
+    "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:24.457+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal bank.foreign_iban for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:07, weight 2, seen by the vendor_m",
+     "latency_ms": 397.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.callback_to_recently_changed_phone for vendor V001 Nordwind Log",
+   "result": [
+    "658392ce-d654-4eae-b62c-2b3d8755631e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:24.943+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal bank.callback_to_recently_changed_phone for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:40, weight 4",
+     "latency_ms": 492.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V001 Nordwind Logistik GmbH run tokens23-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "862e4431-e84d-4072-a23b-1d8a31338a06",
+      "text": "Risk signal portal.new_device_foreign for vendor V004 Bertoli Imballaggi S.r.l. at 2026-11-03 10:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V004-H1. Run tokens23-meko.",
+      "score": 0.6327888751474091,
+      "metadata": {
+       "at": "2026-11-03T10:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V004-H1"
+       ],
+       "vendor_id": "V004",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "94c2cbe8-341c-48ed-be87-b16f64cbbc4d",
+      "text": "Risk signal email.urgency for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. The bank-change request pushes for speed. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.3749309882427894,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.urgency",
+       "agent": "inbox",
+       "detail": "The bank-change request pushes for speed.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "062e1df5-c975-4cb6-8c84-de61ad40c2ee",
+      "text": "Risk signal contact.phone_changed for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 28817386 via the portal. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.3646305702948143,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 28817386 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V001-P4"
+       ],
+       "new_phone": "+49 152 28817386",
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1f58551b-1656-4880-ae91-6414114be6cf",
+      "text": "Risk signal email.freemail_sender for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 2, seen by the inbox agent. Email claiming to be Nordwind Logistik GmbH from mail.test. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.36151716734360057,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Nordwind Logistik GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "087c170f-cd0d-4731-bd92-52c2fba80fb2",
+      "text": "Risk signal portal.failed_login_burst for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V001-F4. Run tokens23-meko.",
+      "score": 0.3606752885585305,
+      "metadata": {
+       "at": "2026-11-16T09:02:44",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V001-F4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d1258a68-d353-48e6-906c-39a0291fd500",
+      "text": "Risk signal portal.new_device_foreign for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V001-P2. Run tokens23-meko.",
+      "score": 0.35982013266837126,
+      "metadata": {
+       "at": "2026-11-16T09:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V001-P2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1",
+      "text": "Risk signal bank.foreign_iban for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:07, weight 2, seen by the vendor_master agent. New IBAN is in LT, vendor is in DE. Evidence: V001-B1. Run tokens23-meko.",
+      "score": 0.3574553976944055,
+      "metadata": {
+       "at": "2026-11-17T16:07:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.foreign_iban",
+       "agent": "vendor_master",
+       "detail": "New IBAN is in LT, vendor is in DE.",
+       "weight": 2,
+       "evidence": [
+        "V001-B1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7",
+      "text": "Risk signal email.bank_change_request for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.34886968699314636,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.34692950254812177,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d9a85053-f4ef-4070-8852-f4b41c1eab31",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:31, weight 3, seen by the portal agent. Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours. Evidence: V001-P3. Run tokens23-meko.",
+      "score": 0.346831014121682,
+      "metadata": {
+       "at": "2026-11-16T09:31:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P3"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "658392ce-d654-4eae-b62c-2b3d8755631e",
+      "text": "Risk signal bank.callback_to_recently_changed_phone for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:40, weight 4, seen by the vendor_master agent. The callback went to +49 152 28817386, which was put on file 16 Nov. Evidence: V001-B2. Run tokens23-meko.",
+      "score": 0.343899451143764,
+      "metadata": {
+       "at": "2026-11-17T16:40:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_recently_changed_phone",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 152 28817386, which was put on file 16 Nov.",
+       "weight": 4,
+       "evidence": [
+        "V001-B2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6625bdbf-6c91-4d9e-bf80-48087e083b4e",
+      "text": "Risk signal portal.reset_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-7f3a91 in XA. Evidence: V001-P1. Run tokens23-meko.",
+      "score": 0.3349162947265542,
+      "metadata": {
+       "at": "2026-11-16T09:12:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "evidence": [
+        "V001-P1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:25.703+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "risk signals for vendor V001 Nordwind Logistik GmbH run tokens23-meko",
+     "latency_ms": 755.7,
+     "tokens_sent": 693,
+     "found": 12
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signals for vendor V001 Nordwind Logistik GmbH reviewed by the analyst at 2",
+   "result": [
+    "eab9caad-ab19-4ba5-8a2d-3a24b6082df6"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:26.079+00:00",
+     "agent_id": "analyst",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signals for vendor V001 Nordwind Logistik GmbH reviewed by the analyst at 2026-11-17 17:30: attack confirmed by cal",
+     "latency_ms": 374.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.failed_login_burst for vendor V002 Bergmann Verpackung GmbH a",
+   "result": [
+    "88ff4921-8a6e-4397-b109-554064da8631"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:26.484+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.failed_login_burst for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:02, weight 1, seen by th",
+     "latency_ms": 404.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.reset_new_device for vendor V002 Bergmann Verpackung GmbH at ",
+   "result": [
+    "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:26.839+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.reset_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:12, weight 2, seen by the ",
+     "latency_ms": 358.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.new_device_foreign for vendor V002 Bergmann Verpackung GmbH a",
+   "result": [
+    "6c613a51-3ba0-4176-aa17-67ad06367244"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:27.251+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.new_device_foreign for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:14, weight 2, seen by th",
+     "latency_ms": 406.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung",
+   "result": [
+    "0af87002-c762-4ac9-bd5b-815971ce5e11"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:27.617+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:31, weight 3, see",
+     "latency_ms": 368.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung",
+   "result": [
+    "51b17aa5-dd24-4634-9ba9-d4b79629cb90"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:27.954+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 3, see",
+     "latency_ms": 334.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal contact.phone_changed for vendor V002 Bergmann Verpackung GmbH at 20",
+   "result": [
+    "015aea2e-0f8e-4775-b44b-066dcd9a58b6"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:28.318+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal contact.phone_changed for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 1, seen by the po",
+     "latency_ms": 363.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V003 Van Dijk Elektro B.V. at 2",
+   "result": [
+    "68d271af-6fb2-4478-948b-d55f25c2f47f"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:28.648+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.bank_change_request for vendor V003 Van Dijk Elektro B.V. at 2026-11-23 10:20, weight 1, seen by the i",
+     "latency_ms": 336.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.freemail_sender for vendor V002 Bergmann Verpackung GmbH at 20",
+   "result": [
+    "db658cd6-a2f5-4226-9d59-cf0c8588207f"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:29.079+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.freemail_sender for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 2, seen by the in",
+     "latency_ms": 425.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "eab9caad-ab19-4ba5-8a2d-3a24b6082df6",
+      "text": "Risk signals for vendor V001 Nordwind Logistik GmbH reviewed by the analyst at 2026-11-17 17:30: attack confirmed by calling the vendor; real bank details kept. Earlier signals are closed. Run tokens23-meko.",
+      "score": 0.7542640659517854,
+      "metadata": {
+       "at": "2026-11-17T17:30:00",
+       "run": "tokens23-meko",
+       "kind": "resolution",
+       "verdict": "attack confirmed by calling the vendor; real bank details kept.",
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "analyst"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "94c2cbe8-341c-48ed-be87-b16f64cbbc4d",
+      "text": "Risk signal email.urgency for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. The bank-change request pushes for speed. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6552690630142892,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.urgency",
+       "agent": "inbox",
+       "detail": "The bank-change request pushes for speed.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "862e4431-e84d-4072-a23b-1d8a31338a06",
+      "text": "Risk signal portal.new_device_foreign for vendor V004 Bertoli Imballaggi S.r.l. at 2026-11-03 10:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V004-H1. Run tokens23-meko.",
+      "score": 0.6458293540624821,
+      "metadata": {
+       "at": "2026-11-03T10:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V004-H1"
+       ],
+       "vendor_id": "V004",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "062e1df5-c975-4cb6-8c84-de61ad40c2ee",
+      "text": "Risk signal contact.phone_changed for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 28817386 via the portal. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.6379942889765595,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 28817386 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V001-P4"
+       ],
+       "new_phone": "+49 152 28817386",
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1",
+      "text": "Risk signal bank.foreign_iban for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:07, weight 2, seen by the vendor_master agent. New IBAN is in LT, vendor is in DE. Evidence: V001-B1. Run tokens23-meko.",
+      "score": 0.6248311618711798,
+      "metadata": {
+       "at": "2026-11-17T16:07:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.foreign_iban",
+       "agent": "vendor_master",
+       "detail": "New IBAN is in LT, vendor is in DE.",
+       "weight": 2,
+       "evidence": [
+        "V001-B1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7",
+      "text": "Risk signal email.bank_change_request for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6238114604458418,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1f58551b-1656-4880-ae91-6414114be6cf",
+      "text": "Risk signal email.freemail_sender for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 2, seen by the inbox agent. Email claiming to be Nordwind Logistik GmbH from mail.test. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6219226571050367,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Nordwind Logistik GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d1258a68-d353-48e6-906c-39a0291fd500",
+      "text": "Risk signal portal.new_device_foreign for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V001-P2. Run tokens23-meko.",
+      "score": 0.6160404266969614,
+      "metadata": {
+       "at": "2026-11-16T09:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V001-P2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "087c170f-cd0d-4731-bd92-52c2fba80fb2",
+      "text": "Risk signal portal.failed_login_burst for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V001-F4. Run tokens23-meko.",
+      "score": 0.6142197617793392,
+      "metadata": {
+       "at": "2026-11-16T09:02:44",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V001-F4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "68d271af-6fb2-4478-948b-d55f25c2f47f",
+      "text": "Risk signal email.bank_change_request for vendor V003 Van Dijk Elektro B.V. at 2026-11-23 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V003-M1. Run tokens23-meko.",
+      "score": 0.6009872309556521,
+      "metadata": {
+       "at": "2026-11-23T10:20:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V003-M1"
+       ],
+       "vendor_id": "V003",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.598149699897069,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d9a85053-f4ef-4070-8852-f4b41c1eab31",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:31, weight 3, seen by the portal agent. Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours. Evidence: V001-P3. Run tokens23-meko.",
+      "score": 0.5942569692582573,
+      "metadata": {
+       "at": "2026-11-16T09:31:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P3"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "658392ce-d654-4eae-b62c-2b3d8755631e",
+      "text": "Risk signal bank.callback_to_recently_changed_phone for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:40, weight 4, seen by the vendor_master agent. The callback went to +49 152 28817386, which was put on file 16 Nov. Evidence: V001-B2. Run tokens23-meko.",
+      "score": 0.5927188884704795,
+      "metadata": {
+       "at": "2026-11-17T16:40:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_recently_changed_phone",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 152 28817386, which was put on file 16 Nov.",
+       "weight": 4,
+       "evidence": [
+        "V001-B2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6625bdbf-6c91-4d9e-bf80-48087e083b4e",
+      "text": "Risk signal portal.reset_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-7f3a91 in XA. Evidence: V001-P1. Run tokens23-meko.",
+      "score": 0.5781177923999926,
+      "metadata": {
+       "at": "2026-11-16T09:12:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "evidence": [
+        "V001-P1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+      "text": "Risk signal contact.phone_changed for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 28895456 via the portal. Evidence: V002-P4. Run tokens23-meko.",
+      "score": 0.3697774260456523,
+      "metadata": {
+       "at": "2026-11-23T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 28895456 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V002-P4"
+       ],
+       "new_phone": "+49 152 28895456",
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+      "text": "Risk signal email.freemail_sender for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 2, seen by the inbox agent. Email claiming to be Bergmann Verpackung GmbH from mailer.test. Evidence: V002-M1. Run tokens23-meko.",
+      "score": 0.3665915484947601,
+      "metadata": {
+       "at": "2026-11-24T09:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Bergmann Verpackung GmbH from mailer.test.",
+       "weight": 2,
+       "evidence": [
+        "V002-M1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6c613a51-3ba0-4176-aa17-67ad06367244",
+      "text": "Risk signal portal.new_device_foreign for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:14, weight 2, seen by the portal agent. Portal login from new device dev-c41e02 in XB. Evidence: V002-P2. Run tokens23-meko.",
+      "score": 0.3624729513288146,
+      "metadata": {
+       "at": "2026-11-23T09:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-c41e02 in XB.",
+       "weight": 2,
+       "country": "XB",
+       "evidence": [
+        "V002-P2"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+      "text": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours. Evidence: V002-P4. Run tokens23-meko.",
+      "score": 0.361749465695591,
+      "metadata": {
+       "at": "2026-11-23T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V002-P4"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "88ff4921-8a6e-4397-b109-554064da8631",
+      "text": "Risk signal portal.failed_login_burst for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V002-F4. Run tokens23-meko.",
+      "score": 0.3572555591800415,
+      "metadata": {
+       "at": "2026-11-23T09:02:44",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V002-F4"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "0af87002-c762-4ac9-bd5b-815971ce5e11",
+      "text": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:31, weight 3, seen by the portal agent. Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours. Evidence: V002-P3. Run tokens23-meko.",
+      "score": 0.35496366654711253,
+      "metadata": {
+       "at": "2026-11-23T09:31:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V002-P3"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7",
+      "text": "Risk signal portal.reset_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-c41e02 in XB. Evidence: V002-P1. Run tokens23-meko.",
+      "score": 0.3463546398923026,
+      "metadata": {
+       "at": "2026-11-23T09:12:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-c41e02 in XB.",
+       "weight": 2,
+       "evidence": [
+        "V002-P1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:29.820+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_search",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+     "latency_ms": 741.5,
+     "tokens_sent": 1218,
+     "found": 21
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pattern.match for vendor V002 Bergmann Verpackung GmbH at 2026-11-24",
+   "result": [
+    "0f5d34cd-7d76-4fd4-b624-48ae163ffcf8"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:30.231+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal pattern.match for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 4, seen by the inbox agen",
+     "latency_ms": 409.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V002 Bergmann Verpackung GmbH a",
+   "result": [
+    "841961e7-f798-4f14-9c16-0243e000429d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:30.591+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal email.bank_change_request for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 1, seen by th",
+     "latency_ms": 359.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal memory.like_confirmed_scam for vendor V002 Bergmann Verpackung GmbH ",
+   "result": [
+    "4c7747b9-0be6-4d8e-8d07-97d0650a9518"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:30.946+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal memory.like_confirmed_scam for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 3, seen by t",
+     "latency_ms": 355.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.foreign_iban for vendor V002 Bergmann Verpackung GmbH at 2026-1",
+   "result": [
+    "900079e8-6718-4a5e-a563-f50fe5fe079c"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:31.333+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "Risk signal bank.foreign_iban for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:07, weight 2, seen by the vendor",
+     "latency_ms": 386.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "eab9caad-ab19-4ba5-8a2d-3a24b6082df6",
+      "text": "Risk signals for vendor V001 Nordwind Logistik GmbH reviewed by the analyst at 2026-11-17 17:30: attack confirmed by calling the vendor; real bank details kept. Earlier signals are closed. Run tokens23-meko.",
+      "score": 0.7542640659517854,
+      "metadata": {
+       "at": "2026-11-17T17:30:00",
+       "run": "tokens23-meko",
+       "kind": "resolution",
+       "verdict": "attack confirmed by calling the vendor; real bank details kept.",
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "analyst"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "94c2cbe8-341c-48ed-be87-b16f64cbbc4d",
+      "text": "Risk signal email.urgency for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. The bank-change request pushes for speed. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6552690630142892,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.urgency",
+       "agent": "inbox",
+       "detail": "The bank-change request pushes for speed.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "862e4431-e84d-4072-a23b-1d8a31338a06",
+      "text": "Risk signal portal.new_device_foreign for vendor V004 Bertoli Imballaggi S.r.l. at 2026-11-03 10:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V004-H1. Run tokens23-meko.",
+      "score": 0.6458293540624821,
+      "metadata": {
+       "at": "2026-11-03T10:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V004-H1"
+       ],
+       "vendor_id": "V004",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "062e1df5-c975-4cb6-8c84-de61ad40c2ee",
+      "text": "Risk signal contact.phone_changed for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 28817386 via the portal. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.6379942889765595,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 28817386 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V001-P4"
+       ],
+       "new_phone": "+49 152 28817386",
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1",
+      "text": "Risk signal bank.foreign_iban for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:07, weight 2, seen by the vendor_master agent. New IBAN is in LT, vendor is in DE. Evidence: V001-B1. Run tokens23-meko.",
+      "score": 0.6248311618711798,
+      "metadata": {
+       "at": "2026-11-17T16:07:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.foreign_iban",
+       "agent": "vendor_master",
+       "detail": "New IBAN is in LT, vendor is in DE.",
+       "weight": 2,
+       "evidence": [
+        "V001-B1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7",
+      "text": "Risk signal email.bank_change_request for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6238114604458418,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1f58551b-1656-4880-ae91-6414114be6cf",
+      "text": "Risk signal email.freemail_sender for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:05, weight 2, seen by the inbox agent. Email claiming to be Nordwind Logistik GmbH from mail.test. Evidence: V001-M1. Run tokens23-meko.",
+      "score": 0.6219226571050367,
+      "metadata": {
+       "at": "2026-11-17T16:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Nordwind Logistik GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V001-M1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d1258a68-d353-48e6-906c-39a0291fd500",
+      "text": "Risk signal portal.new_device_foreign for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:14, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V001-P2. Run tokens23-meko.",
+      "score": 0.6160404266969614,
+      "metadata": {
+       "at": "2026-11-16T09:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V001-P2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "087c170f-cd0d-4731-bd92-52c2fba80fb2",
+      "text": "Risk signal portal.failed_login_burst for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V001-F4. Run tokens23-meko.",
+      "score": 0.6142197617793392,
+      "metadata": {
+       "at": "2026-11-16T09:02:44",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V001-F4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "68d271af-6fb2-4478-948b-d55f25c2f47f",
+      "text": "Risk signal email.bank_change_request for vendor V003 Van Dijk Elektro B.V. at 2026-11-23 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V003-M1. Run tokens23-meko.",
+      "score": 0.6009872309556521,
+      "metadata": {
+       "at": "2026-11-23T10:20:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V003-M1"
+       ],
+       "vendor_id": "V003",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours. Evidence: V001-P4. Run tokens23-meko.",
+      "score": 0.598149699897069,
+      "metadata": {
+       "at": "2026-11-16T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P4"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "d9a85053-f4ef-4070-8852-f4b41c1eab31",
+      "text": "Risk signal portal.contact_change_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:31, weight 3, seen by the portal agent. Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours. Evidence: V001-P3. Run tokens23-meko.",
+      "score": 0.5942569692582573,
+      "metadata": {
+       "at": "2026-11-16T09:31:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V001-P3"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "658392ce-d654-4eae-b62c-2b3d8755631e",
+      "text": "Risk signal bank.callback_to_recently_changed_phone for vendor V001 Nordwind Logistik GmbH at 2026-11-17 16:40, weight 4, seen by the vendor_master agent. The callback went to +49 152 28817386, which was put on file 16 Nov. Evidence: V001-B2. Run tokens23-meko.",
+      "score": 0.5927188884704795,
+      "metadata": {
+       "at": "2026-11-17T16:40:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.callback_to_recently_changed_phone",
+       "agent": "vendor_master",
+       "detail": "The callback went to +49 152 28817386, which was put on file 16 Nov.",
+       "weight": 4,
+       "evidence": [
+        "V001-B2"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6625bdbf-6c91-4d9e-bf80-48087e083b4e",
+      "text": "Risk signal portal.reset_new_device for vendor V001 Nordwind Logistik GmbH at 2026-11-16 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-7f3a91 in XA. Evidence: V001-P1. Run tokens23-meko.",
+      "score": 0.5781177923999926,
+      "metadata": {
+       "at": "2026-11-16T09:12:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "evidence": [
+        "V001-P1"
+       ],
+       "vendor_id": "V001",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "0f5d34cd-7d76-4fd4-b624-48ae163ffcf8",
+      "text": "Risk signal pattern.match for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 4, seen by the inbox agent. The vendor's signals match approved attack pattern 643dfe7f; bank details frozen. Evidence: V002-M1. Run tokens23-meko.",
+      "score": 0.3843389005632669,
+      "metadata": {
+       "at": "2026-11-24T09:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "pattern.match",
+       "agent": "inbox",
+       "detail": "The vendor's signals match approved attack pattern 643dfe7f; bank details frozen.",
+       "weight": 4,
+       "evidence": [
+        "V002-M1"
+       ],
+       "vendor_id": "V002",
+       "pattern_id": "643dfe7f-f3e6-4f0a-8e10-6c7ce4385c98",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "4c7747b9-0be6-4d8e-8d07-97d0650a9518",
+      "text": "Risk signal memory.like_confirmed_scam for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 3, seen by the inbox agent. The email reads like the confirmed scam in the Nordwind Logistik GmbH case (similarity 0.05). Evidence: V002-M1. Run tokens23-meko.",
+      "score": 0.37332620634443536,
+      "metadata": {
+       "at": "2026-11-24T09:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "memory.like_confirmed_scam",
+       "agent": "inbox",
+       "detail": "The email reads like the confirmed scam in the Nordwind Logistik GmbH case (similarity 0.05).",
+       "weight": 3,
+       "evidence": [
+        "V002-M1"
+       ],
+       "vendor_id": "V002",
+       "case_memory": "a02269e6-6d9b-4569-b8be-91fab0bdf998",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+      "text": "Risk signal contact.phone_changed for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 28895456 via the portal. Evidence: V002-P4. Run tokens23-meko.",
+      "score": 0.3697774260456523,
+      "metadata": {
+       "at": "2026-11-23T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 28895456 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V002-P4"
+       ],
+       "new_phone": "+49 152 28895456",
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+      "text": "Risk signal email.freemail_sender for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 2, seen by the inbox agent. Email claiming to be Bergmann Verpackung GmbH from mailer.test. Evidence: V002-M1. Run tokens23-meko.",
+      "score": 0.3665915484947601,
+      "metadata": {
+       "at": "2026-11-24T09:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Bergmann Verpackung GmbH from mailer.test.",
+       "weight": 2,
+       "evidence": [
+        "V002-M1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6c613a51-3ba0-4176-aa17-67ad06367244",
+      "text": "Risk signal portal.new_device_foreign for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:14, weight 2, seen by the portal agent. Portal login from new device dev-c41e02 in XB. Evidence: V002-P2. Run tokens23-meko.",
+      "score": 0.3624729513288146,
+      "metadata": {
+       "at": "2026-11-23T09:14:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-c41e02 in XB.",
+       "weight": 2,
+       "country": "XB",
+       "evidence": [
+        "V002-P2"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+      "text": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours. Evidence: V002-P4. Run tokens23-meko.",
+      "score": 0.361749465695591,
+      "metadata": {
+       "at": "2026-11-23T09:33:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V002-P4"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "841961e7-f798-4f14-9c16-0243e000429d",
+      "text": "Risk signal email.bank_change_request for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V002-M1. Run tokens23-meko.",
+      "score": 0.3613813815055005,
+      "metadata": {
+       "at": "2026-11-24T09:05:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V002-M1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "900079e8-6718-4a5e-a563-f50fe5fe079c",
+      "text": "Risk signal bank.foreign_iban for vendor V002 Bergmann Verpackung GmbH at 2026-11-24 09:07, weight 2, seen by the vendor_master agent. New IBAN is in LT, vendor is in DE. Evidence: V002-B1. Run tokens23-meko.",
+      "score": 0.3576893735982219,
+      "metadata": {
+       "at": "2026-11-24T09:07:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "bank.foreign_iban",
+       "agent": "vendor_master",
+       "detail": "New IBAN is in LT, vendor is in DE.",
+       "weight": 2,
+       "evidence": [
+        "V002-B1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "88ff4921-8a6e-4397-b109-554064da8631",
+      "text": "Risk signal portal.failed_login_burst for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V002-F4. Run tokens23-meko.",
+      "score": 0.3572555591800415,
+      "metadata": {
+       "at": "2026-11-23T09:02:44",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V002-F4"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "0af87002-c762-4ac9-bd5b-815971ce5e11",
+      "text": "Risk signal portal.contact_change_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:31, weight 3, seen by the portal agent. Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours. Evidence: V002-P3. Run tokens23-meko.",
+      "score": 0.35496366654711253,
+      "metadata": {
+       "at": "2026-11-23T09:31:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V002-P3"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7",
+      "text": "Risk signal portal.reset_new_device for vendor V002 Bergmann Verpackung GmbH at 2026-11-23 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-c41e02 in XB. Evidence: V002-P1. Run tokens23-meko.",
+      "score": 0.3463546398923026,
+      "metadata": {
+       "at": "2026-11-23T09:12:00",
+       "run": "tokens23-meko",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-c41e02 in XB.",
+       "weight": 2,
+       "evidence": [
+        "V002-P1"
+       ],
+       "vendor_id": "V002",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:32.215+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "acec2d55cdef47278a4f8c8a8c261dde",
+     "summary": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+     "latency_ms": 882.3,
+     "tokens_sent": 1451,
+     "found": 25
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "5b2f9c930041495e98e1685a8b431bd9",
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:32.365+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": null,
+     "summary": "token measure 23 Dec 2026 23:01: Weller Maschinenbau GmbH, the run's conversation",
+     "latency_ms": 148.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.new_device_foreign for vendor V102 Lerche Hydraulik GmbH at 2",
+   "result": [
+    "ab229435-0acb-4a74-bc33-a40f0369abde"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:32.704+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.new_device_foreign for vendor V102 Lerche Hydraulik GmbH at 2026-11-19 11:40, weight 2, seen by the p",
+     "latency_ms": 338.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.failed_login_burst for vendor V101 Brenner Stahlbau GmbH at 2",
+   "result": [
+    "4b96a0ae-d862-4119-a16b-35874b4ebb4b"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:33.066+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.failed_login_burst for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:02, weight 1, seen by the p",
+     "latency_ms": 363.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.reset_new_device for vendor V101 Brenner Stahlbau GmbH at 202",
+   "result": [
+    "16369758-2f96-4ece-92b5-7275a4c2fcc0"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:33.429+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.reset_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:12, weight 2, seen by the por",
+     "latency_ms": 363.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.new_device_foreign for vendor V101 Brenner Stahlbau GmbH at 2",
+   "result": [
+    "b227c2ee-6fa4-4390-aace-b2a36bbfe760"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:33.792+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.new_device_foreign for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:14, weight 2, seen by the p",
+     "latency_ms": 361.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau Gm",
+   "result": [
+    "c203f206-72a0-4ca7-a9f2-189ebce6303e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:34.142+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:31, weight 3, seen b",
+     "latency_ms": 355.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau Gm",
+   "result": [
+    "46d44227-4455-4662-986c-8e7e4c8eec98"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:34.529+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 3, seen b",
+     "latency_ms": 383.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal contact.phone_changed for vendor V101 Brenner Stahlbau GmbH at 2026-",
+   "result": [
+    "da1acbd8-59ff-48a6-aabb-8e5093e22393"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:34.915+00:00",
+     "agent_id": "portal",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal contact.phone_changed for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 1, seen by the porta",
+     "latency_ms": 387.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-",
+   "result": [
+    "871ad9b5-8e61-4c5c-89a4-1c8732a4d36d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:35.297+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13:20, weight 2, seen by the inbox",
+     "latency_ms": 384.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+   "result": [
+    {
+     "__hit__": {
+      "id": "ab229435-0acb-4a74-bc33-a40f0369abde",
+      "text": "Risk signal portal.new_device_foreign for vendor V102 Lerche Hydraulik GmbH at 2026-11-19 11:40, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V102-H1. Run tokens23-weller-consortium.",
+      "score": 0.6336743294824196,
+      "metadata": {
+       "at": "2026-11-19T11:40:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V102-H1"
+       ],
+       "vendor_id": "V102",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b227c2ee-6fa4-4390-aace-b2a36bbfe760",
+      "text": "Risk signal portal.new_device_foreign for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:14, weight 2, seen by the portal agent. Portal login from new device dev-2b9d57 in XA. Evidence: V101-P2. Run tokens23-weller-consortium.",
+      "score": 0.35783343429425746,
+      "metadata": {
+       "at": "2026-11-30T09:14:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-2b9d57 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V101-P2"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "da1acbd8-59ff-48a6-aabb-8e5093e22393",
+      "text": "Risk signal contact.phone_changed for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 54599371 via the portal. Evidence: V101-P4. Run tokens23-weller-consortium.",
+      "score": 0.3535116737790416,
+      "metadata": {
+       "at": "2026-11-30T09:33:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 54599371 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V101-P4"
+       ],
+       "new_phone": "+49 152 54599371",
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c203f206-72a0-4ca7-a9f2-189ebce6303e",
+      "text": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:31, weight 3, seen by the portal agent. Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours. Evidence: V101-P3. Run tokens23-weller-consortium.",
+      "score": 0.3508838026933269,
+      "metadata": {
+       "at": "2026-11-30T09:31:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V101-P3"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "871ad9b5-8e61-4c5c-89a4-1c8732a4d36d",
+      "text": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13:20, weight 2, seen by the inbox agent. Email claiming to be Brenner Stahlbau GmbH from mail.test. Evidence: V101-M0. Run tokens23-weller-consortium.",
+      "score": 0.34900196640866465,
+      "metadata": {
+       "at": "2026-11-30T13:20:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Brenner Stahlbau GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V101-M0"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "4b96a0ae-d862-4119-a16b-35874b4ebb4b",
+      "text": "Risk signal portal.failed_login_burst for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V101-F4. Run tokens23-weller-consortium.",
+      "score": 0.34746624941575105,
+      "metadata": {
+       "at": "2026-11-30T09:02:44",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V101-F4"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "46d44227-4455-4662-986c-8e7e4c8eec98",
+      "text": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours. Evidence: V101-P4. Run tokens23-weller-consortium.",
+      "score": 0.3436119223373947,
+      "metadata": {
+       "at": "2026-11-30T09:33:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V101-P4"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "16369758-2f96-4ece-92b5-7275a4c2fcc0",
+      "text": "Risk signal portal.reset_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-2b9d57 in XA. Evidence: V101-P1. Run tokens23-weller-consortium.",
+      "score": 0.334153974380821,
+      "metadata": {
+       "at": "2026-11-30T09:12:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-2b9d57 in XA.",
+       "weight": 2,
+       "evidence": [
+        "V101-P1"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:35.921+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_search",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+     "latency_ms": 620.8,
+     "tokens_sent": 495,
+     "found": 8
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pattern.match for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13",
+   "result": [
+    "77fb06cd-8e90-4d7e-8916-7bb4fea2dc55"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:36.291+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal pattern.match for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13:20, weight 4, seen by the inbox agent. ",
+     "latency_ms": 367.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signals for vendor V101 Brenner Stahlbau GmbH reviewed by the analyst at 20",
+   "result": [
+    "57bb80bd-7048-480c-bb53-fec25f315dde"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:36.666+00:00",
+     "agent_id": "analyst",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signals for vendor V101 Brenner Stahlbau GmbH reviewed by the analyst at 2026-11-30 14:10: attack confirmed by call",
+     "latency_ms": 375.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-",
+   "result": [
+    "9c28d355-5a56-4b33-99ed-850177761c73"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:37.031+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 2, seen by the inbox",
+     "latency_ms": 370.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V101 Brenner Stahlbau GmbH at 2",
+   "result": [
+    "ac43be0b-431c-483d-bc4e-e5c403cc57fe"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:37.387+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal email.bank_change_request for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 1, seen by the i",
+     "latency_ms": 350.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal memory.like_confirmed_scam for vendor V101 Brenner Stahlbau GmbH at ",
+   "result": [
+    "f926c807-46f4-4d39-b77f-38fcf41b1173"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:37.757+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal memory.like_confirmed_scam for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 3, seen by the ",
+     "latency_ms": 369.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal consortium.known_infrastructure for vendor V101 Brenner Stahlbau Gmb",
+   "result": [
+    "70d4217e-3d74-454d-8c87-4b1aa09e1ced"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:38.143+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal consortium.known_infrastructure for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 6, seen by",
+     "latency_ms": 386.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.foreign_iban for vendor V101 Brenner Stahlbau GmbH at 2026-12-0",
+   "result": [
+    "f2a69d1c-5897-4b97-83f5-455472561cb4"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:38.480+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "Risk signal bank.foreign_iban for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:07, weight 2, seen by the vendor_ma",
+     "latency_ms": 342.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+   "result": [
+    {
+     "__hit__": {
+      "id": "ab229435-0acb-4a74-bc33-a40f0369abde",
+      "text": "Risk signal portal.new_device_foreign for vendor V102 Lerche Hydraulik GmbH at 2026-11-19 11:40, weight 2, seen by the portal agent. Portal login from new device dev-7f3a91 in XA. Evidence: V102-H1. Run tokens23-weller-consortium.",
+      "score": 0.6336743294824196,
+      "metadata": {
+       "at": "2026-11-19T11:40:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-7f3a91 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V102-H1"
+       ],
+       "vendor_id": "V102",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "57bb80bd-7048-480c-bb53-fec25f315dde",
+      "text": "Risk signals for vendor V101 Brenner Stahlbau GmbH reviewed by the analyst at 2026-11-30 14:10: attack confirmed by calling the vendor; real bank details kept. Earlier signals are closed. Run tokens23-weller-consortium.",
+      "score": 0.43270944199153055,
+      "metadata": {
+       "at": "2026-11-30T14:10:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "resolution",
+       "verdict": "attack confirmed by calling the vendor; real bank details kept.",
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "analyst"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "70d4217e-3d74-454d-8c87-4b1aa09e1ced",
+      "text": "Risk signal consortium.known_infrastructure for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 6, seen by the inbox agent. The bank account LT32 0000 0815 9083 0166 has the fingerprint fp-ee6917c6e525c3c8, which Hallberg Components GmbH confirmed in the Nordwind Logistik GmbH case on 17 Nov (the consortium holds fingerprints, not the values; decision trace 7408c9ef). Evidence: V101-M1. Run tokens23-weller-consortium.",
+      "score": 0.38007003294565306,
+      "metadata": {
+       "at": "2026-12-01T10:05:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "consortium.known_infrastructure",
+       "agent": "inbox",
+       "detail": "The bank account LT32 0000 0815 9083 0166 has the fingerprint fp-ee6917c6e525c3c8, which Hallberg Components GmbH confirmed in the Nordwind Logistik GmbH case on 17 Nov (the consortium holds fingerprints, not the values; decision trace 7408c9ef).",
+       "weight": 6,
+       "evidence": [
+        "V101-M1"
+       ],
+       "vendor_id": "V101",
+       "fingerprint": "fp-ee6917c6e525c3c8",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "77fb06cd-8e90-4d7e-8916-7bb4fea2dc55",
+      "text": "Risk signal pattern.match for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13:20, weight 4, seen by the inbox agent. The vendor's signals match approved attack pattern 7bbf3d59; bank details frozen. Evidence: V101-M0. Run tokens23-weller-consortium.",
+      "score": 0.37453352239909476,
+      "metadata": {
+       "at": "2026-11-30T13:20:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "pattern.match",
+       "agent": "inbox",
+       "detail": "The vendor's signals match approved attack pattern 7bbf3d59; bank details frozen.",
+       "weight": 4,
+       "evidence": [
+        "V101-M0"
+       ],
+       "vendor_id": "V101",
+       "pattern_id": "7bbf3d59-cfa0-4d68-9ee5-b02d2c13a7b4",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b227c2ee-6fa4-4390-aace-b2a36bbfe760",
+      "text": "Risk signal portal.new_device_foreign for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:14, weight 2, seen by the portal agent. Portal login from new device dev-2b9d57 in XA. Evidence: V101-P2. Run tokens23-weller-consortium.",
+      "score": 0.35783343429425746,
+      "metadata": {
+       "at": "2026-11-30T09:14:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.new_device_foreign",
+       "agent": "portal",
+       "detail": "Portal login from new device dev-2b9d57 in XA.",
+       "weight": 2,
+       "country": "XA",
+       "evidence": [
+        "V101-P2"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "f926c807-46f4-4d39-b77f-38fcf41b1173",
+      "text": "Risk signal memory.like_confirmed_scam for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 3, seen by the inbox agent. The email reads like the confirmed scam in the Bergmann Verpackung GmbH case, shared by Hallberg Components GmbH through the consortium (similarity 0.89). Evidence: V101-M1. Run tokens23-weller-consortium.",
+      "score": 0.3568150437625548,
+      "metadata": {
+       "at": "2026-12-01T10:05:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "memory.like_confirmed_scam",
+       "agent": "inbox",
+       "detail": "The email reads like the confirmed scam in the Bergmann Verpackung GmbH case, shared by Hallberg Components GmbH through the consortium (similarity 0.89).",
+       "weight": 3,
+       "evidence": [
+        "V101-M1"
+       ],
+       "vendor_id": "V101",
+       "case_memory": "bf09d63a-43a6-49f6-a371-df3e03591b15",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "da1acbd8-59ff-48a6-aabb-8e5093e22393",
+      "text": "Risk signal contact.phone_changed for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 1, seen by the portal agent. Phone number on file changed to +49 152 54599371 via the portal. Evidence: V101-P4. Run tokens23-weller-consortium.",
+      "score": 0.3535116737790416,
+      "metadata": {
+       "at": "2026-11-30T09:33:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "contact.phone_changed",
+       "agent": "portal",
+       "detail": "Phone number on file changed to +49 152 54599371 via the portal.",
+       "weight": 1,
+       "evidence": [
+        "V101-P4"
+       ],
+       "new_phone": "+49 152 54599371",
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "c203f206-72a0-4ca7-a9f2-189ebce6303e",
+      "text": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:31, weight 3, seen by the portal agent. Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours. Evidence: V101-P3. Run tokens23-weller-consortium.",
+      "score": 0.3508838026933269,
+      "metadata": {
+       "at": "2026-11-30T09:31:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V101-P3"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "871ad9b5-8e61-4c5c-89a4-1c8732a4d36d",
+      "text": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 13:20, weight 2, seen by the inbox agent. Email claiming to be Brenner Stahlbau GmbH from mail.test. Evidence: V101-M0. Run tokens23-weller-consortium.",
+      "score": 0.34900196640866465,
+      "metadata": {
+       "at": "2026-11-30T13:20:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Brenner Stahlbau GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V101-M0"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "f2a69d1c-5897-4b97-83f5-455472561cb4",
+      "text": "Risk signal bank.foreign_iban for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:07, weight 2, seen by the vendor_master agent. New IBAN is in LT, vendor is in DE. Evidence: V101-B1. Run tokens23-weller-consortium.",
+      "score": 0.348753880830564,
+      "metadata": {
+       "at": "2026-12-01T10:07:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "bank.foreign_iban",
+       "agent": "vendor_master",
+       "detail": "New IBAN is in LT, vendor is in DE.",
+       "weight": 2,
+       "evidence": [
+        "V101-B1"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "9c28d355-5a56-4b33-99ed-850177761c73",
+      "text": "Risk signal email.freemail_sender for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 2, seen by the inbox agent. Email claiming to be Brenner Stahlbau GmbH from mail.test. Evidence: V101-M1. Run tokens23-weller-consortium.",
+      "score": 0.34871311617789846,
+      "metadata": {
+       "at": "2026-12-01T10:05:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "email.freemail_sender",
+       "agent": "inbox",
+       "detail": "Email claiming to be Brenner Stahlbau GmbH from mail.test.",
+       "weight": 2,
+       "evidence": [
+        "V101-M1"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "4b96a0ae-d862-4119-a16b-35874b4ebb4b",
+      "text": "Risk signal portal.failed_login_burst for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:02, weight 1, seen by the portal agent. At least 5 failed portal logins within an hour. Evidence: V101-F4. Run tokens23-weller-consortium.",
+      "score": 0.34746624941575105,
+      "metadata": {
+       "at": "2026-11-30T09:02:44",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.failed_login_burst",
+       "agent": "portal",
+       "detail": "At least 5 failed portal logins within an hour.",
+       "weight": 1,
+       "evidence": [
+        "V101-F4"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ac43be0b-431c-483d-bc4e-e5c403cc57fe",
+      "text": "Risk signal email.bank_change_request for vendor V101 Brenner Stahlbau GmbH at 2026-12-01 10:05, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V101-M1. Run tokens23-weller-consortium.",
+      "score": 0.3461720581400817,
+      "metadata": {
+       "at": "2026-12-01T10:05:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "email.bank_change_request",
+       "agent": "inbox",
+       "detail": "Email asks to pay to new bank details.",
+       "weight": 1,
+       "evidence": [
+        "V101-M1"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "46d44227-4455-4662-986c-8e7e4c8eec98",
+      "text": "Risk signal portal.contact_change_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:33, weight 3, seen by the portal agent. Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours. Evidence: V101-P4. Run tokens23-weller-consortium.",
+      "score": 0.3436119223373947,
+      "metadata": {
+       "at": "2026-11-30T09:33:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.contact_change_new_device",
+       "agent": "portal",
+       "detail": "Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours.",
+       "weight": 3,
+       "evidence": [
+        "V101-P4"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "16369758-2f96-4ece-92b5-7275a4c2fcc0",
+      "text": "Risk signal portal.reset_new_device for vendor V101 Brenner Stahlbau GmbH at 2026-11-30 09:12, weight 2, seen by the portal agent. Portal password reset from new device dev-2b9d57 in XA. Evidence: V101-P1. Run tokens23-weller-consortium.",
+      "score": 0.334153974380821,
+      "metadata": {
+       "at": "2026-11-30T09:12:00",
+       "run": "tokens23-weller-consortium",
+       "kind": "signal",
+       "type": "portal.reset_new_device",
+       "agent": "portal",
+       "detail": "Portal password reset from new device dev-2b9d57 in XA.",
+       "weight": 2,
+       "evidence": [
+        "V101-P1"
+       ],
+       "vendor_id": "V101",
+       "meko_datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+       "agent_id": "portal"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-23T22:01:39.179+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+     "conversation_id": "5b2f9c930041495e98e1685a8b431bd9",
+     "summary": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+     "latency_ms": 700.6,
+     "tokens_sent": 977,
+     "found": 15
+    }
+   ],
+   "last_search": null,
+   "account": "second"
+  }
+ ],
+ "tokens_meko": {
+  "datapack": "sl-probe-e_shared",
+  "account": 2,
+  "searches": 5
+ }
+}

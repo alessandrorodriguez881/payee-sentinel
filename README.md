@@ -135,10 +135,12 @@ the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures
 
 **Tokens a model reads, billed by Groq:** explaining the demo's five stops, gpt-oss-120b read **4,524 tokens** from the
 decisions' traces, the form the demo gives a model with Meko, against 6,288 from each supplier's raw records and 11,449
-from all records; it wrote more about the traces, so in dollars the traces cost as much as the supplier's records. That
-measure called Groq, not Meko: the traces came from our offline simulator's decisions. With 60
-suppliers, as in the measured worlds, 30 days of a company's records are 51,077 tokens of text, more than the free key
-carries in a minute ([docs/TOKENS.md](docs/TOKENS.md)).
+from all records; it wrote more about the traces, so in dollars the traces cost as much as the supplier's records.
+Those traces came from our offline simulator, so on 23 Dec the five stops ran again on Meko Cloud, as pre-registered
+(H115-H118): each memory search gave back every memory of its run, 81 in all, the agent kept the same 41 signals, and
+Groq billed **4,553 tokens** for the traces from Meko. With 60 suppliers, as in the measured worlds, 30 days of a
+company's records are 51,077 tokens of text, more than the free key carries in a minute
+([docs/TOKENS.md](docs/TOKENS.md)).
 
 **Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
 three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each

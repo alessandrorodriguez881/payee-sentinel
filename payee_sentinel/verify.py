@@ -512,15 +512,25 @@ def careful_week(c: Checks) -> None:
 
 def tokens(c: Checks) -> None:
     """What gpt-oss-120b on Groq read to explain the demo's five stops, with the trace and with raw records, as Groq
-    billed it (docs/TOKENS.md, run once on 23 Dec 2026 as pre-registered: docs/HYPOTHESES.md, H112-H114 and E32)."""
+    billed it (docs/TOKENS.md, run once on 23 Dec 2026 as pre-registered: docs/HYPOTHESES.md, H112-H114 and E32), and
+    the same traces written from Meko Cloud's answers (run once the same day: H115-H118 and E33)."""
     m = json.loads((ROOT / "data" / "tokens" / "groq.json").read_text(encoding="utf-8"))
     s, sc = m["sums"], m["scale"]
     c.says(f"explaining the demo's five stops, gpt-oss-120b read **{s['meko']:,} tokens** from the decisions' traces, "
            f"the form the demo gives a model with Meko, against {s['vendor']:,} from each supplier's raw records and "
            f"{s['all']:,} from all records",
            "data/tokens/groq.json, the input tokens Groq billed, summed over the stops")
-    c.says("That measure called Groq, not Meko: the traces came from our offline simulator's decisions.",
-           "docs/TOKENS.md, «How to read it»: nothing was written to Meko or searched in it")
+    k = json.loads((ROOT / "data" / "tokens" / "meko_cloud.json").read_text(encoding="utf-8"))
+    v, rows = k["verdicts"], k["rows"]
+    held = all(v[h] is True for h in ("H115", "H116", "H117", "H118")) and len(rows) == 5 and all(
+        r["every_memory_returned"] and r["same_as_simulator"] for r in rows)
+    meko = (f"so on {' '.join(k['when'].split()[:2])} the five stops ran again on Meko Cloud, as pre-registered "
+            f"(H115-H118): each memory search gave back every memory of its run, {sum(r['returned'] for r in rows)} in "
+            f"all, the agent kept the same {sum(r['kept'] for r in rows)} signals, and Groq billed "
+            f"**{v['sums']['meko']:,} tokens** for the traces from Meko")
+    c.rows.append((held and " ".join(meko.split()) in c.flat, meko,
+                   f"data/tokens/meko_cloud.json: the run on Meko Cloud's second account ({k['when']}), H115-H118 "
+                   "held; the input tokens Groq billed for the five traces, summed"))
     cost = {k: sum(r.get("cost", 0) for r in m["runs"] if r["condition"] == k) for k in ("meko", "vendor")}
     same = "so in dollars the traces cost as much as the supplier's records"
     c.rows.append((abs(cost["meko"] - cost["vendor"]) <= 0.05 * cost["vendor"] and same in c.flat, same,

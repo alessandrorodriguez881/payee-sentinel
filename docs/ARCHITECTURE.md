@@ -120,10 +120,10 @@ datapack.
 | `payee_sentinel/evaluate.py` | The measured rounds (pre-registered in `docs/HYPOTHESES.md`, results in `docs/RESULTS.md`), with hours and steps before the theft for every stopped attack; `--logins` and `--as-built` for round 10 |
 | `payee_sentinel/ledger.py` | The ledger: Postgres in Meko AMP, or SQLite |
 | `payee_sentinel/reader.py` | The model (gpt-oss on Groq, free, or Claude): reads emails and explains decisions, checked in code; records its answers for a replay |
-| `payee_sentinel/tokens.py` | The token table: what a model reads to explain the same decision with and without Meko, and what it is billed (gpt-oss-120b on Groq, run once on 23 Dec: `docs/TOKENS.md`; with Claude it needs an Anthropic key) |
+| `payee_sentinel/tokens.py` | The token table: what a model reads to explain the same decision with and without Meko, and what it is billed (gpt-oss-120b on Groq, run once on 23 Dec: `docs/TOKENS.md`; with Claude it needs an Anthropic key), and the same traces written from Meko Cloud's answers (`scripts/token_table_meko.py`, run once on 23 Dec) |
 | `payee_sentinel/bank_check.py` | `check_bank_change`: the agents' rule asked as one question, on a read-only view of their memory (the recording, the simulator or real Meko), as of any moment of the story |
 | `payee_sentinel/mcp_server.py` | The MCP server for an assistant or an ERP: `check_bank_change` and `list_suppliers` over stdio, with no dependency beyond the standard library |
 | `payee_sentinel/context/` | The three engines behind one interface (`base.py`) |
 | `payee_sentinel/knowledge/` | The company's payment policy and fraud playbook, uploaded to Meko's knowledge base (invented) |
 | `app.py` | The Streamlit demo; it opens on the recorded real-Meko run (deployment: `docs/DEPLOY.md`) |
-| `scripts/` | Smoke test of real Meko, recording a real run, the trace walkthroughs of `docs/TRACES.md`, the token table |
+| `scripts/` | Smoke test of real Meko, recording a real run, the trace walkthroughs of `docs/TRACES.md`, the token table, on Groq and on Meko Cloud |

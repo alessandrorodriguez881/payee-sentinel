@@ -402,7 +402,8 @@ def markdown_groq(m: dict) -> str:
               "logs had been joined by supplier (the supplier's records) or not at all (all records).",
               "- Meko's own work (writing, extracting and searching memories) runs on Meko's side and is not counted "
               "here. All data is invented; the demo's decisions are those of the offline simulator, and nothing was "
-              "written to Meko or searched in it.", ""]
+              "written to Meko or searched in it for this table (`scripts/token_table_meko.py` reads the same traces "
+              "back from Meko Cloud).", ""]
     return "\n".join(lines)
 
 

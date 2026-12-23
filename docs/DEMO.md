@@ -59,6 +59,7 @@ of the measured rules (`payee_sentinel/reader.py`). Without a key nothing change
 model's answers next to Meko's, so the public replay shows them with no key: the run recorded on 10 Dec used
 gpt-oss-120b on Groq. `python scripts/token_table.py --groq` measures what gpt-oss-120b on Groq reads to explain the
 demo's decisions with and without Meko, and what Groq bills for it (`docs/TOKENS.md`, run once on 23 Dec); without
-`--groq` it uses Claude and needs the Anthropic key.
+`--groq` it uses Claude and needs the Anthropic key. `python scripts/token_table_meko.py` writes the same traces from
+Meko Cloud's own answers, with the second account's key (run once on 23 Dec; `--dry-run` uses the simulator).
 
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.

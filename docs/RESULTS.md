@@ -1700,6 +1700,58 @@ does, the saving is 1.39 times in input tokens and nothing in dollars, because t
 demo's companies are small (six suppliers at Hallberg, two at Weller; at most 47 records up to a stop), and the
 decisions are the offline simulator's.
 
+## Tokens on real Meko: the five traces, read back from Meko Cloud (run on 2026-12-23, 23:01-23:06 CET)
+Pre-registered in `docs/HYPOTHESES.md` (H115-H118 and E33, committed at 22:52 and pushed at 23:00, before the first
+write). `scripts/token_table_meko.py` ran once, from the clone that holds the keys, on Meko Cloud's second account; the
+first account was not used. In `sl-probe-e_shared`, a datapack the demo does not read, it opened one conversation per
+company and wrote again, in order, the 40 memories the demo's run conversations held (25 at Hallberg, 15 at Weller). At
+each of the five stops it made the agent's own search once (`memory_search`, limit 50, the conversation as `run_id`).
+The demo's code filtered each reply and wrote the trace with Meko's memory ids, and gpt-oss-120b on Groq explained each
+trace once. Five memory searches and five Groq requests, all answered; nothing was tried again. Every request and
+answer: `docs/TOKENS.md`; the raw numbers: `data/tokens/meko_cloud.json`; Meko's replies, on tape:
+`recordings/tokens/real-meko-2026-12-23-tokens.json`, which `tests/test_tokens_meko.py` replays.
+
+| Stop | Meko held / returned | Signals kept (simulator) | Trace from Meko, billed | Simulator's trace at 02:37 | The supplier's records | All records |
+|---|---|---|---|---|---|---|
+| Hallberg, Tue 17 Nov 16:40: bank change blocked | 12 / 12 | 11 (11) | 1,058 | 1,058 | 1,331 | 2,130 |
+| Hallberg, Tue 24 Nov 09:05: frozen by an approved pattern | 21 / 21 | 7 (7) | 828 | 820 | 1,217 | 3,338 |
+| Hallberg, Tue 24 Nov 15:20: bank change blocked | 25 / 25 | 11 (11) | 1,071 | 1,059 | 1,346 | 3,467 |
+| Weller, Mon 30 Nov 13:20: frozen by an approved pattern | 8 / 8 | 7 (7) | 835 | 832 | 1,055 | 1,115 |
+| Weller, Tue 1 Dec 15:40: bank change blocked | 15 / 15 | 5 (5) | 761 | 755 | 1,339 | 1,399 |
+| **All five** | 81 / 81 | 41 (41) | **4,553** | 4,524 | 6,288 (1.38×) | 11,449 (2.51×) |
+
+- **H115 holds:** at each stop Meko returned every memory the run's conversation held, and no other.
+- **H116 holds:** at each stop the demo's filter on Meko's reply kept the simulator's signals, alike in type, supplier,
+  time, agent, detail and evidence.
+- **H117 holds:** each trace from Meko was billed within 3 % of the simulator's at 02:37; the widest gap was 12 tokens
+  (1.1 %), at Hallberg's stop of Tue 24 Nov at 15:20.
+- **H118 holds:** at each stop the trace from Meko was billed fewer tokens than the supplier's records; summed, the
+  supplier's records are 1.38 times the traces and all records 2.51 times (the bounds were 1.25 and 2).
+
+**E33 (exploratory).**
+- Each search took 621 to 882 ms and returned 573 to 1,697 tokens of text, 5,633 in all: the run's memories of every
+  supplier, of which the agent kept the supplier's own. The five traces held 3,168 tokens of text.
+- A trace from Meko has the same lines as the simulator's: only the memory ids differ, and signals of the same minute
+  keep the order of the search's results, which is not the same on Meko. Groq billed 277 tokens on top of each trace's
+  text, as at 02:37, so the gaps in the table are those ids: they tokenize differently in every run (this run's
+  simulator wrote 783, 566, 802, 560 and 486 tokens of text, Meko's traces 781, 551, 794, 558 and 484).
+- Groq: 2,945 output tokens, reasoning included (2,940 for the simulator's traces at 02:37); 0.7 to 1.3 seconds an
+  answer; all 20 sentences passed the code's checks; $0.0036 at list price, on the free key.
+- Meko's own metrics (`GET /datapacks/{id}/metrics`), read before and after the run: in `sl-probe-e_shared` the
+  memories went from 303 to 343 and Meko's daily activity counted 5 more memory searches, on 23 Dec; its context
+  searches stayed at 3, and no other datapack changed. The 40 writes added no search. In all the second account's
+  datapacks, the shared one included, the searches Meko shows went from 918 to 923: 77 left of 1,000 if every kind
+  counts, more than the 50 kept for January.
+- Meko's estimate of the tokens its context searches saved: 75 % to 90 % of its baseline in the four datapacks where
+  the demo and the rounds searched (90 % in `meko_default_datapack`, over the 191 context searches of rounds 20, 22 and
+  27), and 0 % in the three of the probe of 5 Dec. It is a formula, not a count: `docs/TOKENS.md`, «Meko's own
+  numbers».
+
+**What it means.** The token table now stands on Meko Cloud: the traces written from Meko's own answers are the
+simulator's but for their ids, and Groq billed them 4,553 tokens against 4,524, so the order of H112-H114 holds on
+real Meko. The measure covers the five searches behind the stops, not the rest of the demo's work on Meko (the writes,
+the other searches, the decisions): the demo's live runs do that. The demo's companies are still small.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

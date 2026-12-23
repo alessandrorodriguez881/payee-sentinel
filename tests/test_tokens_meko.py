@@ -1,7 +1,8 @@
 """Tokens on real Meko (`scripts/token_table_meko.py`, docs/HYPOTHESES.md H115-H118 and E33), tested without a key: the
-simulator stands in for Meko Cloud and a fake for Groq."""
+simulator stands in for Meko Cloud and a fake for Groq, and the tape of the one run on Meko Cloud answers as it did."""
 import importlib.util
 import json
+import re
 from pathlib import Path
 
 import httpx
@@ -9,8 +10,9 @@ import pytest
 
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.meko import MekoError
+from payee_sentinel.context.replay import Replayer
 from payee_sentinel.reader import GroqReader
-from payee_sentinel.tokens import GROQ_JSON, markdown_meko
+from payee_sentinel.tokens import GROQ_JSON, MEKO_JSON, markdown_groq, markdown_meko
 
 ROOT = Path(__file__).resolve().parents[1]
 
@@ -134,3 +136,29 @@ def test_the_account_count_takes_every_search_meko_shows():
     shown = {"a": dict(daily_activity={"2026-12-17": {"memory": 252, "hybrid": 0, "kb": 0}}),
              "b": dict(daily_activity={"2026-12-18": {"memory": 2, "hybrid": 166, "kb": 1}})}
     assert t.searches_counted(shown) == 421
+
+
+def test_the_tape_of_the_run_on_meko_cloud_gives_back_its_traces():
+    """The run on Meko Cloud, replayed from its tape (recordings/tokens/): the same writes and searches in the same
+    order, and the same memories, signals kept and traces as data/tokens/meko_cloud.json says."""
+    t = _script()
+    m = json.loads(MEKO_JSON.read_text(encoding="utf-8"))
+    store = Replayer(ROOT / m["tape"]).member("second")
+    got, replies = t.measure(store, m["datapack_id"], None, _old(), f"token measure {m['when']}")
+    assert store.pos == len(store.entries) == 2 + m["memories_written"] + m["memory_searches"]
+    keys = ("label", "held", "returned", "kept", "every_memory_returned", "memory_ids", "facts")
+    assert [{k: r[k] for k in keys} for r in got["rows"]] == [{k: r[k] for k in keys} for r in m["rows"]]
+    # The simulator draws new ids for an approved pattern and a decision trace on every run, so a fresh plan names
+    # them differently from the run's own (which H116 compared with): the same signals, those ids aside.
+    masked = lambda s: (s.type, s.vendor_id, s.at, s.agent, re.sub(r"\b[0-9a-f]{8}\b", "id", s.detail),   # noqa: E731
+                        tuple(s.evidence))
+    for r in replies:
+        assert sorted(map(masked, r["kept"])) == sorted(map(masked, r["stop"]["decision"]["signals"]))
+    assert all(r["same_as_simulator"] for r in m["rows"]) and m["verdicts"]["H116"] is True
+
+
+def test_tokens_md_is_what_the_two_runs_wrote():
+    """docs/TOKENS.md is the two runs' numbers, rendered: the table of 02:37 on Groq, then the traces from Meko."""
+    m = json.loads(MEKO_JSON.read_text(encoding="utf-8"))
+    md = (ROOT / "docs" / "TOKENS.md").read_text(encoding="utf-8")
+    assert md == markdown_groq(_old()) + "\n" + markdown_meko(m)

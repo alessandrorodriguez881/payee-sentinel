@@ -1,0 +1,1206 @@
+{
+ "model": "openai/gpt-oss-120b",
+ "tokenizer": "o200k_harmony",
+ "run_id": "tokens23",
+ "rows": [
+  {
+   "label": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "company": "Hallberg Components GmbH",
+   "query": "risk signals for vendor V001 Nordwind Logistik GmbH run tokens23-meko",
+   "limit": 50,
+   "held": 12,
+   "returned": 12,
+   "ms": 756,
+   "returned_text_tokens": 824,
+   "kept": 11,
+   "sim_kept": 11,
+   "same_as_simulator": true,
+   "every_memory_returned": true,
+   "memory_ids": [
+    "94c2cbe8-341c-48ed-be87-b16f64cbbc4d",
+    "062e1df5-c975-4cb6-8c84-de61ad40c2ee",
+    "1f58551b-1656-4880-ae91-6414114be6cf",
+    "087c170f-cd0d-4731-bd92-52c2fba80fb2",
+    "d1258a68-d353-48e6-906c-39a0291fd500",
+    "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1",
+    "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7",
+    "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8",
+    "d9a85053-f4ef-4070-8852-f4b41c1eab31",
+    "658392ce-d654-4eae-b62c-2b3d8755631e",
+    "6625bdbf-6c91-4d9e-bf80-48087e083b4e"
+   ],
+   "trace_text_tokens": 781,
+   "sim_trace_text_tokens": 783,
+   "facts": "Decision: bank change blocked (outcome block) by the vendor_master agent on Tuesday 17 November 2026 16:40, about the supplier Nordwind Logistik GmbH.\nRule: block a confirmed bank change at risk 6 or more.\nRisk score: 19.\nReasoning saved with the decision: Risk 19 from 10 signal types written by Inbox agent, Portal agent, Vendor-master agent; block a confirmed bank change at risk 6 or more.\nSignals behind it (memory id | when | written by | type | weight | detail):\n- 087c170f-cd0d-4731-bd92-52c2fba80fb2 | Mon 16 Nov 09:02 | portal | portal.failed_login_burst | +1 | At least 5 failed portal logins within an hour.\n- 6625bdbf-6c91-4d9e-bf80-48087e083b4e | Mon 16 Nov 09:12 | portal | portal.reset_new_device | +2 | Portal password reset from new device dev-7f3a91 in XA.\n- d1258a68-d353-48e6-906c-39a0291fd500 | Mon 16 Nov 09:14 | portal | portal.new_device_foreign | +2 | Portal login from new device dev-7f3a91 in XA.\n- d9a85053-f4ef-4070-8852-f4b41c1eab31 | Mon 16 Nov 09:31 | portal | portal.contact_change_new_device | +3 | Contact email changed to finance.nordwind@mail.test from a device first seen in the last 72 hours.\n- 062e1df5-c975-4cb6-8c84-de61ad40c2ee | Mon 16 Nov 09:33 | portal | contact.phone_changed | +1 | Phone number on file changed to +49 152 28817386 via the portal.\n- afd56f6e-a7ec-4cf2-85a7-a505311aa6d8 | Mon 16 Nov 09:33 | portal | portal.contact_change_new_device | +3 | Contact phone changed to +49 152 28817386 from a device first seen in the last 72 hours.\n- 94c2cbe8-341c-48ed-be87-b16f64cbbc4d | Tue 17 Nov 16:05 | inbox | email.urgency | +1 | The bank-change request pushes for speed.\n- 1f58551b-1656-4880-ae91-6414114be6cf | Tue 17 Nov 16:05 | inbox | email.freemail_sender | +2 | Email claiming to be Nordwind Logistik GmbH from mail.test.\n- d25a0b5f-e11a-45a3-ac8f-f206aa978aa7 | Tue 17 Nov 16:05 | inbox | email.bank_change_request | +1 | Email asks to pay to new bank details.\n- 23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1 | Tue 17 Nov 16:07 | vendor_master | bank.foreign_iban | +2 | New IBAN is in LT, vendor is in DE.\n- 658392ce-d654-4eae-b62c-2b3d8755631e | Tue 17 Nov 16:40 | vendor_master | bank.callback_to_recently_changed_phone | +4 | The callback went to +49 152 28817386, which was put on file 16 Nov.",
+   "at_0237": {
+    "meko": 1058,
+    "vendor": 1331,
+    "all": 2130
+   }
+  },
+  {
+   "label": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "company": "Hallberg Components GmbH",
+   "query": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+   "limit": 50,
+   "held": 21,
+   "returned": 21,
+   "ms": 742,
+   "returned_text_tokens": 1423,
+   "kept": 7,
+   "sim_kept": 7,
+   "same_as_simulator": true,
+   "every_memory_returned": true,
+   "memory_ids": [
+    "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+    "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+    "6c613a51-3ba0-4176-aa17-67ad06367244",
+    "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+    "88ff4921-8a6e-4397-b109-554064da8631",
+    "0af87002-c762-4ac9-bd5b-815971ce5e11",
+    "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7"
+   ],
+   "trace_text_tokens": 551,
+   "sim_trace_text_tokens": 566,
+   "facts": "Decision: bank details frozen by an approved pattern (outcome freeze) by the inbox agent on Tuesday 24 November 2026 09:05, about the supplier Bergmann Verpackung GmbH.\nRule: freeze when the vendor matches an approved attack pattern.\nRisk score: 15.\nReasoning saved with the decision: Risk 11 from 6 signal types written by Inbox agent, Portal agent, plus 4 for matching an approved attack pattern; freeze when the vendor matches an approved attack pattern.\nSignals behind it (memory id | when | written by | type | weight | detail):\n- 88ff4921-8a6e-4397-b109-554064da8631 | Mon 23 Nov 09:02 | portal | portal.failed_login_burst | +1 | At least 5 failed portal logins within an hour.\n- 6d56e3a7-49e4-4a15-880f-3e65ff15c3f7 | Mon 23 Nov 09:12 | portal | portal.reset_new_device | +2 | Portal password reset from new device dev-c41e02 in XB.\n- 6c613a51-3ba0-4176-aa17-67ad06367244 | Mon 23 Nov 09:14 | portal | portal.new_device_foreign | +2 | Portal login from new device dev-c41e02 in XB.\n- 0af87002-c762-4ac9-bd5b-815971ce5e11 | Mon 23 Nov 09:31 | portal | portal.contact_change_new_device | +3 | Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours.\n- 015aea2e-0f8e-4775-b44b-066dcd9a58b6 | Mon 23 Nov 09:33 | portal | contact.phone_changed | +1 | Phone number on file changed to +49 152 28895456 via the portal.\n- 51b17aa5-dd24-4634-9ba9-d4b79629cb90 | Mon 23 Nov 09:33 | portal | portal.contact_change_new_device | +3 | Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours.\n- db658cd6-a2f5-4226-9d59-cf0c8588207f | Tue 24 Nov 09:05 | inbox | email.freemail_sender | +2 | Email claiming to be Bergmann Verpackung GmbH from mailer.test.",
+   "at_0237": {
+    "meko": 820,
+    "vendor": 1217,
+    "all": 3338
+   }
+  },
+  {
+   "label": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "company": "Hallberg Components GmbH",
+   "query": "risk signals for vendor V002 Bergmann Verpackung GmbH run tokens23-meko",
+   "limit": 50,
+   "held": 25,
+   "returned": 25,
+   "ms": 882,
+   "returned_text_tokens": 1697,
+   "kept": 11,
+   "sim_kept": 11,
+   "same_as_simulator": true,
+   "every_memory_returned": true,
+   "memory_ids": [
+    "0f5d34cd-7d76-4fd4-b624-48ae163ffcf8",
+    "4c7747b9-0be6-4d8e-8d07-97d0650a9518",
+    "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+    "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+    "6c613a51-3ba0-4176-aa17-67ad06367244",
+    "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+    "841961e7-f798-4f14-9c16-0243e000429d",
+    "900079e8-6718-4a5e-a563-f50fe5fe079c",
+    "88ff4921-8a6e-4397-b109-554064da8631",
+    "0af87002-c762-4ac9-bd5b-815971ce5e11",
+    "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7"
+   ],
+   "trace_text_tokens": 794,
+   "sim_trace_text_tokens": 802,
+   "facts": "Decision: bank change blocked (outcome block) by the vendor_master agent on Tuesday 24 November 2026 15:20, about the supplier Bergmann Verpackung GmbH.\nRule: block every bank change while the vendor's bank details are frozen.\nRisk score: 21.\nReasoning saved with the decision: Risk 21 from 10 signal types written by Inbox agent, Portal agent, Vendor-master agent; block every bank change while the vendor's bank details are frozen.\nSignals behind it (memory id | when | written by | type | weight | detail):\n- 88ff4921-8a6e-4397-b109-554064da8631 | Mon 23 Nov 09:02 | portal | portal.failed_login_burst | +1 | At least 5 failed portal logins within an hour.\n- 6d56e3a7-49e4-4a15-880f-3e65ff15c3f7 | Mon 23 Nov 09:12 | portal | portal.reset_new_device | +2 | Portal password reset from new device dev-c41e02 in XB.\n- 6c613a51-3ba0-4176-aa17-67ad06367244 | Mon 23 Nov 09:14 | portal | portal.new_device_foreign | +2 | Portal login from new device dev-c41e02 in XB.\n- 0af87002-c762-4ac9-bd5b-815971ce5e11 | Mon 23 Nov 09:31 | portal | portal.contact_change_new_device | +3 | Contact email changed to bergmann.ap@mailer.test from a device first seen in the last 72 hours.\n- 015aea2e-0f8e-4775-b44b-066dcd9a58b6 | Mon 23 Nov 09:33 | portal | contact.phone_changed | +1 | Phone number on file changed to +49 152 28895456 via the portal.\n- 51b17aa5-dd24-4634-9ba9-d4b79629cb90 | Mon 23 Nov 09:33 | portal | portal.contact_change_new_device | +3 | Contact phone changed to +49 152 28895456 from a device first seen in the last 72 hours.\n- 0f5d34cd-7d76-4fd4-b624-48ae163ffcf8 | Tue 24 Nov 09:05 | inbox | pattern.match | +4 | The vendor's signals match approved attack pattern 643dfe7f; bank details frozen.\n- 4c7747b9-0be6-4d8e-8d07-97d0650a9518 | Tue 24 Nov 09:05 | inbox | memory.like_confirmed_scam | +3 | The email reads like the confirmed scam in the Nordwind Logistik GmbH case (similarity 0.05).\n- db658cd6-a2f5-4226-9d59-cf0c8588207f | Tue 24 Nov 09:05 | inbox | email.freemail_sender | +2 | Email claiming to be Bergmann Verpackung GmbH from mailer.test.\n- 841961e7-f798-4f14-9c16-0243e000429d | Tue 24 Nov 09:05 | inbox | email.bank_change_request | +1 | Email asks to pay to new bank details.\n- 900079e8-6718-4a5e-a563-f50fe5fe079c | Tue 24 Nov 09:07 | vendor_master | bank.foreign_iban | +2 | New IBAN is in LT, vendor is in DE.",
+   "at_0237": {
+    "meko": 1059,
+    "vendor": 1346,
+    "all": 3467
+   }
+  },
+  {
+   "label": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "company": "Weller Maschinenbau GmbH",
+   "query": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+   "limit": 50,
+   "held": 8,
+   "returned": 8,
+   "ms": 621,
+   "returned_text_tokens": 573,
+   "kept": 7,
+   "sim_kept": 7,
+   "same_as_simulator": true,
+   "every_memory_returned": true,
+   "memory_ids": [
+    "b227c2ee-6fa4-4390-aace-b2a36bbfe760",
+    "da1acbd8-59ff-48a6-aabb-8e5093e22393",
+    "c203f206-72a0-4ca7-a9f2-189ebce6303e",
+    "871ad9b5-8e61-4c5c-89a4-1c8732a4d36d",
+    "4b96a0ae-d862-4119-a16b-35874b4ebb4b",
+    "46d44227-4455-4662-986c-8e7e4c8eec98",
+    "16369758-2f96-4ece-92b5-7275a4c2fcc0"
+   ],
+   "trace_text_tokens": 558,
+   "sim_trace_text_tokens": 560,
+   "facts": "Decision: bank details frozen by an approved pattern (outcome freeze) by the inbox agent on Monday 30 November 2026 13:20, about the supplier Brenner Stahlbau GmbH.\nRule: freeze when the vendor matches an approved attack pattern.\nRisk score: 15.\nReasoning saved with the decision: Risk 11 from 6 signal types written by Inbox agent, Portal agent, plus 4 for matching an approved attack pattern; freeze when the vendor matches an approved attack pattern.\nSignals behind it (memory id | when | written by | type | weight | detail):\n- 4b96a0ae-d862-4119-a16b-35874b4ebb4b | Mon 30 Nov 09:02 | portal | portal.failed_login_burst | +1 | At least 5 failed portal logins within an hour.\n- 16369758-2f96-4ece-92b5-7275a4c2fcc0 | Mon 30 Nov 09:12 | portal | portal.reset_new_device | +2 | Portal password reset from new device dev-2b9d57 in XA.\n- b227c2ee-6fa4-4390-aace-b2a36bbfe760 | Mon 30 Nov 09:14 | portal | portal.new_device_foreign | +2 | Portal login from new device dev-2b9d57 in XA.\n- c203f206-72a0-4ca7-a9f2-189ebce6303e | Mon 30 Nov 09:31 | portal | portal.contact_change_new_device | +3 | Contact email changed to brenner.finance@mail.test from a device first seen in the last 72 hours.\n- da1acbd8-59ff-48a6-aabb-8e5093e22393 | Mon 30 Nov 09:33 | portal | contact.phone_changed | +1 | Phone number on file changed to +49 152 54599371 via the portal.\n- 46d44227-4455-4662-986c-8e7e4c8eec98 | Mon 30 Nov 09:33 | portal | portal.contact_change_new_device | +3 | Contact phone changed to +49 152 54599371 from a device first seen in the last 72 hours.\n- 871ad9b5-8e61-4c5c-89a4-1c8732a4d36d | Mon 30 Nov 13:20 | inbox | email.freemail_sender | +2 | Email claiming to be Brenner Stahlbau GmbH from mail.test.",
+   "at_0237": {
+    "meko": 832,
+    "vendor": 1055,
+    "all": 1115
+   }
+  },
+  {
+   "label": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "company": "Weller Maschinenbau GmbH",
+   "query": "risk signals for vendor V101 Brenner Stahlbau GmbH run tokens23-weller-consortium",
+   "limit": 50,
+   "held": 15,
+   "returned": 15,
+   "ms": 701,
+   "returned_text_tokens": 1116,
+   "kept": 5,
+   "sim_kept": 5,
+   "same_as_simulator": true,
+   "every_memory_returned": true,
+   "memory_ids": [
+    "70d4217e-3d74-454d-8c87-4b1aa09e1ced",
+    "f926c807-46f4-4d39-b77f-38fcf41b1173",
+    "f2a69d1c-5897-4b97-83f5-455472561cb4",
+    "9c28d355-5a56-4b33-99ed-850177761c73",
+    "ac43be0b-431c-483d-bc4e-e5c403cc57fe"
+   ],
+   "trace_text_tokens": 484,
+   "sim_trace_text_tokens": 486,
+   "facts": "Decision: bank change blocked (outcome block) by the vendor_master agent on Tuesday 01 December 2026 15:40, about the supplier Brenner Stahlbau GmbH.\nRule: block every bank change while the vendor's bank details are frozen.\nRisk score: 14.\nReasoning saved with the decision: Risk 14 from 5 signal types written by Inbox agent, Vendor-master agent; block every bank change while the vendor's bank details are frozen.\nSignals behind it (memory id | when | written by | type | weight | detail):\n- 70d4217e-3d74-454d-8c87-4b1aa09e1ced | Tue 01 Dec 10:05 | inbox | consortium.known_infrastructure | +6 | The bank account LT32 0000 0815 9083 0166 has the fingerprint fp-ee6917c6e525c3c8, which Hallberg Components GmbH confirmed in the Nordwind Logistik GmbH case on 17 Nov (the consortium holds fingerprints, not the values; decision trace 7408c9ef).\n- f926c807-46f4-4d39-b77f-38fcf41b1173 | Tue 01 Dec 10:05 | inbox | memory.like_confirmed_scam | +3 | The email reads like the confirmed scam in the Bergmann Verpackung GmbH case, shared by Hallberg Components GmbH through the consortium (similarity 0.89).\n- 9c28d355-5a56-4b33-99ed-850177761c73 | Tue 01 Dec 10:05 | inbox | email.freemail_sender | +2 | Email claiming to be Brenner Stahlbau GmbH from mail.test.\n- ac43be0b-431c-483d-bc4e-e5c403cc57fe | Tue 01 Dec 10:05 | inbox | email.bank_change_request | +1 | Email asks to pay to new bank details.\n- f2a69d1c-5897-4b97-83f5-455472561cb4 | Tue 01 Dec 10:07 | vendor_master | bank.foreign_iban | +2 | New IBAN is in LT, vendor is in DE.",
+   "at_0237": {
+    "meko": 755,
+    "vendor": 1339,
+    "all": 1399
+   }
+  }
+ ],
+ "runs": [
+  {
+   "item": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "seconds": 0.9,
+   "note": "",
+   "input_tokens": 1058,
+   "output_tokens": 586,
+   "cost": 0.000765,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor_master agent blocked the bank change request for Nordwind Logistik GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule is to block a confirmed bank change when the risk score is 6 or higher.",
+     "memory_ids": []
+    },
+    {
+     "text": "The calculated risk score for this request was 19.",
+     "memory_ids": []
+    },
+    {
+     "text": "Multiple signals contributed to the high risk, including failed login bursts, password reset from a new device, new device logins, recent contact email and phone changes from a new device, an urgent email from a free‑mail sender requesting a bank change, a foreign IBAN, and a callback to a recently changed phone number.",
+     "memory_ids": [
+      "087c170f-cd0d-4731-bd92-52c2fba80fb2",
+      "6625bdbf-6c91-4d9e-bf80-48087e083b4e",
+      "d1258a68-d353-48e6-906c-39a0291fd500",
+      "d9a85053-f4ef-4070-8852-f4b41c1eab31",
+      "062e1df5-c975-4cb6-8c84-de61ad40c2ee",
+      "afd56f6e-a7ec-4cf2-85a7-a505311aa6d8",
+      "94c2cbe8-341c-48ed-be87-b16f64cbbc4d",
+      "1f58551b-1656-4880-ae91-6414114be6cf",
+      "d25a0b5f-e11a-45a3-ac8f-f206aa978aa7",
+      "23d916c5-c87a-4cfc-acd2-f6cf6ad4dbc1",
+      "658392ce-d654-4eae-b62c-2b3d8755631e"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "seconds": 0.8,
+   "note": "",
+   "input_tokens": 828,
+   "output_tokens": 564,
+   "cost": 0.000674,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details for supplier Bergmann Verpackung GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule is to freeze when the vendor matches an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "The risk score for this decision is 15.",
+     "memory_ids": []
+    },
+    {
+     "text": "This decision was based on signals: multiple failed portal logins, a password reset from a new device, a login from a new foreign device, contact email change from a new device, phone number change, contact phone change from a new device, and a freemail sender email.",
+     "memory_ids": [
+      "88ff4921-8a6e-4397-b109-554064da8631",
+      "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7",
+      "6c613a51-3ba0-4176-aa17-67ad06367244",
+      "0af87002-c762-4ac9-bd5b-815971ce5e11",
+      "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+      "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+      "db658cd6-a2f5-4226-9d59-cf0c8588207f"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "seconds": 1.3,
+   "note": "",
+   "input_tokens": 1071,
+   "output_tokens": 975,
+   "cost": 0.001046,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor‑master agent blocked the bank change request for Bergmann Verpackung GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule is to block every bank change while the vendor’s bank details are frozen.",
+     "memory_ids": []
+    },
+    {
+     "text": "The risk score was 21, based on ten signal types.",
+     "memory_ids": [
+      "88ff4921-8a6e-4397-b109-554064da8631",
+      "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7",
+      "6c613a51-3ba0-4176-aa17-67ad06367244",
+      "0af87002-c762-4ac9-bd5b-815971ce5e11",
+      "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+      "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+      "0f5d34cd-7d76-4fd4-b624-48ae163ffcf8",
+      "4c7747b9-0be6-4d8e-8d07-97d0650a9518",
+      "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+      "841961e7-f798-4f14-9c16-0243e000429d",
+      "900079e8-6718-4a5e-a563-f50fe5fe079c"
+     ]
+    },
+    {
+     "text": "Signals showing failed logins, device changes, contact info changes, a matching attack pattern, a confirmed‑scam email, a freemail sender, a bank‑change request email, and a foreign IBAN contributed to the decision.",
+     "memory_ids": [
+      "88ff4921-8a6e-4397-b109-554064da8631",
+      "6d56e3a7-49e4-4a15-880f-3e65ff15c3f7",
+      "6c613a51-3ba0-4176-aa17-67ad06367244",
+      "0af87002-c762-4ac9-bd5b-815971ce5e11",
+      "015aea2e-0f8e-4775-b44b-066dcd9a58b6",
+      "51b17aa5-dd24-4634-9ba9-d4b79629cb90",
+      "0f5d34cd-7d76-4fd4-b624-48ae163ffcf8",
+      "4c7747b9-0be6-4d8e-8d07-97d0650a9518",
+      "db658cd6-a2f5-4226-9d59-cf0c8588207f",
+      "841961e7-f798-4f14-9c16-0243e000429d",
+      "900079e8-6718-4a5e-a563-f50fe5fe079c"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "seconds": 0.9,
+   "note": "",
+   "input_tokens": 835,
+   "output_tokens": 441,
+   "cost": 0.000589,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details for the supplier Brenner Stahlbau GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The freeze follows the rule to freeze when the vendor matches an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "The overall risk score for this action is 15.",
+     "memory_ids": []
+    },
+    {
+     "text": "The decision was based on multiple signals: several failed portal logins, a password reset from a new device, a new device login from a foreign location, recent changes to contact email and phone from a newly seen device, and an email claiming to be from the supplier.",
+     "memory_ids": [
+      "4b96a0ae-d862-4119-a16b-35874b4ebb4b",
+      "16369758-2f96-4ece-92b5-7275a4c2fcc0",
+      "b227c2ee-6fa4-4390-aace-b2a36bbfe760",
+      "c203f206-72a0-4ca7-a9f2-189ebce6303e",
+      "da1acbd8-59ff-48a6-aabb-8e5093e22393",
+      "46d44227-4455-4662-986c-8e7e4c8eec98",
+      "871ad9b5-8e61-4c5c-89a4-1c8732a4d36d"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "seconds": 0.7,
+   "note": "",
+   "input_tokens": 761,
+   "output_tokens": 379,
+   "cost": 0.00052,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor_master agent blocked a bank change request for Brenner Stahlbau GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule is to block every bank change while the vendor's bank details are frozen.",
+     "memory_ids": []
+    },
+    {
+     "text": "The risk score for this decision was 14.",
+     "memory_ids": []
+    },
+    {
+     "text": "Signals showed a known infrastructure fingerprint, a confirmed scam pattern, a freemail sender, a bank‑change request email, and a foreign IBAN mismatch.",
+     "memory_ids": [
+      "70d4217e-3d74-454d-8c87-4b1aa09e1ced",
+      "f926c807-46f4-4d39-b77f-38fcf41b1173",
+      "9c28d355-5a56-4b33-99ed-850177761c73",
+      "ac43be0b-431c-483d-bc4e-e5c403cc57fe",
+      "f2a69d1c-5897-4b97-83f5-455472561cb4"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  }
+ ],
+ "memories_written": 40,
+ "memory_searches": 5,
+ "verdicts": {
+  "H115": true,
+  "H116": true,
+  "H117": true,
+  "H118": true,
+  "sums": {
+   "meko": 4553,
+   "vendor": 6288,
+   "all": 11449,
+   "simulator": 4524
+  }
+ },
+ "groq_0237": "23 Dec 2026 02:37",
+ "spent_at_list_price": 0.003594,
+ "when": "23 Dec 2026 23:01",
+ "engine": "Meko Cloud and Groq",
+ "account": 2,
+ "datapack": "sl-probe-e_shared",
+ "datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+ "tape": "recordings/tokens/real-meko-2026-12-23-tokens.json",
+ "limits": {
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-limit-requests": "100"
+ },
+ "searches_counted_before": 918,
+ "metrics_before": {
+  "sl-probe-e_shared": {
+   "total_requests": 3,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 9000,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 9,
+   "score_low_total": 0,
+   "memory_chunk_count": 303,
+   "memory_bytes": 61931,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 3,
+     "kb": 0
+    },
+    "2026-12-17": {
+     "memory": 252,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-21": {
+     "memory": 292,
+     "hybrid": 0,
+     "kb": 0
+    }
+   }
+  },
+  "sl-probe-d_ids": {
+   "total_requests": 4,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 12000,
+   "savings_pct": 0,
+   "score_high_total": 4,
+   "score_mid_total": 8,
+   "score_low_total": 0,
+   "memory_chunk_count": 11,
+   "memory_bytes": 2962,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "1401ad6a-7bf3-4e3c-8ea1-21ff0b650cd7",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 6,
+     "kb": 0
+    }
+   }
+  },
+  "sl-probe-c_code": {
+   "total_requests": 5,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 15000,
+   "savings_pct": 0,
+   "score_high_total": 4,
+   "score_mid_total": 11,
+   "score_low_total": 0,
+   "memory_chunk_count": 14,
+   "memory_bytes": 3797,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "858dee36-852f-4270-85a4-9dd2cefc5a8c",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 7,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-audit": {
+   "total_requests": 13,
+   "tokens_saved_total": 111800,
+   "tokens_if_raw_total": 130000,
+   "savings_pct": 0.86,
+   "score_high_total": 15,
+   "score_mid_total": 67,
+   "score_low_total": 9,
+   "memory_chunk_count": 41,
+   "memory_bytes": 17659,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 2,
+     "hybrid": 2,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-legit": {
+   "total_requests": 0,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 0,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 0,
+   "score_low_total": 0,
+   "memory_chunk_count": 0,
+   "memory_bytes": 0,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "7feea5e3-77bf-4f2e-be8e-f8cd37c3eddf",
+   "daily_activity": {}
+  },
+  "sentinel-patterns": {
+   "total_requests": 11,
+   "tokens_saved_total": 73200,
+   "tokens_if_raw_total": 92000,
+   "savings_pct": 0.7956521739130434,
+   "score_high_total": 6,
+   "score_mid_total": 7,
+   "score_low_total": 29,
+   "memory_chunk_count": 15,
+   "memory_bytes": 6723,
+   "kb_chunk_count": 10,
+   "kb_file_count": 3,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-signals": {
+   "total_requests": 0,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 0,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 0,
+   "score_low_total": 0,
+   "memory_chunk_count": 91,
+   "memory_bytes": 22120,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 28,
+   "grant": "owner",
+   "datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 3,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 12,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 20,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    }
+   }
+  },
+  "meko_default_datapack": {
+   "total_requests": 191,
+   "tokens_saved_total": 1717600,
+   "tokens_if_raw_total": 1910000,
+   "savings_pct": 0.8992670157068062,
+   "score_high_total": 94,
+   "score_mid_total": 842,
+   "score_low_total": 26,
+   "memory_chunk_count": 16,
+   "memory_bytes": 7834,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "8bb0ed46-bb80-445a-98e2-17a24af07aa6",
+   "daily_activity": {
+    "2026-12-18": {
+     "memory": 0,
+     "hybrid": 162,
+     "kb": 0
+    },
+    "2026-12-20": {
+     "memory": 0,
+     "hybrid": 29,
+     "kb": 0
+    }
+   }
+  },
+  "consortium": {
+   "total_requests": 17,
+   "tokens_saved_total": 365400,
+   "tokens_if_raw_total": 488000,
+   "savings_pct": 0.7487704918032787,
+   "score_high_total": 0,
+   "score_mid_total": 126,
+   "score_low_total": 19,
+   "memory_chunk_count": 82,
+   "memory_bytes": 53378,
+   "kb_chunk_count": 27,
+   "kb_file_count": 9,
+   "conversation_count": 0,
+   "grant": "contributor",
+   "datapack_id": "d95d47df-2b46-479a-b8eb-0d7656ef7d2c",
+   "daily_activity": {
+    "2026-11-30": {
+     "memory": 2,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-02": {
+     "memory": 3,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 2,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 2,
+     "hybrid": 8,
+     "kb": 6
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    }
+   }
+  }
+ },
+ "metrics_after": {
+  "sl-probe-e_shared": {
+   "total_requests": 3,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 9000,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 9,
+   "score_low_total": 0,
+   "memory_chunk_count": 343,
+   "memory_bytes": 71610,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "f4d31b2e-bef3-4229-9eb3-91d7ebe91c83",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 3,
+     "kb": 0
+    },
+    "2026-12-17": {
+     "memory": 252,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-21": {
+     "memory": 292,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-23": {
+     "memory": 5,
+     "hybrid": 0,
+     "kb": 0
+    }
+   }
+  },
+  "sl-probe-d_ids": {
+   "total_requests": 4,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 12000,
+   "savings_pct": 0,
+   "score_high_total": 4,
+   "score_mid_total": 8,
+   "score_low_total": 0,
+   "memory_chunk_count": 11,
+   "memory_bytes": 2962,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "1401ad6a-7bf3-4e3c-8ea1-21ff0b650cd7",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 6,
+     "kb": 0
+    }
+   }
+  },
+  "sl-probe-c_code": {
+   "total_requests": 5,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 15000,
+   "savings_pct": 0,
+   "score_high_total": 4,
+   "score_mid_total": 11,
+   "score_low_total": 0,
+   "memory_chunk_count": 14,
+   "memory_bytes": 3797,
+   "kb_chunk_count": 3,
+   "kb_file_count": 1,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "858dee36-852f-4270-85a4-9dd2cefc5a8c",
+   "daily_activity": {
+    "2026-12-05": {
+     "memory": 0,
+     "hybrid": 7,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-audit": {
+   "total_requests": 13,
+   "tokens_saved_total": 111800,
+   "tokens_if_raw_total": 130000,
+   "savings_pct": 0.86,
+   "score_high_total": 15,
+   "score_mid_total": 67,
+   "score_low_total": 9,
+   "memory_chunk_count": 41,
+   "memory_bytes": 17659,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "1461bf23-f4ce-4701-a94a-648a5abea2a9",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 1,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 2,
+     "hybrid": 2,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-legit": {
+   "total_requests": 0,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 0,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 0,
+   "score_low_total": 0,
+   "memory_chunk_count": 0,
+   "memory_bytes": 0,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "7feea5e3-77bf-4f2e-be8e-f8cd37c3eddf",
+   "daily_activity": {}
+  },
+  "sentinel-patterns": {
+   "total_requests": 11,
+   "tokens_saved_total": 73200,
+   "tokens_if_raw_total": 92000,
+   "savings_pct": 0.7956521739130434,
+   "score_high_total": 6,
+   "score_mid_total": 7,
+   "score_low_total": 29,
+   "memory_chunk_count": 15,
+   "memory_bytes": 6723,
+   "kb_chunk_count": 10,
+   "kb_file_count": 3,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "92f4ecf0-4c8e-410c-83b5-7cb4998bfd33",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    }
+   }
+  },
+  "sentinel-signals": {
+   "total_requests": 0,
+   "tokens_saved_total": 0,
+   "tokens_if_raw_total": 0,
+   "savings_pct": 0,
+   "score_high_total": 0,
+   "score_mid_total": 0,
+   "score_low_total": 0,
+   "memory_chunk_count": 91,
+   "memory_bytes": 22120,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 28,
+   "grant": "owner",
+   "datapack_id": "8414b9af-4fe3-4188-8624-96661f0d75d0",
+   "daily_activity": {
+    "2026-12-02": {
+     "memory": 3,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 12,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-10": {
+     "memory": 20,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 10,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-18": {
+     "memory": 9,
+     "hybrid": 0,
+     "kb": 0
+    }
+   }
+  },
+  "meko_default_datapack": {
+   "total_requests": 191,
+   "tokens_saved_total": 1717600,
+   "tokens_if_raw_total": 1910000,
+   "savings_pct": 0.8992670157068062,
+   "score_high_total": 94,
+   "score_mid_total": 842,
+   "score_low_total": 26,
+   "memory_chunk_count": 16,
+   "memory_bytes": 7834,
+   "kb_chunk_count": 0,
+   "kb_file_count": 0,
+   "conversation_count": 0,
+   "grant": "owner",
+   "datapack_id": "8bb0ed46-bb80-445a-98e2-17a24af07aa6",
+   "daily_activity": {
+    "2026-12-18": {
+     "memory": 0,
+     "hybrid": 162,
+     "kb": 0
+    },
+    "2026-12-20": {
+     "memory": 0,
+     "hybrid": 29,
+     "kb": 0
+    }
+   }
+  },
+  "consortium": {
+   "total_requests": 17,
+   "tokens_saved_total": 365400,
+   "tokens_if_raw_total": 488000,
+   "savings_pct": 0.7487704918032787,
+   "score_high_total": 0,
+   "score_mid_total": 126,
+   "score_low_total": 19,
+   "memory_chunk_count": 82,
+   "memory_bytes": 53378,
+   "kb_chunk_count": 27,
+   "kb_file_count": 9,
+   "conversation_count": 0,
+   "grant": "contributor",
+   "datapack_id": "d95d47df-2b46-479a-b8eb-0d7656ef7d2c",
+   "daily_activity": {
+    "2026-11-30": {
+     "memory": 2,
+     "hybrid": 0,
+     "kb": 0
+    },
+    "2026-12-02": {
+     "memory": 3,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-03": {
+     "memory": 2,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-06": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-09": {
+     "memory": 2,
+     "hybrid": 8,
+     "kb": 6
+    },
+    "2026-12-10": {
+     "memory": 0,
+     "hybrid": 2,
+     "kb": 0
+    },
+    "2026-12-12": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-14": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-15": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    },
+    "2026-12-16": {
+     "memory": 0,
+     "hybrid": 1,
+     "kb": 0
+    }
+   }
+  }
+ }
+}
