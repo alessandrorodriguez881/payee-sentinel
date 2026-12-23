@@ -340,15 +340,21 @@ prevent. Two real cases of the pattern, from U.S. Department of Justice press re
 Python 3.12 (the versions in `requirements.txt` are the ones the tests ran on). No API key is needed: without one,
 the demo replays the run recorded on real Meko and the measurement runs on the offline simulator.
 ```bash
+python -m venv venv                                   # a virtual environment inside the clone (the tests skip it)
+source venv/bin/activate                              # on Windows: venv\Scripts\activate
 pip install -r requirements.txt
 python -m pytest -q
 python -m payee_sentinel.verify                       # every headline number of this README, recomputed (about two minutes)
 streamlit run app.py                                  # the demo: siloed agents vs Meko, then a consortium
-python -m payee_sentinel.evaluate --seeds 1-5         # rounds 1-2's lanes on five invented periods, as a table
+python -m payee_sentinel.evaluate --seeds 1-5         # a quick check on five invented periods, not the scoreboard
 python -m payee_sentinel.pilot data/pilot_example     # the pilot's shadow run on three example ERP exports
 python -m payee_sentinel.mcp_server                   # check_bank_change for an assistant or an ERP (MCP, stdio)
 python scripts/ask_mcp.py                             # an MCP client asking it: block; in silos, apply
 ```
+`evaluate --seeds 1-5` runs rounds 1-2's lanes, without best practices, on five invented periods: in silos, 22 of their
+40 attacks are stopped. It is a quick check, not the scoreboard: the scoreboard's 320 attacks are round 4's forty
+periods, with best practices in every team, and `verify` recomputes them.
+
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
 
 ## Honest notes

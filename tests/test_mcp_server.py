@@ -1,12 +1,14 @@
 """The MCP server: JSON-RPC over stdio, as an assistant such as Claude Desktop or an ERP speaks it."""
 import json
+import re
 import subprocess
 import sys
+from datetime import datetime
 from pathlib import Path
 
 import pytest
 
-from payee_sentinel.mcp_server import CHECK, FALLBACK, SUPPLIERS, VERSIONS, Server
+from payee_sentinel.mcp_server import CHECK, FALLBACK, SUPPLIERS, VERSION, VERSIONS, Server
 from payee_sentinel.story import CREW
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -28,6 +30,16 @@ def server():
     s = Server("recording")
     assert s.handle(_init("2025-06-18"))["result"]["protocolVersion"] == "2025-06-18"
     return s
+
+
+def test_it_announces_the_version_of_the_code_it_runs():
+    """serverInfo.version is the code's date, never older than the last change requirements.txt records (each change
+    to the package dates it, so that the public demo restarts): a client never sees a stale version."""
+    head = (ROOT / "requirements.txt").read_text(encoding="utf-8")
+    m = re.search(r"Last changed on (\d{1,2} [A-Z][a-z]{2} \d{4})", head)
+    assert m and datetime.strptime(VERSION, "%Y.%m.%d").date() >= datetime.strptime(m.group(1), "%d %b %Y").date()
+    init = Server("recording").handle(_init(VERSIONS[0]))["result"]
+    assert init["serverInfo"]["version"] == VERSION
 
 
 def test_it_agrees_on_a_protocol_version_and_offers_two_tools():

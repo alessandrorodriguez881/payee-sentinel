@@ -1,19 +1,25 @@
 """The repo's text files are UTF-8 with LF line ends, so «€» and «£» reach GitHub and the app as themselves and not as
 the mojibake a wrong encoding leaves (UTF-8 bytes read as Windows-1252)."""
+import os
 import re
+import sys
+from fnmatch import fnmatch
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 PATTERNS = ("*.py", "*.md", "*.toml", "*.txt", "*.json", "*.yml", "*.example", ".gitattributes", ".gitignore")
-SKIP = {".git", "runs", "__pycache__", ".pytest_cache", ".venv"}
+SKIP = {".git", "runs", "__pycache__", ".pytest_cache", ".venv", "site-packages", "node_modules"}
 MOJIBAKE = [c.encode("utf-8").decode("cp1252") for c in "€£é’–"] + [chr(0xFFFD)]
 
 
 def _text_files():
-    for pattern in PATTERNS:
-        for p in ROOT.rglob(pattern):
-            if p.is_file() and not SKIP & set(p.relative_to(ROOT).parts):
-                yield p
+    """The repo's own text files: never those of a virtual environment made inside the clone, whatever its name
+    (`.venv`, `venv`, `env`…: any folder with a `pyvenv.cfg`), whose libraries hold CRLF, e-mails and phones."""
+    for top, dirs, files in os.walk(ROOT):
+        dirs[:] = [d for d in dirs if d not in SKIP and not (Path(top) / d / "pyvenv.cfg").is_file()]
+        for name in files:
+            if any(fnmatch(name, pattern) for pattern in PATTERNS):
+                yield Path(top) / name
 
 
 def test_text_files_are_utf8_with_lf_and_no_mojibake():
@@ -25,6 +31,16 @@ def test_text_files_are_utf8_with_lf_and_no_mojibake():
         assert not raw.startswith(b"\xef\xbb\xbf"), f"{p.name} starts with a byte-order mark"
         assert b"\r\n" not in raw, f"{p.name} has CRLF line ends"
         assert not [m for m in MOJIBAKE if m in text], f"{p.name} holds mojibake"
+
+
+def test_a_virtual_environment_in_the_clone_is_not_read(tmp_path, monkeypatch):
+    """README «Run it» makes a virtual environment inside the clone: its libraries are not the repo's text."""
+    (tmp_path / "venv" / "Lib").mkdir(parents=True)
+    (tmp_path / "venv" / "pyvenv.cfg").write_text("home = x\n", encoding="utf-8")
+    (tmp_path / "venv" / "Lib" / "lib.py").write_bytes(b"x = 1\r\n")
+    (tmp_path / "app.py").write_text("x = 1\n", encoding="utf-8")
+    monkeypatch.setattr(sys.modules[__name__], "ROOT", tmp_path)
+    assert [p.name for p in _text_files()] == ["app.py"]
 
 
 def test_the_currency_signs_survive():
