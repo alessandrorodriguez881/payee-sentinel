@@ -23,6 +23,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUND4_CHAINS = [[500 + 10 * k + i for i in range(1, 5)] for k in range(10)]
+WORDS = {2: "two", 3: "three", 7: "seven", 8: "eight", 16: "sixteen", 40: "forty"}     # as the README writes them
 ROUND8_CHAINS = [[600 + 10 * k + i for i in range(1, 4)] for k in range(10)]
 # round 4's lanes, as docs/RESULTS.md names them -> (the engine's mode, best practices)
 FAMILY_LANES = {"silos_no_best_practices": ("siloed", False), "silos": ("siloed", True),
@@ -99,6 +100,24 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
         c.says(text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
+    # the top of the README: after the periods on Meko Cloud, and two of its three limits
+    meko, table, alone = lanes["meko"], lanes["shared_table"], lanes["silos"]
+    periods = sum(len(chain) for chain in ROUND4_CHAINS)
+    c.says(f"Over all {WORDS.get(periods, periods)}, on the simulator, the same agents stop {meko['stopped']} of "
+           f"{meko['attacks']} (round 4)", src + "; at the top, after the periods on Meko Cloud")
+    c.rows.append((table["stopped"] == meko["stopped"] and " ".join(
+        f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)".split())
+        in c.flat, f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)",
+        src + f"; the table stops {table['stopped']} (the limits at the top)"))
+
+    def per_period(lane: dict) -> float:
+        later = lane["later_periods"]
+        return sum(later[k] for k in ("honest_payments_held", "honest_changes_blocked", "honest_suppliers_frozen")) \
+            / later["periods"]
+    payments = int(Decimal(str(later["payments"] / later["periods"])).quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
+    c.says(f"The cost: {fixed(per_period(meko), 1)} false positives per six-week period of about {payments} payments "
+           f"({fixed(per_period(table), 1)} for a table, {fixed(per_period(alone), 0)} in silos).",
+           src + "; honest payments held, changes blocked and suppliers frozen, periods 2-4 (the limits at the top)")
     silos, careful = lanes["silos"], lanes["silos"]["by_family"]["careful_mailbox"]
     c.says(f"of the {silos['attacks'] - silos['stopped']} attacks that silos with Verification of Payee and policy "
            f"call-backs still missed in round 4, {careful['attacks'] - careful['stopped']} came this way",
@@ -269,11 +288,13 @@ def round20(c: Checks) -> None:
     c.says(f"plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5: {v_hit} of {n}, with "
            f"{v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
-    # the first of the README's three numbers, at its top
-    c.says(f"**{hit['meko']} of {n}** retellings ({len(scams)} known scams × {len(ROUND20_LANGUAGES)} languages, each "
-           f"rewritten by another model) recognised on real Meko, with {meko_false} on the {n_legit} retellings of "
-           f"honest changes; keyword search found {hit['keywords']}, with {false['keywords']} false alarms, and a "
-           f"plain vector table {v_hit}, with {v_false} (round 20)", f"{src}, and data/round20/vectors.json")
+    # what Meko adds, at the top of the README, with how small the test is
+    c.says(f"{WORDS[len(scams)].capitalize()} scams an analyst confirmed, each rewritten by another model in "
+           f"{WORDS[len(ROUND20_LANGUAGES)]} languages: real Meko recognised {hit['meko']} of {n}, with {meko_false} "
+           f"on {n_legit} rewrites of honest changes, where keyword search found {hit['keywords']}, with "
+           f"{false['keywords']} false alarms, and an exact table {none} (round 20). A small test: Meko searched only "
+           f"those {cases} cases, and a plain vector table came close ({v_hit}, with {v_false} false alarm"
+           f"{'' if v_false == 1 else 's'}).", f"{src}, and data/round20/vectors.json")
 
 
 def rounds15_16(c: Checks) -> None:
@@ -351,6 +372,19 @@ def round13(c: Checks) -> None:
     c.says(f"three periods also ran on Meko Cloud and "
            f"{'gave the simulator' + chr(39) + 's result attack by attack' if alike else 'differed from the simulator'}, "
            f"{each} stopped early in each", src)
+    # the first thing the README says, at its top: the three periods on Meko Cloud together
+    def span(values: list) -> str:
+        lo, hi = min(values), max(values)
+        return str(lo) if lo == hi else f"{lo} or {hi}" if hi - lo == 1 else f"{lo} to {hi}"
+    accounts = {d["account"] for d in (again, second, third)}
+    c.says(f"**On Meko Cloud: {sum(early)} of {sum(row['attacks'] for row in rows)} attacks stopped before the payment "
+           f"run, {euros(sum(row['money'] for row in rows))} lost.** {WORDS[len(rows)].capitalize()} of the "
+           f"measurement's {WORDS[sum(len(chain) for chain in ROUND4_CHAINS)]} six-week periods ran on Meko Cloud, on "
+           f"{WORDS[len(accounts)]} Meko accounts (both the author's), and each "
+           f"{'gave our simulator' + chr(39) + 's result attack by attack' if alike else 'differed from our simulator'}"
+           f": {each} attacks stopped early, {span([row['frictions'] for row in rows])} false positives, and "
+           f"{span([row['patterns_approved'] for row in rows])} attack patterns learned from what a person approved "
+           f"(round 13).", src)
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
@@ -406,16 +440,12 @@ def demo(c: Checks) -> None:
     src = f"{path.relative_to(ROOT).as_posix()}, the run on real Meko the demo opens on, replayed call by call"
     c.says(f"send **€{lost['siloed']['lost']:,.0f}** to the thieves; the same agents sharing memory in Meko send "
            f"**€{lost['learning2']['lost']:,.0f}**", src)
-    # the second and third of the README's three numbers, at its top
+    # week 3's hours, where «What the demo shows» says them, and the story's money at the top of the README
     net = story.network()
     hours = round((net["asked"] - net["consortium"]).total_seconds() / 3600)
-    c.says(f"**{hours} hours early.** In week 3 of the demo", f"{src}: week 3, from the consortium's freeze to the ask")
-    c.says(f"on a second Meko account (both accounts are the author's), freezes the supplier {hours} hours before the "
-           f"thief asks for new bank details", f"{src}: week 3, from the consortium's freeze to the ask")
-    paid = "nothing" if lost["learning2"]["lost"] == 0 else f"€{lost['learning2']['lost']:,.0f}"
-    c.says(f"**€{lost['siloed']['lost']:,.0f} → €{lost['learning2']['lost']:,.0f}.** In the demo's first two weeks, "
-           f"agents in silos pay the thieves €{lost['siloed']['lost']:,.0f}; the same agents sharing memory in Meko, "
-           f"recorded on real Meko, pay {paid}.", src)
+    c.says(f"it freezes that supplier **{hours} hours before**", f"{src}: week 3, from the consortium's freeze to the ask")
+    c.says(f"where the agents sharing memory in Meko pay the thieves €{lost['learning2']['lost']:,.0f} and the same "
+           f"agents in silos, run on our simulator, pay €{lost['siloed']['lost']:,.0f}", src + " (the top of the README)")
     # Meko's own count in each context_search answer (`token_savings`), in both companies' accounts, as the demo's
     # tab «What Meko recorded» adds it up
     lane, weller = story.lanes["learning2"], story.act.get("consortium")
@@ -424,7 +454,7 @@ def demo(c: Checks) -> None:
     counts = [s["token_savings"] for st in stores for s in st.context_searches if s["token_savings"]]
     counted = sum(t.get("total_tokens") or 0 for t in counts)
     sent = sum((t.get(b) or {}).get("tokens_sent") or 0 for t in counts for b in ("memory", "knowledge_base"))
-    c.says(f"the agents' {len(counts)} context searches got back {sent:,} of the {counted:,} tokens Meko counted, "
+    c.says(f"the agents' {len(counts)} context searches got back {sent:,} of the {counted:,} tokens Meko estimated, "
            f"{fixed(100 * (1 - sent / counted), 0)} % fewer",
            f"{path.relative_to(ROOT).as_posix()}, Meko's `token_savings` in each context_search answer on the tape")
 
@@ -486,9 +516,11 @@ def tokens(c: Checks) -> None:
     m = json.loads((ROOT / "data" / "tokens" / "groq.json").read_text(encoding="utf-8"))
     s, sc = m["sums"], m["scale"]
     c.says(f"explaining the demo's five stops, gpt-oss-120b read **{s['meko']:,} tokens** from the decisions' traces, "
-           f"as the demo sends them with Meko, against {s['vendor']:,} from each supplier's raw records and "
+           f"the form the demo gives a model with Meko, against {s['vendor']:,} from each supplier's raw records and "
            f"{s['all']:,} from all records",
            "data/tokens/groq.json, the input tokens Groq billed, summed over the stops")
+    c.says("That measure called Groq, not Meko: the traces came from our offline simulator's decisions.",
+           "docs/TOKENS.md, «How to read it»: nothing was written to Meko or searched in it")
     cost = {k: sum(r.get("cost", 0) for r in m["runs"] if r["condition"] == k) for k in ("meko", "vendor")}
     same = "so in dollars the traces cost as much as the supplier's records"
     c.rows.append((abs(cost["meko"] - cost["vendor"]) <= 0.05 * cost["vendor"] and same in c.flat, same,

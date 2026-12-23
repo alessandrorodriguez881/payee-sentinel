@@ -6,44 +6,36 @@ supplier portal, the inbox, the support line, the vendor master, the payment run
 sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
 (account takeover), from the side of the company that pays.
 
-**The idea: remember the attacker, not the words.** What one agent caught and a person confirmed, in one language or at
-one company, the others recognise when it comes back told another way, with a trace back to the approval behind it.
+**On Meko Cloud: 24 of 24 attacks stopped before the payment run, €0 lost.** Three of the measurement's forty
+six-week periods ran on Meko Cloud, on two Meko accounts (both the author's), and each gave our simulator's result
+attack by attack: 8 of 8 attacks stopped early, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a
+person approved (round 13). Over all forty, on the simulator, the same agents stop 319 of 320 (round 4).
+
+**What Meko adds: it recognises a confirmed scam told again in other words.** Eight scams an analyst confirmed, each
+rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of
+honest changes, where keyword search found 41, with 9 false alarms, and an exact table none (round 20). A small test:
+Meko searched only those 16 cases, and a plain vector table came close (54, with 1 false alarm).
+
+**The idea: remember the attacker, not the words.** What one agent caught and a person confirmed, the other agents and
+companies act on, with a trace back to the approval behind it. In the demo, a pattern a person approved matches the
+same types of signal at the next supplier; on real Meko, a confirmed scam is also recognised by meaning (round 20).
 
 **Why Meko:** one place for what would otherwise sit in separate stores: each agent's signals, the patterns a person
-approved, every decision's trace, the payment ledger (Postgres inside a datapack, one of Meko's memory stores) and a
-datapack two companies share.
+approved, every decision's trace, the payment ledger (Postgres inside a datapack, one of Meko's memory stores; the
+public demo, with no key, runs the same schema on SQLite) and a datapack two companies share.
 
-**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
-get this app back up!** and give it about a minute) · **The slides:**
+**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (if it sleeps, press **Yes, get this app back
+up!** and wait about a minute): a story in three weeks, recorded on real Meko, where the agents sharing memory in Meko
+pay the thieves €0 and the same agents in silos, run on our simulator, pay €85,250 · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
-**Three numbers.**
-1. **56 of 56** retellings (8 known scams × 7 languages, each rewritten by another model) recognised on real Meko, with
-   no false alarm on the 56 retellings of honest changes; keyword search found 41, with 9 false alarms, and a plain
-   vector table 54, with 1 (round 20).
-2. **21 hours early.** In week 3 of the demo, a second company of a consortium, on a second Meko account (both accounts
-   are the author's), freezes the supplier 21 hours before the thief asks for new bank details, from what the first
-   company confirmed and a person approved; on its own, that company stops the thief only when the request arrives.
-3. **€85,250 → €0.** In the demo's first two weeks, agents in silos pay the thieves €85,250; the same agents sharing
-   memory in Meko, recorded on real Meko, pay nothing. Neither team checks the payee's name with the bank or calls back
-   the number on file 60 days earlier, and the siloed vendor master keeps no change log.
-
 > [!NOTE]
-> **The limits, in one place.**
-> - The attacks are invented. The demo's silos, and week 3's company on its own, run on our simulator. In one week
->   recorded with name checks and call-backs to the number from 60 days earlier in both teams, a careful thief takes
->   €24,615 from the silos, through a clerk's lapse, and nothing from Meko; a shared table holds that payment too
->   (round 21).
-> - With Verification of Payee and a call-back in every team, a shared table stops the same 319 of 320 attacks as Meko,
->   against 305 in silos (on our simulator, round 4). Meko acts earlier, 2.88 steps before the theft against 1.51, but a
->   table that also learns acts as early (round 19).
-> - Round 20's datapack held only the 16 cases it retells; there, a vector table finds 54 of the 56. In English, keyword
->   search does as well as Meko (round 6).
-> - Most rounds ran on our simulator, which ranks memories by shared words and exact entities, not by meaning; three of
->   round 4's periods also ran on Meko Cloud, with the simulator's result attack by attack.
-> - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a shared table, 0 in silos).
+> **The limits.**
+> - The attacks are invented, and most rounds ran on our simulator, which ranks memories by shared words, not meaning.
+> - With name checks and call-backs in every team, a shared table stops as many attacks as Meko (319 of 320, round 4).
+> - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos).
 >
-> Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row); every number in one table:
+> Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row) · every number in one table:
 > [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
 ![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
@@ -137,12 +129,14 @@ alarm); and companies share what they confirmed, signed. A table stops the same 
 learns what a person approves. The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in
 silos.
 
-**Tokens, counted by Meko:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of the
-61,000 tokens Meko counted, 79 % fewer (`token_savings`; [docs/DETAILS.md](docs/DETAILS.md#key-numbers)).
+**Tokens, as Meko estimates them:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of
+the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures Meko returns with each answer;
+[docs/TOKENS.md](docs/TOKENS.md)).
 
 **Tokens a model reads, billed by Groq:** explaining the demo's five stops, gpt-oss-120b read **4,524 tokens** from the
-decisions' traces, as the demo sends them with Meko, against 6,288 from each supplier's raw records and 11,449 from all
-records; it wrote more about the traces, so in dollars the traces cost as much as the supplier's records. With 60
+decisions' traces, the form the demo gives a model with Meko, against 6,288 from each supplier's raw records and 11,449
+from all records; it wrote more about the traces, so in dollars the traces cost as much as the supplier's records. That
+measure called Groq, not Meko: the traces came from our offline simulator's decisions. With 60
 suppliers, as in the measured worlds, 30 days of a company's records are 51,077 tokens of text, more than the free key
 carries in a minute ([docs/TOKENS.md](docs/TOKENS.md)).
 

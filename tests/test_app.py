@@ -279,7 +279,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     sent = sum((t.get(b) or {}).get("tokens_sent") or 0 for t in counts for b in ("memory", "knowledge_base"))
     used = sum(a["usage"]["input_tokens"] + a["usage"]["output_tokens"] for a in rec["llm"]["answers"])
     tiles = {m.label: m.value for m in at.metric}
-    assert tiles["Context Meko counted"] == f"{weighed:,}" and tiles["Sent back to the agents"] == f"{sent:,}"
+    assert tiles["Context Meko estimated"] == f"{weighed:,}" and tiles["Sent back to the agents"] == f"{sent:,}"
     assert tiles["Model tokens in Meko"] == f"{used:,}"
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
     # the whole run's counts, said at step 4 next to the steps so far, are the ones the tab shows at the end
@@ -287,7 +287,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert so_far == ("**So far: step 4 of 11.** The counts below grow with each step; the whole recorded run: "
                       f"{tiles['Memories written']} memories written, {tiles['Searches']} searches, "
                       f"{tiles['Decision traces']} decision traces and {tiles['Promoted']} pattern promoted by a "
-                      f"person; {len(counts)} context searches, in which Meko counted {weighed:,} tokens and sent "
+                      f"person; {len(counts)} context searches, in which Meko estimated {weighed:,} tokens and sent "
                       f"back {sent:,}, {1 - sent / weighed:.0%} fewer; {len(rec['llm']['answers'])} model calls, "
                       f"\\${_groq_cost(rec):.4f} at the price Groq lists.")
     # the money: every model call of the run at the price Groq lists for gpt-oss-120b ($0.33 and $0.71 per million)

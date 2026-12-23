@@ -321,7 +321,7 @@ instead of the search that found them, so the code was changed, both accounts we
 | Self-learning loop | After every confirmed case, all `outcome: improved`: Nordwind's question low → high (best match 0.82), Bergmann's mid → high (0.71 → 0.82) and, in Weller's account, Brenner's low → high (0.48 → 0.84) |
 | Week 3 | The same times as on 9 Dec: Weller's consortium team freezes Brenner Mon 30 Nov 13:20, 21 hours before the attacker asks; on its own, Weller acts on Tuesday at 15:40 |
 | Signatures | All 12 records of this run verified; none was dropped |
-| Tokens | 7 `context_search` calls; Meko counted 61,000 tokens of context and sent back 12,800, 79 % fewer |
+| Tokens | 7 `context_search` calls; Meko estimated 61,000 tokens of context and sent back 12,800, 79 % fewer |
 | The model | gpt-oss-120b on Groq, 5 answers (4,313 tokens read, 2,239 written), each one's tokens sent to Meko; no memory id in any sentence, and its flags on the German email quote the German words exactly |
 | Meko's count for the day | In the first take, Weller's `selflearning_status` counted no search that day while Meko's search log already held the agent's question; the auditor now says so and looks the question up in the log |
 | Recording | 235 entries (69 by Weller's account), 941 KB, no keys and no personal data |

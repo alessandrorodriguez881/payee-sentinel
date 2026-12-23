@@ -186,7 +186,7 @@ def sent_back(t: dict) -> int:
 
 def tally(story: Story) -> dict:
     """What the tab «What Meko recorded» counts in the steps played so far: Meko's calls in the buyer's account, the
-    tokens Meko counted in every context search (both companies' accounts), and every model call at the price Groq
+    tokens Meko estimated in every context search (both companies' accounts), and every model call at the price Groq
     lists, the investigator's included (it asks outside any agent's conversation, so Meko does not track it)."""
     lane, weller = story.lanes["learning2"], story.act.get("consortium")
     calls = lane.store.calls
@@ -234,7 +234,7 @@ def in_one_line(t: dict) -> str:
     n = t["promoted"]
     return (f"{t['written']} memories written, {t['searches']} searches, {t['traces']} decision traces and {n} "
             f"pattern{'' if n == 1 else 's'} promoted by a person"
-            + (f"; {t['counted']} context searches, in which Meko counted {t['weighed']:,} tokens and sent back "
+            + (f"; {t['counted']} context searches, in which Meko estimated {t['weighed']:,} tokens and sent back "
                f"{t['sent']:,}, {1 - t['sent'] / t['weighed']:.0%} fewer" if t["counted"] and t["weighed"] else "")
             + (f"; {t['model_calls'] + t['asked']} model calls"
                + (f", the investigator's {t['asked']} included" if t["asked"] else "")
@@ -959,7 +959,7 @@ with meko_tab:
         later, whose = (" so far", "the") if so_far else ("", "the run's")
         tiles = st.columns(3)
         if counted:
-            tiles[0].metric("Context Meko counted", f"{weighed:,}", border=True,
+            tiles[0].metric("Context Meko estimated", f"{weighed:,}", border=True,
                             help="The sum of `total_tokens` in the `token_savings` of every context_search")
             tiles[1].metric("Sent back to the agents", f"{sent:,}", border=True,
                             help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
@@ -967,11 +967,11 @@ with meko_tab:
             tiles[2].metric("Model tokens in Meko", f"{read + wrote:,}", border=True,
                             help="Read plus written, each call sent to Meko with `track_token_usage`")
         st.caption(
-            (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it counted for "
+            (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it estimated for "
              f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
              f"context efficiency, against an unfiltered baseline. Here the agents of "
              f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} "
-             f"times{later}: Meko counted {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
+             f"times{later}: Meko estimated {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
              f"for the agents to read. " if counted and weighed else "")
             + (f"The model's {len(model_calls)} calls{later} went to Meko too (`track_token_usage`), against the "
                f"conversation of the agent that asked: {read:,} tokens read and {wrote:,} written by "
