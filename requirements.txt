@@ -1,8 +1,9 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
-# restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 23 Dec 2026, about 02:15, because payee_sentinel/tokens.py changed: the token table runs with gpt-oss-120b on Groq
-# (scripts/token_table.py --groq; tiktoken, optional, is not needed by the demo). Before it, at about 01:50:
-# payee_sentinel/pilot.py names the file, the row and the column of a date or an amount it cannot read.
+# restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on 23 Dec 2026,
+# about 02:41, because payee_sentinel/verify.py changed: it checks the README's token figures against
+# data/tokens/groq.json, the one run of the token table (docs/TOKENS.md). Before it, at about 02:15:
+# payee_sentinel/tokens.py runs the token table with gpt-oss-120b on Groq (scripts/token_table.py --groq; tiktoken,
+# optional, is not needed by the demo).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

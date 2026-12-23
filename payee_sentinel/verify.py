@@ -7,7 +7,8 @@ Each line gives what the README says, where this check took it from, and ✅ or 
 round 8 are run again from scratch on the offline simulator, with the commands `docs/RESULTS.md` gives; the size of
 each period's event stream comes from the generator; the rounds on real Meko and the long ones come from what they
 wrote (`data/`, `recordings/`), and their 95 % intervals are recomputed here; the demo's run is replayed from its
-recording, call by call, with no key. It exits with 1 if any number differs.
+recording, call by call, with no key; the token figures come from what Groq billed in the one run of the token table
+(`data/tokens/groq.json`). It exits with 1 if any number differs.
 """
 from __future__ import annotations
 
@@ -464,6 +465,28 @@ def careful_week(c: Checks) -> None:
            f"{path.relative_to(ROOT).as_posix()}, round 21's week on real Meko, replayed call by call")
 
 
+def tokens(c: Checks) -> None:
+    """What gpt-oss-120b on Groq read to explain the demo's five stops, with the trace and with raw records, as Groq
+    billed it (docs/TOKENS.md, run once on 23 Dec 2026 as pre-registered: docs/HYPOTHESES.md, H112-H114 and E32)."""
+    m = json.loads((ROOT / "data" / "tokens" / "groq.json").read_text(encoding="utf-8"))
+    s, sc = m["sums"], m["scale"]
+    c.says(f"explaining the demo's five stops, gpt-oss-120b read **{s['meko']:,} tokens** from the decisions' traces, "
+           f"as the demo sends them with Meko, against {s['vendor']:,} from each supplier's raw records and "
+           f"{s['all']:,} from all records",
+           "data/tokens/groq.json, the input tokens Groq billed, summed over the stops")
+    cost = {k: sum(r.get("cost", 0) for r in m["runs"] if r["condition"] == k) for k in ("meko", "vendor")}
+    same = "so in dollars the traces cost as much as the supplier's records"
+    c.rows.append((abs(cost["meko"] - cost["vendor"]) <= 0.05 * cost["vendor"] and same in c.flat, same,
+                   f"data/tokens/groq.json: ${cost['meko']:.5f} and ${cost['vendor']:.5f} at Groq's list price, "
+                   f"within 5 % of each other"))
+    minute = int(m["limits"]["x-ratelimit-limit-tokens"])
+    big = (f"With {sc['vendors']} suppliers, as in the measured worlds, {sc['days']} days of a company's records are "
+           f"{sc['text_tokens']:,} tokens of text, more than the free key carries in a minute")
+    c.rows.append((sc["text_tokens"] > minute and big in c.flat, big,
+                   f"data/tokens/groq.json: the tokenizer's count of seed {sc['seed']}'s records, against the key's "
+                   f"{minute:,} tokens a minute as Groq reported it"))
+
+
 def main(argv: list[str] | None = None) -> int:
     ap = argparse.ArgumentParser(description=__doc__.split("\n\n")[0])
     ap.add_argument("--quick", action="store_true", help="skip the reruns of rounds 4 and 8 (data/ and recordings/ only)")
@@ -472,10 +495,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
     steps = [stream_size, round4_families, round20, rounds15_16, round13, round17, round18, round19, demo,
-             careful_week, mcp_tool, series]
+             careful_week, mcp_tool, series, tokens]
     if not args.quick:
         steps = [stream_size, round4, round20, rounds15_16, round8, round13, round17, round18, round19, demo,
-                 careful_week, mcp_tool, series]
+                 careful_week, mcp_tool, series, tokens]
     for step in steps:
         step(c)
     return c.report()

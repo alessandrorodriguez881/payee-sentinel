@@ -72,6 +72,10 @@ Alone, Weller stops the attack only once the thief asks for new bank details; in
 company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
 signed fingerprint, while the account itself never leaves the company that confirmed it.
 
+**A second recording, with an investigator:** pick «Replay with the investigator (14 Dec)» in the sidebar. In week 2 an
+investigator model reads a doubtful payment, and the payment's decision trace keeps its verdict, the memories it read in
+Meko and the ledger's SQL ([More in the demo](#more-in-the-demo)).
+
 **The same run in Meko's own portal** (screenshots of 16 Dec, from the account it was recorded on): week 1's block is a
 decision trace with the vendor-master agent's reasoning and plan (the decision `bd17ce0b` the demo and the MCP tool
 cite; the portal labels it with its conversation's id), and the consortium's datapack holds what its members promoted,
@@ -133,6 +137,12 @@ silos.
 
 **Tokens, counted by Meko:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of the
 61,000 tokens Meko counted, 79 % fewer (`token_savings`; [docs/DETAILS.md](docs/DETAILS.md#key-numbers)).
+
+**Tokens a model reads, billed by Groq:** explaining the demo's five stops, gpt-oss-120b read **4,524 tokens** from the
+decisions' traces, as the demo sends them with Meko, against 6,288 from each supplier's raw records and 11,449 from all
+records; it wrote more about the traces, so in dollars the traces cost as much as the supplier's records. With 60
+suppliers, as in the measured worlds, 30 days of a company's records are 51,077 tokens of text, more than the free key
+carries in a minute ([docs/TOKENS.md](docs/TOKENS.md)).
 
 **Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
 three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each

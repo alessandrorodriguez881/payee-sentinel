@@ -12,7 +12,8 @@ model's answers recorded in that run (no model is called), and the ledger is a l
 3. **Secrets: none are needed.**
    - Not needed for the model either: a run recorded with a model key keeps the model's answers, and the replay shows
      them. Optional: `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` turns a live model on for every visitor, within that
-     key's limits or billed to it. `python scripts/token_table.py --run` measures what one Claude explanation costs.
+     key's limits or billed to it. `python scripts/token_table.py --groq` measures what one explanation reads and costs
+     on Groq, with Meko and without (`docs/TOKENS.md`).
    - Never put `MEKO_API_KEY` or the `MEKO_PG_*` values there. With them, visitors would get the "Real Meko, live"
      engine and write into the live Meko account and its Postgres ledger.
 4. **Check it while logged out:** the first screen, Start, every step to the end (€0 against €85,250), then week 3.

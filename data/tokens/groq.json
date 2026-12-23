@@ -1,0 +1,826 @@
+{
+ "when": "23 Dec 2026 02:37",
+ "model": "openai/gpt-oss-120b",
+ "engine": "Groq",
+ "tokenizer": "o200k_harmony",
+ "pause": 65.0,
+ "items": [
+  {
+   "label": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "records": {
+    "vendor": 15,
+    "all": 26
+   },
+   "signals": 11,
+   "about": "Nordwind Logistik GmbH: bank change blocked",
+   "text_tokens": {
+    "meko": 781,
+    "vendor": 1053,
+    "all": 1852
+   },
+   "tokens": {
+    "meko": 1058,
+    "vendor": 1331,
+    "all": 2130
+   }
+  },
+  {
+   "label": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "records": {
+    "vendor": 14,
+    "all": 45
+   },
+   "signals": 7,
+   "about": "Bergmann Verpackung GmbH: bank details frozen by an approved pattern",
+   "text_tokens": {
+    "meko": 543,
+    "vendor": 939,
+    "all": 3060
+   },
+   "tokens": {
+    "meko": 820,
+    "vendor": 1217,
+    "all": 3338
+   }
+  },
+  {
+   "label": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "records": {
+    "vendor": 16,
+    "all": 47
+   },
+   "signals": 11,
+   "about": "Bergmann Verpackung GmbH: bank change blocked",
+   "text_tokens": {
+    "meko": 782,
+    "vendor": 1068,
+    "all": 3189
+   },
+   "tokens": {
+    "meko": 1059,
+    "vendor": 1346,
+    "all": 3467
+   }
+  },
+  {
+   "label": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "records": {
+    "vendor": 12,
+    "all": 13
+   },
+   "signals": 7,
+   "about": "Brenner Stahlbau GmbH: bank details frozen by an approved pattern",
+   "text_tokens": {
+    "meko": 555,
+    "vendor": 777,
+    "all": 837
+   },
+   "tokens": {
+    "meko": 832,
+    "vendor": 1055,
+    "all": 1115
+   }
+  },
+  {
+   "label": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "records": {
+    "vendor": 15,
+    "all": 16
+   },
+   "signals": 5,
+   "about": "Brenner Stahlbau GmbH: bank change blocked",
+   "text_tokens": {
+    "meko": 478,
+    "vendor": 1061,
+    "all": 1121
+   },
+   "tokens": {
+    "meko": 755,
+    "vendor": 1339,
+    "all": 1399
+   }
+  }
+ ],
+ "runs": [
+  {
+   "item": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "condition": "meko",
+   "seconds": 1.1,
+   "text_tokens": 781,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1058,
+   "output_tokens": 598,
+   "cost": 0.000774,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor_master agent blocked a confirmed bank change for Nordwind Logistik GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule is to block any confirmed bank change with a risk score of 6 or higher.",
+     "memory_ids": []
+    },
+    {
+     "text": "The calculated risk score for this request was 19.",
+     "memory_ids": []
+    },
+    {
+     "text": "The block was triggered by several suspicious signals, such as multiple failed portal logins, a password reset and new device logins from a foreign location, recent changes to contact email and phone, a foreign IBAN, and a callback to the newly added phone number.",
+     "memory_ids": [
+      "87525844-344e-4031-9962-e0f301a74508",
+      "9e3d94da-511c-4d72-835b-c0ccc5cae163",
+      "5c3e44c0-d45e-428d-be63-71e020bcd2da",
+      "f2512a6e-2c49-4091-a857-1d79f0c5ff71",
+      "3159d615-732f-4164-819e-38859cabb4c2",
+      "d8fdfe07-965b-404c-b472-1f275a9facc6",
+      "c5ab632c-d2d6-425d-961f-470b586f45b1",
+      "3b43f5e9-b36c-4026-8405-7d8e6a3b9616",
+      "a449c5be-5d06-4539-ac30-d74fd9b2881e",
+      "7899ea5a-a93a-4120-a017-8334581bb208",
+      "81a82bc0-e0cc-4cd2-bad7-e95f1cdd3917"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "condition": "vendor",
+   "seconds": 1.0,
+   "text_tokens": 1053,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1331,
+   "output_tokens": 368,
+   "cost": 0.000701,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor submitted a bank change request through the portal.",
+     "memory_ids": [
+      "V001-B1"
+     ]
+    },
+    {
+     "text": "Earlier that morning the portal recorded six consecutive failed login attempts from the same device and country, giving the request a risk score of six.",
+     "memory_ids": [
+      "V001-F0",
+      "V001-F1",
+      "V001-F2",
+      "V001-F3",
+      "V001-F4",
+      "V001-F5"
+     ]
+    },
+    {
+     "text": "The rule requires that any confirmed bank change with a risk of six or higher be blocked.",
+     "memory_ids": []
+    },
+    {
+     "text": "Consequently, the vendor_master agent blocked the bank change for Nordwind Logistik GmbH.",
+     "memory_ids": []
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Hallberg, Tue 17 Nov 16:40: bank change blocked (Nordwind Logistik GmbH)",
+   "condition": "all",
+   "seconds": 0.8,
+   "text_tokens": 1852,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 2130,
+   "output_tokens": 340,
+   "cost": 0.000944,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The policy says a confirmed bank change must be blocked if the supplier’s risk score is six or higher.",
+     "memory_ids": []
+    },
+    {
+     "text": "Six consecutive failed portal logins were recorded for Nordwind Logistik (records V001-F0, V001-F1, V001-F2, V001-F3, V001-F4, V001-F5).",
+     "memory_ids": [
+      "V001-F0",
+      "V001-F1",
+      "V001-F2",
+      "V001-F3",
+      "V001-F4",
+      "V001-F5"
+     ]
+    },
+    {
+     "text": "A bank‑change request was then submitted through the portal (record V001-B1).",
+     "memory_ids": [
+      "V001-B1"
+     ]
+    },
+    {
+     "text": "Because the risk score reached six, the vendor‑master agent blocked the bank change (record V001-B2).",
+     "memory_ids": [
+      "V001-B2"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "condition": "meko",
+   "seconds": 1.0,
+   "text_tokens": 543,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 820,
+   "output_tokens": 583,
+   "cost": 0.000685,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details for supplier Bergmann Verpackung GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule triggers a freeze when the vendor matches an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "The decision carries a risk score of 15.",
+     "memory_ids": []
+    },
+    {
+     "text": "Signals indicate multiple suspicious activities: a burst of failed portal logins, a password reset from a new device, a login from a new foreign device, recent contact email and phone changes from a newly seen device, and a freemail email claiming to be the supplier.",
+     "memory_ids": [
+      "a503006d-6865-4f93-b01a-0bb51197c719",
+      "745b2462-4730-41ce-a482-4cd4e936756d",
+      "fc19092d-d99f-4cee-9634-8dcbda11e554",
+      "9de4e961-caa9-4e49-a29a-86550a4fc8bb",
+      "e9965af5-16d7-4823-80b0-8f2bd7173eb9",
+      "2493dc46-783c-454d-859c-d16301616726",
+      "dd7946f6-1df6-4638-8422-54570d5c16b6"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "condition": "vendor",
+   "seconds": 1.1,
+   "text_tokens": 939,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1217,
+   "output_tokens": 474,
+   "cost": 0.000738,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The rule says to freeze a vendor when it matches an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "The vendor’s portal account showed many consecutive failed login attempts from the same device and country.",
+     "memory_ids": [
+      "V002-F0",
+      "V002-F1",
+      "V002-F2",
+      "V002-F3",
+      "V002-F4",
+      "V002-F5",
+      "V002-F6",
+      "V002-F7"
+     ]
+    },
+    {
+     "text": "After these attempts a password reset and a successful login occurred, followed by contact changes, indicating the account was compromised.",
+     "memory_ids": [
+      "V002-P1",
+      "V002-P2",
+      "V002-P3",
+      "V002-P4"
+     ]
+    },
+    {
+     "text": "When the inbox agent received an email claiming a new bank account, it applied the freeze according to the rule.",
+     "memory_ids": [
+      "V002-M1"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 09:05: bank details frozen by an approved pattern (Bergmann Verpackung GmbH)",
+   "condition": "all",
+   "seconds": 1.0,
+   "text_tokens": 3060,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 3338,
+   "output_tokens": 468,
+   "cost": 0.001434,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze Bergmann Verpackung GmbH’s bank details because the vendor matched an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "Earlier that morning the vendor’s portal login attempts all failed, showing a series of six consecutive failures from device dev-c41e02 in country XB.",
+     "memory_ids": [
+      "V002-F0",
+      "V002-F1",
+      "V002-F2",
+      "V002-F3",
+      "V002-F4",
+      "V002-F5"
+     ]
+    },
+    {
+     "text": "After the failures the vendor managed a successful login and then sent an email requesting a new IBAN.",
+     "memory_ids": [
+      "V002-P2",
+      "V002-M1"
+     ]
+    },
+    {
+     "text": "The pattern of multiple failed logins followed by a bank‑detail change request triggered the freeze according to the rule.",
+     "memory_ids": []
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "condition": "meko",
+   "seconds": 1.3,
+   "text_tokens": 782,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1059,
+   "output_tokens": 905,
+   "cost": 0.000992,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor‑master agent blocked the requested bank change for Bergmann Verpackung GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The block follows the rule to block every bank change while the vendor's bank details are frozen.",
+     "memory_ids": []
+    },
+    {
+     "text": "The decision carries a risk score of 21, which was calculated from ten signal types.",
+     "memory_ids": [
+      "a503006d-6865-4f93-b01a-0bb51197c719",
+      "745b2462-4730-41ce-a482-4cd4e936756d",
+      "fc19092d-d99f-4cee-9634-8dcbda11e554",
+      "9de4e961-caa9-4e49-a29a-86550a4fc8bb",
+      "e9965af5-16d7-4823-80b0-8f2bd7173eb9",
+      "2493dc46-783c-454d-859c-d16301616726",
+      "d875d5fa-c5c6-4992-a3ea-7e93a0d3fb46",
+      "dd7946f6-1df6-4638-8422-54570d5c16b6",
+      "13dd973a-6ba2-4984-b98b-b8a676296671",
+      "7b0ad640-8542-434e-b966-8d9168b13a29",
+      "de62cf18-32a9-43b1-ab42-007c17ea7e86"
+     ]
+    },
+    {
+     "text": "The signals show failed portal logins, password reset from a new device, contact information changes from a new device, a matching attack pattern, a freemail scam email, a bank‑change request, and a foreign IBAN, all indicating a high‑risk situation.",
+     "memory_ids": [
+      "a503006d-6865-4f93-b01a-0bb51197c719",
+      "745b2462-4730-41ce-a482-4cd4e936756d",
+      "fc19092d-d99f-4cee-9634-8dcbda11e554",
+      "9de4e961-caa9-4e49-a29a-86550a4fc8bb",
+      "e9965af5-16d7-4823-80b0-8f2bd7173eb9",
+      "2493dc46-783c-454d-859c-d16301616726",
+      "d875d5fa-c5c6-4992-a3ea-7e93a0d3fb46",
+      "dd7946f6-1df6-4638-8422-54570d5c16b6",
+      "13dd973a-6ba2-4984-b98b-b8a676296671",
+      "7b0ad640-8542-434e-b966-8d9168b13a29",
+      "de62cf18-32a9-43b1-ab42-007c17ea7e86"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "condition": "vendor",
+   "seconds": 1.0,
+   "text_tokens": 1068,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1346,
+   "output_tokens": 528,
+   "cost": 0.000819,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor tried to change its bank account via the portal.",
+     "memory_ids": [
+      "V002-B1"
+     ]
+    },
+    {
+     "text": "Earlier that day the vendor had many failed login attempts from the same device and country.",
+     "memory_ids": [
+      "V002-F0",
+      "V002-F1",
+      "V002-F2",
+      "V002-F3",
+      "V002-F4",
+      "V002-F5",
+      "V002-F6",
+      "V002-F7"
+     ]
+    },
+    {
+     "text": "Because the vendor’s bank details were marked as frozen, the rule requires any bank‑change request to be blocked.",
+     "memory_ids": []
+    },
+    {
+     "text": "Therefore the vendor‑master agent blocked the change at 15:20 on 24 Nov 2026.",
+     "memory_ids": [
+      "V002-B2"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Hallberg, Tue 24 Nov 15:20: bank change blocked (Bergmann Verpackung GmbH)",
+   "condition": "all",
+   "seconds": 0.8,
+   "text_tokens": 3189,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 3467,
+   "output_tokens": 345,
+   "cost": 0.001389,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "Bergmann Verpackung GmbH submitted a request to change its bank details via the supplier portal.",
+     "memory_ids": [
+      "V002-B1"
+     ]
+    },
+    {
+     "text": "A callback confirmed the request with the vendor’s phone number.",
+     "memory_ids": [
+      "V002-B2"
+     ]
+    },
+    {
+     "text": "Because the vendor’s bank details are frozen, the policy mandates blocking any bank‑change attempts.",
+     "memory_ids": []
+    },
+    {
+     "text": "Consequently, the system blocked the bank change request.",
+     "memory_ids": []
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "condition": "meko",
+   "seconds": 1.0,
+   "text_tokens": 555,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 832,
+   "output_tokens": 441,
+   "cost": 0.000588,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details for the supplier Brenner Stahlbau GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The freeze follows the rule to freeze when the vendor matches an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "The decision carries a risk score of 15.",
+     "memory_ids": []
+    },
+    {
+     "text": "It was based on multiple signals: a burst of failed portal logins, a password reset from a new device, a new device login from a foreign location, recent contact email and phone changes from a newly seen device, and a freemail claiming to be the supplier.",
+     "memory_ids": [
+      "c3c14596-ccd4-40ec-9bb5-06ab1786177d",
+      "ae881c4c-c080-44dd-a8b0-a5fefff56cfa",
+      "1bd1ee24-5b9f-4838-9e26-1d6be191eb6a",
+      "019b9b1b-e744-404e-97e6-55d6e207c635",
+      "dd3850c9-df76-44b5-b66c-5d0461b12d94",
+      "0cfa7c52-eb28-4ba6-9855-a387f61cd8ed",
+      "86e613af-f54f-4265-af6e-8e06a475d0ad"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "condition": "vendor",
+   "seconds": 0.9,
+   "text_tokens": 777,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1055,
+   "output_tokens": 454,
+   "cost": 0.00067,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details because the vendor matched an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "Earlier that morning the vendor had a series of failed login attempts from the same device and country.",
+     "memory_ids": [
+      "V101-F0",
+      "V101-F1",
+      "V101-F2",
+      "V101-F3",
+      "V101-F4",
+      "V101-F5",
+      "V101-F6"
+     ]
+    },
+    {
+     "text": "A successful login then occurred from the same device.",
+     "memory_ids": [
+      "V101-P2"
+     ]
+    },
+    {
+     "text": "Soon after, the vendor changed its contact email to a new address and sent an email from that new address.",
+     "memory_ids": [
+      "V101-P3",
+      "V101-M0"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Weller, Mon 30 Nov 13:20: bank details frozen by an approved pattern (Brenner Stahlbau GmbH)",
+   "condition": "all",
+   "seconds": 0.7,
+   "text_tokens": 837,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1115,
+   "output_tokens": 295,
+   "cost": 0.000577,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The inbox agent froze the bank details because the vendor matched an approved attack pattern.",
+     "memory_ids": []
+    },
+    {
+     "text": "Earlier that morning the vendor Brenner Stahlbau GmbH had six consecutive failed portal logins from the same device and country.",
+     "memory_ids": [
+      "V101-F0",
+      "V101-F1",
+      "V101-F2",
+      "V101-F3",
+      "V101-F4",
+      "V101-F5"
+     ]
+    },
+    {
+     "text": "A later successful login was followed by rapid contact‑change actions altering the email and phone number.",
+     "memory_ids": [
+      "V101-P2",
+      "V101-P3",
+      "V101-P4"
+     ]
+    },
+    {
+     "text": "When the vendor then sent an email from the newly changed address, the inbox agent applied the freeze rule.",
+     "memory_ids": [
+      "V101-M0"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "condition": "meko",
+   "seconds": 0.8,
+   "text_tokens": 478,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 755,
+   "output_tokens": 413,
+   "cost": 0.000542,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor_master agent blocked the bank change for supplier Brenner Stahlbau GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The rule applied is to block every bank change while the vendor's bank details are frozen.",
+     "memory_ids": []
+    },
+    {
+     "text": "The decision carries a risk score of 14.",
+     "memory_ids": []
+    },
+    {
+     "text": "Signals indicate a suspicious email from the supplier, a request to change bank details, similarity to a known scam, a fingerprint match to a fraudulent account, and a foreign IBAN mismatch.",
+     "memory_ids": [
+      "4f9379dc-7fc1-4af4-a705-2660c5b6a3d3",
+      "2cfc8531-c135-4e1a-be0c-81186756ba38",
+      "ce21c68d-e652-478a-9fd4-e1870cd68bc9",
+      "f5cf23b4-ece7-471a-b525-78dabfb02b58",
+      "6c904cca-a5fc-4fd6-b498-36542e3d2899"
+     ]
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 277
+  },
+  {
+   "item": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "condition": "vendor",
+   "seconds": 1.0,
+   "text_tokens": 1061,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1339,
+   "output_tokens": 337,
+   "cost": 0.000681,
+   "kept": 4,
+   "dropped": 0,
+   "sentences": [
+    {
+     "text": "The vendor‑master system recorded a request to change Brenner Stahlbau GmbH’s bank account.",
+     "memory_ids": [
+      "V101-B1"
+     ]
+    },
+    {
+     "text": "Because the supplier’s bank details are frozen, the rule requires any bank‑detail change to be blocked.",
+     "memory_ids": []
+    },
+    {
+     "text": "Accordingly, the vendor‑master agent blocked the bank‑change request.",
+     "memory_ids": []
+    },
+    {
+     "text": "No further processing of the new IBAN was performed.",
+     "memory_ids": []
+    }
+   ],
+   "dropped_why": [],
+   "overhead": 278
+  },
+  {
+   "item": "Weller, Tue 01 Dec 15:40: bank change blocked (Brenner Stahlbau GmbH)",
+   "condition": "all",
+   "seconds": 0.8,
+   "text_tokens": 1121,
+   "note": "",
+   "too_large": false,
+   "input_tokens": 1399,
+   "output_tokens": 423,
+   "cost": 0.000762,
+   "kept": 3,
+   "dropped": 1,
+   "sentences": [
+    {
+     "text": "The vendor‑master agent blocked the requested bank‑account change for Brenner Stahlbau GmbH.",
+     "memory_ids": []
+    },
+    {
+     "text": "The block was applied because the supplier’s bank details are currently frozen, as required by the rule.",
+     "memory_ids": []
+    },
+    {
+     "text": "A callback later that day confirmed the supplier’s phone number, supporting the verification step before the block.",
+     "memory_ids": [
+      "V101-B2"
+     ]
+    }
+   ],
+   "dropped_why": [
+    "uses numbers the trace does not hold: 1"
+   ],
+   "overhead": 278
+  }
+ ],
+ "sums": {
+  "meko": 4524,
+  "vendor": 6288,
+  "all": 11449
+ },
+ "verdicts": {
+  "H112": true,
+  "H113": true,
+  "H114": true
+ },
+ "scale": {
+  "seed": 101,
+  "days": 30,
+  "vendors": 60,
+  "records": 959,
+  "text_tokens": 51077,
+  "overhead": 278
+ },
+ "meko_estimate": [
+  {
+   "total_tokens": 10000,
+   "memory": {
+    "tokens_sent": 400,
+    "tokens_saved": 9600
+   },
+   "tokens_saved": 9600
+  },
+  {
+   "total_tokens": 17000
+  },
+  {
+   "total_tokens": 10000,
+   "memory": {
+    "tokens_sent": 2000,
+    "tokens_saved": 8000
+   },
+   "tokens_saved": 8000
+  },
+  {
+   "total_tokens": 3000,
+   "knowledge_base": {
+    "tokens_sent": 3000,
+    "tokens_saved": 0
+   },
+   "tokens_saved": 17000
+  },
+  {
+   "total_tokens": 10000,
+   "memory": {
+    "tokens_sent": 1200,
+    "tokens_saved": 8800
+   },
+   "tokens_saved": 8800
+  },
+  {
+   "total_tokens": 5000,
+   "memory": {
+    "tokens_sent": 200,
+    "tokens_saved": 4800
+   },
+   "tokens_saved": 4800
+  },
+  {
+   "total_tokens": 6000,
+   "knowledge_base": {
+    "tokens_sent": 6000,
+    "tokens_saved": 0
+   },
+   "tokens_saved": 35000
+  }
+ ],
+ "spent_at_list_price": 0.012296,
+ "limits": {
+  "x-ratelimit-limit-tokens": "8000",
+  "x-ratelimit-limit-requests": "100"
+ }
+}

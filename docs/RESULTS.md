@@ -1652,6 +1652,54 @@ collective memory and 2 conversations named `check_bank_change`, and wrote nothi
 memories, and in silos **apply**, risk 2, from 1 memory, as the recording answers. Not yet asked on real Meko: the
 check without a run.
 
+## Tokens with and without Meko, billed by Groq (run on 2026-12-23, 02:21-02:37 CET)
+Pre-registered in `docs/HYPOTHESES.md` (H112-H114 and E32, committed at 02:07 and pushed at 02:21, before the first
+request). `scripts/token_table.py --groq` asked gpt-oss-120b on Groq, with a free key, to explain each of the demo's
+five stops once from each of three versions of what it could read: the decision's trace as the demo sends it with Meko,
+the supplier's raw records and all of the company's records. All 15 requests were answered; none was refused as too
+large or for the key's rate. No memory search, nothing written to Meko. Every request and answer: `docs/TOKENS.md`; the
+raw numbers: `data/tokens/groq.json`.
+
+| Summed over the five stops | The trace (with Meko) | The supplier's records | All records |
+|---|---|---|---|
+| Input tokens Groq billed | **4,524** | 6,288 (1.39×) | 11,449 (2.53×) |
+| Output tokens, reasoning included | 2,940 | 2,161 | 1,871 |
+| At Groq's list price | $0.00358 | $0.00361 | $0.00511 |
+| Sentences kept / dropped by the code's checks | 20 / 0 | 20 / 0 | 19 / 1 |
+
+- **H112 holds:** in each of the five stops, the trace was billed fewer input tokens than the supplier's records, and
+  those fewer than all records. The closest call: Weller's stop of Mon 30 Nov at 13:20, 1,055 against 1,115, where 12 of
+  the company's 13 records were that supplier's.
+- **H113 holds:** all records, 2.53 times the trace (the bound was 2).
+- **H114 holds:** the supplier's records, 1.39 times the trace (the bound was 1.25).
+
+**E32 (exploratory).**
+- On top of the text, Groq billed 277 tokens per request with the trace's instructions and 278 with the records', the
+  same in every request: the instructions, the chat template and the answer's schema. The pre-registration put the
+  overhead that would change a verdict at about 750.
+- The model wrote more about the trace: 2,940 output tokens, against 2,161 and 1,871. So in dollars, at Groq's list
+  price, the trace and the supplier's records cost the same ($0.00358 and $0.00361), and all records 43 % more
+  ($0.00511). The 15 requests: $0.0123 at list price, on a free key.
+- Each answer took 0.7 to 1.3 seconds.
+- One sentence was dropped, in Weller's stop of Tue 1 Dec at 15:40 explained from all records: it used a number that was
+  not in what the model read. The other 59 passed.
+- The key allows 8,000 tokens a minute and 100 requests a day (`x-ratelimit-limit-tokens` and
+  `x-ratelimit-limit-requests`, which Groq's rate-limit page defines as tokens per minute and requests per day; read on
+  23 Dec 2026).
+- At the size of the measured worlds (seed 101, 60 suppliers), the first 30 days of records are 959 records and 51,077
+  tokens of text, about 51,355 with Groq's overhead: more than six times what the key allows in a minute, so they were
+  counted and not sent. A trace holds one supplier's signals: 755 to 1,059 tokens per stop here.
+- The trace's text came out 1 to 11 tokens away from the counts written before the run (781, 543, 782, 555 and 478,
+  against 778, 548, 793, 556 and 479), because the simulator draws its memory ids anew in every run. The records' counts
+  were the same to the token.
+
+**What it means.** To explain a decision, the trace is the smallest of the three inputs: all records cost 2.53 times its
+input tokens, and that gap grows with the company, while a trace does not: 30 days of a 60-supplier company already
+exceed what the free key carries in a minute. Against records already joined by supplier, which is the joining the trace
+does, the saving is 1.39 times in input tokens and nothing in dollars, because the model writes more about a trace. The
+demo's companies are small (six suppliers at Hallberg, two at Weller; at most 47 records up to a stop), and the
+decisions are the offline simulator's.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was

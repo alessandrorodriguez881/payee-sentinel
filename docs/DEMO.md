@@ -57,7 +57,8 @@ amount or date the email does not give, and sentences citing a memory or a numbe
 in code: a missing detail is rejected, never supplied. The model's flags carry no weight, so the decisions stay those
 of the measured rules (`payee_sentinel/reader.py`). Without a key nothing changes. A run recorded with a key keeps the
 model's answers next to Meko's, so the public replay shows them with no key: the run recorded on 10 Dec used
-gpt-oss-120b on Groq. `python scripts/token_table.py` measures what Claude reads to explain the same decisions with and without Meko;
-it needs the Anthropic key.
+gpt-oss-120b on Groq. `python scripts/token_table.py --groq` measures what gpt-oss-120b on Groq reads to explain the
+demo's decisions with and without Meko, and what Groq bills for it (`docs/TOKENS.md`, run once on 23 Dec); without
+`--groq` it uses Claude and needs the Anthropic key.
 
 How the public demo is deployed, and what must never go into its secrets: `docs/DEPLOY.md`.
