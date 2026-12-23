@@ -1,8 +1,8 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on
-# 23 Dec 2026, about 00:53, because payee_sentinel/verify.py changed: it checks the README's sentences on round 4's
-# third period on Meko Cloud (seed 511). Before it, on 22 Dec: app.py imports written_by, new in
-# payee_sentinel/story.py (the 60-second tour, 42788ee).
+# 23 Dec 2026, about 01:50, because payee_sentinel/pilot.py changed: a date or an amount it cannot read in your own
+# files names the file, the row and the column. Before it, at about 00:53: payee_sentinel/verify.py checks the
+# README's sentences on round 4's third period on Meko Cloud (seed 511).
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

@@ -41,7 +41,7 @@ get this app back up!** and give it about a minute) · **The slides:**
 
 ## What the demo shows
 **One story.** A thief takes over a supplier's account a piece at a time, and each clue lands in a different system:
-the supplier portal, the inbox, the support line and the vendor master. The demo follows the crew for three weeks:
+the supplier portal, the inbox and the vendor master. The demo follows the crew for three weeks:
 - **Week 1:** agents in silos pay the thief. With Meko, the vendor-master agent finds the portal's signals and blocks
   the bank change.
 - **Week 2:** the crew tries the next supplier and now writes in German; the pattern a person approved after week 1

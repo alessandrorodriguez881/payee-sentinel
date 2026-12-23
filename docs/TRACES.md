@@ -165,7 +165,7 @@ On Tuesday 16:07 the vendor-master agent asked Meko (`context_search` in `sentin
 4. On Tuesday, Weller's inbox agent fingerprinted the account in the bank-change email and found the fingerprint on the consortium's list: the bank account LT32 0000 0815 9083 0166 has the fingerprint fp-ee6917c6e525c3c8, which Hallberg Components GmbH confirmed in the Nordwind Logistik GmbH case on 17 Nov (the consortium holds fingerprints, not the values; decision trace bd17ce0b).
 5. Weller's vendor-master agent then asked Meko about the request (`context_search`) and found the Nordwind Logistik GmbH case file (the same bank account; Meko rates the match mid).
 
-Week 3 ran on the same Meko as weeks 1-2 here. Hallberg's side of the chain comes from the same run as walkthroughs 1-6.
+Week 3 is part of the same run as weeks 1-2 here, with Weller on a second Meko account of its own. Hallberg's side of the chain comes from the same run as walkthroughs 1-6.
 
 ## 9. Looking back across companies: when Weller joins the consortium, its auditor fingerprints what its own agents logged in the six weeks before and finds one of the consortium's fingerprints, the attackers' laptop, in one of its suppliers' accounts. Neither company sees the other's values.
 

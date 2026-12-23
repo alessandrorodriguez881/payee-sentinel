@@ -198,6 +198,28 @@ def test_an_amount_that_is_not_a_finite_number_is_refused():
             pilot.to_amount(text)
 
 
+def test_a_date_or_an_amount_that_cannot_be_read_names_the_file_the_row_and_the_column():
+    files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
+
+    def with_cell(name: str, row: int, column: str, text: str) -> str:      # row as a spreadsheet numbers it
+        lines = files[name].splitlines()
+        cells = lines[row - 1].split(",")
+        cells[lines[0].split(",").index(column)] = text
+        lines[row - 1] = ",".join(cells)
+        return "\n".join(lines) + "\n"
+
+    with pytest.raises(ValueError, match=r"^changes.csv, row 3, changed_at: not a date \(expected 2026-10-07 or "
+                                         r"2026-10-07 14:05\): ''$"):
+        pilot.run_shadow_files(files["vendors.csv"], with_cell("changes.csv", 3, "changed_at", ""),
+                               files["payments.csv"], files["callbacks.csv"])
+    with pytest.raises(ValueError, match=r"^payments.csv, row 4, amount: not an amount: 'n/a'$"):
+        pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"],
+                               with_cell("payments.csv", 4, "amount", "n/a"), files["callbacks.csv"])
+    with pytest.raises(ValueError, match=r"^callbacks.csv, row 2, at: not a date"):
+        pilot.run_shadow_files(files["vendors.csv"], files["changes.csv"], files["payments.csv"],
+                               with_cell("callbacks.csv", 2, "at", "07/10/2026"))
+
+
 def test_credit_notes_bad_ibans_and_double_payments_are_warned_once_each(report):
     files = {k: v.decode("utf-8") for k, v in pilot.example_files().items()}
     lines = files["payments.csv"].splitlines()

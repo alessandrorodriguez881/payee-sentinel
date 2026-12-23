@@ -139,6 +139,22 @@ def to_amount(text: str) -> float:
     return x
 
 
+DATES = {"changes.csv": ("changed_at",), "payments.csv": ("run_at",), "callbacks.csv": ("at",)}
+AMOUNTS = {"payments.csv": ("amount",)}
+
+
+def readable(name: str, rows: list[dict]) -> None:
+    """Every date and amount of one export, read before anything else, so that one that cannot be read names the file,
+    the row (as a spreadsheet numbers it: the header is row 1) and the column."""
+    columns = [(c, when) for c in DATES.get(name, ())] + [(c, to_amount) for c in AMOUNTS.get(name, ())]
+    for row, r in enumerate(rows, start=2):
+        for column, read_as in columns:
+            try:
+                read_as(r[column])
+            except ValueError as e:
+                raise ValueError(f"{name}, row {row}, {column}: {e}") from None
+
+
 def iban_looks_valid(text: str) -> bool:
     """As a bank would take it: two letters, two check digits, then letters and digits, 15 to 34 in all, mod 97."""
     s = "".join(text.split()).upper()
@@ -234,6 +250,7 @@ def run_rows(vendor_rows: list[dict], change_rows: list[dict], payment_rows: lis
         if len(rows) > MAX_ROWS:
             raise ValueError(f"{name}: {len(rows):,} rows; a shadow run reads up to {MAX_ROWS:,} rows per file: "
                              f"export a quarter at a time")
+        readable(name, rows)
     vendors = {r["vendor_id"]: r for r in vendor_rows}
     changes = sorted(change_rows, key=lambda r: when(r["changed_at"]))
     payments = sorted(payment_rows, key=lambda r: (when(r["run_at"]), r["invoice_no"]))
