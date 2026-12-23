@@ -6,10 +6,10 @@
 - **Tokens, counted by Meko:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of the
   61,000 tokens Meko counted, 79 % fewer (`token_savings`), and each of the run's 5 model calls sent its tokens to
   Meko against the agent's conversation (`track_token_usage`; [DETAILS.md](DETAILS.md#key-numbers)).
-- **Relevance:** on real Meko, 56 of 56 retellings of 8 known scams, each rewritten by another model in seven
-  languages, were recognised, with no false alarm on the 56 retellings of honest changes, and Meko put the source case
-  first for 111 of the 112 emails; a plain vector table found 54, with 1 false alarm (104 first), and keyword search
-  41, with 9 (52, with 13, without one-letter words): [round 20](RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet).
+- **Relevance:** on real Meko, 56 of 56 retellings (8 known scams × 7 languages, each rewritten by another model) were
+  recognised, with no false alarm on the 56 retellings of honest changes, and Meko put the source case first for 111 of
+  the 112 emails; a plain vector table found 54, with 1 false alarm (104 first), and keyword search 41, with 9 (52, with
+  13, without one-letter words): [round 20](RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet).
 
 Meko is the only place the agents share anything. Each agent keeps its own conversation; what one agent learns reaches
 another only through memory in a Meko datapack. This page maps every Meko feature to the code that uses it, and says
