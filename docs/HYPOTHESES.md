@@ -1984,3 +1984,49 @@ are given for context only.
 **Run once.** Whatever it gives goes into `docs/RESULTS.md` and into the README's note on what ran on real Meko,
 held hypotheses and failed ones alike. It is one period of one chain: it does not replace any of the simulator's
 figures. If the brake stops it, there is no figure and the README stays as it is.
+
+## Tokens with and without Meko, billed by Groq: what gpt-oss-120b reads to explain the demo's five stops (written 2026-12-23 at about 02:07 CET, after a count with the model's tokenizer and before any request; the commit time is the time of writing)
+
+**Why.** `docs/TOKENS.md` was planned with Claude, whose API counts a request's tokens without running it
+(`payee_sentinel/tokens.py`), and it never ran for want of an Anthropic key. The demo's model is gpt-oss-120b on Groq,
+with a free key. Groq has no counting endpoint, so here the tokens are the ones Groq bills (`usage.prompt_tokens`) for a
+real explanation of each of the demo's five stops, asked the way the demo's auditor asks (`GroqReader.explain_facts`:
+temperature 0, low reasoning, a strict JSON schema, at most 4,000 tokens out).
+
+**Setup.** The five stops of the demo story (Hallberg's three in weeks 1-2, Weller's two in week 3), rebuilt on the
+offline simulator with no key and no call to Meko (`tokens.demo_items`: the demo's rules, signals and times; the memory
+ids are the simulator's). For each stop, three versions of what the model reads:
+- with Meko, the decision's trace: its rule, its risk, its reasoning and the signals the agent found, each with its
+  memory id, which is what the demo sends (`Reader.facts`);
+- without Meko, the decision and its rule with every record of that supplier, from every system, up to the decision;
+- without Meko, the decision and its rule with every record of the company up to the decision.
+
+Fifteen requests, one at a time, stop by stop in that order, with a pause between them for the free tier's tokens a
+minute. No memory search, and nothing is written to Meko.
+
+**What the tokenizer gives, worked out now** (gpt-oss's own, `o200k_harmony` in tiktoken 0.14, on the text the model
+reads, without the instructions): the trace 778, 548, 793, 556 and 479 tokens; the supplier's records 1,053, 939, 1,068,
+777 and 1,061; all records 1,852, 3,060, 3,189, 837 and 1,121. In all, 3,154, 4,898 and 10,059: 1.55 and 3.19 times the
+trace. The instructions are 119 tokens with the trace and 120 with the records. Groq bills more than the text: the chat
+template, the instructions and the answer's schema, about the same for every request with the same instructions. That
+overhead lowers both ratios: it would take about 750 tokens per request to bring the first sum below 1.25 times the
+trace, or the second below twice. At the size of the measured worlds (seed 101, 60 suppliers), the 959 records of the
+first 30 days are 51,077 tokens, more than one free-tier request may carry: they are counted, not sent.
+
+- **H112 (the order):** in each of the five stops, Groq bills fewer input tokens for the trace than for the supplier's
+  records, and fewer for the supplier's records than for all records.
+- **H113 (all records):** summed over the five stops, all records are billed at least twice the input tokens of the
+  trace.
+- **H114 (the supplier's records):** summed over the five stops, the supplier's records are billed at least 1.25 times
+  the input tokens of the trace.
+- **E32 (exploratory):** for each request, the output tokens (reasoning included), the seconds, the cost at the list
+  price Groq gives for the model, and the sentences the code keeps and drops (every id and number a sentence uses must
+  be in what the model read), with the reasons; the overhead Groq bills on top of the text; the tokens a minute the key
+  allows, as Groq reports them.
+
+**Brakes.** A request Groq refuses as too large is not tried again: its cell says so, with the tokenizer's count
+instead. A 429 waits as Groq asks, up to three times (`GroqReader`); after that the cell is empty and says why. A
+condition with an empty cell has no sum, and the hypothesis that needs it is not tested.
+
+**Run once,** from the clone with the keys: `python scripts/token_table.py --groq`. It writes `docs/TOKENS.md` and
+`data/tokens/groq.json`, whatever it gives, and `docs/RESULTS.md` reports the held hypotheses and the failed ones alike.
