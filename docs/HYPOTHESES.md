@@ -2030,3 +2030,62 @@ condition with an empty cell has no sum, and the hypothesis that needs it is not
 
 **Run once,** from the clone with the keys: `python scripts/token_table.py --groq`. It writes `docs/TOKENS.md` and
 `data/tokens/groq.json`, whatever it gives, and `docs/RESULTS.md` reports the held hypotheses and the failed ones alike.
+
+## Tokens on real Meko: the five traces, read back from Meko Cloud on the second account (written 2026-12-23 at about 22:50 CET, after the code and a dry run on the simulator, before any write or search on Meko; the commit time is the time of writing)
+
+**Why.** The token table of 23 Dec at 02:37 (H112-H114) called Groq, not Meko: its traces came from the offline
+simulator's decisions, with the simulator's memory ids. Here each stop's trace is written from what Meko Cloud returns
+to the agent's own search, and Groq bills it the same way.
+
+**Setup.**
+- The demo story on the offline simulator, as `tokens.demo_items` runs it (run id `tokens23`). For each company it keeps
+  the memories its run's conversation received in the signals datapack (the signals and the analyst's resolutions the
+  agents read back by search), and for each of the five stops the search behind the decision: the agent, its query and
+  its limit, 50.
+- On Meko Cloud's second account (`MEKO_API_KEY_2`; the first account is not used), in `sl-probe-e_shared`, a datapack
+  the demo does not read; no datapack is created or deleted. For each company a new conversation receives those
+  memories in the same order, with the same text and metadata: 25 for Hallberg before its last stop and 15 for Weller,
+  40 `memory_add` in all. At each stop, once, the agent's own search: `memory_search` with its query, limit 50 and the
+  conversation as `run_id`, as the demo searches on real Meko since 12 Dec. Five memory searches in all.
+- The demo's own code filters Meko's reply (`Memory.signals`: the run's memories, the supplier's signals within 30 days
+  and since its last closed case), `Reader.facts` writes the trace with Meko's memory ids, and gpt-oss-120b on Groq
+  explains it once, asked as at 02:37 (`GroqReader.explain_facts`), with 65 seconds between requests: five requests.
+- Before writing anything, and again after the run, the script reads Meko's own metrics for each of the account's
+  datapacks (`GET /datapacks/{id}/metrics` on Meko Cloud's REST API, with the account's key: no search, no portal
+  session). Meko Cloud's MCP server lists no `datapack_metrics`; this route gives the numbers its datapack page shows.
+
+**What the dry run gives** (`python scripts/token_table_meko.py --dry-run`: the simulator in Meko's place; eight runs,
+counted with gpt-oss's tokenizer, `o200k_harmony`). The run's conversation holds 12, 21, 25, 8 and 15 memories at the
+five stops, the search returns all of them, and the agent keeps 11, 7, 11, 7 and 5 signals, the decisions' own. The
+traces are 776-791, 541-563, 784-804, 549-562 and 473-490 tokens of text (at 02:37: 778, 548, 793, 556 and 479): only
+the random memory ids change, which moves a trace by 15 tokens at most. Meko's ids are the same kind (36-character
+UUIDs, as in the tapes of 21 Dec). Groq billed 277 tokens on top of each trace's text at 02:37. What the search returns
+is 824, 1,423, 1,695-1,697, 573 and 1,112-1,116 tokens of text, 5,628-5,633 in all: the run's memories of every
+supplier, which the agent filters.
+
+- **H115 (Meko returns the run):** at each of the five stops, Meko returns every memory the run's conversation holds at
+  that point (12, 21, 25, 8 and 15), and no other.
+- **H116 (the agent keeps the same signals):** at each stop, the demo's own filter on Meko's reply keeps the same
+  signals as on the simulator (11, 7, 11, 7 and 5), alike in type, supplier, time, agent, detail and evidence.
+- **H117 (the same size):** each stop's trace from Meko's reply is billed within 3 % of the simulator's trace at 02:37
+  (1,058, 820, 1,059, 832 and 755 tokens).
+- **H118 (the order holds on Meko):** with the traces from Meko, at each stop Groq bills fewer input tokens for the
+  trace than it billed for the supplier's records at 02:37; summed over the five stops, the supplier's records are at
+  least 1.25 times and all records at least twice the traces. The records are not sent again: their text has not
+  changed since 02:37.
+- **E33 (exploratory):** for each search, its latency and the tokens of text Meko returned against the trace's; for each
+  Groq request, the output tokens (reasoning included), the seconds, the cost at the list price and the sentences kept
+  and dropped, with the reasons; Meko's own metrics before and after the run: the searches by kind and by day and the
+  memories the datapack holds, and, for the account's datapacks with context searches, the tokens Meko estimates saved
+  (its `token_savings` formula: an estimate, not a count) and the quality of their results.
+
+**Brakes.** At most 5 memory searches, none tried again. The run stops at once if Meko answers 402 or 429 or with an
+error about a limit or a quota, and before writing anything if Meko's metrics show more than 940 searches in the
+account's datapacks (the shared `consortium` included), so that 50 of the account's 1,000 stay for January. Read only,
+on 23 Dec at about 22:30, they showed 885 in the account's own datapacks (652 memory searches, 233 context searches) and
+33 in `consortium`, where the first account's count too. A search that fails leaves its stop without a trace, and a
+hypothesis that needs it is not tested.
+
+**Run once,** from the clone with the keys: `python scripts/token_table_meko.py`. It writes `docs/TOKENS.md` (its
+section on real Meko), `data/tokens/meko_cloud.json` and the tape in `recordings/tokens/`, whatever it gives, and
+`docs/RESULTS.md` reports the held hypotheses and the failed ones alike.
