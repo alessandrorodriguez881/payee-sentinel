@@ -10,28 +10,30 @@ sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everyth
 one company, the others recognise when it comes back told another way, with a trace back to the approval behind it.
 
 **Why Meko:** one place for what would otherwise sit in separate stores: each agent's signals, the patterns a person
-approved, every decision's trace, the payment ledger (Postgres inside a datapack) and a datapack two companies share.
+approved, every decision's trace, the payment ledger (Postgres inside a datapack, one of Meko's memory stores) and a
+datapack two companies share.
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (on Streamlit's sleeping page, press **Yes,
 get this app back up!** and give it about a minute) · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
 **Three numbers.**
-1. **56 of 56** retellings of 8 known scams, each rewritten by another model in seven languages, recognised on real
-   Meko, with no false alarm on the 56 retellings of honest changes; keyword search found 41, with 9 false alarms, and a
-   plain vector table 54, with 1 (round 20).
-2. **21 hours early.** In week 3 of the demo, a second company of a consortium, on a second Meko account, freezes the
-   supplier 21 hours before the thief asks for new bank details, from what the first company confirmed and a person
-   approved; alone, it stops the thief only at that request.
-3. **€85,250 → €0.** In the demo's first two weeks, where neither team checks the payee's name with the bank or calls
-   back the number on file 60 days earlier, and the siloed vendor master keeps no change log, agents in silos pay the
-   thieves €85,250; the same agents sharing memory in Meko, recorded on real Meko, pay nothing.
+1. **56 of 56** retellings (8 known scams × 7 languages, each rewritten by another model) recognised on real Meko, with
+   no false alarm on the 56 retellings of honest changes; keyword search found 41, with 9 false alarms, and a plain
+   vector table 54, with 1 (round 20).
+2. **21 hours early.** In week 3 of the demo, a second company of a consortium, on a second Meko account (both accounts
+   are the author's), freezes the supplier 21 hours before the thief asks for new bank details, from what the first
+   company confirmed and a person approved; on its own, that company stops the thief only when the request arrives.
+3. **€85,250 → €0.** In the demo's first two weeks, agents in silos pay the thieves €85,250; the same agents sharing
+   memory in Meko, recorded on real Meko, pay nothing. Neither team checks the payee's name with the bank or calls back
+   the number on file 60 days earlier, and the siloed vendor master keeps no change log.
 
 > [!NOTE]
 > **The limits, in one place.**
-> - The demo's silos, and week 3's company on its own, run on our simulator. In one week recorded with name checks and
->   call-backs to the number from 60 days earlier in both teams, a careful thief takes €24,615 from the silos, through a
->   clerk's lapse, and nothing from Meko; a shared table holds that payment too (round 21).
+> - The attacks are invented. The demo's silos, and week 3's company on its own, run on our simulator. In one week
+>   recorded with name checks and call-backs to the number from 60 days earlier in both teams, a careful thief takes
+>   €24,615 from the silos, through a clerk's lapse, and nothing from Meko; a shared table holds that payment too
+>   (round 21).
 > - With Verification of Payee and a call-back in every team, a shared table stops the same 319 of 320 attacks as Meko,
 >   against 305 in silos (on our simulator, round 4). Meko acts earlier, 2.88 steps before the theft against 1.51, but a
 >   table that also learns acts as early (round 19).

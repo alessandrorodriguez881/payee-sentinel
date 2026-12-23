@@ -269,6 +269,11 @@ def round20(c: Checks) -> None:
     c.says(f"plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5: {v_hit} of {n}, with "
            f"{v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
+    # the first of the README's three numbers, at its top
+    c.says(f"**{hit['meko']} of {n}** retellings ({len(scams)} known scams × {len(ROUND20_LANGUAGES)} languages, each "
+           f"rewritten by another model) recognised on real Meko, with {meko_false} on the {n_legit} retellings of "
+           f"honest changes; keyword search found {hit['keywords']}, with {false['keywords']} false alarms, and a "
+           f"plain vector table {v_hit}, with {v_false} (round 20)", f"{src}, and data/round20/vectors.json")
 
 
 def rounds15_16(c: Checks) -> None:
@@ -398,9 +403,19 @@ def demo(c: Checks) -> None:
         if ch.key == "audit":
             story.promote("V001")
     lost = story.summary()
+    src = f"{path.relative_to(ROOT).as_posix()}, the run on real Meko the demo opens on, replayed call by call"
     c.says(f"send **€{lost['siloed']['lost']:,.0f}** to the thieves; the same agents sharing memory in Meko send "
-           f"**€{lost['learning2']['lost']:,.0f}**",
-           f"{path.relative_to(ROOT).as_posix()}, the run on real Meko the demo opens on, replayed call by call")
+           f"**€{lost['learning2']['lost']:,.0f}**", src)
+    # the second and third of the README's three numbers, at its top
+    net = story.network()
+    hours = round((net["asked"] - net["consortium"]).total_seconds() / 3600)
+    c.says(f"**{hours} hours early.** In week 3 of the demo", f"{src}: week 3, from the consortium's freeze to the ask")
+    c.says(f"on a second Meko account (both accounts are the author's), freezes the supplier {hours} hours before the "
+           f"thief asks for new bank details", f"{src}: week 3, from the consortium's freeze to the ask")
+    paid = "nothing" if lost["learning2"]["lost"] == 0 else f"€{lost['learning2']['lost']:,.0f}"
+    c.says(f"**€{lost['siloed']['lost']:,.0f} → €{lost['learning2']['lost']:,.0f}.** In the demo's first two weeks, "
+           f"agents in silos pay the thieves €{lost['siloed']['lost']:,.0f}; the same agents sharing memory in Meko, "
+           f"recorded on real Meko, pay {paid}.", src)
     # Meko's own count in each context_search answer (`token_savings`), in both companies' accounts, as the demo's
     # tab «What Meko recorded» adds it up
     lane, weller = story.lanes["learning2"], story.act.get("consortium")
