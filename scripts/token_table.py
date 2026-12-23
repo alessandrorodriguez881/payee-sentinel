@@ -1,9 +1,11 @@
-"""Tokens with and without Meko: what Claude reads to explain the same decision (`payee_sentinel/tokens.py`).
+"""Tokens with and without Meko: what a model reads to explain the same decision (`payee_sentinel/tokens.py`).
 
-    python scripts/token_table.py              # token counts only (Anthropic's token-counting endpoint)
-    python scripts/token_table.py --run        # plus one real explanation per decision, with Meko and without
+    python scripts/token_table.py --groq       # gpt-oss-120b on Groq: one real explanation per decision and condition
+    python scripts/token_table.py              # Claude: token counts only (Anthropic's token-counting endpoint)
+    python scripts/token_table.py --run        # Claude: plus one real explanation per decision, with Meko and without
 
-Needs ANTHROPIC_API_KEY in .env or in the environment, and stops without it. Writes docs/TOKENS.md.
+--groq needs GROQ_API_KEY (a free key) and Claude needs ANTHROPIC_API_KEY, in .env or in the environment; each stops
+without its key. Writes docs/TOKENS.md.
 """
 from __future__ import annotations
 
