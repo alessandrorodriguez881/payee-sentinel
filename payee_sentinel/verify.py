@@ -402,6 +402,20 @@ def round13(c: Checks) -> None:
     none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")
+    # the other lanes in the same three worlds, on the simulator (H119-H122), at the top after the figure on Meko Cloud
+    lanes = json.loads((ROOT / "data" / "round13" / "cloud_worlds_lanes.json").read_text(encoding="utf-8"))
+    t = lanes["totals"]
+    silos, table, meko = t["silos"], t["shared_table"], t["meko"]
+    alike = all(lanes["meko_as_on_meko_cloud"].values()) and meko["early"] == sum(early)
+    stop = (f"also stop all {silos['attacks']}" if silos["early"] == table["early"] == silos["attacks"]
+            else f"stop {silos['early']} and {table['early']} of the {silos['attacks']} before the payment run")
+    order = "acts earlier" if meko["mean_steps"] > table["mean_steps"] >= silos["mean_steps"] else "does not act earlier"
+    c.says(f"In the three worlds that ran on Meko Cloud, our simulator's silos and shared table, with the same name "
+           f"checks and call-backs, {stop}; Meko {order if alike else 'differs from Meko Cloud'}: "
+           f"{meko['mean_steps']:.2f} steps before the theft on average, against {table['mean_steps']:.2f} for the table "
+           f"and {silos['mean_steps']:.2f} for silos",
+           "data/round13/cloud_worlds_lanes.json, seeds 501, 502 and 511 on the simulator with round 4's best practices "
+           "in every lane (H119-H122); Meko's lane there as recorded on Meko Cloud")
 
 
 def round18(c: Checks) -> None:

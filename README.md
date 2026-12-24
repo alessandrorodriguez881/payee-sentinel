@@ -9,7 +9,9 @@ sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everyth
 **On Meko Cloud: 24 of 24 attacks stopped before the payment run, €0 lost.** Three of the measurement's forty
 six-week periods ran on Meko Cloud, on two Meko accounts (both the author's), and each gave our simulator's result
 attack by attack: 8 of 8 attacks stopped early, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a
-person approved (round 13). Over all forty, on the simulator, the same agents stop 319 of 320 (round 4).
+person approved (round 13). Over all forty, on the simulator, the same agents stop 319 of 320 (round 4). In the three
+worlds that ran on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs, also
+stop all 24; Meko acts earlier: 2.38 steps before the theft on average, against 1.75 for the table and 1.50 for silos.
 
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight scams an analyst confirmed, each
 rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of

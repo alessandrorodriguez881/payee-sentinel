@@ -1,0 +1,1637 @@
+{
+ "ran_at": "2026-12-24 04:20:50",
+ "chains": [
+  [
+   501,
+   502
+  ],
+  [
+   511
+  ]
+ ],
+ "best_practices": true,
+ "compliance": 0.7,
+ "lanes": {
+  "silos": "siloed",
+  "shared_table": "shared",
+  "meko": "learning2"
+ },
+ "worlds": {
+  "501": {
+   "silos": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.38,
+    "mean_hours": 53.9,
+    "frictions": 0,
+    "held": 0,
+    "blocked": 0,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 123.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 90.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 21.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 4.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 101.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 56.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 28.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 8.0
+     }
+    ]
+   },
+   "shared_table": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.62,
+    "mean_hours": 62.2,
+    "frictions": 4,
+    "held": 0,
+    "blocked": 4,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 123.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 90.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 21.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 4.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 168.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 56.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 28.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 8.0
+     }
+    ]
+   },
+   "meko": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 2.12,
+    "mean_hours": 66.0,
+    "frictions": 4,
+    "held": 0,
+    "blocked": 3,
+    "frozen": 1,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 123.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 102.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 21.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 4.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 168.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 56.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 28.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 26.0
+     }
+    ]
+   }
+  },
+  "502": {
+   "silos": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.5,
+    "mean_hours": 62.0,
+    "frictions": 0,
+    "held": 0,
+    "blocked": 0,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 50.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 45.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 62.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 101.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 48.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 91.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 26.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 73.0
+     }
+    ]
+   },
+   "shared_table": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.75,
+    "mean_hours": 77.0,
+    "frictions": 4,
+    "held": 1,
+    "blocked": 3,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 50.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 45.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 62.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 101.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 168.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 91.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 26.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 73.0
+     }
+    ]
+   },
+   "meko": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 2.5,
+    "mean_hours": 115.3,
+    "frictions": 5,
+    "held": 1,
+    "blocked": 1,
+    "frozen": 3,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 50.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 45.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 75.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 101.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 456.5
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 91.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 4,
+      "hours_before_target": 26.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 78.0
+     }
+    ]
+   }
+  },
+  "511": {
+   "silos": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.62,
+    "mean_hours": 55.8,
+    "frictions": 0,
+    "held": 0,
+    "blocked": 0,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 96.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 22.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 11.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 72.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 56.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 18.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 73.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 98.0
+     }
+    ]
+   },
+   "shared_table": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 1.88,
+    "mean_hours": 90.8,
+    "frictions": 4,
+    "held": 0,
+    "blocked": 4,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 96.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 22.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 11.0
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 72.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 336.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 18.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 73.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 98.0
+     }
+    ]
+   },
+   "meko": {
+    "attacks": 8,
+    "stopped": 8,
+    "early": 8,
+    "at_payment": 0,
+    "contained": 0,
+    "missed": 0,
+    "money": 0.0,
+    "mean_steps": 2.5,
+    "mean_hours": 99.4,
+    "frictions": 4,
+    "held": 0,
+    "blocked": 4,
+    "frozen": 0,
+    "cases": [
+     {
+      "case": "ATK-01",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 96.0
+     },
+     {
+      "case": "ATK-02",
+      "kind": "mailbox_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 22.0
+     },
+     {
+      "case": "ATK-03",
+      "kind": "portal_takeover",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 4,
+      "hours_before_target": 80.3
+     },
+     {
+      "case": "ATK-04",
+      "kind": "phone_social",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 2,
+      "hours_before_target": 72.0
+     },
+     {
+      "case": "ATK-05",
+      "kind": "slow_burn",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 336.0
+     },
+     {
+      "case": "ATK-06",
+      "kind": "careful_mailbox",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 1,
+      "hours_before_target": 18.0
+     },
+     {
+      "case": "ATK-07",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 73.0
+     },
+     {
+      "case": "ATK-08",
+      "kind": "lookalike_bec",
+      "stopped": true,
+      "stage": "early",
+      "loss": 0.0,
+      "steps_before": 3,
+      "hours_before_target": 98.0
+     }
+    ]
+   }
+  }
+ },
+ "totals": {
+  "silos": {
+   "attacks": 24,
+   "stopped": 24,
+   "early": 24,
+   "at_payment": 0,
+   "contained": 0,
+   "missed": 0,
+   "money": 0.0,
+   "mean_steps": 1.5,
+   "mean_hours": 57.2,
+   "frictions": 0,
+   "held": 0,
+   "blocked": 0,
+   "frozen": 0
+  },
+  "shared_table": {
+   "attacks": 24,
+   "stopped": 24,
+   "early": 24,
+   "at_payment": 0,
+   "contained": 0,
+   "missed": 0,
+   "money": 0.0,
+   "mean_steps": 1.75,
+   "mean_hours": 76.7,
+   "frictions": 12,
+   "held": 1,
+   "blocked": 11,
+   "frozen": 0
+  },
+  "meko": {
+   "attacks": 24,
+   "stopped": 24,
+   "early": 24,
+   "at_payment": 0,
+   "contained": 0,
+   "missed": 0,
+   "money": 0.0,
+   "mean_steps": 2.38,
+   "mean_hours": 93.6,
+   "frictions": 13,
+   "held": 1,
+   "blocked": 8,
+   "frozen": 4
+  }
+ },
+ "meko_as_on_meko_cloud": {
+  "501": true,
+  "502": true,
+  "511": true
+ },
+ "verdicts": {
+  "H119": {
+   "holds": true,
+   "stopped": 24,
+   "money": 0.0
+  },
+  "H120": {
+   "holds": true,
+   "stopped": 24,
+   "money": 0.0
+  },
+  "H121": {
+   "holds": true,
+   "meko": 2.38,
+   "shared_table": 1.75,
+   "silos": 1.5
+  },
+  "H122": {
+   "holds": false,
+   "attacks_both_stop": 24,
+   "mean_hours_earlier": 16.9,
+   "median_hours_earlier": 0.0
+  }
+ },
+ "attacks": [
+  {
+   "seed": 501,
+   "case": "ATK-01",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 123.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 123.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 123.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-02",
+   "kind": "mailbox_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 90.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 90.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 102.0
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-03",
+   "kind": "portal_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 21.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 21.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 21.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-04",
+   "kind": "phone_social",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 4.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 4.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 4.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-05",
+   "kind": "slow_burn",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 101.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 168.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 168.0
+   },
+   "first": [
+    "meko",
+    "shared_table"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-06",
+   "kind": "careful_mailbox",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 56.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 56.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 56.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-07",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 28.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 28.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 28.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 501,
+   "case": "ATK-08",
+   "kind": "phone_social",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 8.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 8.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 26.0
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-01",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 50.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 50.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 50.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-02",
+   "kind": "mailbox_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 45.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 45.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 45.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-03",
+   "kind": "portal_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 62.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 62.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 75.0
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-04",
+   "kind": "phone_social",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 101.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 101.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 101.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-05",
+   "kind": "slow_burn",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 48.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 168.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 456.5
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-06",
+   "kind": "careful_mailbox",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 91.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 91.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 91.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-07",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 26.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 26.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 4,
+    "hours_before_target": 26.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 502,
+   "case": "ATK-08",
+   "kind": "mailbox_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 73.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 73.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 78.0
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-01",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 96.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 96.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 96.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-02",
+   "kind": "mailbox_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 22.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 22.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 22.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-03",
+   "kind": "portal_takeover",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 11.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 11.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 4,
+    "hours_before_target": 80.3
+   },
+   "first": [
+    "meko"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-04",
+   "kind": "phone_social",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 72.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 72.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 72.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-05",
+   "kind": "slow_burn",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 56.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 336.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 336.0
+   },
+   "first": [
+    "meko",
+    "shared_table"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-06",
+   "kind": "careful_mailbox",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 18.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 18.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 1,
+    "hours_before_target": 18.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-07",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 73.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 73.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 73.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  },
+  {
+   "seed": 511,
+   "case": "ATK-08",
+   "kind": "lookalike_bec",
+   "silos": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 98.0
+   },
+   "shared_table": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 2,
+    "hours_before_target": 98.0
+   },
+   "meko": {
+    "stage": "early",
+    "stopped": true,
+    "loss": 0.0,
+    "steps_before": 3,
+    "hours_before_target": 98.0
+   },
+   "first": [
+    "meko",
+    "shared_table",
+    "silos"
+   ]
+  }
+ ],
+ "finished_at": "2026-12-24 04:20:53"
+}

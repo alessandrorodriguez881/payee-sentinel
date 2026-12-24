@@ -1076,6 +1076,10 @@ them), `tests/test_round13_cloud.py` replays it with no key, and the summary is 
     returned results about more than one supplier.
   - **The service.** 726 calls in 5 min 23 s, median 395 ms, 95th percentile 831 ms, slowest 1.3 s; no request failed
     (no retry).
+  - **The other lanes, on the simulator,** in the same world with the same best practices (H119-H122, run on 24 Dec;
+    see the section after the third world): silos and a shared table also stop the 8 attacks early, with €0 sent to the
+    attackers, acting 1.38 and 1.62 steps before the theft on average (Meko's lane: 2.12), with 0 and 4 frictions.
+    Those lanes do not run on Meko.
 - **What it shows, and what it does not.** On 16 Dec nothing was learned because one read relied on Meko Cloud's
   ranking to find memories written seconds before; read through the case file, the same period learns on Meko Cloud
   what it learns on the simulator, and stops the same attacks with the same frictions. The read and the account
@@ -1121,8 +1125,10 @@ created or deleted. The run is recorded (`recordings/round13_cloud/real-meko-202
   - **The service.** 832 calls in 6 min 29 s, median 367 ms, 95th percentile 905 ms, slowest 6.9 s; no request failed
     (no retry). 66 new conversations, 175 memories written, 286 reads of the collective memory (`memory_get_all`), 292
     memory searches and 13 promotions.
-  - **For context only,** on the simulator, in the same world with the same best practices: silos act 1.50 steps
-    before the theft on average and a shared table 1.75. Those lanes do not run on Meko.
+  - **The other lanes, on the simulator,** in the same world with the same best practices (H119-H122, run on 24 Dec;
+    see the section after the third world): silos and a shared table also stop the 8 attacks early, with €0 sent to the
+    attackers, acting 1.50 and 1.75 steps before the theft on average, with 0 and 4 frictions. Those lanes do not run
+    on Meko.
 - **What it shows, and what it does not.** On a world new to Meko Cloud, a period that starts from what a person
   approved in the one before gives on Meko Cloud what the simulator gives: the same stops, the same 5 frictions, the
   same learning and the same steps before the theft. It is 2 of round 4's 40 periods (this one and 17 Dec's); all 40
@@ -1171,8 +1177,9 @@ kept as round 12 publishes them; an entry with no call to Meko is a read the cac
   - **The service.** 686 calls in 3 min 46 s, median 308 ms, 95th percentile 676 ms, slowest 1.5 s; no request failed
     (no retry). 66 new conversations, 171 memories written, 268 reads of the collective memory (`memory_get_all`), 165
     memory searches and 16 promotions.
-  - **For context only,** on the simulator, in the same world with the same best practices: silos act 1.62 steps before
-    the theft on average and a shared table 1.88. Those lanes do not run on Meko.
+  - **The other lanes, on the simulator,** in the same world with the same best practices (H119-H122, run on 24 Dec;
+    next section): silos and a shared table also stop the 8 attacks early, with €0 sent to the attackers, acting 1.62
+    and 1.88 steps before the theft on average, with 0 and 4 frictions. Those lanes do not run on Meko.
 - **What it shows, and what it does not.** On a third world new to Meko Cloud, from another chain and on the first
   account (the period of 21 Dec ran on the second), the period gives on Meko Cloud what the simulator gives: the same
   stops, the same 4 frictions, the same learning within the period and the same steps before the theft. It is 3 of round
@@ -1180,6 +1187,53 @@ kept as round 12 publishes them; an entry with no call to Meko is a read the cac
   cache is the client's: it spares Meko the reads whose answer the client already had; it does not change what Meko
   returns or what the agents do with an answer. By our count the first account has about 76 of its 1,000 memory searches
   left, 50 of them kept for January.
+
+## Round 13's three worlds on Meko Cloud, every lane on the simulator (run on 2026-12-24, 04:20 CET)
+
+Pre-registered at about 04:20 (`7078ccc`, H119-H122 and E34, written before any code), committed before the run and
+pushed with its result. Silos and a shared table do not run on Meko, so in the three worlds of round 4 that ran on Meko
+Cloud (seeds 501, 502 and 511) only their steps before the theft had been given, for two of them, for context. This
+runs them on the simulator in those worlds, with round 4's best practices in every lane (Verification of Payee and
+call-backs that follow the policy 70 % of the time), next to Meko's lane, as round 4 runs them: seeds 501 and 502 as
+the first two periods of its first chain, seed 511 as the first of its second. No Meko, no key and no network. The
+script checks Meko's lane against the three periods recorded on Meko Cloud, attack by attack: the same stops, stages,
+losses, steps, hours and frictions in all three. `python scripts/round13_cloud_lanes.py` (4 seconds); the summary is
+`data/round13/cloud_worlds_lanes.json`, which `tests/test_round13_cloud_lanes.py` checks against a fresh run.
+
+| Seeds 501, 502 and 511 (24 attacks), on the simulator, best practices in every lane | Attacks stopped before the payment run | Money sent to attackers | Steps before the theft (mean; per world) | Hours before the target run (mean) | Frictions (payments held, bank changes blocked, suppliers frozen) |
+|---|---|---|---|---|---|
+| Silos | 24 | €0 | 1.50 (1.38, 1.50, 1.62) | 57.2 | 0 |
+| A shared table | 24 | €0 | 1.75 (1.62, 1.75, 1.88) | 76.7 | 12 (1, 11, 0) |
+| **Meko's lane, as on Meko Cloud** | **24** | **€0** | **2.38** (2.12, 2.50, 2.50) | **93.6** | 13 (1, 8, 4) |
+
+- **H119 holds.** The table stops all 24 attacks before any money leaves, and €0 reaches the thieves.
+- **H120 holds.** Silos stop all 24 too (the bar was 21), with €0.
+- **H121 holds.** Meko's lane acts 2.38 steps before the theft on average, the table 1.75 and silos 1.50 (the bar: half
+  a step more than the table, and the table at least as many as silos), in the same order in each world.
+- **H122 fails.** On the 24 attacks, which both stop, Meko's lane acts 16.9 hours earlier than the table on average
+  (the bar was 24), with a median of 0.
+- **E34 (exploratory).**
+  - **Every lane stops every attack before the payment run.** None is stopped at the payment run, after money left,
+    or not at all.
+  - **Attack by attack, Meko's lane never acts after the others.** Against the table it acts first on 12 of the 24: on
+    6 by hours (5 to 288.5 hours earlier) and on 6 by minutes, before one more of the thief's steps (in seed 501's
+    ATK-07, a freeze on an approved pattern at 04:00, where the table rejects the bank change in the phishing email at
+    04:02); on the other 12 they act at the same point. Against silos it acts first on 14. The table acts before silos
+    only on the three slow portal takeovers, one in each world.
+  - **The hours rest on one attack.** Seed 502's slow portal takeover is frozen 288.5 hours (12 days) before the table
+    acts, on a pattern a person approved in the period before: run without what seed 501 approved, the period acts at
+    the table's hour. That attack is 288.5 of the 405.8 hours of difference over the 24.
+  - **The frictions.** In the three periods, Meko's lane makes 13 (8 honest bank changes blocked, 4 honest suppliers
+    frozen and 1 payment held), the table 12 (11 blocked and 1 held) and silos none.
+- **What it shows, and what it does not.** The README's first figure, 24 of 24 attacks stopped before the payment run
+  on Meko Cloud, is also what silos and a shared table give in these three worlds on the simulator, with name checks
+  and call-backs in every lane. The three periods show that Meko Cloud gives the simulator's result; they do not show
+  Meko stopping attacks the other lanes miss: over round 4's 40 periods silos miss 15 and the table 1, none of them in
+  these three worlds. What Meko's lane changes here is when: never later than the others and first on half the
+  attacks, 2.38 steps before the theft against 1.75 and 1.50, at 13 false positives against the table's 12 and silos'
+  none. In hours, its lead over the table (16.9 on average) falls short of the bar and comes mostly from one attack.
+  Two of the three are first periods, which start with nothing approved; in round 4, Meko's lead comes from periods 2
+  to 4.
 
 ## Round 20: the same trick in seven languages, on the second account (run on 2026-12-18, 05:33-05:37 CET)
 

@@ -25,7 +25,7 @@ from typing import Any
 from .bank_check import CALLBACKS, DECISIONS, END, SOURCES, VIEWS, check_bank_change, list_suppliers, open_world
 from .story import BUYER
 
-NAME, VERSION = "payee-sentinel", "2026.12.23"    # the date of the code: never older than requirements.txt says
+NAME, VERSION = "payee-sentinel", "2026.12.24"    # the date of the code: never older than requirements.txt says
 VERSIONS = ("2025-11-25", "2025-06-18", "2025-03-26", "2024-11-05")    # newest first
 FALLBACK = "2025-06-18"            # offered to a client that asks for a version not listed here
 STRUCTURED = "2025-06-18"          # from this version on: tool titles, `outputSchema` and `structuredContent`
