@@ -222,8 +222,8 @@ patient thief inside the supplier's real mailbox, and a crew holding a supplier'
 skips the call-back (rounds 4 and 17). Round 18 tests the fix for the second on the simulator: one rule, behind a
 switch the demo leaves off, reads the support line's note of the call that announced the bank change, and the table
 and Meko then let that crew out €0 instead of €2,957,884 per replicate, at 0.2 more frictions per period. All the
-attacks are invented; round 9's supplier book (the City of Madrid's) and round 10's login fingerprints are real data
-(`data/README.md`). Twenty-seven rounds, each with its hypotheses written
+attacks are invented; round 9's supplier book (the City of Madrid's) is real, and round 10's logins are real, with values
+the dataset's authors synthesized (`data/README.md`). Twenty-seven rounds, each with its hypotheses written
 before the run and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md); every number in one table:
 [docs/DETAILS.md](docs/DETAILS.md#key-numbers).
 
