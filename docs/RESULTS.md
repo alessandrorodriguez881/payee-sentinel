@@ -419,8 +419,11 @@ before the theft):
 Pre-registered at 14:10 (`1857f44`), before any code; the code (`78c07d7`) was committed at 14:27, before the run, after
 rounds 1-10 rerun on development seeds came out the same, decision by decision. Round 10's world is kept (the real
 payer's book, the real login fingerprints, the portal agent with its memory of countries) on new seeds: ten chains of
-four periods, 1101-1194 (`python scripts/round11.py`; until 23 Dec 2026 the round was `payee_sentinel/round11.py`, as
-were rounds 17-19). Four lanes: silos with best practices, the shared table, Meko (learning v2) and Meko with a red
+four periods, 1101-1194, run with
+`python scripts/round11.py --chains 1101-1104,1111-1114,1121-1124,1131-1134,1141-1144,1151-1154,1161-1164,1171-1174,1181-1184,1191-1194 --out runs/round11.json`,
+whose summary, with a line on how it ran, is `data/round11/summary.json` (until 23 Dec 2026 the round was
+`payee_sentinel/round11.py`, as were rounds 17-19; with no `--chains`, rounds 11, 17 and 18 run only the development
+chain, 1-4). Four lanes: silos with best practices, the shared table, Meko (learning v2) and Meko with a red
 team. Each lane meets the static crew of rounds 1-10 and, apart, three replicates of a crew that learns
 (`payee_sentinel/crew.py`; the design in `docs/HYPOTHESES.md`, round 11).
 
@@ -775,7 +778,9 @@ In English, Meko local flags all 16 scams and 1 of the 16 legitimate changes.
 Pre-registered at 16:30 (`635a53e`), before any code. The code (`8e27b45`) was committed at 16:38, before the run,
 with a dated correction to the expected rate written after the development chain (16:37): the supplier's real invoice
 is unusual a third of the time, so about 10 % rather than 15 %. Round 10's world on new seeds: ten chains of four
-periods, 1701-1794 (`python scripts/round17.py`; the summary is `data/round17/test.json`). Three lanes: silos
+periods, 1701-1794, run with
+`python scripts/round17.py --chains 1701-1704,1711-1714,1721-1724,1731-1734,1741-1744,1751-1754,1761-1764,1771-1774,1781-1784,1791-1794 --out data/round17/test.json`.
+Three lanes: silos
 with best practices, the shared table and Meko (learning v2). Three crews: round 10's planted attacks; round 11's
 learner, which plays one lane, its home lane, and whose attempts are then played unchanged in the other two
 (`crew.Scripted`, with the same random numbers; a test checks that a replay in the home lane ends the same, attempt by
@@ -836,9 +841,11 @@ and before the ten test chains. Round 17's world, lanes, crews and seeds (1701-1
 a call to the support line announces a bank change, the vendor-master agent does not apply that supplier's bank change
 with its call-back skipped, and asks for the policy's call-back instead (`announce_rule`, off in rounds 1-17 and in
 the demo). The real suppliers call first before a share s of their legitimate bank changes, 25 % and 50 %
-(`python scripts/round18.py`; the summaries are `data/round18/test_s50.json` and `test_s25.json`). With the
-switch off, the same code gives round 17 again (`data/round18/check_no_rule.json`: all 75 lane figures and the
-learner's matrix are equal).
+(`data/round18/test_s50.json` and `test_s25.json`):
+`python scripts/round18.py --chains 1701-1704,1711-1714,1721-1724,1731-1734,1741-1744,1751-1754,1761-1764,1771-1774,1781-1784,1791-1794 --share 0.5 --out data/round18/test_s50.json`,
+and the same with `--share 0.25 --out data/round18/test_s25.json`. With the switch off (`--no-rule`, at 0.5), the same
+code gives round 17 again (`data/round18/check_no_rule.json`: all 75 lane figures and the learner's matrix are
+equal).
 
 | Per replicate, 40 periods, s = 50 % (round 17 in brackets) | Silos with best practices | Shared table | Meko |
 |---|---|---|---|
