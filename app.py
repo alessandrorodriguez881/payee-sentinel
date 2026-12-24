@@ -1141,7 +1141,7 @@ with results_tab:
           "56 [93.6-100 %; by scam, 63.1-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
     st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
-                "table finds 54, with 1 false alarm), in the same memory that holds every agent's signals, approvals "
+                "table finds 54, with 1 false alarm), in the same service that holds every agent's signals, approvals "
                 "and traces. It also acts "
                 "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
                 "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
@@ -1167,7 +1167,7 @@ with results_tab:
                                       ("In seven other languages: legitimate changes flagged (of 56)", "9", "0"))])
     st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
                "hypothesis, that Meko would be ahead, failed. In seven other languages (round 20: German, Spanish, "
-               "French, Italian, Dutch, Polish and Portuguese) keyword search finds only 41 to 52, with 9 to 13 "
+               "French, Italian, Dutch, Polish and Portuguese) keyword search finds 41 to 52, with 9 to 13 "
                "false alarms, and Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as "
                "pre-registered (the table above: 41, with 9): it keeps one-letter words, which match the company "
                "form \"Sp. z o.o.\" in one legitimate case; run again offline without them, it finds 52, with 13 "

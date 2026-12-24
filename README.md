@@ -25,8 +25,9 @@ public demo, with no key, runs the same schema on SQLite) and a datapack two com
 **It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
 accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before the
 payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved (round 13;
-a first run, on 16 Dec, learned none). In those three worlds, our simulator's silos and shared table, with the same name
-checks and call-backs, also stop all 24; over all forty, silos stop 305 of 320, and a table and Meko 319 (round 4).
+an earlier run of the first period, on 16 Dec, learned none). In those three worlds, our simulator's silos and shared
+table, with the same name checks and call-backs, also stop all 24; over all forty, silos stop 305 of 320, and a table
+and Meko 319 (round 4).
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (if it sleeps, press **Yes, get this app back
 up!** and wait about a minute): a story in three weeks, recorded on real Meko, where the agents sharing memory in Meko
@@ -64,8 +65,9 @@ over in pieces, and each piece reaches a different system:
 In weeks 1 and 2, agents in silos send **€85,250** to the thieves; the same agents sharing memory in Meko send **€0**.
 Here neither team checks the payee's name with the bank, the clerk calls today's number on file, not the one from 60
 days earlier that payment policies ask for, and the siloed vendor master keeps no change log (with one, silos would
-block week 1 too: round 24, under «Honest notes»); with the first two, silos stop 305 of 320 attacks and sharing 319
-(round 4, at the top). In week 3 the crew tries Weller Maschinenbau, a second company of a consortium, on a second, real Meko account.
+block week 1 too: round 24, which did not run week 2, under «Honest notes»); with the first two, silos stop 305 of
+320 attacks and sharing 319 (round 4, at the top). In week 3 the crew tries Weller Maschinenbau, a second company of a
+consortium, on a second, real Meko account.
 Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
 company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
 signed fingerprint, while the account itself never leaves the company that confirmed it.
@@ -128,7 +130,7 @@ the server as a client would and asks it this through the protocol: block, and i
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
 **What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with
-1 false alarm), in the same memory that holds every agent's signals, approvals and traces. It also acts earlier, from
+1 false alarm), in the same service that holds every agent's signals, approvals and traces. It also acts earlier, from
 what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: a median of 5, a mean of 56),
 until the table also learns what a person approves; then the table acts as early (round 19). A table stops the same 319.
 The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in silos.
@@ -258,9 +260,10 @@ but freezes 28 honest suppliers that a table does not, and it acts earlier (the 
 learns what a person approves does the same on all three (round 19).
 
 ## Why Meko, and not a shared table?
-With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What an exact or keyword table
-cannot do is recognise a known scam told again in other words (a plain vector table comes close: 54 of 56,
-round 20). Against a careful crew that tells English scams we had
+With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What an exact
+table cannot do, and keyword search does only in part across languages (41 to 52 of 56, with 9 to 13 false
+alarms), is recognise a known scam told again in other words; a plain vector table comes close (54 of 56, round 20).
+Against a careful crew that tells English scams we had
 confirmed again in German and Spanish, over 75 periods (round 16), a shared table lets **€370,107** through, keyword
 search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
 suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
@@ -402,9 +405,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   source case first for all 29, the other two for 27.
 - The siloed results assume the vendor master keeps only the *current* contact values: who changed a phone number,
   and from where, is known only to the portal and the support line.
-  With a change log of its own, a siloed vendor master would block week 1 too (round 24, at risk 7), and in round 4
-  silos would stop 308 instead of 305; the careful attacker, who changes no contact data, still gets through 9 times
-  in 52 (once with sharing).
+  With a change log of its own, a siloed vendor master would block week 1 too (round 24, at risk 7; it did not run
+  week 2), and in round 4 silos would stop 308 instead of 305; the careful attacker, who changes no contact data,
+  still gets through 9 times in 52 (once with sharing).
 - A stricter freeze rule (a call-back instead of a freeze when only signal types match) cuts honest freezes from 28 to
   0 on ten new chains without losing a stop, in the simulator, where the call-back reaches the real supplier; with one
   call in five unanswered, it loses 2 of 320, as many as Meko as built and the table. What failed: it was meant to add

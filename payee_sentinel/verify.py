@@ -332,7 +332,7 @@ def round20(c: Checks) -> None:
                        ("app.py", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword search"),
                        ("app.py", f"keyword search {kw_table}, an exact table {none}"),
                        ("app.py", f"{hit['meko']} {iv_both}, {meko_false}"),
-                       ("app.py", f"keyword search finds only {k1} to {k2}, with {f1} to {k2_false} "),
+                       ("app.py", f"keyword search finds {k1} to {k2}, with {f1} to {k2_false} "),
                        ("app.py", f"run again offline without them, it finds {k2}, with {k2_false} "),
                        ("app.py", f"(keyword search {kw}; an exact "),
                        ("docs/DETAILS.md", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword "
@@ -439,8 +439,9 @@ def round13(c: Checks) -> None:
            f": {sum(early)} of {sum(row['attacks'] for row in rows)} attacks stopped before the payment run, "
            f"{euros(sum(row['money'] for row in rows))} lost, {span([row['frictions'] for row in rows])} false "
            f"positives, and {span([row['patterns_approved'] for row in rows])} attack patterns learned from what a "
-           f"person approved (round 13; a first run, on 16 Dec, learned {'none' if none else 'some'}).",
-           f"{src}; the first run, data/round13/cloud_501.json, recorded on 16 Dec")
+           f"person approved (round 13; an earlier run of the first period, on 16 Dec, learned "
+           f"{'none' if none else 'some'}).",
+           f"{src}; the earlier run of the first period, data/round13/cloud_501.json, recorded on 16 Dec")
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
