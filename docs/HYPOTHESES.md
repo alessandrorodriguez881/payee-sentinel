@@ -2089,3 +2089,40 @@ hypothesis that needs it is not tested.
 **Run once,** from the clone with the keys: `python scripts/token_table_meko.py`. It writes `docs/TOKENS.md` (its
 section on real Meko), `data/tokens/meko_cloud.json` and the tape in `recordings/tokens/`, whatever it gives, and
 `docs/RESULTS.md` reports the held hypotheses and the failed ones alike.
+
+## Round 13's three worlds on Meko Cloud, every lane on the simulator: what silos and a shared table do there (written 2026-12-24 at about 04:20 CET, before any code; the commit time is the time of writing; committed before the run and pushed with its result)
+
+**Why.** The README opens with 24 of 24 attacks stopped before the payment run on Meko Cloud: three periods of round 4
+(seeds 501, 502 and 511, run on 17, 21 and 23 Dec), each as on our simulator attack by attack. Silos and a shared
+table do not run on Meko, and in those three worlds only their mean steps before the theft were given, for seeds 502
+and 511 and for context. Nobody can tell from the README how many of the same 24 attacks they stop, how much money they
+let out, or how much later they act. This measures it, on the simulator only.
+
+**Setup.** No Meko, no key and no network. Round 4's lanes with round 4's best practices in every lane (Verification of
+Payee on bank-change requests and a call-back that follows the payment policy 70 % of the time): silos (`siloed`), a
+shared table (`shared`) and Meko's lane (`learning2`), whose rows in these three worlds were Meko Cloud's, attack by
+attack. Each lane runs the worlds as round 4 runs them: `run_chain([501, 502], mode, True, 0.7)` for the first chain's
+first two periods and `run_chain([511], mode, True, 0.7)` for the second chain's first. Per lane and world: the attacks
+stopped before any money left (of 8), how many of them before the payment run, the money sent to the thieves, the mean
+steps before the theft over the attacks stopped before money moved (`mean_steps`), the mean hours before the target
+run over the attacks stopped, and the frictions (honest payments held, honest bank changes blocked, honest suppliers
+frozen). Meko's lane gives, from the three periods already published: 24 of 24 stopped before the payment run, €0,
+steps 2.12, 2.50 and 2.50 (2.38 over the 24), 13 frictions.
+
+- **H119 (a shared table stops them all):** the table stops all 24 attacks before any money leaves, and €0 reaches the
+  thieves. In round 4 its only miss in 320 attacks was a careful thief in a fourth period.
+- **H120 (silos stop most):** silos stop at least 21 of the 24 (round 4's rate, 305 of 320, gives about 23), and money
+  reaches the thieves only through the attacks they miss.
+- **H121 (Meko acts earlier, in steps):** over the 24 attacks, Meko's lane acts at least half a step more before the
+  theft on average than the table, and the table at least as many steps as silos. For seeds 502 and 511 the steps of
+  silos and the table were given as context (1.50 and 1.75; 1.62 and 1.88); seed 501 is new.
+- **H122 (and in hours):** on the attacks both stop, Meko's lane acts at least 24 hours earlier than the table on
+  average (round 4's bar for H14; there, in periods 2-4, it was 55.9 hours, with a median of 5).
+- **E34 (exploratory):** per lane, how many of the 24 are stopped before the payment run (the README's first figure),
+  at the payment run, after money left or not at all; attack by attack, which lane acts first and by how many steps and
+  hours; the frictions per lane and world; any attack the table or silos stop earlier than Meko's lane.
+
+**Run once,** with `python scripts/round13_cloud_lanes.py`, which writes `data/round13/cloud_worlds_lanes.json`. Whatever
+it gives goes into `docs/RESULTS.md`, in place of the two lines given for context, held hypotheses and failed ones
+alike, and, if it fits in a sentence, into the README after its first figure. If the result would change the README's
+first line, it is reported and the line is left to the author.
