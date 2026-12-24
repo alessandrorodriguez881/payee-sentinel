@@ -522,9 +522,9 @@ with story_tab:
         # that comes close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
         st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** On real Meko, "
                     "56 of 56 rewrites of eight confirmed scams in seven languages, with no false alarm; keyword "
-                    "search found 41, with 9 false alarms, and a plain vector table came close (54, with 1), in a "
-                    "small test (round 20). Three of the measured six-week periods also ran on Meko Cloud, each with "
-                    "our simulator's result attack by attack (round 13).")
+                    "search found 41 to 52, with 9 to 13 false alarms, and a plain vector table came close (54, "
+                    "with 1), in a small test (round 20). Three of the measured six-week periods also ran on Meko "
+                    "Cloud, each with our simulator's result attack by attack (round 13).")
         st.markdown("Someone takes over a supplier's account on your supplier portal, changes its email and phone, and "
                     "asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands "
                     "in a different system, so nobody sees the whole picture. Two teams of agents watch the same events "
@@ -635,7 +635,7 @@ with story_tab:
                        "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
                        "languages, were recognised by meaning 56 times out of 56 [93.6-100 %] (by scam, 8 of 8 "
                        "[63.1-100 %]), with no false alarm, "
-                       "against 41 with 9 false alarms for keyword search (round 20, «Measured results»).")
+                       "against 41 to 52 with 9 to 13 false alarms for keyword search (round 20, «Measured results»).")
         if ch.kind in ("events", "payments"):
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
                 with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller
@@ -1137,10 +1137,12 @@ with results_tab:
         ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
         ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
         ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
-         ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
+         ("—", "keyword search 41-52 (9-13 false alarms), an exact table none",
+          "56 [93.6-100 %; by scam, 63.1-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
     st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
-                "table finds 54, with 1 false alarm), and companies share what they confirmed, signed. It also acts "
+                "table finds 54, with 1 false alarm), in the same memory that holds every agent's signals, approvals "
+                "and traces. It also acts "
                 "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
                 "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
                 "as early (round 19). A table stops the same 319. The cost: 4.2 false positives per six-week period, "
@@ -1165,10 +1167,11 @@ with results_tab:
                                       ("In seven other languages: legitimate changes flagged (of 56)", "9", "0"))])
     st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
                "hypothesis, that Meko would be ahead, failed. In seven other languages (round 20: German, Spanish, "
-               "French, Italian, Dutch, Polish and Portuguese) keyword search falls to 41, with 9 false alarms, and "
-               "Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as pre-registered: it keeps one-letter words, "
-               "which match the company form \"Sp. z o.o.\" in one legitimate case; without them it finds more scams "
-               "and raises more false alarms. A plain vector table (multilingual-e5-small) comes close: on round 20's "
+               "French, Italian, Dutch, Polish and Portuguese) keyword search finds only 41 to 52, with 9 to 13 "
+               "false alarms, and Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as "
+               "pre-registered (the table above: 41, with 9): it keeps one-letter words, which match the company "
+               "form \"Sp. z o.o.\" in one legitimate case; run again offline without them, it finds 52, with 13 "
+               "false alarms. A plain vector table (multilingual-e5-small) comes close: on round 20's "
                "emails it flags 54 of 56, with 1 false alarm, and on round 7's German and Spanish emails it came "
                "within one of Meko (round 15). Rounds 1-5 below use synthetic six-week periods with 60 vendors each "
                "and the offline simulator of Meko.")
@@ -1372,8 +1375,8 @@ with results_tab:
         st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "
-                    "rewrites of legitimate changes (keyword search 41, with 9 false alarms; an exact table none; round "
-                    "20): 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model "
+                    "rewrites of legitimate changes (keyword search 41 to 52, with 9 to 13 false alarms; an exact "
+                    "table none; round 20): 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model "
                     "(gpt-oss-120b) in "
                     "seven languages. Against a crew that keeps doing it, "
                     "over 75 periods on the simulator with round 7's verdicts, a shared table lets **€370,107** through and "

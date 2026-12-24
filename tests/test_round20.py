@@ -102,6 +102,17 @@ def test_every_try_of_a_search_counts_and_the_run_stops_before_the_one_over_the_
     assert client.searches == 3
 
 
+def test_keyword_search_finds_41_as_recorded_and_52_with_13_false_alarms_without_one_letter_words():
+    """H78's note (docs/RESULTS.md): the keyword lane ran as pre-registered, keeping one-letter words, which match
+    the company form "Sp. z o.o." in one legitimate case; run again offline without them it flags 52 scams, with 13
+    false alarms. The README, the demo and DETAILS give both, and verify.py checks them."""
+    meaning = _script("round6_meaning")
+    rows = json.loads(RESULTS.read_text(encoding="utf-8"))["rows"]
+    recorded = {lab: sum(r["keywords"]["flagged"] for r in rows if r["label"] == lab) for lab in ("scam", "legitimate")}
+    assert recorded == meaning.keyword_flags(20) == {"scam": 41, "legitimate": 9}
+    assert meaning.keyword_flags(20, min_len=2) == {"scam": 52, "legitimate": 13}
+
+
 def test_a_limit_or_a_quota_stops_the_run_at_once():
     meaning = _script("round6_meaning")
     for answer in (httpx.Response(429, text="Too Many Requests"), httpx.Response(402, text="Payment Required"),

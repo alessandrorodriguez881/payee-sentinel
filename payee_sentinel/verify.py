@@ -155,9 +155,17 @@ class Checks:
         self.readme = (ROOT / "README.md").read_text(encoding="utf-8")
         self.flat = " ".join(self.readme.split())      # line breaks inside a sentence do not matter
         self.rows: list[tuple[bool, str, str]] = []
+        self.others: dict[str, str] = {}               # the demo and DETAILS, folded the same way
 
     def says(self, text: str, source: str) -> None:
         self.rows.append((" ".join(text.split()) in self.flat, text, source))
+
+    def says_in(self, path: str, text: str, source: str) -> None:
+        """The same figure where the demo or DETAILS says it (`path`, from the repository's root), so they cannot
+        drift from the README. `text` must sit inside one string of the code: the folding keeps the quotes."""
+        if path not in self.others:
+            self.others[path] = " ".join((ROOT / path).read_text(encoding="utf-8").split())
+        self.rows.append((" ".join(text.split()) in self.others[path], f"[{path}] {text}", source))
 
     def interval(self, row: str, k: int, n: int, source: str) -> None:
         """The 95 % interval in the README's row that starts with `row`: each bound must be the exact binomial
@@ -173,7 +181,11 @@ class Checks:
         bad = 0
         for ok, text, source in self.rows:
             bad += not ok
-            print(f"{'✅' if ok else '❌'} {text}\n     from {source}" + ("" if ok else "\n     NOT IN README.md"))
+            where = text[1:text.index("]")] if text.startswith("[") else "README.md"
+            print(f"{'✅' if ok else '❌'} {text}\n     from {source}" + ("" if ok else f"\n     NOT IN {where}"))
+        others = sorted({text[1:text.index("]")] for _, text, _ in self.rows if text.startswith("[")})
+        if others:
+            print(f"\nA line that starts with [a file] is checked in that file ({', '.join(others)}), not in README.md.")
         print(f"\n{len(self.rows) - bad} of {len(self.rows)} numbers match README.md." + (" Differences above." if bad
                                                                                            else ""))
         return 1 if bad else 0
@@ -246,6 +258,17 @@ def round4_families(c: Checks) -> None:
 ROUND20_LANGUAGES = ("de", "es", "fr", "it", "nl", "pl", "pt")
 
 
+def keywords_without_one_letter_words() -> tuple[int, int]:
+    """Round 20's keyword lane run again now, offline, without one-letter words (H78's note in docs/RESULTS.md):
+    scams flagged and legitimate changes flagged. As pre-registered it keeps them (data/round20/results.json)."""
+    import importlib.util
+    spec = importlib.util.spec_from_file_location("round6_meaning", ROOT / "scripts" / "round6_meaning.py")
+    meaning = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(meaning)
+    flagged = meaning.keyword_flags(20, min_len=2)
+    return flagged["scam"], flagged["legitimate"]
+
+
 def round20(c: Checks) -> None:
     """Recall by meaning in seven languages (round 20, on real Meko), which replaced round 7's figure on 18 Dec 2026 as
     pre-registered (docs/HYPOTHESES.md, round 20); round 7 stays in docs/RESULTS.md as history. The figure always comes
@@ -267,20 +290,26 @@ def round20(c: Checks) -> None:
     lo8, hi8 = exact_interval(by_scam, len(scams))
     per_scam = f"(by scam, {by_scam} of {len(scams)} [{pct(lo8)}-{pct(hi8)} %])"
     legit = len({r["source"] for r in data["rows"] if r["label"] != "scam"})
+    # keyword search as pre-registered (one-letter words kept), then run again without them: the README gives both
+    k2, k2_false = keywords_without_one_letter_words()
+    kw = f"{hit['keywords']} to {k2}, with {false['keywords']} to {k2_false} false alarms"
+    kw_table = f"{hit['keywords']}-{k2} ({false['keywords']}-{k2_false} false alarms)"
+    iv_both = f"[{pct(lo)}-{pct(hi)} %; by scam, {pct(lo8)}-{pct(hi8)} %]"
     source = (f"{cases} cases an analyst confirmed in English ({len(scams)} scams and {legit} legitimate changes), "
               f"each rewritten once by another model (gpt-oss-120b) in seven languages")
-    src = "data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages"
+    src = ("data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages; keyword "
+           "search without one-letter words run again now (scripts/round6_meaning.py, offline)")
     c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases: "
            f"{len(scams)} scams and {legit} legitimate changes): recognised, of {n} | — | "
-           f"keyword search {hit['keywords']} ({false['keywords']} false alarms), an exact table {none} | "
-           f"**{hit['meko']}** {iv}, {meko_false} |", src)
+           f"keyword search {kw_table}, an exact table {none} | "
+           f"**{hit['meko']}** {iv_both}, {meko_false} |", src)
     c.says(f"{source}: Meko recognises **{hit['meko']} of {n}** rewrites of the scams, with {meko_false} on the "
-           f"{n_legit} of legitimate changes; keyword search {hit['keywords']}, with {false['keywords']} false alarms; "
-           f"an exact table of accounts, phones and names, {none}", src)
+           f"{n_legit} of legitimate changes; keyword search {kw}; an exact table of accounts, phones and names, "
+           f"{none}", src)
     c.says(f"On real Meko, {hit['meko']} of {n} rewrites of known scams were recognised {iv} {per_scam}, with "
            f"{meko_false} on "
-           f"{n_legit} rewrites of legitimate changes (keyword search {hit['keywords']}, with {false['keywords']} false "
-           f"alarms; an exact table {none}; round 20): {source}.", src)
+           f"{n_legit} rewrites of legitimate changes (keyword search {kw}; an exact table {none}; round 20): "
+           f"{source}.", src)
     c.interval("| Known scams sent again in seven languages, on real Meko (round 20) |", hit["meko"], n, src)
     vec = json.loads((ROOT / "data" / "round20" / "vectors.json").read_text(encoding="utf-8"))["summary"]
     v_hit, v_false = (sum(vec[f"vectors/{lang}/{label}"]["flagged"] for lang in ROUND20_LANGUAGES)
@@ -293,10 +322,25 @@ def round20(c: Checks) -> None:
     # what Meko adds, at the top of the README, with how small the test is
     c.says(f"{WORDS[len(scams)].capitalize()} scams an analyst confirmed, each rewritten by another model in "
            f"{WORDS[len(ROUND20_LANGUAGES)]} languages: real Meko recognised {hit['meko']} of {n}, with {meko_false} "
-           f"on {n_legit} rewrites of honest changes, where keyword search found {hit['keywords']}, with "
-           f"{false['keywords']} false alarms, and an exact table {none} (round 20). A small test: Meko searched only "
+           f"on {n_legit} rewrites of honest changes, where keyword search found {kw}, and an exact table {none} "
+           f"(round 20). A small test: Meko searched only "
            f"those {cases} cases, and a plain vector table came close ({v_hit}, with {v_false} false alarm"
            f"{'' if v_false == 1 else 's'}).", f"{src}, and data/round20/vectors.json")
+    # the same figures where the demo and DETAILS say them (each text inside one string of the code)
+    k1, f1 = hit["keywords"], false["keywords"]
+    for path, text in (("app.py", f"search found {kw}, and a plain vector table came close"),
+                       ("app.py", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword search"),
+                       ("app.py", f"keyword search {kw_table}, an exact table {none}"),
+                       ("app.py", f"{hit['meko']} {iv_both}, {meko_false}"),
+                       ("app.py", f"keyword search finds only {k1} to {k2}, with {f1} to {k2_false} "),
+                       ("app.py", f"run again offline without them, it finds {k2}, with {k2_false} "),
+                       ("app.py", f"(keyword search {kw}; an exact "),
+                       ("docs/DETAILS.md", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword "
+                                           f"search"),
+                       ("docs/DETAILS.md", f"keyword search (a full-text table) {kw} ({k1} and {f1} as "
+                                           f"pre-registered"),
+                       ("docs/DETAILS.md", f"{k2} and {k2_false} without them")):
+        c.says_in(path, text, src)
 
 
 def rounds15_16(c: Checks) -> None:
@@ -387,6 +431,7 @@ def round13(c: Checks) -> None:
         lo, hi = min(values), max(values)
         return str(lo) if lo == hi else f"{lo} or {hi}" if hi - lo == 1 else f"{lo} to {hi}"
     accounts = {d["account"] for d in (again, second, third)}
+    none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
     c.says(f"**It runs for real on Meko Cloud.** {WORDS[len(rows)].capitalize()} of the measurement's "
            f"{WORDS[sum(len(chain) for chain in ROUND4_CHAINS)]} six-week periods ran on Meko Cloud, on "
            f"{WORDS[len(accounts)]} Meko accounts (both the author's), and each "
@@ -394,7 +439,8 @@ def round13(c: Checks) -> None:
            f": {sum(early)} of {sum(row['attacks'] for row in rows)} attacks stopped before the payment run, "
            f"{euros(sum(row['money'] for row in rows))} lost, {span([row['frictions'] for row in rows])} false "
            f"positives, and {span([row['patterns_approved'] for row in rows])} attack patterns learned from what a "
-           f"person approved (round 13).", src)
+           f"person approved (round 13; a first run, on 16 Dec, learned {'none' if none else 'some'}).",
+           f"{src}; the first run, data/round13/cloud_501.json, recorded on 16 Dec")
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
@@ -409,7 +455,6 @@ def round13(c: Checks) -> None:
            f"{steps3['meko_cloud']['mean']:.2f} steps before the theft",
            "data/round13/cloud_511_account1.json, the first period of round 4's second chain (seed 511) on Meko Cloud, "
            "recorded on 23 Dec")
-    none = not (first["rows"]["meko_cloud"]["patterns_approved"] or first["rows"]["meko_cloud"]["lookalikes_approved"])
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")
     # the other lanes in the same three worlds, on the simulator (H119-H122), at the top after the figure on Meko Cloud

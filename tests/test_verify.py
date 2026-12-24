@@ -25,6 +25,14 @@ def test_a_number_the_readme_does_not_say_is_reported(capsys):
     assert capsys.readouterr().out.count("❌") == 2
 
 
+def test_a_figure_the_demo_does_not_say_is_reported(capsys):
+    c = verify.Checks()
+    c.says_in("app.py", "keyword search found 4 to 5", "a test")
+    assert c.report() == 1
+    out = capsys.readouterr().out
+    assert out.count("❌") == 1 and "NOT IN app.py" in out
+
+
 def test_half_up_rounding_as_written():
     assert verify.fixed(1.455, 2) == "1.46" and verify.fixed(0.984 * 100, 0) == "98"
 

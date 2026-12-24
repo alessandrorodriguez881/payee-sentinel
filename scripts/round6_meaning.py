@@ -105,13 +105,15 @@ def exact_lane(cases: list[dict]):
 
 
 # ---------- lane: keywords ----------
-def tokens(text: str, stem: bool = True) -> list[str]:
-    words = [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP]
+def tokens(text: str, stem: bool = True, min_len: int = 1) -> list[str]:
+    words = [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP and len(w) >= min_len]
     return STEM.stemWords(words) if stem else words
 
 
-def keyword_lane(cases: list[dict], stem: bool = True):
-    docs = {c["case"]: Counter(tokens(c["text"], stem)) for c in cases}
+def keyword_lane(cases: list[dict], stem: bool = True, min_len: int = 1):
+    """BM25 over the confirmed cases. As pre-registered it keeps one-letter words (`min_len=1`); `min_len=2` drops
+    them, as round 20's note does (docs/RESULTS.md, H78; `keyword_flags`)."""
+    docs = {c["case"]: Counter(tokens(c["text"], stem, min_len)) for c in cases}
     lengths = {k: sum(d.values()) for k, d in docs.items()}
     avg = sum(lengths.values()) / len(lengths)
     df = Counter(t for d in docs.values() for t in d)
@@ -119,11 +121,24 @@ def keyword_lane(cases: list[dict], stem: bool = True):
     idf = {t: math.log((n - f + 0.5) / (f + 0.5) + 1) for t, f in df.items()}
 
     def search(text: str) -> list[tuple[str, float]]:
-        q = set(tokens(text, stem))
+        q = set(tokens(text, stem, min_len))
         scores = {k: sum(idf[t] * d[t] * (K1 + 1) / (d[t] + K1 * (1 - B + B * lengths[k] / avg))
                          for t in q if t in d) for k, d in docs.items()}
         return [(k, round(s, 4)) for k, s in sorted(scores.items(), key=lambda x: -x[1]) if s > 0]
     return search
+
+
+def keyword_flags(round_: int = 20, min_len: int = 1) -> dict:
+    """The keyword lane on a round's new emails, offline: how many of each label it flags (its nearest case is a
+    confirmed scam). On round 20's, 41 scams and 9 false alarms as pre-registered, as data/round20/results.json has
+    them, and 52 and 13 without one-letter words (`min_len=2`): the README, the demo and DETAILS give both."""
+    cases = confirmed_cases()
+    label = {c["case"]: c["label"] for c in cases}
+    search, flagged = keyword_lane(cases, min_len=min_len), {"scam": 0, "legitimate": 0}
+    for e in new_emails(round_):
+        ranked = search(e["text"])
+        flagged[e["label"]] += bool(ranked and label[ranked[0][0]] == "scam")
+    return flagged
 
 
 # ---------- lane: vectors (round 15) ----------

@@ -1,4 +1,5 @@
 """Smoke test of the demo screen: click through the whole story offline, approve the pattern, read the summary."""
+import importlib.util
 import json
 import re
 from pathlib import Path
@@ -164,6 +165,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     rows20 = json.loads((ROOT / "data" / "round20" / "results.json").read_text(encoding="utf-8"))["rows"]
     by_scam = sum(all(r["meko"]["flagged"] for r in rows20 if r["source"] == s)       # counted by scam, of 8
                   for s in {r["source"] for r in rows20 if r["label"] == "scam"})
+    spec = importlib.util.spec_from_file_location("round6_meaning", ROOT / "scripts" / "round6_meaning.py")
+    r6 = importlib.util.module_from_spec(spec)
+    spec.loader.exec_module(r6)
+    k2 = r6.keyword_flags(20, min_len=2)     # keyword search run again without one-letter words (52 and 13)
     meaning = next(t.value for t in at.table if "Meko (by meaning)" in t.value.columns).set_index("")
     for lane, col in (("keywords", "Keyword search (full text)"), ("meko", "Meko (by meaning)")):
         f = lambda key: (s6 if key.startswith(("heavy", "light")) else s7)[f"{lane}/{key}"]["flagged"]  # noqa: E731
@@ -260,7 +265,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
             assert n20("meko", "legitimate") == 0 and any(
                 f"recognised by meaning {n20('meko', 'scam')} times out of 56 [93.6-100 %] (by scam, {by_scam} of 8 "
                 f"[63.1-100 %]), with no false alarm, against "
-                f"{n20('keywords', 'scam')} with {n20('keywords', 'legitimate')} false alarms for keyword search (round 20"
+                f"{n20('keywords', 'scam')} to {k2['scam']} with {n20('keywords', 'legitimate')} to "
+                f"{k2['legitimate']} false alarms for keyword search (round 20"
                 in c.value for c in at.caption)
     assert at.subheader[0].value == "What the consortium shares"
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
