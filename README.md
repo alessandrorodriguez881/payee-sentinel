@@ -6,17 +6,12 @@ supplier portal, the inbox, the support line, the vendor master, the payment run
 sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
 (account takeover), from the side of the company that pays.
 
-**On Meko Cloud: 24 of 24 attacks stopped before the payment run, €0 lost.** Three of the measurement's forty
-six-week periods ran on Meko Cloud, on two Meko accounts (both the author's), and each gave our simulator's result
-attack by attack: 8 of 8 attacks stopped early, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a
-person approved (round 13). Over all forty, on the simulator, the same agents stop 319 of 320 (round 4). In the three
-worlds that ran on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs, also
-stop all 24; Meko acts earlier: 2.38 steps before the theft on average, against 1.75 for the table and 1.50 for silos.
-
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight scams an analyst confirmed, each
 rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of
 honest changes, where keyword search found 41, with 9 false alarms, and an exact table none (round 20). A small test:
-Meko searched only those 16 cases, and a plain vector table came close (54, with 1 false alarm).
+Meko searched only those 16 cases, and a plain vector table came close (54, with 1 false alarm). Against a crew that
+keeps retelling known scams, a shared table let €370,107 through in 75 periods and Meko €0, at the same friction
+(round 16, on our simulator with real Meko's verdicts; a vector table €0 too).
 
 **The idea: remember the attacker, not the words.** What one agent caught and a person confirmed, the other agents and
 companies act on, with a trace back to the approval behind it. In the demo, a pattern a person approved matches the
@@ -25,6 +20,12 @@ same types of signal at the next supplier; on real Meko, a confirmed scam is als
 **Why Meko:** one place for what would otherwise sit in separate stores: each agent's signals, the patterns a person
 approved, every decision's trace, the payment ledger (Postgres inside a datapack, one of Meko's memory stores; the
 public demo, with no key, runs the same schema on SQLite) and a datapack two companies share.
+
+**It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
+accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before
+the payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved
+(round 13). In those three worlds, our simulator's silos and shared table, with the same name checks and call-backs,
+also stop all 24; over all forty, silos stop 305 of 320, and a table and Meko 319 (round 4).
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (if it sleeps, press **Yes, get this app back
 up!** and wait about a minute): a story in three weeks, recorded on real Meko, where the agents sharing memory in Meko
@@ -125,11 +126,11 @@ the server as a client would and asks it this through the protocol: block, and i
 | A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41 (9 false alarms), an exact table none | **56** [93.6-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-**What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on
-average, against 1.51 (in hours: a median of 5, a mean of 56); it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with 1 false
-alarm); and companies share what they confirmed, signed. A table stops the same 319, and acts as early once it also
-learns what a person approves. The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in
-silos.
+**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with
+1 false alarm), and companies share what they confirmed, signed. It also acts earlier, from what a person approved:
+2.88 steps before the theft on average, against 1.51 (in hours: a median of 5, a mean of 56), until the table also
+learns what a person approves; then the table acts as early (round 19). A table stops the same 319. The cost: 4.2 false
+positives per six-week period, against 3.8 for a table and 0 in silos.
 
 **Tokens, as Meko estimates them:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of
 the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures Meko returns with each answer;
@@ -213,7 +214,7 @@ and steps count periods 2-4 of each chain.
 | Known scams sent again in seven languages, on real Meko (round 20) | 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model (gpt-oss-120b) in seven languages: Meko recognises **56 of 56** rewrites of the scams, with no false alarm on the 56 of legitimate changes; keyword search 41, with 9 false alarms; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
 | 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, later (in hours: a median of 5, a mean of 56) unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
-| A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn | 1.46 to 1.65 steps |
+| A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn (one that learns what a person approves was not run against this crew) | 1.46 to 1.65 steps |
 
 Rows 2-4 ran on our offline simulator of Meko; round 13 ran round 4 again on Meko local, with the same 319 stopped.
 Exact binomial intervals for the counts (round 20's 56 versions come from 8 scams: counted by scam, all 8
@@ -252,7 +253,7 @@ payments ([`scripts/round4_families.py`](scripts/round4_families.py), `data/roun
 Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose account in
 the supplier's own name passes the name check (43 of 52 stopped). Sharing stops every attack but one careful thief,
 at a price in honest bank changes held for a call. Meko holds fewer honest payments and bank changes than a table,
-but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above). A table that
+but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above); a table that
 learns what a person approves does the same on all three (round 19).
 
 ## Why Meko, and not a shared table?

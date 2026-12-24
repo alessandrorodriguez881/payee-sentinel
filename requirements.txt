@@ -1,8 +1,10 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on 24 Dec 2026,
-# about 04:28, because payee_sentinel/verify.py checks the README's new sentence on silos and a shared table in the
-# three worlds that ran on Meko Cloud (round 13, H119-H122). Before it, on 23 Dec at about 23:28: story.py was split
-# into story.py, lane.py and world.py, and rounds 11 and 17-19 moved to scripts/.
+# about 06:33, because payee_sentinel/verify.py checks the README's new top: what Meko adds first (round 16's euros
+# with it), then Meko Cloud as proof that it runs, with silos, a table and Meko over all forty periods (round 4), and
+# round 17's row says that a table that learns was not run there. Before it, at about 04:28: the sentence on silos and a
+# shared table in round 13's three worlds; on 23 Dec at about 23:28, story.py was split into story.py, lane.py and
+# world.py, and rounds 11 and 17-19 moved to scripts/.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

@@ -518,6 +518,13 @@ with story_tab:
         st.subheader("A thief takes over your supplier's account. Who notices?")
         if replaying:
             tour_bar()
+        # what Meko adds, first, as at the top of the README: recall by meaning on real Meko, with the vector table
+        # that comes close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
+        st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** On real Meko, "
+                    "56 of 56 rewrites of eight confirmed scams in seven languages, with no false alarm; keyword "
+                    "search found 41, with 9 false alarms, and a plain vector table came close (54, with 1), in a "
+                    "small test (round 20). Three of the measured six-week periods also ran on Meko Cloud, each with "
+                    "our simulator's result attack by attack (round 13).")
         st.markdown("Someone takes over a supplier's account on your supplier portal, changes its email and phone, and "
                     "asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands "
                     "in a different system, so nobody sees the whole picture. Two teams of agents watch the same events "
@@ -1132,11 +1139,12 @@ with results_tab:
         ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
          ("—", "keyword search 41 (9 false alarms), an exact table none", "56 [93.6-100 %], no false alarm")),
         ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
-    st.markdown("**What Meko adds over a shared table:** it acts earlier, from what a person approved: 2.88 steps before the theft on average, "
-                "against 1.51 (in hours: a median of 5, a mean of 56); it recognises a scam retold by meaning (56 of 56; a "
-                "vector table finds 54, with 1 false alarm); and companies share what they confirmed, signed. A table "
-                "stops the same 319, and acts as early once it also learns what a person approves. The cost: 4.2 "
-                "false positives per six-week period, against 3.8 for a table and 0 in silos.")
+    st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
+                "table finds 54, with 1 false alarm), and companies share what they confirmed, signed. It also acts "
+                "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
+                "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
+                "as early (round 19). A table stops the same 319. The cost: 4.2 false positives per six-week period, "
+                "against 3.8 for a table and 0 in silos.")
     st.caption("Rows 1-4: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
                "column (Verification of Payee, and a callback that follows the payment policy); false positives and "
                "steps count periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column "
@@ -1292,7 +1300,8 @@ with results_tab:
                    "cases leave too little to learn from, so Meko does no better than the table: that hypothesis failed. "
                    f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
                    "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
-                   f"{h58['lead_steps']:.1f} steps earlier (docs/RESULTS.md, round 17).")
+                   f"{h58['lead_steps']:.1f} steps earlier than a table that does not learn; one that learns what a "
+                   "person approves was not run against this crew (docs/RESULTS.md, round 17).")
         r18 = round18()
         st.caption("Round 18 switches on the fix this points to: when a call to the support line announces a bank change, "
                    "the vendor-master agent asks for the policy's call-back instead of applying that supplier's change "

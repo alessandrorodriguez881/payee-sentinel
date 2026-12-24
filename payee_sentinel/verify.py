@@ -100,11 +100,13 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
         c.says(text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
-    # the top of the README: after the periods on Meko Cloud, and two of its three limits
+    # the top of the README: at the end of the paragraph on Meko Cloud, every lane over all forty; two of its limits
     meko, table, alone = lanes["meko"], lanes["shared_table"], lanes["silos"]
     periods = sum(len(chain) for chain in ROUND4_CHAINS)
-    c.says(f"Over all {WORDS.get(periods, periods)}, on the simulator, the same agents stop {meko['stopped']} of "
-           f"{meko['attacks']} (round 4)", src + "; at the top, after the periods on Meko Cloud")
+    lanes_stop = (f"a table and Meko {meko['stopped']}" if table["stopped"] == meko["stopped"]
+                  else f"a table {table['stopped']} and Meko {meko['stopped']}")
+    c.says(f"over all {WORDS.get(periods, periods)}, silos stop {alone['stopped']} of {alone['attacks']}, and "
+           f"{lanes_stop} (round 4)", src + "; at the top, at the end of the paragraph on Meko Cloud")
     c.rows.append((table["stopped"] == meko["stopped"] and " ".join(
         f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)".split())
         in c.flat, f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)",
@@ -305,6 +307,14 @@ def rounds15_16(c: Checks) -> None:
            f"friction ({fixed(table['frictions_per_period'], 2)} and {fixed(meko['frictions_per_period'], 2)} per "
            f"period; round 16)", "data/round16/test.json: 600 careful attacks in German and Spanish, periods 2-4 of "
                                  "25 chains, with hosted Meko's verdicts of round 7")
+    same = round(abs(table["frictions_per_period"] - meko["frictions_per_period"]), 2) <= 0.01
+    c.says(f"Against a crew that keeps retelling known scams, a shared table let €{table['money']:,.0f} through in "
+           f"{meko['periods']} periods and Meko €{meko['money']:,.0f}, "
+           f"{'at the same friction' if same else 'at a different friction'} (round 16, on our simulator with real "
+           f"Meko's verdicts; a vector table €{vectors['money']:,.0f}"
+           f"{' too' if vectors['money'] == meko['money'] else ''}).",
+           "data/round16/test.json, at the top of the README after the 56 of 56: the shared table, Meko with round 7's "
+           "verdicts and the vector table")
     d = json.loads((ROOT / "data" / "round15" / "results.json").read_text(encoding="utf-8"))["summary"]
     other = ("de", "es")
     hit = sum(d[f"vectors/{lang}/scam"]["flagged"] for lang in other)
@@ -336,8 +346,8 @@ def round17(c: Checks) -> None:
     h = json.loads((ROOT / "data" / "round17" / "test.json").read_text(encoding="utf-8"))["summary"]["H58"]
     lo, hi = h["interval"]
     c.says(f"on the {h['attempts']:,} attempts both stop before any money moves, Meko acts **{fixed(h['lead_steps'], 2)} "
-           f"steps** ({fixed(h['lead_hours'], 0)} hours) earlier than a table that does not learn | {fixed(lo, 2)} to "
-           f"{fixed(hi, 2)} steps |",
+           f"steps** ({fixed(h['lead_hours'], 0)} hours) earlier than a table that does not learn (one that learns "
+           f"what a person approves was not run against this crew) | {fixed(lo, 2)} to {fixed(hi, 2)} steps |",
            "data/round17/test.json (H58; the bootstrap over the ten chains was run with the round, ~25 min)")
 
 
@@ -372,19 +382,19 @@ def round13(c: Checks) -> None:
     c.says(f"three periods also ran on Meko Cloud and "
            f"{'gave the simulator' + chr(39) + 's result attack by attack' if alike else 'differed from the simulator'}, "
            f"{each} stopped early in each", src)
-    # the first thing the README says, at its top: the three periods on Meko Cloud together
+    # at the top of the README, after what Meko adds: the three periods on Meko Cloud together
     def span(values: list) -> str:
         lo, hi = min(values), max(values)
         return str(lo) if lo == hi else f"{lo} or {hi}" if hi - lo == 1 else f"{lo} to {hi}"
     accounts = {d["account"] for d in (again, second, third)}
-    c.says(f"**On Meko Cloud: {sum(early)} of {sum(row['attacks'] for row in rows)} attacks stopped before the payment "
-           f"run, {euros(sum(row['money'] for row in rows))} lost.** {WORDS[len(rows)].capitalize()} of the "
-           f"measurement's {WORDS[sum(len(chain) for chain in ROUND4_CHAINS)]} six-week periods ran on Meko Cloud, on "
+    c.says(f"**It runs for real on Meko Cloud.** {WORDS[len(rows)].capitalize()} of the measurement's "
+           f"{WORDS[sum(len(chain) for chain in ROUND4_CHAINS)]} six-week periods ran on Meko Cloud, on "
            f"{WORDS[len(accounts)]} Meko accounts (both the author's), and each "
            f"{'gave our simulator' + chr(39) + 's result attack by attack' if alike else 'differed from our simulator'}"
-           f": {each} attacks stopped early, {span([row['frictions'] for row in rows])} false positives, and "
-           f"{span([row['patterns_approved'] for row in rows])} attack patterns learned from what a person approved "
-           f"(round 13).", src)
+           f": {sum(early)} of {sum(row['attacks'] for row in rows)} attacks stopped before the payment run, "
+           f"{euros(sum(row['money'] for row in rows))} lost, {span([row['frictions'] for row in rows])} false "
+           f"positives, and {span([row['patterns_approved'] for row in rows])} attack patterns learned from what a "
+           f"person approved (round 13).", src)
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
@@ -409,11 +419,8 @@ def round13(c: Checks) -> None:
     alike = all(lanes["meko_as_on_meko_cloud"].values()) and meko["early"] == sum(early)
     stop = (f"also stop all {silos['attacks']}" if silos["early"] == table["early"] == silos["attacks"]
             else f"stop {silos['early']} and {table['early']} of the {silos['attacks']} before the payment run")
-    order = "acts earlier" if meko["mean_steps"] > table["mean_steps"] >= silos["mean_steps"] else "does not act earlier"
-    c.says(f"In the three worlds that ran on Meko Cloud, our simulator's silos and shared table, with the same name "
-           f"checks and call-backs, {stop}; Meko {order if alike else 'differs from Meko Cloud'}: "
-           f"{meko['mean_steps']:.2f} steps before the theft on average, against {table['mean_steps']:.2f} for the table "
-           f"and {silos['mean_steps']:.2f} for silos",
+    c.says(f"In those {WORDS[len(rows)]} worlds, our simulator's silos and shared table, with the same name checks and "
+           f"call-backs, {stop}" + ("" if alike else " (and Meko's lane differs from Meko Cloud)"),
            "data/round13/cloud_worlds_lanes.json, seeds 501, 502 and 511 on the simulator with round 4's best practices "
            "in every lane (H119-H122); Meko's lane there as recorded on Meko Cloud")
 

@@ -129,6 +129,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert _engine(at).value == "Replay of a recorded run"
     # the first screen says what a check at payment time cannot see, as the README's top does
     assert any(m.value.startswith("**What a check at payment time cannot see:**") for m in at.markdown)
+    # and it opens on what Meko adds, as the README's top does, with the same first sentence
+    adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises")]
+    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    assert len(adds) == 1 and f"**{adds[0].split('**')[1]}**" in readme
     from payee_sentinel.context.replay import latest_recording
     newest = json.loads(latest_recording().read_text(encoding="utf-8"))
     german_week2 = bool(newest.get("german_week2"))
