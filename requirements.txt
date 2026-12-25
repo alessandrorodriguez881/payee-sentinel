@@ -1,13 +1,13 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
-# restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on 25 Dec
-# 2026, about 17:28, because «Play the thief» gained its second part, which changed payee_sentinel/play.py (50a204a).
-# Before it, at about 00:40, because the demo says «the same service» for what Meko adds and that keyword search
-# «finds 41 to 52» (no «only»), and payee_sentinel/verify.py checks the earlier run of the first period on Meko Cloud
-# (16 Dec) at the top. On 24 Dec at about 23:15: keyword search both as pre-registered and without one-letter words
-# (41 to 52, round 20) in the README, the demo and DETAILS; at about 06:33, the README's new top, what Meko adds first
-# and Meko Cloud as proof that it runs; at about 04:28, the sentence on silos and a shared table in round 13's three
-# worlds; on 23 Dec at about 23:28, story.py was split into story.py, lane.py and world.py, and rounds 11 and 17-19
-# moved to scripts/.
+# restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7). Last changed on 25 Dec 2026,
+# about 17:28, because «Play the thief» gained its second part, which changed payee_sentinel/play.py (50a204a). Before
+# it, at about 00:40, because the demo says «the same service» for what Meko adds and that keyword search «finds 41 to
+# 52» (no «only»), and payee_sentinel/verify.py checks the earlier run of the first period on Meko Cloud (16 Dec) at
+# the top. On 24 Dec at about 23:15: keyword search both as pre-registered and without one-letter words (41 to 52,
+# round 20) in the README, the demo and DETAILS; at about 06:33, the README's new top, what Meko adds first and Meko
+# Cloud as proof that it runs; at about 04:28, the sentence on silos and a shared table in round 13's three worlds; on
+# 23 Dec at about 23:28, story.py was split into story.py, lane.py and world.py, and rounds 11 and 17-19 moved to
+# scripts/.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
