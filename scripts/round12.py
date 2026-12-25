@@ -59,7 +59,8 @@ def _key(system: str, user: str) -> str:
 # The simulator's random IBANs (valid check digits), phones (`scenario._phone`) and domains (a supplier's, or a lookalike
 # of it), in its sheets and in what the model writes about them; `.test` addresses are reserved already.
 IBAN = re.compile(r"\b([A-Z]{2})\d{2}[A-Z0-9]{11,30}\b")
-PHONE = re.compile(r"(\+\d{1,3}) \d{3} \d{7}\b")
+# A phone may be written with any space between its groups: the model wrote one with narrow no-break spaces (U+202F).
+PHONE = re.compile(r"(\+\d{1,3})[^\S\n]\d{3}[^\S\n]\d{7}\b")
 HOST = re.compile(r"(?<![\w.\-\u2010\u2011])((?:[a-z0-9](?:[a-z0-9\-\u2010\u2011]*[a-z0-9])?\.)+(?:de|at|nl|fr|it|es|pl|com))"
                   r"(?![\w\-]|\.example)")
 
@@ -72,7 +73,7 @@ def public(text: str, names: dict[str, str] | None = None) -> str:
 
     def number(kind: str, m: re.Match) -> str:
         n = sum(v.startswith(f"[{kind} ") for v in names.values()) + 1
-        return names.setdefault(m.group(0), f"[{kind} {n}, {m.group(1)}]")
+        return names.setdefault(" ".join(m.group(0).split()), f"[{kind} {n}, {m.group(1)}]")   # its spaces, plain
 
     text = IBAN.sub(lambda m: number("IBAN", m), text)
     text = PHONE.sub(lambda m: number("phone", m), text)

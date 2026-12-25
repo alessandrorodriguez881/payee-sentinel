@@ -161,6 +161,8 @@ def test_what_is_published_hides_the_simulators_random_contacts():
         assert f"({v.domain}.example)" in out and f"{v.email}.example;" in out and f"@{fake}.example," in out
         assert "finance.x@mail.test" in out and round12.public(out) == out
         assert round12.public(f"pay to {mule}", names) == "pay to [IBAN 2, LT]"       # an answer shares the sheet's numbers
+        narrow = other.replace(" ", "\u202f")                                     # as the model wrote one on 24 Dec
+        assert round12.public(f"called {narrow}", names) == f"called {names[other]}"   # the same phone, the same number
     for f in (ROOT / "data" / "round12").glob("*.json"):
         text = f.read_text(encoding="utf-8")
         assert round12.public(text) == text, f.name                                 # nothing left to hide

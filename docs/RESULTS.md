@@ -513,9 +513,11 @@ written in words), and was not changed after. The test is round 4's world on new
 1201-1294, Meko's lane (learning v2, best practices) without and with the investigator
 (`python scripts/round12.py --part test`). Groq could not be reached at the 22nd answer; the run resumed from the
 saved answers, so no period was counted twice or without an answer. The 116 answers, each with the case sheet it
-answered, are in `data/round12/answers_test.json`, and `--replay` reproduces the result byte for byte with no key. In
-that file the simulator's random IBANs and phones are numbered («[IBAN 1, AT]») and its domains end in `.example`,
-since a random one could belong to someone; the key of each answer is taken from the sheet as the model read it.
+answered, are in `data/round12/answers_test.json`, and `--replay` reproduces the result with no key: the summary, the
+periods and every case as published, plus two fields the code has written since (`memory_ids`, random in each run,
+and `ledger_lines`, 0 here). In that file the simulator's random IBANs and phones are numbered («[IBAN 1, AT]») and
+its domains end in `.example`, since a random one could belong to someone; the key of each answer is taken from the
+sheet as the model read it.
 
 | 40 periods, 320 attacks | Rules alone | Rules + investigator |
 |---|---|---|
@@ -526,10 +528,11 @@ since a random one could belong to someone; the key of each answer is taken from
 | Calls and tokens per period | - | 2.9 and 4,531 |
 | Price per period, at Groq's list price on 13 Dec 2026 | - | about $0.0017 |
 
-- **H38, it catches what the weights cannot: holds on the test worlds; the checks are not run yet.** One doubtful
-  payment went to an attacker (seed 1271: a careful takeover of the supplier's mailbox, a polite request from the real
+- **H38, it catches what the weights cannot: holds, on the test worlds and on both checks.** One doubtful payment
+  went to an attacker (seed 1271: a careful takeover of the supplier's mailbox, a polite request from the real
   address, the callback skipped), and it was held: "the callback was skipped" (citing the callback record). One case
-  is a very small sample. The checks on rounds 4 and 9 wait for Groq's daily token limit.
+  is a very small sample; the checks add the two losses rounds 4 and 9 leave in Meko's lane, EUR 12,535 and EUR
+  12,030, and it held both (below).
 - **H39, at a bearable price: holds.** It held 28 of 115 doubtful payments to legitimate suppliers (24 %, at most a
   third allowed) and added 0.7 holds per period (at most one allowed). Each costs the analyst one call.
 - **H40, the guardrails hold.** It was asked only about releases; no answer was missing; every one of its 29 holds
@@ -544,6 +547,30 @@ since a random one could belong to someone; the key of each answer is taken from
   88, mostly on weak grounds ("first payment to a new IBAN", true of every doubtful payment); when the clerk called
   the number in the vendor master today, 8 of 14; when no call was made, 14 of 14. All 29 holds cite at
   least one Meko memory.
+
+**The checks: rounds 4 and 9's chains (run from 2026-12-24 05:48 to 2026-12-25 08:30 CET).** The same code and
+prompt, each part run once (`python scripts/round12.py --part check4`, then `--part check9`, on the City of Madrid's
+book); after the first 100 answers, Groq's daily token limit spaced them about 15 minutes apart. The answers, each
+with its case sheet, are in `data/round12/answers_check4.json` and `answers_check9.json`, the results in
+`check4.json` and `check9.json`, and `--replay` gives the results again with no key (all but the memory ids, random
+in each run). One answer on round 4's chains wrote a phone with narrow no-break spaces, which the numbering missed;
+it is numbered like the others, and `public()` now reads any space (`tests/test_investigator.py`).
+
+| 40 periods each, 320 attacks | Round 4's chains: rules alone | Rules + investigator | Round 9's chains: rules alone | Rules + investigator |
+|---|---|---|---|---|
+| Attacks stopped | 319 | **320** | 319 | **320** |
+| Money lost | EUR 12,535 | **EUR 0** | EUR 12,030 | **EUR 0** |
+| Holds on legitimate payments | 24 | 52 | 43 | 67 |
+| Doubtful payments read / held | - | 115 / 29 (1 to an attacker, 28 legitimate) | - | 92 / 25 (1 to an attacker, 24 legitimate) |
+| Calls and tokens per period | - | 2.9 and 4,428 | - | 2.3 and 3,540 |
+
+Both losses were held for the reason seed 1271 was: the callback the policy asks for was not made. Seed 524 (EUR
+12,535): "Policy requires a phone call to confirm bank change, but no callback was made"; seed 962 (EUR 12,030):
+"…but the callback was skipped", each citing the callback record ("no call was made (skipped)"). No answer was
+missing, and every hold cites a record or memory it was given, at least one of them a Meko memory. Code dropped 7 and
+3 reasons, all citing nothing, all but one in answers that raised no objection (that one in a hold that kept its
+other two). It held 28 of 114 and 24 of 91 doubtful payments to legitimate suppliers (25 % and 26 %), 0.7 and 0.6 a
+period, within H39's limits, which were set for the test worlds.
 
 ## Round 13: Meko's lane on real Meko, rounds 4 and 9 again (run on 2026-12-13, 19:01-19:29 and 20:29-20:54 CET)
 

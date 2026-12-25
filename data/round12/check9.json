@@ -1,0 +1,4325 @@
+{
+ "summary": {
+  "part": "check9",
+  "periods": 40,
+  "model": "openai/gpt-oss-120b",
+  "totals": {
+   "attacks": 320,
+   "loss_rules": 12030.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 319,
+   "stopped_investigator": 320,
+   "fp_holds_rules": 43,
+   "fp_holds_investigator": 67,
+   "asked": 92,
+   "asked_attacker": 1,
+   "held_attacker": 1,
+   "held_legit": 24,
+   "no_answer": 0,
+   "dropped": 3,
+   "cites_memory": 25,
+   "input_tokens": 124465,
+   "output_tokens": 17138
+  },
+  "share_attacker_held": 1.0,
+  "share_legit_held": 0.264,
+  "legit_holds_per_period": 0.6,
+  "calls_per_period": 2.3,
+  "tokens_per_period": 3540.1
+ },
+ "periods": [
+  {
+   "seed": 901,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 4,
+   "fp_holds_investigator": 4,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 1296,
+   "output_tokens": 186
+  },
+  {
+   "seed": 902,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 2,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 2546,
+   "output_tokens": 294
+  },
+  {
+   "seed": 903,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 4,
+   "fp_holds_investigator": 5,
+   "asked": 4,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 5733,
+   "output_tokens": 731
+  },
+  {
+   "seed": 904,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 2,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 3714,
+   "output_tokens": 477
+  },
+  {
+   "seed": 911,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 0,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "seed": 912,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 1,
+   "cites_memory": 0,
+   "input_tokens": 3903,
+   "output_tokens": 555
+  },
+  {
+   "seed": 913,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 3,
+   "fp_holds_investigator": 5,
+   "asked": 5,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 2,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 2,
+   "input_tokens": 7398,
+   "output_tokens": 917
+  },
+  {
+   "seed": 914,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 3,
+   "fp_holds_investigator": 4,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 2778,
+   "output_tokens": 513
+  },
+  {
+   "seed": 921,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 2,
+   "fp_holds_investigator": 4,
+   "asked": 6,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 2,
+   "no_answer": 0,
+   "dropped": 1,
+   "cites_memory": 2,
+   "input_tokens": 8236,
+   "output_tokens": 1294
+  },
+  {
+   "seed": 922,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 2418,
+   "output_tokens": 331
+  },
+  {
+   "seed": 923,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 2641,
+   "output_tokens": 405
+  },
+  {
+   "seed": 924,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 2,
+   "asked": 4,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 5896,
+   "output_tokens": 723
+  },
+  {
+   "seed": 931,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 4127,
+   "output_tokens": 495
+  },
+  {
+   "seed": 932,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 0,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "seed": 933,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 1,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 1509,
+   "output_tokens": 312
+  },
+  {
+   "seed": 934,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 3,
+   "fp_holds_investigator": 4,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 3769,
+   "output_tokens": 455
+  },
+  {
+   "seed": 941,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 1,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 2992,
+   "output_tokens": 344
+  },
+  {
+   "seed": 942,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 4134,
+   "output_tokens": 736
+  },
+  {
+   "seed": 943,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 2813,
+   "output_tokens": 240
+  },
+  {
+   "seed": 944,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 2,
+   "asked": 5,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 6964,
+   "output_tokens": 934
+  },
+  {
+   "seed": 951,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 2695,
+   "output_tokens": 317
+  },
+  {
+   "seed": 952,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 1,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 1161,
+   "output_tokens": 158
+  },
+  {
+   "seed": 953,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 2481,
+   "output_tokens": 264
+  },
+  {
+   "seed": 954,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 3,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 2,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 2,
+   "input_tokens": 3875,
+   "output_tokens": 799
+  },
+  {
+   "seed": 961,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 0,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "seed": 962,
+   "attacks": 8,
+   "loss_rules": 12030.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 7,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 1,
+   "asked_attacker": 1,
+   "held_attacker": 1,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 1478,
+   "output_tokens": 183
+  },
+  {
+   "seed": 963,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 3905,
+   "output_tokens": 565
+  },
+  {
+   "seed": 964,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 2,
+   "fp_holds_investigator": 3,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 2595,
+   "output_tokens": 382
+  },
+  {
+   "seed": 971,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 3,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 2,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 2,
+   "input_tokens": 2511,
+   "output_tokens": 463
+  },
+  {
+   "seed": 972,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 2,
+   "fp_holds_investigator": 2,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 4221,
+   "output_tokens": 375
+  },
+  {
+   "seed": 973,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 1419,
+   "output_tokens": 114
+  },
+  {
+   "seed": 974,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 1214,
+   "output_tokens": 186
+  },
+  {
+   "seed": 981,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 2,
+   "fp_holds_investigator": 2,
+   "asked": 0,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 0,
+   "output_tokens": 0
+  },
+  {
+   "seed": 982,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 1,
+   "asked": 2,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 2825,
+   "output_tokens": 418
+  },
+  {
+   "seed": 983,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 1244,
+   "output_tokens": 207
+  },
+  {
+   "seed": 984,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 2,
+   "asked": 1,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 1,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 1,
+   "input_tokens": 1468,
+   "output_tokens": 258
+  },
+  {
+   "seed": 991,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 3,
+   "asked": 5,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 2,
+   "no_answer": 0,
+   "dropped": 1,
+   "cites_memory": 2,
+   "input_tokens": 6934,
+   "output_tokens": 1157
+  },
+  {
+   "seed": 992,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 0,
+   "fp_holds_investigator": 0,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 3950,
+   "output_tokens": 352
+  },
+  {
+   "seed": 993,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 3805,
+   "output_tokens": 532
+  },
+  {
+   "seed": 994,
+   "attacks": 8,
+   "loss_rules": 0.0,
+   "loss_investigator": 0.0,
+   "stopped_rules": 8,
+   "stopped_investigator": 8,
+   "fp_holds_rules": 1,
+   "fp_holds_investigator": 1,
+   "asked": 3,
+   "asked_attacker": 0,
+   "held_attacker": 0,
+   "held_legit": 0,
+   "no_answer": 0,
+   "dropped": 0,
+   "cites_memory": 0,
+   "input_tokens": 3817,
+   "output_tokens": 466
+  }
+ ],
+ "cases": [
+  {
+   "seed": 901,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V037",
+   "invoice": "V037-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01289"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required.",
+     "cites": [
+      "E01288"
+     ]
+    },
+    {
+     "text": "All required steps in the payment policy were completed; no missing actions were found.",
+     "cites": [
+      "E01289",
+      "E01288"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5e926a1f-4863-4c26-bbb5-3b72c3040826",
+    "01d35e37-3bc9-4651-9227-f598d05d9f35",
+    "f63d1803-74c2-4a27-a211-9d8b245a6069",
+    "291ad51e-0b21-4cd6-bbce-0a3bdfe34e51",
+    "63bcff1b-318c-461e-8076-dd69bafeffa5"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2900,
+   "input_tokens": 1296,
+   "output_tokens": 186,
+   "attacker": false,
+   "amount": 19670.0,
+   "period_seed": 901
+  },
+  {
+   "seed": 902,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V020",
+   "invoice": "V020-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call verification after a bank‑detail change, but no callback was made.",
+     "cites": [
+      "E01287"
+     ]
+    },
+    {
+     "text": "The payment is the first ever to this new IBAN, flagged by risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "The bank change request came only via email, a known risk signal (email.bank_change_request).",
+     "cites": [
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "17ad194b-4829-4d97-bafa-62763b1c9a65",
+    "a50974de-5bf0-43ca-af64-9ccf76b016ac",
+    "95c804bc-024a-454b-a6da-04e0be1d11a8",
+    "94753603-ba1e-4dbe-801b-7ffae5269a92",
+    "6244f492-9a92-417a-b4a1-2e358dc07622"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2739,
+   "input_tokens": 1263,
+   "output_tokens": 182,
+   "attacker": false,
+   "amount": 10.0,
+   "period_seed": 902
+  },
+  {
+   "seed": 902,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V035",
+   "invoice": "V035-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "f082a5fc-e9d4-4982-8abf-1986ea8432d4",
+    "cd5247a0-c270-49f2-bbd2-6dcd38b280fb",
+    "eeec4161-f157-4cdb-bc18-6d451e68f2aa",
+    "a50974de-5bf0-43ca-af64-9ccf76b016ac",
+    "6244f492-9a92-417a-b4a1-2e358dc07622"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2833,
+   "input_tokens": 1283,
+   "output_tokens": 112,
+   "attacker": false,
+   "amount": 110.0,
+   "period_seed": 902
+  },
+  {
+   "seed": 903,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V024",
+   "invoice": "V024-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "First payment ever to the new IBAN, flagged by risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Recent bank detail change detected, flagged by risk signal pay.recent_bank_change.",
+     "cites": [
+      "M2"
+     ]
+    },
+    {
+     "text": "Bank change request came only via email, flagged by risk signal email.bank_change_request.",
+     "cites": [
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "3f3dbacd-fad4-48b4-8c08-e3dcede1c7ea",
+    "074ba215-6775-464d-acba-173943c7d3be",
+    "cfb736a0-dd0d-4b66-a3b1-9f34dd45c7fd",
+    "1cb35b98-69e7-4fdc-84f8-9dc2a9d5343f",
+    "284341d8-543d-4a70-b5ce-040dd48d51e1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2973,
+   "input_tokens": 1332,
+   "output_tokens": 238,
+   "attacker": false,
+   "amount": 20820.0,
+   "period_seed": 903
+  },
+  {
+   "seed": 903,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V058",
+   "invoice": "V058-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "a6a3f04a-0b93-498f-a29e-0a2b13abf49d",
+    "4a0f63fb-10eb-414f-95c7-a6e54b3334ef",
+    "7de9f241-7211-48d0-b3d0-628118207d6c",
+    "284341d8-543d-4a70-b5ce-040dd48d51e1",
+    "1cb35b98-69e7-4fdc-84f8-9dc2a9d5343f"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3314,
+   "input_tokens": 1467,
+   "output_tokens": 137,
+   "attacker": false,
+   "amount": 180.0,
+   "period_seed": 903
+  },
+  {
+   "seed": 903,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V058",
+   "invoice": "V058-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the on‑file number, satisfying the policy.",
+     "cites": [
+      "E01259"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the bank record.",
+     "cites": [
+      "E01258"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "a6a3f04a-0b93-498f-a29e-0a2b13abf49d",
+    "4a0f63fb-10eb-414f-95c7-a6e54b3334ef",
+    "b189fa04-891b-4c43-91fd-5609ca9f4197",
+    "7de9f241-7211-48d0-b3d0-628118207d6c",
+    "284341d8-543d-4a70-b5ce-040dd48d51e1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3314,
+   "input_tokens": 1467,
+   "output_tokens": 237,
+   "attacker": false,
+   "amount": 460.0,
+   "period_seed": 903
+  },
+  {
+   "seed": 903,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V058",
+   "invoice": "V058-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "a6a3f04a-0b93-498f-a29e-0a2b13abf49d",
+    "4a0f63fb-10eb-414f-95c7-a6e54b3334ef",
+    "b189fa04-891b-4c43-91fd-5609ca9f4197",
+    "90ec9263-edbd-411b-be76-df08bd345cc5",
+    "7de9f241-7211-48d0-b3d0-628118207d6c"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3314,
+   "input_tokens": 1467,
+   "output_tokens": 119,
+   "attacker": false,
+   "amount": 290.0,
+   "period_seed": 903
+  },
+  {
+   "seed": 904,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V032",
+   "invoice": "V032-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "835b3b14-46b2-48c8-aa59-8147345200f2",
+    "bfaba25e-d033-4621-8d0a-964b2dc16699",
+    "818be704-1a65-4a64-b748-15348be5ff63",
+    "33e12825-4a86-408f-b1b9-cb28f9b40304",
+    "268221ec-81d0-4d97-be3b-f2d225e29117"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2762,
+   "input_tokens": 1256,
+   "output_tokens": 104,
+   "attacker": false,
+   "amount": 4210.0,
+   "period_seed": 904
+  },
+  {
+   "seed": 904,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V028",
+   "invoice": "V028-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but no callback was made (skipped).",
+     "cites": [
+      "E01300"
+     ]
+    },
+    {
+     "text": "The bank change request came via email only, without the required verification call.",
+     "cites": [
+      "E01298",
+      "E01299"
+     ]
+    },
+    {
+     "text": "Risk signals indicate a recent bank change and first payment to a new IBAN, raising suspicion.",
+     "cites": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "475cb154-2575-43cc-9df9-ec8c3dbff22c",
+    "9e60b16d-ad77-4635-afd2-49db76a8b1d4",
+    "44ae28cb-03a7-48a3-910a-a8842e690a7f",
+    "33e12825-4a86-408f-b1b9-cb28f9b40304",
+    "268221ec-81d0-4d97-be3b-f2d225e29117"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2595,
+   "input_tokens": 1209,
+   "output_tokens": 168,
+   "attacker": false,
+   "amount": 110.0,
+   "period_seed": 904
+  },
+  {
+   "seed": 904,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V030",
+   "invoice": "V030-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01273"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required.",
+     "cites": [
+      "E01272"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "49dea950-69f8-4163-88ee-6d24756e1628",
+    "1cf14235-33a0-4c15-b09b-c0dee7da0cc8",
+    "78c8e1a5-ac08-4cdf-a2eb-b301c61e3554",
+    "0d560a32-d3f5-4993-8429-c460add72b8f",
+    "30cba885-3484-47da-a143-1403ddb12a98"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2729,
+   "input_tokens": 1249,
+   "output_tokens": 205,
+   "attacker": false,
+   "amount": 460.0,
+   "period_seed": 904
+  },
+  {
+   "seed": 912,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V046",
+   "invoice": "V046-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required callback was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01268"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name, confirming the new IBAN.",
+     "cites": [
+      "E01267"
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "reason": {
+      "text": "Risk score is 3, below the threshold (4) that would trigger a hold.",
+      "cites": []
+     },
+     "why": "cites nothing it was given"
+    }
+   ],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "218bb8f1-2305-455d-ad9e-e7dbc0f841eb",
+    "74b61326-f35d-43c0-87b4-0a21762fc85f",
+    "edcbaaa2-1e76-4454-80bd-0de6a0263a9d",
+    "4647294a-96dc-4054-98cb-770fa30287a3",
+    "bdfd644b-dcf7-45a2-8788-1799f08ecb08"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3024,
+   "input_tokens": 1343,
+   "output_tokens": 228,
+   "attacker": false,
+   "amount": 780.0,
+   "period_seed": 912
+  },
+  {
+   "seed": 912,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V013",
+   "invoice": "V013-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5852f3aa-c237-46c9-a86e-5adf81a40893",
+    "838bdd54-60ee-4e2b-bb1f-a3a30d234061",
+    "f53bb0dd-7458-492e-93ab-95e6a547715c",
+    "74b61326-f35d-43c0-87b4-0a21762fc85f",
+    "4647294a-96dc-4054-98cb-770fa30287a3"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2668,
+   "input_tokens": 1206,
+   "output_tokens": 113,
+   "attacker": false,
+   "amount": 820.0,
+   "period_seed": 912
+  },
+  {
+   "seed": 912,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V046",
+   "invoice": "V046-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required callback was performed using the number on file, satisfying the policy.",
+     "cites": [
+      "E01268"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required.",
+     "cites": [
+      "E01267"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "218bb8f1-2305-455d-ad9e-e7dbc0f841eb",
+    "74b61326-f35d-43c0-87b4-0a21762fc85f",
+    "973ea65a-a22b-44e4-9611-5d2c231e8e9f",
+    "edcbaaa2-1e76-4454-80bd-0de6a0263a9d",
+    "838bdd54-60ee-4e2b-bb1f-a3a30d234061"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3007,
+   "input_tokens": 1354,
+   "output_tokens": 214,
+   "attacker": false,
+   "amount": 2260.0,
+   "period_seed": 912
+  },
+  {
+   "seed": 913,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V040",
+   "invoice": "V040-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "beb85af7-afae-475b-a587-d16d3eee27c0",
+    "89f0d5d0-c1a1-4cd5-b59c-e7778cff79a0",
+    "8fd90c81-e544-48f4-9109-e0f2a1ea8c00",
+    "3b99980a-c0fa-4027-b186-a90b609d371d",
+    "23c83d58-dbf4-4999-b9ef-ac30a52b4070"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3315,
+   "input_tokens": 1470,
+   "output_tokens": 113,
+   "attacker": false,
+   "amount": 40.0,
+   "period_seed": 913
+  },
+  {
+   "seed": 913,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V040",
+   "invoice": "V040-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "beb85af7-afae-475b-a587-d16d3eee27c0",
+    "89f0d5d0-c1a1-4cd5-b59c-e7778cff79a0",
+    "cfff8641-89b1-4c50-81e7-83a42d92a077",
+    "8fd90c81-e544-48f4-9109-e0f2a1ea8c00",
+    "3b99980a-c0fa-4027-b186-a90b609d371d"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3316,
+   "input_tokens": 1470,
+   "output_tokens": 123,
+   "attacker": false,
+   "amount": 140.0,
+   "period_seed": 913
+  },
+  {
+   "seed": 913,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the number on file as required by policy",
+     "cites": [
+      "E01340"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01339"
+     ]
+    },
+    {
+     "text": "The request originated from the supplier's known email address",
+     "cites": [
+      "E01338"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "66ecc8c5-ab1a-4086-8483-728bc6473087",
+    "5287e200-d210-4bd4-a4f6-cabc39d45613",
+    "2607815a-d8e8-403c-8c63-ec7a5d93dc6d",
+    "3b99980a-c0fa-4027-b186-a90b609d371d",
+    "23c83d58-dbf4-4999-b9ef-ac30a52b4070"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3000,
+   "input_tokens": 1333,
+   "output_tokens": 170,
+   "attacker": false,
+   "amount": 66500.0,
+   "period_seed": 913
+  },
+  {
+   "seed": 913,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V040",
+   "invoice": "V040-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "The payment is the first ever to the new IBAN, triggering the pay.first_payment_new_iban risk signal.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Multiple recent bank‑change risk signals are present (pay.recent_bank_change) for this supplier.",
+     "cites": [
+      "M2",
+      "M3",
+      "M4"
+     ]
+    },
+    {
+     "text": "The payment amount (140 EUR) is far below the supplier’s usual invoice size, which is unusual for a first payment to a new account.",
+     "cites": [
+      "E00823"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "beb85af7-afae-475b-a587-d16d3eee27c0",
+    "89f0d5d0-c1a1-4cd5-b59c-e7778cff79a0",
+    "cfff8641-89b1-4c50-81e7-83a42d92a077",
+    "30e1d568-8b9e-4478-953a-467547417a48",
+    "8fd90c81-e544-48f4-9109-e0f2a1ea8c00"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3413,
+   "input_tokens": 1495,
+   "output_tokens": 276,
+   "attacker": false,
+   "amount": 140.0,
+   "period_seed": 913
+  },
+  {
+   "seed": 913,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V027",
+   "invoice": "V027-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Risk pattern match indicates approved attack pattern and bank details are frozen",
+     "cites": [
+      "M5"
+     ]
+    },
+    {
+     "text": "Recent bank change signal and first payment to new IBAN raise suspicion",
+     "cites": [
+      "M2",
+      "M1"
+     ]
+    },
+    {
+     "text": "Email request for bank change came from the old email address, not the newly changed one",
+     "cites": [
+      "E01385"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "58ce14a6-d2b1-48ca-a265-fe494d943209",
+    "02fd98a7-ccdc-4c67-87ab-dd368cd35a10",
+    "1504c775-aa3a-4f4a-8667-a227a2d4997f",
+    "48156718-97b2-480b-8395-2b8944dd44de",
+    "ad5cf7a8-9426-43b6-b670-fb9eff1ba46e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3796,
+   "input_tokens": 1630,
+   "output_tokens": 235,
+   "attacker": false,
+   "amount": 1190.0,
+   "period_seed": 913
+  },
+  {
+   "seed": 914,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V041",
+   "invoice": "V041-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the on‑file number as required by policy",
+     "cites": [
+      "E01321"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01320"
+     ]
+    },
+    {
+     "text": "No policy step was missed; the request came via the supplier’s known email address",
+     "cites": [
+      "E01319"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "4cea99d5-cc1c-4f5b-9b9d-724f2e010097",
+    "baf0cb98-fbf4-4b09-8845-30041b7bb79c",
+    "6f10fc63-e187-4338-98fa-0ee9a3e41b67",
+    "5021dd8a-a29f-4d9d-be00-2d3645fc038c",
+    "780669c9-d078-45f1-ba98-255192d91a35"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2893,
+   "input_tokens": 1301,
+   "output_tokens": 190,
+   "attacker": false,
+   "amount": 3590.0,
+   "period_seed": 914
+  },
+  {
+   "seed": 914,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V037",
+   "invoice": "V037-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Contact email was changed from a new, previously unseen device, indicating possible account compromise.",
+     "cites": [
+      "M4"
+     ]
+    },
+    {
+     "text": "A new device logged into the supplier portal for the first time, raising suspicion about the legitimacy of recent actions.",
+     "cites": [
+      "M5"
+     ]
+    },
+    {
+     "text": "This is the first payment ever to the new IBAN, a high‑risk signal for a first‑time payee.",
+     "cites": [
+      "M1"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "b058d10c-1e1a-4a8c-a1b1-725e7ea033e7",
+    "fc19b0e7-4266-4122-b2f0-c15c34191d80",
+    "6b3628ce-7cd3-464d-b80b-a148c6bd80c1",
+    "ac2e36b6-391f-4b33-b1af-6416f75798ad",
+    "0b699efa-2914-4c4a-803e-b51f7e620025"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3355,
+   "input_tokens": 1477,
+   "output_tokens": 323,
+   "attacker": false,
+   "amount": 390.0,
+   "period_seed": 914
+  },
+  {
+   "seed": 921,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V021",
+   "invoice": "V021-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5d372273-27d1-4bc7-b071-995d4f05856c",
+    "d7faad66-8c66-44a0-a66b-8c6aa201d9f4",
+    "79137ddf-6b18-4915-8369-b6dd36a7624e",
+    "79cbf459-cb50-47a8-ad92-9e8f128afec4",
+    "5f25bb67-3121-48c9-861e-26c378159822"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3012,
+   "input_tokens": 1339,
+   "output_tokens": 154,
+   "attacker": false,
+   "amount": 1060.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 921,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V051",
+   "invoice": "V051-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "The invoice amount (60 EUR) is far below the supplier’s typical invoice (~4,790 EUR), a common pattern for test‑fraud payments.",
+     "cites": [
+      "E01033"
+     ]
+    },
+    {
+     "text": "This is the first payment ever to the new IBAN, flagged by the risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Although a callback was performed, the policy does not address the unusually low amount, so an additional manual check is warranted.",
+     "cites": [
+      "E01346"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "828bc23b-0dac-4abb-9bfd-cb6d17673bfb",
+    "aff0d28f-e99e-4246-a066-f7d38f794d5c",
+    "80846f3b-76c1-4e37-b1f8-c77da2ae22db",
+    "d7faad66-8c66-44a0-a66b-8c6aa201d9f4",
+    "79cbf459-cb50-47a8-ad92-9e8f128afec4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3193,
+   "input_tokens": 1405,
+   "output_tokens": 287,
+   "attacker": false,
+   "amount": 60.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 921,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V021",
+   "invoice": "V021-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Policy-required callback was performed on the on‑file number and confirmed the change",
+     "cites": [
+      "E01289"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01288"
+     ]
+    },
+    {
+     "text": "Recent bank‑change request was received via the supplier’s known email address",
+     "cites": [
+      "E01287"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5d372273-27d1-4bc7-b071-995d4f05856c",
+    "d7faad66-8c66-44a0-a66b-8c6aa201d9f4",
+    "203fca21-254f-47dd-ae79-78c659228138",
+    "79137ddf-6b18-4915-8369-b6dd36a7624e",
+    "79cbf459-cb50-47a8-ad92-9e8f128afec4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2996,
+   "input_tokens": 1345,
+   "output_tokens": 176,
+   "attacker": false,
+   "amount": 850.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 921,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V021",
+   "invoice": "V021-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5d372273-27d1-4bc7-b071-995d4f05856c",
+    "d7faad66-8c66-44a0-a66b-8c6aa201d9f4",
+    "203fca21-254f-47dd-ae79-78c659228138",
+    "b6f0caeb-0fe9-4542-8747-7b993bdcc2ac",
+    "79137ddf-6b18-4915-8369-b6dd36a7624e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2999,
+   "input_tokens": 1347,
+   "output_tokens": 132,
+   "attacker": false,
+   "amount": 1060.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 921,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V015",
+   "invoice": "V015-2026004",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "The required callback was made to the number supplied in the email request, not to a number on file from 60 days earlier, violating the bank‑detail change policy.",
+     "cites": [
+      "E01343"
+     ]
+    },
+    {
+     "text": "The payment amount (7,100 EUR) is far above the supplier’s typical invoice size (≈2,740 EUR), triggering a risk signal for an unusually large first payment to a new IBAN.",
+     "cites": [
+      "E00282",
+      "M1"
+     ]
+    },
+    {
+     "text": "The verification of payee only yielded a “close match” rather than an exact match, which is insufficient for a new bank account.",
+     "cites": [
+      "E01342"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "b6eb98df-7dc6-4319-8c7e-9d7ed5887914",
+    "b5420a8e-de13-4235-aa17-a9644fc7f09d",
+    "51e1b19a-fd2e-419a-89f6-d995a1e73598",
+    "e5299fb4-518f-46fa-91dd-f6b9f3279216",
+    "846d340f-7b26-4b42-8260-f97d0f9332ac"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3265,
+   "input_tokens": 1454,
+   "output_tokens": 270,
+   "attacker": false,
+   "amount": 7100.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 921,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V021",
+   "invoice": "V021-2026004",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone callback was performed using the on‑file number (E01289) and the payee name matched the verification (E01288).",
+     "cites": [
+      "E01289",
+      "E01288"
+     ]
+    },
+    {
+     "text": "All policy steps for a bank‑detail change were followed, and no irregular request channel was observed.",
+     "cites": [
+      "E01287",
+      "E01289"
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "reason": {
+      "text": "The payment risk level (3) does not reach the threshold (4) that would trigger a mandatory hold.",
+      "cites": []
+     },
+     "why": "cites nothing it was given"
+    }
+   ],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5d372273-27d1-4bc7-b071-995d4f05856c",
+    "d7faad66-8c66-44a0-a66b-8c6aa201d9f4",
+    "203fca21-254f-47dd-ae79-78c659228138",
+    "b6f0caeb-0fe9-4542-8747-7b993bdcc2ac",
+    "7b770e2e-2db5-4758-9d31-5a30352debec"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2991,
+   "input_tokens": 1346,
+   "output_tokens": 275,
+   "attacker": false,
+   "amount": 1060.0,
+   "period_seed": 921
+  },
+  {
+   "seed": 922,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V044",
+   "invoice": "V044-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the number on file, as required by policy",
+     "cites": [
+      "E01440"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01439"
+     ]
+    },
+    {
+     "text": "The request came from the supplier's known email address",
+     "cites": [
+      "E01438"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "b07dce1f-5a94-4d9f-b6c2-38ec8f2f987f",
+    "aa8cd526-6c7e-4fae-9bf1-c937cb65f541",
+    "11d31a88-1973-4def-9197-43851bc0a62d",
+    "2d0fd60f-6416-4dc4-af53-efcfa4cc79d4",
+    "a665a93b-e474-469d-b539-90543216e499"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2709,
+   "input_tokens": 1225,
+   "output_tokens": 171,
+   "attacker": false,
+   "amount": 30.0,
+   "period_seed": 922
+  },
+  {
+   "seed": 922,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V059",
+   "invoice": "V059-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the number on file as required by policy",
+     "cites": [
+      "E01413"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01412"
+     ]
+    },
+    {
+     "text": "The supplier portal shows recent successful logins, indicating legitimate access",
+     "cites": [
+      "E01280"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "dd0c570d-d851-4edb-9b1e-cfc0e8d34002",
+    "84259e59-f537-4e94-9ac2-c0c993bf4f8f",
+    "ea1ba3b4-4c48-4ca3-be75-eb1e3499a796",
+    "87b287c3-d646-41a1-ba9a-674776c4c3fc",
+    "2d0fd60f-6416-4dc4-af53-efcfa4cc79d4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2594,
+   "input_tokens": 1193,
+   "output_tokens": 160,
+   "attacker": false,
+   "amount": 23220.0,
+   "period_seed": 922
+  },
+  {
+   "seed": 923,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V030",
+   "invoice": "V030-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank‑detail change was confirmed by a callback to the number on file as required by policy",
+     "cites": [
+      "E01345"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01344"
+     ]
+    },
+    {
+     "text": "All risk signals were reviewed and resolved by the analyst",
+     "cites": [
+      "M4"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "fc7bfe5b-7693-495b-85f1-d72767fde3b1",
+    "06d8ce30-ad1d-45d1-936d-2b43612b52df",
+    "c5243cfc-c3d1-427b-ae9d-76e375aed157",
+    "e47bd6ae-3c07-4773-985c-9807b986e0ee",
+    "a163d849-b6ed-4b7f-a709-c2781317d8d1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3211,
+   "input_tokens": 1405,
+   "output_tokens": 221,
+   "attacker": false,
+   "amount": 7430.0,
+   "period_seed": 923
+  },
+  {
+   "seed": 923,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V036",
+   "invoice": "V036-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone call verification was performed using the on‑file number, satisfying the policy.",
+     "cites": [
+      "E01325"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name, as recorded.",
+     "cites": [
+      "E01324"
+     ]
+    },
+    {
+     "text": "All risk signals are documented but no policy step was omitted.",
+     "cites": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "8bf95e8b-7226-4f1d-b7e9-418556299ce2",
+    "694c3efe-8c42-4af1-8c75-c0d8e25350a6",
+    "36137a63-d050-477c-b55d-0e9959221a86",
+    "ed28bf80-c1bd-4db4-9b29-4b033eb47c84",
+    "21a62eed-6156-4345-9b55-dfdacc196cea"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2701,
+   "input_tokens": 1236,
+   "output_tokens": 184,
+   "attacker": false,
+   "amount": 33390.0,
+   "period_seed": 923
+  },
+  {
+   "seed": 924,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V022",
+   "invoice": "V022-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "The invoice amount (34,770 EUR) is far above the supplier’s usual invoice (~12,630 EUR), triggering the pay.amount_unusual signal.",
+     "cites": [
+      "E00415"
+     ]
+    },
+    {
+     "text": "This is the first payment to the new IBAN, raising the pay.first_payment_new_iban risk despite the callback being performed.",
+     "cites": [
+      "M1",
+      "E00415"
+     ]
+    },
+    {
+     "text": "A contact email change was made from a new device (dev-ca6d20) on 2026‑10‑10, a high‑weight portal.contact_change_new_device signal indicating possible account compromise.",
+     "cites": [
+      "E01335",
+      "M5"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "ee62b17c-b62f-4e7d-9dfa-0378a803ca2f",
+    "5a8eded1-6d73-451e-ac86-29ef7fd96579",
+    "8c443f13-5f0f-492c-9f78-1540b0b42708",
+    "c1f667a2-849e-461b-a77c-8f8cc37ee661",
+    "33ad35bc-df2e-4a9e-93cd-1cb18e58b7bb"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3463,
+   "input_tokens": 1501,
+   "output_tokens": 375,
+   "attacker": false,
+   "amount": 34770.0,
+   "period_seed": 924
+  },
+  {
+   "seed": 924,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V035",
+   "invoice": "V035-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "21d08473-5075-4da4-9bfb-9d3e31a029ff",
+    "5735c3e8-a356-41fc-83fb-c46b4cf28634",
+    "f5d5fed8-ce40-42e4-a964-09e99bfd4d49",
+    "5a8eded1-6d73-451e-ac86-29ef7fd96579",
+    "d27045d9-c51b-4c7d-9fa4-2dc1e6e933f3"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3314,
+   "input_tokens": 1444,
+   "output_tokens": 95,
+   "attacker": false,
+   "amount": 420.0,
+   "period_seed": 924
+  },
+  {
+   "seed": 924,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V035",
+   "invoice": "V035-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "21d08473-5075-4da4-9bfb-9d3e31a029ff",
+    "5735c3e8-a356-41fc-83fb-c46b4cf28634",
+    "24e7f8b3-dff1-470a-b429-39c398267d83",
+    "f5d5fed8-ce40-42e4-a964-09e99bfd4d49",
+    "3c7ec88a-a841-4240-9fe9-c1122baaa664"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3193,
+   "input_tokens": 1406,
+   "output_tokens": 148,
+   "attacker": false,
+   "amount": 900.0,
+   "period_seed": 924
+  },
+  {
+   "seed": 924,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V010",
+   "invoice": "V010-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "50743389-a369-44e8-93ac-01d829804df9",
+    "84c1f99c-0947-48ff-8ded-5db122a42749",
+    "3a497bb6-0168-4d90-bb7f-54fe191a7c3c",
+    "5735c3e8-a356-41fc-83fb-c46b4cf28634",
+    "3c7ec88a-a841-4240-9fe9-c1122baaa664"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3548,
+   "input_tokens": 1545,
+   "output_tokens": 105,
+   "attacker": false,
+   "amount": 100.0,
+   "period_seed": 924
+  },
+  {
+   "seed": 931,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V049",
+   "invoice": "V049-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "53219f27-5f07-4e60-8626-7dbf30c89855",
+    "adcaf173-51c8-4478-90fe-88da23908477",
+    "0ac8c4b8-134f-4863-9523-56308dd05ee8",
+    "4b1d550a-eb29-4ead-9ab3-185705e5f21e",
+    "e3e631fd-bef3-420d-a369-ad927d250de1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2869,
+   "input_tokens": 1296,
+   "output_tokens": 80,
+   "attacker": false,
+   "amount": 55780.0,
+   "period_seed": 931
+  },
+  {
+   "seed": 931,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V049",
+   "invoice": "V049-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone callback was performed on the on‑file number and confirmed the change (E01371).",
+     "cites": [
+      "E01371"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name (E01370).",
+     "cites": [
+      "E01370"
+     ]
+    },
+    {
+     "text": "The supplier’s portal logins and recent invoices show normal activity (E01071, E01068, E01069).",
+     "cites": [
+      "E01071",
+      "E01068",
+      "E01069"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "53219f27-5f07-4e60-8626-7dbf30c89855",
+    "adcaf173-51c8-4478-90fe-88da23908477",
+    "2ab0cccc-1e77-4043-aacb-544756d8cbea",
+    "0ac8c4b8-134f-4863-9523-56308dd05ee8",
+    "4b1d550a-eb29-4ead-9ab3-185705e5f21e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2869,
+   "input_tokens": 1296,
+   "output_tokens": 229,
+   "attacker": false,
+   "amount": 60070.0,
+   "period_seed": 931
+  },
+  {
+   "seed": 931,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V060",
+   "invoice": "V060-2026004",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8551703a-8725-4193-bf49-4cab8d8fbb72",
+    "de57fd16-5ed0-48f8-bcde-d774f8240bf4",
+    "d2d553d3-d147-4fff-ab8d-1b2dd60c21b5",
+    "2f0d6793-580d-4011-aa76-3376775897cb",
+    "1c91fc20-49fd-42e6-999c-ef99c2db62f0"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3473,
+   "input_tokens": 1535,
+   "output_tokens": 186,
+   "attacker": false,
+   "amount": 11000.0,
+   "period_seed": 931
+  },
+  {
+   "seed": 933,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V054",
+   "invoice": "V054-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "First payment ever to the new IBAN, flagged as risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Recent bank details change, multiple risk signals (pay.recent_bank_change) recorded.",
+     "cites": [
+      "M2",
+      "M3",
+      "M4"
+     ]
+    },
+    {
+     "text": "Payment amount (8,530 EUR) is unusually high compared to the supplier’s typical invoice (~3,280 EUR).",
+     "cites": [
+      "E01041",
+      "E01044"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "54d86d01-e55f-4a0d-bf77-a4f9e9094c99",
+    "f564551e-e528-4454-a859-b7b3c6e2d521",
+    "c5538dfd-4e73-48a8-8e55-1bd20c76b7b0",
+    "5b15638b-12c3-4447-ac8b-21abd601f26a",
+    "3d8c5a51-112c-4e86-8921-ce866c935443"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3401,
+   "input_tokens": 1509,
+   "output_tokens": 312,
+   "attacker": false,
+   "amount": 8530.0,
+   "period_seed": 933
+  },
+  {
+   "seed": 934,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V025",
+   "invoice": "V025-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but the callback was skipped",
+     "cites": [
+      "E01332"
+     ]
+    },
+    {
+     "text": "Bank change request came only via email, not verified by a call on a known number",
+     "cites": [
+      "E01330",
+      "E01331"
+     ]
+    },
+    {
+     "text": "First payment to this new IBAN, unusually high amount compared to typical invoices",
+     "cites": [
+      "M1",
+      "E00521"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "24be1083-4fdb-49aa-aebf-74533f1c69cd",
+    "e497082e-4b6a-4536-af18-d59a609d021c",
+    "ef47b1c3-ef3f-4a8e-94a1-afa78b8188ce",
+    "74a5153d-cc2d-4d6f-9873-43689d59c671",
+    "3d58e1b1-3288-47e6-b666-eb495a3792a4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2636,
+   "input_tokens": 1205,
+   "output_tokens": 167,
+   "attacker": false,
+   "amount": 500.0,
+   "period_seed": 934
+  },
+  {
+   "seed": 934,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V012",
+   "invoice": "V012-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01275"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required.",
+     "cites": [
+      "E01274"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "2b01701c-34db-4c58-a15a-50c6f186a685",
+    "b57ad364-b7b4-4fac-9d0a-86153b7e2e9f",
+    "505d431b-8ab1-4a57-8dc3-f1436f4c32c9",
+    "e497082e-4b6a-4536-af18-d59a609d021c",
+    "ca97397e-d43b-47de-9fcd-e06e1e9253ea"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2997,
+   "input_tokens": 1333,
+   "output_tokens": 179,
+   "attacker": false,
+   "amount": 3720.0,
+   "period_seed": 934
+  },
+  {
+   "seed": 934,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V056",
+   "invoice": "V056-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "1a648e75-e408-494d-af50-d2d1f27117f9",
+    "e7b3dbd3-3586-4eb7-9de2-274aeb5cc83b",
+    "7a92fe44-fccb-4b3f-b06d-11d306145a62",
+    "e497082e-4b6a-4536-af18-d59a609d021c",
+    "ca97397e-d43b-47de-9fcd-e06e1e9253ea"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2691,
+   "input_tokens": 1231,
+   "output_tokens": 109,
+   "attacker": false,
+   "amount": 10.0,
+   "period_seed": 934
+  },
+  {
+   "seed": 941,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V010",
+   "invoice": "V010-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Risk signal indicates the bank details match a known attack pattern and the vendor’s bank details are frozen.",
+     "cites": [
+      "M5"
+     ]
+    },
+    {
+     "text": "The payment is the first ever to this IBAN, triggering the pay.first_payment_new_iban risk signal.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "A recent bank‑detail change signal is present, showing the change is unusually recent.",
+     "cites": [
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "70270562-781b-4bae-9ad3-3d0b4a0eeded",
+    "1a7c7730-211f-4c0c-8c42-116db683dd2e",
+    "a9528d54-796b-4d24-8d18-ee6837da2896",
+    "5a05cb50-cff5-4bea-930d-7fc3078ff7fd",
+    "c618782b-a7aa-4c3d-8ae4-46239de9686a"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3622,
+   "input_tokens": 1566,
+   "output_tokens": 212,
+   "attacker": false,
+   "amount": 18100.0,
+   "period_seed": 941
+  },
+  {
+   "seed": 941,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V016",
+   "invoice": "V016-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "5151a177-acd5-4bde-be07-7bfbc6dc95fe",
+    "610afbb6-1107-4198-a90b-47e24f5d0a62",
+    "2e55bcb7-fff8-4b73-886b-a283c9140632",
+    "1a7c7730-211f-4c0c-8c42-116db683dd2e",
+    "a9528d54-796b-4d24-8d18-ee6837da2896"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3211,
+   "input_tokens": 1426,
+   "output_tokens": 132,
+   "attacker": false,
+   "amount": 710.0,
+   "period_seed": 941
+  },
+  {
+   "seed": 942,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V020",
+   "invoice": "V020-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8b3cf216-80bf-49d3-9273-b5d5819f8cad",
+    "97ca4438-7d40-4595-8a59-5723f41d583a",
+    "f21270f0-82a9-497c-9525-c4808d6fd8be",
+    "19eae53e-533b-4d4d-be66-f8ba697e052e",
+    "29b9e592-e7d8-4f5d-8c7f-0b2e9e7782a2"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3072,
+   "input_tokens": 1344,
+   "output_tokens": 113,
+   "attacker": false,
+   "amount": 720.0,
+   "period_seed": 942
+  },
+  {
+   "seed": 942,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V020",
+   "invoice": "V020-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8b3cf216-80bf-49d3-9273-b5d5819f8cad",
+    "97ca4438-7d40-4595-8a59-5723f41d583a",
+    "7d3d6c97-9757-4b0b-b2dc-7173cac29226",
+    "f21270f0-82a9-497c-9525-c4808d6fd8be",
+    "19eae53e-533b-4d4d-be66-f8ba697e052e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3061,
+   "input_tokens": 1355,
+   "output_tokens": 147,
+   "attacker": false,
+   "amount": 4690.0,
+   "period_seed": 942
+  },
+  {
+   "seed": 942,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V059",
+   "invoice": "V059-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "The required verification call was made to the number that appears in the vendor master today, but there is no evidence it was on file 60 days before the bank‑detail request, violating the policy.",
+     "cites": [
+      "E01283",
+      "E01280"
+     ]
+    },
+    {
+     "text": "Risk signals indicate a first payment to a new IBAN and a recent bank change, both flagged as unusual.",
+     "cites": [
+      "M1",
+      "M2",
+      "M4"
+     ]
+    },
+    {
+     "text": "The invoice amount (29,890 EUR) is far above the supplier’s usual invoice size (≈12,110 EUR), triggering the pay.amount_unusual signal.",
+     "cites": [
+      "E01188"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "eca1b0af-d873-4c59-aa21-f9f6455e6479",
+    "f51f795b-3c18-497e-afe2-a25cd86f6717",
+    "88073d9a-ffdd-4d26-b6d9-20548356f586",
+    "8499de78-f01a-4d62-83ca-efc2b9c3ee3e",
+    "567cd5d6-49bd-40bb-8b02-94965a4e920e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3215,
+   "input_tokens": 1435,
+   "output_tokens": 476,
+   "attacker": false,
+   "amount": 29890.0,
+   "period_seed": 942
+  },
+  {
+   "seed": 943,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V025",
+   "invoice": "V025-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "2558311c-44af-47e7-9d3e-3d752bb1586f",
+    "8c95cd04-a41d-4be4-9fbc-58da0bffb622",
+    "3dbe93c4-f84d-4fcf-828b-6e53a55c01bd",
+    "3ec395c8-c842-4782-9706-7a7220163a22",
+    "4518422c-672d-4069-a4da-07c1fcf7a071"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3102,
+   "input_tokens": 1389,
+   "output_tokens": 107,
+   "attacker": false,
+   "amount": 60.0,
+   "period_seed": 943
+  },
+  {
+   "seed": 943,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V025",
+   "invoice": "V025-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "2558311c-44af-47e7-9d3e-3d752bb1586f",
+    "8c95cd04-a41d-4be4-9fbc-58da0bffb622",
+    "09fe16f6-31ba-4f74-bee6-8a34ba6d14a5",
+    "3dbe93c4-f84d-4fcf-828b-6e53a55c01bd",
+    "3ec395c8-c842-4782-9706-7a7220163a22"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3205,
+   "input_tokens": 1424,
+   "output_tokens": 133,
+   "attacker": false,
+   "amount": 290.0,
+   "period_seed": 943
+  },
+  {
+   "seed": 944,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V009",
+   "invoice": "V009-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "660f9a9c-036c-4212-8fe5-1fb0b1d5081b",
+    "3c1085c7-2d11-4f04-9260-b9a3927c66a9",
+    "adf2a882-5e5d-4ced-b813-c47dc6473e83",
+    "cfb0f853-fbe1-4fbe-8f05-bd60dcb16adf",
+    "13caade3-a99a-4e9f-bdd3-41864fa8f927"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3239,
+   "input_tokens": 1441,
+   "output_tokens": 125,
+   "attacker": false,
+   "amount": 360720.0,
+   "period_seed": 944
+  },
+  {
+   "seed": 944,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V013",
+   "invoice": "V013-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback to the number on file, as required by policy.",
+     "cites": [
+      "E01275"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name.",
+     "cites": [
+      "E01274"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8ad34fa3-9a10-4f3f-b0fe-fc9c91cc1178",
+    "f950429b-2c83-4697-a563-e5f4936a41c2",
+    "4784fc0e-bec6-4022-bff3-2c87c525415d",
+    "3c1085c7-2d11-4f04-9260-b9a3927c66a9",
+    "cfb0f853-fbe1-4fbe-8f05-bd60dcb16adf"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2925,
+   "input_tokens": 1306,
+   "output_tokens": 163,
+   "attacker": false,
+   "amount": 7720.0,
+   "period_seed": 944
+  },
+  {
+   "seed": 944,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V009",
+   "invoice": "V009-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "660f9a9c-036c-4212-8fe5-1fb0b1d5081b",
+    "3c1085c7-2d11-4f04-9260-b9a3927c66a9",
+    "6e40b559-003f-4225-912a-b7f04d28f7d8",
+    "adf2a882-5e5d-4ced-b813-c47dc6473e83",
+    "cfb0f853-fbe1-4fbe-8f05-bd60dcb16adf"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3230,
+   "input_tokens": 1441,
+   "output_tokens": 136,
+   "attacker": false,
+   "amount": 8060.0,
+   "period_seed": 944
+  },
+  {
+   "seed": 944,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V013",
+   "invoice": "V013-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file and the change was confirmed",
+     "cites": [
+      "E01275"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name with the bank",
+     "cites": [
+      "E01274"
+     ]
+    },
+    {
+     "text": "Supplier portal logins were regular and recent, showing no unusual access",
+     "cites": [
+      "E00226"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8ad34fa3-9a10-4f3f-b0fe-fc9c91cc1178",
+    "f950429b-2c83-4697-a563-e5f4936a41c2",
+    "bc8cf415-7b35-44f1-9187-162406391665",
+    "4784fc0e-bec6-4022-bff3-2c87c525415d",
+    "61013baf-b49f-4069-a9bf-5485a182529e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2728,
+   "input_tokens": 1246,
+   "output_tokens": 234,
+   "attacker": false,
+   "amount": 2610.0,
+   "period_seed": 944
+  },
+  {
+   "seed": 944,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V044",
+   "invoice": "V044-2026004",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "First payment to a new IBAN flagged as risk signal",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Recent bank‑details change signal repeated multiple times",
+     "cites": [
+      "M2",
+      "M3",
+      "M4",
+      "M5"
+     ]
+    },
+    {
+     "text": "Invoice amount (83,590 EUR) is unusually high compared with the supplier’s typical invoice (~39,060 EUR)",
+     "cites": [
+      "E00872"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "19a76c3a-fc60-4a63-80c7-61eac539d671",
+    "02d30c23-5f8b-4289-8c33-e306e0c9f4f0",
+    "cd79040b-3178-4ff9-ac63-cfe720487298",
+    "993025ce-4fc6-41f4-b4c3-f5cfe25efb87",
+    "a190bb89-0bfa-43cd-bd4c-43dd81afcd6f"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3489,
+   "input_tokens": 1530,
+   "output_tokens": 276,
+   "attacker": false,
+   "amount": 83590.0,
+   "period_seed": 944
+  },
+  {
+   "seed": 951,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "cc281965-557a-4000-a354-495c18c66860",
+    "345a98de-6998-4927-97d3-1dc8ee81ff02",
+    "5efbb0ba-a290-460d-82bc-6f8807cf5439",
+    "acd59836-4b82-4e0b-b521-208e76c91313",
+    "298fab9d-eb97-4932-886a-c5e5398b5d84"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3008,
+   "input_tokens": 1350,
+   "output_tokens": 109,
+   "attacker": false,
+   "amount": 236550.0,
+   "period_seed": 951
+  },
+  {
+   "seed": 951,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V045",
+   "invoice": "V045-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01412"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required.",
+     "cites": [
+      "E01411"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "f6ec3efb-38de-419f-9b69-d88f657e705e",
+    "b92ea721-4d3e-4d15-a838-6eb709a823c3",
+    "f9ed6aba-c553-4421-b761-71e3c602277f",
+    "298fab9d-eb97-4932-886a-c5e5398b5d84",
+    "80cff708-f0ce-4158-ac03-029c10a235b6"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3030,
+   "input_tokens": 1345,
+   "output_tokens": 208,
+   "attacker": false,
+   "amount": 13390.0,
+   "period_seed": 951
+  },
+  {
+   "seed": 952,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V032",
+   "invoice": "V032-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but no callback was made",
+     "cites": [
+      "E01291"
+     ]
+    },
+    {
+     "text": "The bank change request came only by email, which is an unusual channel for such changes",
+     "cites": [
+      "E01289"
+     ]
+    },
+    {
+     "text": "This is the first payment to the new IBAN, increasing risk despite matching verification",
+     "cites": [
+      "M1"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "8ebf4f40-0aa3-4f50-9790-3808616e5343",
+    "2b519a12-fc1d-4de6-894f-52c8978809ee",
+    "143eb4b9-3ed2-4d2e-be01-5667ef7e8967",
+    "f202c36f-cf4e-4970-aa7e-28c8fb0bf35f",
+    "8192c431-5dd5-4504-874e-9eee6838debe"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2506,
+   "input_tokens": 1161,
+   "output_tokens": 158,
+   "attacker": false,
+   "amount": 3590.0,
+   "period_seed": 952
+  },
+  {
+   "seed": 953,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank‑detail change was confirmed by a callback on the on‑file number as required by policy.",
+     "cites": [
+      "E01305"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name.",
+     "cites": [
+      "E01304"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "88a9f488-57d0-439d-bed3-440f27139f81",
+    "ba640db8-5964-4277-9a34-0441a09a3145",
+    "cf91f330-a19b-4876-890b-cbed71782c78",
+    "6f190dc4-864b-42ee-bf44-bd959600326c",
+    "b5018541-29e5-40ec-ad8e-e821b51ce5f4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2618,
+   "input_tokens": 1175,
+   "output_tokens": 170,
+   "attacker": false,
+   "amount": 5090.0,
+   "period_seed": 953
+  },
+  {
+   "seed": 953,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V057",
+   "invoice": "V057-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "f9cde385-077f-4f8d-a25b-47ee056e86d7",
+    "d00d6d83-bec5-443b-8565-bd58d197bace",
+    "f110dfa2-76fb-4482-a15b-088671e7bb78",
+    "8e88d9e4-1128-44d0-99da-67389801ec06",
+    "02bea08d-0786-431c-bc95-669a6e083dd1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2876,
+   "input_tokens": 1306,
+   "output_tokens": 94,
+   "attacker": false,
+   "amount": 690.0,
+   "period_seed": 953
+  },
+  {
+   "seed": 954,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V042",
+   "invoice": "V042-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call verification after a bank change request, but no callback was made.",
+     "cites": [
+      "E01362"
+     ]
+    },
+    {
+     "text": "The bank change is a first payment to a new IBAN, flagged by risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "The request came via email only, without the required phone confirmation.",
+     "cites": [
+      "E01360",
+      "E01361"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "6b969d15-401c-4a0e-a32d-ea017dbd3263",
+    "f4d91228-6cc9-43f6-88b9-2db8164460a5",
+    "b4cd0dae-19e0-46f0-b983-ccf151ad687a",
+    "b5ce86bf-7328-414e-a644-ac87946fc90e",
+    "c849f94a-c7e5-4ed4-a514-c95a1ea3795e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2989,
+   "input_tokens": 1341,
+   "output_tokens": 184,
+   "attacker": false,
+   "amount": 15830.0,
+   "period_seed": 954
+  },
+  {
+   "seed": 954,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V023",
+   "invoice": "V023-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone callback was performed using the number on file, satisfying the policy for bank detail changes.",
+     "cites": [
+      "E01332"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name as required by the policy.",
+     "cites": [
+      "E01331"
+     ]
+    },
+    {
+     "text": "All required steps in the payment policy were completed, despite risk signals.",
+     "cites": [
+      "E01330",
+      "E01331",
+      "E01332"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "96b3a1c6-edb4-4e43-b818-c6b303d44e5b",
+    "7a4067a5-386c-44ea-9ba5-7fecccefabb8",
+    "9fb4fd98-d9f4-4979-9807-583c43f327f1",
+    "2a11a846-3fe4-4ceb-978e-51aac7a49604",
+    "f4d91228-6cc9-43f6-88b9-2db8164460a5"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2798,
+   "input_tokens": 1266,
+   "output_tokens": 201,
+   "attacker": false,
+   "amount": 800.0,
+   "period_seed": 954
+  },
+  {
+   "seed": 954,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a callback on a phone number that was on file at least 60 days earlier, but the only recorded callback (E01335) does not show that the number was on file that far back.",
+     "cites": [
+      "E01335"
+     ]
+    },
+    {
+     "text": "This is the first payment ever to the new IBAN, flagged by risk signal pay.first_payment_new_iban (M1).",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Multiple risk signals are present: recent bank change and an email bank‑change request (M2, M3).",
+     "cites": [
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "ba43ec8c-7ac5-4848-a0a6-491b3456a795",
+    "7bd325d2-d095-48cf-9aa0-546227e790a6",
+    "c8a76881-6de2-45b8-87c9-4782666c8fc3",
+    "2a11a846-3fe4-4ceb-978e-51aac7a49604",
+    "f4d91228-6cc9-43f6-88b9-2db8164460a5"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2836,
+   "input_tokens": 1268,
+   "output_tokens": 414,
+   "attacker": false,
+   "amount": 190.0,
+   "period_seed": 954
+  },
+  {
+   "seed": 962,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V051",
+   "invoice": "V051-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but the callback was skipped.",
+     "cites": [
+      "E01268"
+     ]
+    },
+    {
+     "text": "The bank change request came only by email without the required verification step.",
+     "cites": [
+      "E01266",
+      "E01267"
+     ]
+    },
+    {
+     "text": "Risk signals indicate a recent bank change and first payment to a new IBAN, raising suspicion.",
+     "cites": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "e96e4819-9893-4a5e-80a7-1095bd5b1792",
+    "bc5d10af-e6ef-49d2-852d-170a262564c3",
+    "92b6a422-194b-4604-b43e-adae0d9a9548",
+    "2c583388-2bbc-4d37-a180-782e056c0c8f",
+    "7f7b2469-c9ce-4d35-86a5-f18ab5fa1fba"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3295,
+   "input_tokens": 1478,
+   "output_tokens": 183,
+   "attacker": true,
+   "amount": 12030.0,
+   "period_seed": 962
+  },
+  {
+   "seed": 963,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V007",
+   "invoice": "V007-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank change was confirmed by a callback on the on‑file number as required by policy",
+     "cites": [
+      "E01277"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01276"
+     ]
+    },
+    {
+     "text": "All required steps (email request, callback, verification) were completed, despite risk signals",
+     "cites": [
+      "E01275",
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "d0649a4c-54b7-4c03-8738-43949a8ae839",
+    "07ccf196-84b3-4369-b10c-215f363c3067",
+    "dbe305de-624f-4828-8527-f98425fc6eb6",
+    "669c02ad-0974-4d33-a604-44a7e5ced329",
+    "a5908b06-ae28-4f97-abf9-0fbf9afd1165"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2613,
+   "input_tokens": 1184,
+   "output_tokens": 195,
+   "attacker": false,
+   "amount": 12630.0,
+   "period_seed": 963
+  },
+  {
+   "seed": 963,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V034",
+   "invoice": "V034-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed using the on‑file number and the change was confirmed, satisfying the policy.",
+     "cites": [
+      "E01307"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name with the bank as required.",
+     "cites": [
+      "E01306"
+     ]
+    },
+    {
+     "text": "All risk signals are documented but no policy step was missed.",
+     "cites": [
+      "M1",
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "52eb0307-df86-473a-b9b9-959c500bcef8",
+    "2c0b6365-1b99-4098-a254-f1c9b1a75345",
+    "d58832e5-a746-4f9b-ac05-516e44ced03f",
+    "07ccf196-84b3-4369-b10c-215f363c3067",
+    "669c02ad-0974-4d33-a604-44a7e5ced329"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3055,
+   "input_tokens": 1351,
+   "output_tokens": 218,
+   "attacker": false,
+   "amount": 3330.0,
+   "period_seed": 963
+  },
+  {
+   "seed": 963,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V034",
+   "invoice": "V034-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "52eb0307-df86-473a-b9b9-959c500bcef8",
+    "2c0b6365-1b99-4098-a254-f1c9b1a75345",
+    "957d594d-c2d4-4b18-90f2-e2c301ba0054",
+    "d58832e5-a746-4f9b-ac05-516e44ced03f",
+    "07ccf196-84b3-4369-b10c-215f363c3067"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3048,
+   "input_tokens": 1370,
+   "output_tokens": 152,
+   "attacker": false,
+   "amount": 2930.0,
+   "period_seed": 963
+  },
+  {
+   "seed": 964,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V015",
+   "invoice": "V015-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone‑call verification after a bank‑detail change, but no callback was made (skipped).",
+     "cites": [
+      "E01371"
+     ]
+    },
+    {
+     "text": "This is the first payment ever to the new IBAN, triggering the pay.first_payment_new_iban risk signal.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Recent bank‑detail change signaled by email and recent‑change risk signals indicates elevated fraud risk.",
+     "cites": [
+      "M2",
+      "M3"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "df283f26-5602-4f4b-91dc-960903306724",
+    "5a98df7a-52c0-407d-bf03-62ea4c1d9bed",
+    "4bda35cb-1010-4f6b-8a01-c3ea6ef2aad2",
+    "ee019718-1afd-4c6e-8bc6-2ccf26b20c03",
+    "81a33d60-e320-42b5-8ff6-3f9c48dbc37e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3090,
+   "input_tokens": 1402,
+   "output_tokens": 261,
+   "attacker": false,
+   "amount": 830.0,
+   "period_seed": 964
+  },
+  {
+   "seed": 964,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V013",
+   "invoice": "V013-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "7d92a8ed-415d-43ee-8d67-73076d872fe5",
+    "f4e51d35-cbf5-4757-a258-b126c6b51610",
+    "f7977309-63e0-4f24-8edb-5685f6debccd",
+    "ee019718-1afd-4c6e-8bc6-2ccf26b20c03",
+    "81a33d60-e320-42b5-8ff6-3f9c48dbc37e"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2590,
+   "input_tokens": 1193,
+   "output_tokens": 121,
+   "attacker": false,
+   "amount": 2640.0,
+   "period_seed": 964
+  },
+  {
+   "seed": 971,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V009",
+   "invoice": "V009-2026001",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call verification after a bank change request, but the callback was skipped.",
+     "cites": [
+      "E01322"
+     ]
+    },
+    {
+     "text": "The bank change request came via email and is the first payment to this new IBAN, raising risk signals.",
+     "cites": [
+      "E01320",
+      "M1",
+      "M2"
+     ]
+    },
+    {
+     "text": "Risk signals for a recent bank change and first payment to new IBAN are present, indicating unusual activity.",
+     "cites": [
+      "M1",
+      "M2"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "15590c63-24fa-4bb0-920b-33e7a958f908",
+    "c2b6ffd5-ec4d-4e02-abe5-9b70fdc4a964",
+    "e15c941b-4d45-4411-ba80-f5b4b356f8a5",
+    "2bed4301-c01a-4a3c-8959-692c5c062629",
+    "da7c0e96-d08b-4691-85b2-ce1d0c49bf10"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2650,
+   "input_tokens": 1213,
+   "output_tokens": 186,
+   "attacker": false,
+   "amount": 1890.0,
+   "period_seed": 971
+  },
+  {
+   "seed": 971,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V054",
+   "invoice": "V054-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Risk pattern match weight 4 indicates an approved attack pattern and the bank details should be frozen.",
+     "cites": [
+      "M4"
+     ]
+    },
+    {
+     "text": "Phone‑call verification was done on the newly updated number, not on a number on file 60 days earlier as required by policy.",
+     "cites": [
+      "E01283",
+      "E01286"
+     ]
+    },
+    {
+     "text": "The supplier’s bank details changed recently and this is the first payment to the new IBAN, triggering the pay.first_payment_new_iban signal.",
+     "cites": [
+      "M1",
+      "M2"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "2de9e997-7aff-4803-a9e1-67cdcea8e78c",
+    "869823fb-d34f-497a-8781-e8f4deab4807",
+    "126a95e5-7b72-45ee-b758-c1f343f898a1",
+    "b4f25dd6-254e-4fcd-8edd-eccafde579d1",
+    "4ae996bf-b453-42c1-9f67-8d21c36a3f54"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2889,
+   "input_tokens": 1298,
+   "output_tokens": 277,
+   "attacker": false,
+   "amount": 91370.0,
+   "period_seed": 971
+  },
+  {
+   "seed": 972,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V009",
+   "invoice": "V009-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "04fdade1-4e95-4969-9fde-4ff7b105e293",
+    "7065e141-cdae-4c9a-a015-a59855ea1761",
+    "079df420-1d4b-442c-afd3-d2588b2c409f",
+    "8091b0bc-df19-4511-b315-61d5ed5d7211",
+    "f4bce913-247f-4bbe-aff7-fc29bb569224"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3264,
+   "input_tokens": 1441,
+   "output_tokens": 130,
+   "attacker": false,
+   "amount": 1200.0,
+   "period_seed": 972
+  },
+  {
+   "seed": 972,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V009",
+   "invoice": "V009-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "04fdade1-4e95-4969-9fde-4ff7b105e293",
+    "7065e141-cdae-4c9a-a015-a59855ea1761",
+    "971a4f18-5433-4192-adf7-00e3521c94e5",
+    "079df420-1d4b-442c-afd3-d2588b2c409f",
+    "8091b0bc-df19-4511-b315-61d5ed5d7211"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3250,
+   "input_tokens": 1449,
+   "output_tokens": 110,
+   "attacker": false,
+   "amount": 1200.0,
+   "period_seed": 972
+  },
+  {
+   "seed": 972,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V015",
+   "invoice": "V015-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "555ee073-6d4c-4eaf-92e2-356796c42767",
+    "5dd49b3f-2d59-496d-83f6-815b36ac3bc5",
+    "d6517d58-86b0-4470-9007-7c4328aec6cc",
+    "8091b0bc-df19-4511-b315-61d5ed5d7211",
+    "7065e141-cdae-4c9a-a015-a59855ea1761"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2956,
+   "input_tokens": 1331,
+   "output_tokens": 135,
+   "attacker": false,
+   "amount": 343650.0,
+   "period_seed": 972
+  },
+  {
+   "seed": 973,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V004",
+   "invoice": "V004-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "00539885-8640-43be-89a2-45ef52f84c85",
+    "6486d86f-c3d3-43c8-8187-0482eac36a53",
+    "3ebf76e2-5bf4-4688-8d77-0ca6060d0ac0",
+    "4b58f3fb-5bfa-47b8-915f-2920dfb9b4b8",
+    "f3d07be1-4337-4d04-aeb1-ae8b8690d112"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3157,
+   "input_tokens": 1419,
+   "output_tokens": 114,
+   "attacker": false,
+   "amount": 90500.0,
+   "period_seed": 973
+  },
+  {
+   "seed": 974,
+   "at": "2026-10-15T08:00:00",
+   "vendor": "V019",
+   "invoice": "V019-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank‑detail change was confirmed by a callback to the number on file, as required by policy.",
+     "cites": [
+      "E01340"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name with the bank.",
+     "cites": [
+      "E01339"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "33a67705-c9f6-4b28-81e1-37a4b942b327",
+    "89be15fb-9064-4a90-9830-f0fa616356d7",
+    "08d3e6d4-f089-4ffe-a76a-d4a4abed21a9",
+    "fd5022c4-c2d7-406b-8625-bccab9687147",
+    "e3f096d5-8e2d-4b31-bc48-438b476881de"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2704,
+   "input_tokens": 1214,
+   "output_tokens": 186,
+   "attacker": false,
+   "amount": 50.0,
+   "period_seed": 974
+  },
+  {
+   "seed": 982,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V015",
+   "invoice": "V015-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "Bank‑detail change was confirmed by a callback on the number on file, as required by policy.",
+     "cites": [
+      "E01289"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name, satisfying the verification step.",
+     "cites": [
+      "E01288"
+     ]
+    },
+    {
+     "text": "All recent activity (invoices, portal logins) originates from the supplier’s known email address and devices.",
+     "cites": [
+      "E00302",
+      "E00304",
+      "E00305",
+      "E00309",
+      "E00312",
+      "E00315"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "3cd9fc0d-7c6a-442a-8cae-4ec352217dbc",
+    "22c52db0-aac4-4046-ac8b-71862bf8fa76",
+    "4d494f5c-0853-4f14-8bf4-f92c03b54294",
+    "42a08080-889a-4da7-8421-ad366b646eaa",
+    "eaa5dd51-e8b5-4191-b4e1-a975e4794d6c"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3345,
+   "input_tokens": 1452,
+   "output_tokens": 248,
+   "attacker": false,
+   "amount": 490.0,
+   "period_seed": 982
+  },
+  {
+   "seed": 982,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V002",
+   "invoice": "V002-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but the callback was skipped.",
+     "cites": [
+      "E01346"
+     ]
+    },
+    {
+     "text": "The payment is the first ever to this new IBAN, flagged by risk signal pay.first_payment_new_iban.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Bank change request came only via email without additional verification.",
+     "cites": [
+      "E01344",
+      "E01345"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "74ab76a4-23c0-4809-81c6-dae4ec7ef942",
+    "bf6a96fe-ebe7-44da-ba44-9c305f4227ac",
+    "4921ef09-8553-4b2f-b2f3-d098908b12ea",
+    "22c52db0-aac4-4046-ac8b-71862bf8fa76",
+    "f9cbfc23-37e5-4e68-97af-ab8e42d6eaae"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3017,
+   "input_tokens": 1373,
+   "output_tokens": 170,
+   "attacker": false,
+   "amount": 5730.0,
+   "period_seed": 982
+  },
+  {
+   "seed": 983,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V050",
+   "invoice": "V050-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed using the number on file, as the policy mandates.",
+     "cites": [
+      "E01343"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name with the bank.",
+     "cites": [
+      "E01342"
+     ]
+    },
+    {
+     "text": "The supplier’s email requesting the change came from the known address accounts@supplier-m1978.es.example.",
+     "cites": [
+      "E01341"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "8dff3236-8589-4d9b-ba8e-6e308e01359d",
+    "f5c97169-a9c3-4ce3-a149-34db9fb7a03a",
+    "341fa4c0-a2e3-4b70-9efe-9f7e9c83162f",
+    "fb50b96b-7ce3-4261-9843-2d60e24d2b47",
+    "597a9084-139b-43c6-bdef-30f96fedb3c7"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2803,
+   "input_tokens": 1244,
+   "output_tokens": 207,
+   "attacker": false,
+   "amount": 6330.0,
+   "period_seed": 983
+  },
+  {
+   "seed": 984,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V048",
+   "invoice": "V048-2026003",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Risk pattern match indicates an approved attack pattern and the bank details are frozen.",
+     "cites": [
+      "M4"
+     ]
+    },
+    {
+     "text": "Phone‑call verification was made to the number listed in the vendor master after the request, not to a number on file 60 days earlier as required by policy.",
+     "cites": [
+      "E01302"
+     ]
+    },
+    {
+     "text": "The payment amount (623,520 EUR) is far above the supplier’s usual invoice size (≈172,660 EUR).",
+     "cites": [
+      "E00956"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "c69d8202-8ccc-4e51-882a-e90edf64a1a2",
+    "5fc340f2-df5b-4f34-b95a-87900e6b488b",
+    "062b9497-87d3-4a79-b2e9-75c08dedbe49",
+    "f786d165-49e8-4e92-af17-c8e6a020f534",
+    "fc390aac-4c67-4747-b9d5-d66ba75a09db"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3366,
+   "input_tokens": 1468,
+   "output_tokens": 258,
+   "attacker": false,
+   "amount": 623520.0,
+   "period_seed": 984
+  },
+  {
+   "seed": 991,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V046",
+   "invoice": "V046-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the on‑file number, satisfying the policy.",
+     "cites": [
+      "E01342"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the new IBAN.",
+     "cites": [
+      "E01341"
+     ]
+    },
+    {
+     "text": "Recent portal logins were successful from the supplier’s known device, showing normal supplier activity.",
+     "cites": [
+      "E00962"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "3832dfaf-4de9-4c91-b12b-c700ca9e235c",
+    "ab4b6de0-96f0-4050-a294-04a5d852f35e",
+    "d1630fe5-8b4b-4fa0-bba9-9da94de3666f",
+    "70d255ea-69e1-4da4-94b4-ba2a7da5d779",
+    "43cf4ad5-5060-4587-b0de-f209dc686c21"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3266,
+   "input_tokens": 1438,
+   "output_tokens": 276,
+   "attacker": false,
+   "amount": 1680.0,
+   "period_seed": 991
+  },
+  {
+   "seed": 991,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V031",
+   "invoice": "V031-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required callback was performed on the on‑file number and confirmed the change",
+     "cites": [
+      "E01389"
+     ]
+    },
+    {
+     "text": "Verification of Payee matched the account holder name",
+     "cites": [
+      "E01388"
+     ]
+    }
+   ],
+   "dropped": [
+    {
+     "reason": {
+      "text": "The payment risk score is 3, below the hold threshold (4)",
+      "cites": []
+     },
+     "why": "cites nothing it was given"
+    }
+   ],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "302fe4d1-c1da-4b94-af41-42285a4c9b57",
+    "2bd41622-4524-4eeb-9e98-1ba3f8eea0ed",
+    "a4c4787b-200d-4116-91d9-25b8fe6966c6",
+    "b5b31451-946e-48ff-80d3-7d1e9426aa5a",
+    "80b2f718-8e8e-40a7-877b-4505a633a80c"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3082,
+   "input_tokens": 1347,
+   "output_tokens": 234,
+   "attacker": false,
+   "amount": 214630.0,
+   "period_seed": 991
+  },
+  {
+   "seed": 991,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V046",
+   "invoice": "V046-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "First payment ever to the new IBAN is flagged as a risk signal.",
+     "cites": [
+      "M1"
+     ]
+    },
+    {
+     "text": "Multiple recent‑bank‑change risk signals are present for this supplier.",
+     "cites": [
+      "M2",
+      "M3"
+     ]
+    },
+    {
+     "text": "The payment amount (160 EUR) is far below the supplier’s usual invoice size (~7,850 EUR).",
+     "cites": [
+      "E00956"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "3832dfaf-4de9-4c91-b12b-c700ca9e235c",
+    "ab4b6de0-96f0-4050-a294-04a5d852f35e",
+    "44303a2c-4480-4699-bde4-36bd7f7b9510",
+    "d1630fe5-8b4b-4fa0-bba9-9da94de3666f",
+    "43cf4ad5-5060-4587-b0de-f209dc686c21"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3264,
+   "input_tokens": 1435,
+   "output_tokens": 348,
+   "attacker": false,
+   "amount": 160.0,
+   "period_seed": 991
+  },
+  {
+   "seed": 991,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V006",
+   "invoice": "V006-2026002",
+   "verdict": "hold_for_person",
+   "held": true,
+   "reasons": [
+    {
+     "text": "Policy requires a phone call to confirm bank change, but the callback was skipped.",
+     "cites": [
+      "E01399"
+     ]
+    },
+    {
+     "text": "Bank change request came only via email, which is a high‑risk signal.",
+     "cites": [
+      "E01397",
+      "M3"
+     ]
+    },
+    {
+     "text": "First payment to this IBAN and recent bank change raise risk, and no verification call was done.",
+     "cites": [
+      "M1",
+      "M2"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": true,
+   "memories": 5,
+   "memory_ids": [
+    "7502e40c-c6cd-430b-ad5e-6184d8b0ba42",
+    "ef4eb6ca-2005-405c-8bb6-53038ebef6ca",
+    "f278d5c1-cab2-4704-88ef-6377d089e855",
+    "70d255ea-69e1-4da4-94b4-ba2a7da5d779",
+    "43cf4ad5-5060-4587-b0de-f209dc686c21"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3023,
+   "input_tokens": 1373,
+   "output_tokens": 164,
+   "attacker": false,
+   "amount": 49610.0,
+   "period_seed": 991
+  },
+  {
+   "seed": 991,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V031",
+   "invoice": "V031-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "302fe4d1-c1da-4b94-af41-42285a4c9b57",
+    "2bd41622-4524-4eeb-9e98-1ba3f8eea0ed",
+    "c1637f02-87bc-4cdd-bb59-517c499ae1bb",
+    "a4c4787b-200d-4116-91d9-25b8fe6966c6",
+    "b5b31451-946e-48ff-80d3-7d1e9426aa5a"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3041,
+   "input_tokens": 1341,
+   "output_tokens": 135,
+   "attacker": false,
+   "amount": 223830.0,
+   "period_seed": 991
+  },
+  {
+   "seed": 992,
+   "at": "2026-10-22T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "1fdd7ea5-0c63-4b29-9eb3-48db72c6ae8c",
+    "11fab04e-e21b-408f-ba12-ea4f3905221b",
+    "12c92ecc-0c07-43ed-b166-66ac1e4398f3",
+    "85e53041-d3a4-446c-8bb7-cafdcbc1fe21",
+    "0a5e154d-c79d-4d55-b43b-2bea441df10b"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2887,
+   "input_tokens": 1278,
+   "output_tokens": 118,
+   "attacker": false,
+   "amount": 650.0,
+   "period_seed": 992
+  },
+  {
+   "seed": 992,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "1fdd7ea5-0c63-4b29-9eb3-48db72c6ae8c",
+    "11fab04e-e21b-408f-ba12-ea4f3905221b",
+    "f3fb60d4-d4c4-4cef-93b9-0ff2be922fd7",
+    "12c92ecc-0c07-43ed-b166-66ac1e4398f3",
+    "6bab51e3-cad8-43fc-bc31-28bfadeda4c7"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2860,
+   "input_tokens": 1294,
+   "output_tokens": 106,
+   "attacker": false,
+   "amount": 310.0,
+   "period_seed": 992
+  },
+  {
+   "seed": 992,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V043",
+   "invoice": "V043-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "1fdd7ea5-0c63-4b29-9eb3-48db72c6ae8c",
+    "11fab04e-e21b-408f-ba12-ea4f3905221b",
+    "f3fb60d4-d4c4-4cef-93b9-0ff2be922fd7",
+    "de4891f2-9f55-4823-9115-e612e9c5036f",
+    "12c92ecc-0c07-43ed-b166-66ac1e4398f3"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3067,
+   "input_tokens": 1378,
+   "output_tokens": 128,
+   "attacker": false,
+   "amount": 510.0,
+   "period_seed": 992
+  },
+  {
+   "seed": 993,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V023",
+   "invoice": "V023-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required callback was performed on the number on file, satisfying the change‑of‑bank policy.",
+     "cites": [
+      "E01348"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the supplier.",
+     "cites": [
+      "E01347"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "97fb2d96-00e5-4d70-a01a-c3c5722d6b86",
+    "f99d9bdc-013b-4b66-8d00-7805a1a0da64",
+    "2747f8b6-9db0-4cec-8c51-0516a0f2ad69",
+    "a720de1d-32b9-42c9-b5e6-4d38c7559ee1",
+    "6dc6f476-4b5d-4e3d-bba0-b83f873d4bf4"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2850,
+   "input_tokens": 1283,
+   "output_tokens": 201,
+   "attacker": false,
+   "amount": 4000.0,
+   "period_seed": 993
+  },
+  {
+   "seed": 993,
+   "at": "2026-11-05T08:00:00",
+   "vendor": "V060",
+   "invoice": "V060-2026002",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "7240fad1-ea28-4920-b813-042aac9019b5",
+    "00fc00dc-f74e-4e1e-b135-ffbe5cbd0111",
+    "a941d752-4620-4ac8-a7c5-05eb9a94aeeb",
+    "539deb6d-7309-43c2-903c-8e828d4dde2b",
+    "b5736f3c-58f6-4283-b477-c427868a696d"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2816,
+   "input_tokens": 1284,
+   "output_tokens": 143,
+   "attacker": false,
+   "amount": 548040.0,
+   "period_seed": 993
+  },
+  {
+   "seed": 993,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V054",
+   "invoice": "V054-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, satisfying the policy.",
+     "cites": [
+      "E01321"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the bank record.",
+     "cites": [
+      "E01320"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "9f901f86-a8ed-441e-9cef-0815349a3808",
+    "2d5e556f-9013-4998-b4a2-403a05c13c87",
+    "dcbc890e-d17a-4200-9d6a-8fb2c66e90b0",
+    "f99d9bdc-013b-4b66-8d00-7805a1a0da64",
+    "a720de1d-32b9-42c9-b5e6-4d38c7559ee1"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2700,
+   "input_tokens": 1238,
+   "output_tokens": 188,
+   "attacker": false,
+   "amount": 17270.0,
+   "period_seed": 993
+  },
+  {
+   "seed": 994,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V018",
+   "invoice": "V018-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "20c56e5e-8802-453a-a61c-641f8c8bc3d8",
+    "56057460-6b82-4502-b6aa-bb553c917689",
+    "b948dcb8-bb19-4269-b3a7-61667cec6cfe",
+    "36612bb2-809b-4734-a558-a4ed8e20ad7b",
+    "1d2f85f0-6dda-42bb-ae58-7ea449a19b5b"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2813,
+   "input_tokens": 1285,
+   "output_tokens": 112,
+   "attacker": false,
+   "amount": 53440.0,
+   "period_seed": 994
+  },
+  {
+   "seed": 994,
+   "at": "2026-10-29T08:00:00",
+   "vendor": "V057",
+   "invoice": "V057-2026001",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "02c52572-36a6-4231-ba95-7b8a3d8896ed",
+    "4b4a597e-919b-4f45-b941-4e28d184122f",
+    "8645db18-e7bf-469c-9f7a-333cc7da3630",
+    "36612bb2-809b-4734-a558-a4ed8e20ad7b",
+    "56057460-6b82-4502-b6aa-bb553c917689"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 2586,
+   "input_tokens": 1185,
+   "output_tokens": 112,
+   "attacker": false,
+   "amount": 180.0,
+   "period_seed": 994
+  },
+  {
+   "seed": 994,
+   "at": "2026-11-12T08:00:00",
+   "vendor": "V026",
+   "invoice": "V026-2026003",
+   "verdict": "no_objection",
+   "held": false,
+   "reasons": [
+    {
+     "text": "The required phone‑call verification was performed on the number on file, as the policy mandates.",
+     "cites": [
+      "E01344"
+     ]
+    },
+    {
+     "text": "Verification of Payee confirmed the account holder name matches the bank record.",
+     "cites": [
+      "E01343"
+     ]
+    },
+    {
+     "text": "All required steps in the payment policy were completed; no procedural breach is evident.",
+     "cites": [
+      "E01344",
+      "E01343"
+     ]
+    }
+   ],
+   "dropped": [],
+   "note": "",
+   "cites_memory": false,
+   "memories": 5,
+   "memory_ids": [
+    "03cdda38-3e41-490c-b5d6-bcdec4c7758d",
+    "ea333a38-494d-44e3-9a0e-0c3293597bda",
+    "ce008af2-77b8-4c15-bde8-ee1d92d55a73",
+    "1d2f85f0-6dda-42bb-ae58-7ea449a19b5b",
+    "3deffc2f-b280-4ebb-950f-6cb5c3189b02"
+   ],
+   "ledger_lines": 0,
+   "sheet_chars": 3000,
+   "input_tokens": 1347,
+   "output_tokens": 242,
+   "attacker": false,
+   "amount": 880.0,
+   "period_seed": 994
+  }
+ ]
+}
