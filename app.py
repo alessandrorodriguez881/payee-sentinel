@@ -471,7 +471,7 @@ if (ss.pop("start", False) or clicked) and nxt:
     st.rerun()
 
 story_tab, meko_tab, results_tab, play_tab, pilot_tab = st.tabs(
-    ["Story", "What Meko recorded", "Measured results", "Play the thief", "Try your own files"])
+    ["Story", "What Meko recorded", "Measured results", "Try to fool it", "Try your own files"])
 
 # ---------- the story ----------
 with story_tab:
@@ -911,21 +911,25 @@ with story_tab:
                                                     if c.act else (("siloed", "silos"), ("learning2", "Meko")))
                         st.markdown(f"**{c.title}** — {a_name}: {out[a].headline} · {b_name}: {out[b].headline}")
 
-# ---------- play the thief (25 Dec): the visitor's attack, once, on the scoreboard's engine ----------
-PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see which teams of agents notice before the money "
-              "leaves: agents each in their own system, a shared table, a table that learns, and shared memory in "
-              "Meko.")
+# ---------- try to fool it (25 Dec; «Play the thief» until the jury of 25 Dec, night): first a confirmed scam told
+# again in other words, which is what Meko adds; then the visitor's own attack, silos against Meko, with the two
+# tables one click away ----------
+FOOL_INTRO = ("Two ways to try to fool the agents: tell a scam they already know in other words, or plan an attack of "
+              "your own.")
+PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see whether the agents notice before the money "
+              "leaves: each agent in its own system, or the same agents sharing memory in Meko.")
 PLAY_OFFLINE = ("Everything in this tab runs offline, on our simulator, in a few seconds: nothing here calls Meko. "
-                "Meko's team is the simulator's offline Meko, and the second part shows email verdicts recorded on 18 "
-                "Dec, Meko's on real Meko.")
-PLAY_LINE = ("With these tactics a table that learns does what Meko does. What Meko adds over a shared table is recall "
-             "by meaning, in the same service that holds the agents' signals; a plain vector table comes close (54 of "
-             "56, with 1 false alarm). Below: the verdicts recorded on 18 Dec.")
+                "The first part shows email verdicts recorded on 18 Dec, Meko's on real Meko; in the second, Meko's "
+                "team is the simulator's offline Meko.")
+PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
+             "the agents' signals: that is the first part, above, where a plain vector table comes close (54 of 56, "
+             "with 1 false alarm). In these attacks, both tables end as Meko does.")
 PLAY_END = ("Nothing here calls Meko: your attack runs offline on our simulator, the scoreboard's engine, and the email "
             "verdicts were recorded on 18 Dec (round 20), Meko's on real Meko.")
 RETELL_INTRO = ("Pick one of eight known scams, told again by another model in one of seven languages: a careful thief "
                 "sends it from the supplier's own mailbox, for an account in the supplier's own name, in the same "
-                "place as the attack above. Which teams recognise a scam they already know, told in other words?")
+                "place as the attack you can plan below. Which teams recognise a scam they already know, told in "
+                "other words?")
 RETELL_HOW = ("16 invented bank-change emails in English, 8 scams and 8 legitimate changes, stand for cases an analyst "
               "confirmed (round 6). In round 20 another model (gpt-oss-120b) told each one again for a new supplier, "
               "once in each of seven languages, and three engines looked among the 16 for the case nearest to each "
@@ -950,7 +954,8 @@ def play_summary() -> dict:
 
 
 def play_how() -> str:
-    """What the first part runs, and the choices it leaves out because they changed no team's result."""
+    """What the second part («Plan an attack») runs, and the choices it leaves out because they changed no team's
+    result."""
     s = play_summary()
     out, trap = s["left_out"], s["left_out"]["trap_after_phone"]
     return (f"- **Where your attempt runs.** It takes the place of one attack in the scoreboard's second period "
@@ -969,19 +974,34 @@ def play_how() -> str:
             f"  - a call in the supplier's cloned voice to announce the change ({out['voice']['pairs']} pairs): on "
             f"the scoreboard it makes the clerk skip the call-back more often, and here you say what the clerk does;\n"
             f"  - an email in the supplier's language ({out['language']['pairs']} pairs): the simulator's rules read "
-            f"a calm email the same in any language, and the second part is where the language matters;\n"
+            f"a calm email the same in any language, and the first part is where the language matters;\n"
             f"  - the call-back trap after the phone entry ({sum(v['pairs'] for v in trap.values())} pairs): your "
             f"call has already put your own number on file.")
 
 
 def play_counts() -> str:
+    """Silos against Meko over every attack the page can set up; the tables, in `tables_counts`."""
     s = play_summary()["page"]
     who, n = s["who_pays"], s["attacks"]
-    return (f"Of the {n} attacks this page can set up, every team stops {who['none']}; only the agents in silos pay "
-            f"for {who['silos']}; every team pays for {who['silos table learning_table meko']}, each with an account "
-            f"in the supplier's own name and a clerk who skips the call-back. In all {n}, the table that learns does "
-            f"what Meko does, and the shared table, which does not learn, stops the same attacks, in "
-            f"{n - s['table_first_action_as_meko']} of them with a different first action (`data/play/all.json`).")
+    pays = {k: set(k.split()) & {"silos", "meko"} for k in who}
+    count = lambda want: sum(v for k, v in who.items() if pays[k] == want)  # noqa: E731
+    only_meko = count({"meko"})
+    return (f"Of the {n} attacks this page can set up, the agents in silos and the same agents sharing memory in Meko "
+            f"both stop {count(set())}; only the agents in silos pay for {count({'silos'})}"
+            + (f"; only the agents sharing memory in Meko pay for {only_meko}" if only_meko else "")
+            + f"; both pay for {count({'silos', 'meko'})}, each with an account in the supplier's own name and a clerk "
+              f"who skips the call-back (`data/play/all.json`).")
+
+
+def tables_counts() -> str:
+    """The two tables against Meko over the same attacks, in «Compare with a shared table»."""
+    s = play_summary()["page"]
+    n, learns, same = s["attacks"], s["learning_table_as_meko"], s["table_outcome_as_meko"]
+    return (f"In {'all ' + str(n) if learns == n else f'{learns} of the {n}'}, the table that learns does what Meko "
+            f"does, and the shared table, which does not learn, "
+            + (f"ends as Meko does in all {n}" if same == n else f"ends as Meko does in {same}")
+            + f", in {n - s['table_first_action_as_meko']} of them with a different first action "
+              f"(`data/play/all.json`).")
 
 
 @st.cache_data(show_spinner="Sending the email to six teams of agents…", max_entries=64)
@@ -1105,10 +1125,21 @@ def lanes_together(lanes: list) -> None:
 
 
 def play_thief() -> None:
-    """The tab's body, in a function so that its names stay out of the page's other sections."""
-    st.subheader("Play the thief: set up one attack. Who notices?")
-    st.markdown(PLAY_INTRO)
+    """The tab's body, in a function so that its names stay out of the page's other sections: first a confirmed scam
+    told again in other words (recall by meaning, what Meko adds), then the visitor's own attack (jury of 25 Dec)."""
+    st.markdown(FOOL_INTRO)
     st.info(PLAY_OFFLINE, icon=":material/cloud_off:")
+    retell_part()
+    st.divider()
+    plan_attack()
+    st.caption(PLAY_END)
+
+
+def plan_attack() -> None:
+    """The tab's second part: the visitor's attack in round 4's second period, silos against Meko; the two tables, which
+    end as Meko does in every attack the page offers, in «Compare with a shared table»."""
+    st.subheader("Plan an attack: who notices?")
+    st.markdown(PLAY_INTRO)
     with st.expander("How this works", icon=":material/help:"):
         st.markdown(play_how())
     left, right = st.columns(2)
@@ -1123,8 +1154,12 @@ def play_thief() -> None:
                           "earlier is still the supplier's.")
             callback = "none"
         else:
-            callback = st.radio("The call-back trap", list(play.PAGE_CALLBACK), index=2,
+            # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
+            # apart, and the radio starts from it when it comes back (review of 25 Dec)
+            traps = list(play.PAGE_CALLBACK)
+            callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
                                 format_func=play.CALLBACK.get, key="play_callback")
+            ss.play_trap = callback
         style = st.radio("The email", list(play.PAGE_STYLE), index=1, format_func=play.STYLE.get, key="play_style",
                          disabled=entry in play.LOGIN, help="A portal attack sends no email.")
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
@@ -1141,20 +1176,22 @@ def play_thief() -> None:
         st.markdown(f"**Your attack on {sup['name']} ({play.COUNTRY.get(sup['country'], sup['country'])}), the same in "
                     f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
         st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
-        for first in range(0, len(game.lanes), 2):     # two by two: four columns are too narrow beside the sidebar
-            for col, lane in zip(st.columns(2), game.lanes[first:first + 2]):
-                with col:
-                    play_lane(lane)
+        lanes = {r.key: r for r in game.lanes}
+        for col, key in zip(st.columns(2), ("silos", "meko")):
+            with col:
+                play_lane(lanes[key])
         st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
-        st.info(PLAY_LINE, icon=":material/lightbulb:")
         st.caption(play_counts())
-    st.divider()
-    retell_part()
-    st.caption(PLAY_END)
+        with st.expander("Compare with a shared table", icon=":material/table_chart:"):
+            st.info(PLAY_LINE, icon=":material/lightbulb:")
+            for col, key in zip(st.columns(2), ("table", "learning_table")):
+                with col:
+                    play_lane(lanes[key])
+            st.caption(tables_counts())
 
 
 def retell_part() -> None:
-    """The game's second part: one of round 20's retold scams as a careful thief's email, in round 16's lanes."""
+    """The tab's first part: one of round 20's retold scams as a careful thief's email, in round 16's lanes."""
     st.subheader("Retell a confirmed scam: who recalls it?")
     st.markdown(RETELL_INTRO)
     retold_scoreboard()
@@ -1449,7 +1486,7 @@ with results_tab:
                 "and traces. It also acts "
                 "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
                 "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
-                "as early (round 19). A table stops the same 319. The cost: 4.2 false positives per six-week period, "
+                "as early (round 19). The cost: 4.2 false positives per six-week period, "
                 "against 3.8 for a table and 0 in silos.")
     st.caption("Rows 1-4: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
                "column (Verification of Payee, and a callback that follows the payment policy); false positives and "

@@ -1,5 +1,5 @@
-"""The demo's game, «Play the thief» (`payee_sentinel/play.py`): the visitor's attempt, once, in the four lanes of the
-scoreboard's engine."""
+"""The demo's game, «Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until 25 Dec): the visitor's attempt,
+once, in the four lanes of the scoreboard's engine."""
 from pathlib import Path
 import re
 import sys
@@ -105,10 +105,10 @@ def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
     everyone = [r["choice"] for r in rows if not r["lanes"]["meko"]["stopped"]]
     assert all(c[1] == "own_name" and c[5] == "skip" for c in everyone)
     readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
-    assert ("Of the 180 attacks the page can set up, every team stops 160, only silos pay for 17, and every team pays "
-            "for 3, each with an account in the supplier's own name and a clerk who skips the call-back; in all 180 "
-            "the table that learns does what Meko does, and the shared table, which does not learn, reaches the same "
-            "result, in 111 of them with a different first action") in readme
+    assert ("Of the 180 attacks the page can set up, both stop 160, only silos pay for 17, and both pay for 3, each "
+            "with an account in the supplier's own name and a clerk who skips the call-back") in readme
+    assert ("In these attacks a shared table and a table that learns (round 19), one click away under «Compare with a "
+            "shared table», end as Meko does, the shared table in 111 of the 180 with a different first action") in readme
     assert ("Three of the thief's choices are left out because they changed no team's result in any of the 792 "
             "attacks they make: the pace, a call in the supplier's cloned voice and an email in the supplier's "
             "language") in readme

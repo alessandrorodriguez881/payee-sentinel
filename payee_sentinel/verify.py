@@ -100,17 +100,18 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
         c.says(text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
-    # the top of the README: at the end of the paragraph on Meko Cloud, every lane over all forty; two of its limits
+    # the limits at the top: every lane over all forty, after the same lanes in the three worlds on Meko Cloud; and the
+    # same parity in one clause under «Why Meko, and not a shared table?»
     meko, table, alone = lanes["meko"], lanes["shared_table"], lanes["silos"]
     periods = sum(len(chain) for chain in ROUND4_CHAINS)
-    lanes_stop = (f"a table and Meko {meko['stopped']}" if table["stopped"] == meko["stopped"]
+    lanes_stop = (f"a table, like Meko, {meko['stopped']}" if table["stopped"] == meko["stopped"]
                   else f"a table {table['stopped']} and Meko {meko['stopped']}")
-    c.says(f"over all {WORDS.get(periods, periods)}, silos stop {alone['stopped']} of {alone['attacks']}, and "
-           f"{lanes_stop} (round 4)", src + "; at the top, at the end of the paragraph on Meko Cloud")
+    c.says(f"over the {WORDS.get(periods, periods)} worlds on our simulator, silos stop {alone['stopped']} of "
+           f"{alone['attacks']}, and {lanes_stop} (round 4)", src + " (the limits at the top)")
     c.rows.append((table["stopped"] == meko["stopped"] and " ".join(
         f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)".split())
         in c.flat, f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)",
-        src + f"; the table stops {table['stopped']} (the limits at the top)"))
+        src + f"; the table stops {table['stopped']} (Why Meko, and not a shared table?)"))
 
     def per_period(lane: dict) -> float:
         later = lane["later_periods"]
@@ -461,14 +462,15 @@ def round13(c: Checks) -> None:
            "recorded on 23 Dec")
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")
-    # the other lanes in the same three worlds, on the simulator (H119-H122), at the top after the figure on Meko Cloud
+    # the other lanes in the same three worlds, on the simulator (H119-H122), in the limits at the top
     lanes = json.loads((ROOT / "data" / "round13" / "cloud_worlds_lanes.json").read_text(encoding="utf-8"))
     t = lanes["totals"]
     silos, table, meko = t["silos"], t["shared_table"], t["meko"]
     alike = all(lanes["meko_as_on_meko_cloud"].values()) and meko["early"] == sum(early)
     stop = (f"also stop all {silos['attacks']}" if silos["early"] == table["early"] == silos["attacks"]
             else f"stop {silos['early']} and {table['early']} of the {silos['attacks']} before the payment run")
-    c.says(f"In those {WORDS[len(rows)]} worlds, our simulator's silos and shared table, with the same name checks and "
+    c.says(f"In the {WORDS[len(rows)]} worlds on Meko Cloud, our simulator's silos and shared table, with the same "
+           f"name checks and "
            f"call-backs, {stop}" + ("" if alike else " (and Meko's lane differs from Meko Cloud)"),
            "data/round13/cloud_worlds_lanes.json, seeds 501, 502 and 511 on the simulator with round 4's best practices "
            "in every lane (H119-H122); Meko's lane there as recorded on Meko Cloud")

@@ -25,19 +25,19 @@ public demo, with no key, runs the same schema on SQLite) and a datapack two com
 **It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
 accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before the
 payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved (round 13;
-an earlier run of the first period, on 16 Dec, learned none). In those three worlds, our simulator's silos and shared
-table, with the same name checks and call-backs, also stop all 24; over all forty, silos stop 305 of 320, and a table
-and Meko 319 (round 4).
+an earlier run of the first period, on 16 Dec, learned none).
 
 **Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (if it sleeps, press **Yes, get this app back
 up!** and wait about a minute): a story in three weeks, recorded on real Meko, where the agents sharing memory in Meko
 pay the thieves €0 and the same agents in silos, run on our simulator, pay €85,250 · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
+<a id="the-limits"></a>
+
 > [!NOTE]
 > **The limits.**
 > - The attacks are invented, and most rounds ran on our simulator, which ranks memories by shared words, not meaning.
-> - With name checks and call-backs in every team, a shared table stops as many attacks as Meko (319 of 320, round 4).
+> - In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs, also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4).
 > - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos).
 >
 > Each number with its round: [the scoreboard, row by row](#the-scoreboard-row-by-row) · every number in one table:
@@ -133,8 +133,8 @@ the server as a client would and asks it this through the protocol: block, and i
 **What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with
 1 false alarm), in the same service that holds every agent's signals, approvals and traces. It also acts earlier, from
 what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: a median of 5, a mean of 56),
-until the table also learns what a person approves; then the table acts as early (round 19). A table stops the same 319.
-The cost: 4.2 false positives per six-week period, against 3.8 for a table and 0 in silos.
+until the table also learns what a person approves; then the table acts as early (round 19). The cost: 4.2 false
+positives per six-week period, against 3.8 for a table and 0 in silos.
 
 **Tokens, as Meko estimates them:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of
 the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures Meko returns with each answer;
@@ -262,18 +262,25 @@ but freezes 28 honest suppliers that a table does not, and it acts earlier (the 
 learns what a person approves does the same on all three (round 19).
 
 ## Why Meko, and not a shared table?
-With best practices in every team, a shared table stops as many attacks as Meko (319 of 320, round 4). What an exact
-table cannot do, and keyword search does only in part across languages (41 to 52 of 56, with 9 to 13 false
-alarms), is recognise a known scam told again in other words; a plain vector table comes close (54 of 56, round 20).
-Against a careful crew that tells English scams we had
-confirmed again in German and Spanish, over 75 periods (round 16), a shared table lets **€370,107** through, keyword
-search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7, at the same friction for honest
-suppliers (payments held, changes blocked and suppliers frozen by mistake). Two limits: a plain vector table also lets
-nothing through (on the same emails, round 15, it is one email from Meko each way), and Meko local as it ships,
-with an English embedding model, lets
-€222,441 through. Meko also acts before the shared table in round 4 (in hours: a median of 5, a mean of 56), because it
-learns the patterns a person approves (promotion and collective memory in Meko); a shared table that learns them
-too acts as early (round 19).
+What Meko adds:
+- **It recognises a known scam told again in other words.** On real Meko, 56 of 56 retellings of eight confirmed scams
+  in seven languages, with no false alarm on the 56 retellings of honest changes, where keyword search finds 41 to 52,
+  with 9 to 13 false alarms, and a plain vector table 54, with 1 (round 20). Against a careful crew that tells English
+  scams we had confirmed again in German and Spanish, over 75 periods (round 16), a shared table lets **€370,107**
+  through, keyword search €261,681, and Meko **€0**, replaying the verdicts real Meko gave on those emails in round 7,
+  at the same friction for honest suppliers (payments held, changes blocked and suppliers frozen by mistake); a plain
+  vector table also lets nothing through (on the same emails, round 15, it is one email from Meko each way), and Meko
+  local as it ships, with an English embedding model, lets €222,441 through.
+- **In the same service that holds every agent's signals, the approvals and the decision traces,** so each decision
+  leads back to the memories it used ([docs/TRACES.md](docs/TRACES.md)).
+- **Its self-learning loop.** Once a case is confirmed, the auditor reads Meko's search log, adds what was missing and
+  asks Meko to replay the question: in the run recorded on 10 Dec, the one the demo replays, Nordwind's question went
+  from low to high (best match 0.82) ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
+- **A datapack two companies share.** In week 3, another company of the consortium, on its own Meko account, reads
+  what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
+
+With name checks and call-backs in every team, a shared table stops as many attacks as Meko (319 of 320, round 4),
+and, once it also learns the patterns a person approves, acts as early (round 19): [the limits](#the-limits).
 
 ## More in the demo
 A second recording, of 14 Dec, sits next to the first in the sidebar: in week 2 an investigator model reads a doubtful
@@ -300,27 +307,26 @@ the currency, company, approver and time (`payee_sentinel/approvals.py`). At «T
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
 back to a person.
 
-**Play the thief.** A tab of its own lets you set up one attack (how the thief gets in, where the money goes, the trap
-for the call-back and the email) and say what the buyer's clerk does with the call-back, which the scoreboard draws.
-Everything in it runs offline: the attempt takes the place of one attack in round 4's second period and runs once, in
-a few seconds, on our simulator, in four teams with round 4's best practices: silos, a shared table, a table that
-learns (round 19) and Meko (the simulator's offline Meko: nothing here calls Meko). Each team shows what its agents
-noticed and where it stops the attempt or pays. Of the 180 attacks the page can set up, every team stops 160, only
-silos pay for 17, and every team pays for 3, each with an account in the supplier's own name and a clerk who skips
-the call-back; in all 180 the table that learns does what Meko does, and the shared table, which does not learn,
-reaches the same result, in 111 of them with a different first action ([`data/play/all.json`](data/play/all.json)).
-Three of the thief's choices are left out because they changed no team's result in any of the 792 attacks they make:
-the pace, a call in the supplier's cloned voice and an email in the supplier's language. What Meko adds over a
-shared table is recall by meaning, in the same service that holds the agents' signals, and a plain vector table
-comes close (54 of 56, with 1 false alarm). The game's second part shows it with the verdicts recorded on 18 Dec:
-pick one of round 20's retold scams (eight known scams, each told again in seven languages) and a careful thief
-sends it from the supplier's own mailbox, in round 16's lanes, each engine with the verdict it recorded for that
-email in round 20 (Meko's on real Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56
-retold scams, with the clerk skipping the call-back, the three lanes without the confirmed cases stop none, keyword
-search's lane stops 41, the vector table's 54 and Meko's 56; with the call-back made, every lane stops all 56
-([`data/play/retold.json`](data/play/retold.json)). Keyword search finds 41 to 52, with 9 to 13 false alarms,
-depending on its settings (as registered before the run, this lane's: 41 with 9; without one-letter words: 52 with
-13).
+**Try to fool it.** A tab of its own offers two ways. First, retell a confirmed scam: pick one of round 20's retold
+scams (eight known scams, each told again in seven languages) and a careful thief sends it from the supplier's own
+mailbox, in round 16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real
+Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
+call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54
+and Meko's 56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](data/play/retold.json)).
+Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered before the run,
+this lane's: 41 with 9; without one-letter words: 52 with 13). Then, plan an attack of your own (how the thief gets
+in, where the money goes, the trap for the call-back and the email) and say what the buyer's clerk does with the
+call-back, which the scoreboard draws. It runs offline: the attempt takes the place of one attack in round 4's second
+period and runs once, in a few seconds, on our simulator, with round 4's best practices, in silos and with shared
+memory in Meko (the simulator's offline Meko: nothing here calls Meko). Each team shows what its agents noticed and
+where it stops the attempt or pays. Of the 180 attacks the page can set up, both stop 160, only silos pay for 17, and
+both pay for 3, each with an account in the supplier's own name and a clerk who skips the call-back
+([`data/play/all.json`](data/play/all.json)). Three of the thief's choices are left out because they changed no
+team's result in any of the 792 attacks they make: the pace, a call in the supplier's cloned voice and an email in the
+supplier's language. What Meko adds over a shared table is recall by meaning, in the same service that holds the
+agents' signals: the first part, where a plain vector table comes close (54 of 56, with 1 false alarm). In these
+attacks a shared table and a table that learns (round 19), one click away under «Compare with a shared table», end as
+Meko does, the shared table in 111 of the 180 with a different first action.
 
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in

@@ -1,4 +1,4 @@
-"""Every attack the crew's choices in the demo's game («Play the thief», `payee_sentinel/play.py`) make, run once
+"""Every attack the crew's choices in the demo's game («Try to fool it», `payee_sentinel/play.py`) make, run once
 in its four teams: what each team does with it (stopped or not, at which stage, its first action, the money sent and
 the thief's steps still to come). The scoreboard's engine on the offline simulator; no Meko. A portal attack sends no
 email, so it is counted with one style of email only. The summary counts them all and the ones the page offers
