@@ -102,8 +102,9 @@ Nordwind's new account as of Tuesday 17 November 16:40, after the call-back to t
 it answers **block**, risk 19, from the same 11 memories as the demo's decision trace `bd17ce0b`; agents in silos
 answer **apply**, risk 2. With `MEKO_API_KEY` in `.env` it asks real Meko, about one run if `PAYEE_SENTINEL_RUN`
 names a run recorded since 12 Dec: on 18 Dec, about the run of 14 Dec, it answered **block**, risk 19, from 11
-memories. About the run of 10 Dec it first answered **apply**: Meko cannot search that run alone, later runs' copies
-filled the results, and the tool now refuses such a run
+memories. About the run of 10 Dec it first answered **apply**: that run was recorded before each run got a
+conversation of its own, so it cannot be searched alone; later runs' copies filled the results, and the tool now
+refuses such a run
 ([why](docs/RESULTS.md#the-mcp-tools-check-on-real-meko-one-run-at-a-time-run-on-2026-12-18-2223-2229-cet)).
 
 In Claude Desktop (Settings › Developer › Edit Config), with the Python that has `requirements.txt` installed:
