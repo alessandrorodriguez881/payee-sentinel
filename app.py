@@ -250,17 +250,18 @@ def details(label: str, text: str) -> None:
 
 
 # the 60-second tour (jury of 21 Dec, improvement 2; review of 22 Dec): the story in four moments, each in a sentence
-# with its number, under the title; each button replays the recorded run up to that point
+# with its number, under the title; each button replays the recorded run up to that point. Short labels: the buttons
+# get a quarter of the page, and at 1,024 px longer ones were cut (review of 25 Dec)
 TOUR = (("tue1", "Week 1: the block",
          "Tuesday 16:40: the vendor-master agent reads what the portal and inbox agents wrote to Meko and blocks the "
          "thief's new bank account. In silos the change goes through, and on Thursday €48,300 goes to the attackers."),
-        ("tue2", "Week 2: the German email",
+        ("tue2", "Week 2: German",
          "The crew writes in German now. The pattern a person approved after week 1 freezes Bergmann at 09:05, as soon "
          "as the email arrives. In silos, the two weeks cost €85,250."),
-        ("tue3", "Week 3: 21 hours early",
+        ("tue3", "21 h early",
          "At Weller, another company in the consortium, the pattern Hallberg approved froze Brenner, one of Weller's "
          "suppliers, on Monday at 13:20: 21 hours before the thief asked for new bank details, on Tuesday at 10:05."),
-        ("network", "Who learned from whom",
+        ("network", "The trace chain",
          "The chain of traces: the three decisions that rest on what another agent, or another company, learned, and "
          "the pattern a person approved between them, each with its id in Meko."))
 TOUR_KEYS = [key for key, *_ in TOUR]
@@ -411,18 +412,20 @@ with st.sidebar:
     nxt = story.next_chapter
     waiting = bool(story.done and story.done[-1][0].kind == "audit"
                    and not meko_lane.candidates.get("V001", {}).get("promoted", True))
-    # in the recorded run a person promoted the pattern here, before the next step: one click, named after the
-    # approval, does both (review of 21 Dec: a grey Next until «Promote» was found in Meko's column)
-    promote_first = replaying and waiting and nxt is not None
+    # a person promotes the pattern here, before the next step: one click, named after the approval, does both
+    # (review of 21 Dec: a grey Next until «Promote» was found in Meko's column); on every engine, so that week 3
+    # always ends as the first screen says, 21 hours early (review of 25 Dec: the simulator's Next skipped it)
+    promote_first = waiting and nxt is not None
     st.progress(len(story.done) / len(story.chapters), text=f"Step {len(story.done)} of {len(story.chapters)}")
     clicked = st.button("Promote and continue" if promote_first else f"Next: {nxt.title}" if nxt else
                         "End of the story", type="secondary" if waiting and not promote_first else "primary",
                         disabled=nxt is None, width="stretch",
                         icon=":material/hub:" if promote_first else ":material/play_arrow:")
     if promote_first:
-        st.info(f"In the recorded run a person promoted the attack pattern here. **Promote and continue** does that, "
-                f"then goes on to {nxt.title}; «Promote to collective memory», in Meko's column, only promotes.",
-                icon=":material/touch_app:")
+        st.info(("In the recorded run a person promoted the attack pattern here. " if replaying else
+                 "Here a person promotes the attack pattern, so that every agent checks new vendors against it. ")
+                + f"**Promote and continue** does that, then goes on to {nxt.title}; «Promote to collective memory», "
+                  "in Meko's column, only promotes.", icon=":material/touch_app:")
     restart = st.button("Start again", width="stretch", icon=":material/restart_alt:")
     engine = ss.engine
     if len(ENGINES) > 1:
@@ -663,8 +666,8 @@ with story_tab:
                     st.markdown(f"- {line}")
             with right:
                 st.markdown(f"**{LANES['learning2']}**")
-                # what a person has to decide first, where it is seen without scrolling (in the replay, Next becomes
-                # «Promote and continue»); the decision's whole trace, rebuilt from Meko, after the boxes
+                # what a person has to decide first, where it is seen without scrolling (Next becomes «Promote and
+                # continue»); the decision's whole trace, rebuilt from Meko, after the boxes
                 cand = meko_lane.candidates.get("V001")
                 if cand:
                     with st.container(border=True):
@@ -674,11 +677,11 @@ with story_tab:
                             st.success("Promoted to Meko's collective memory: every agent will check new vendors "
                                        "against it.", icon=":material/hub:")
                         else:
-                            (st.info if replaying and waiting else st.caption)(
+                            (st.info if promote_first else st.caption)(
                                 "A person decides. Promoting moves it into Meko's collective memory, where every agent "
-                                "finds it." + (" In the recorded run a person promoted it here: **Promote and "
-                                               "continue**, in the sidebar and at the end of this step, does that and "
-                                               "goes on." if promote_first else ""))
+                                "finds it." + ((" In the recorded run a person promoted it here:" if replaying else "")
+                                               + " **Promote and continue**, in the sidebar and at the end of this "
+                                                 "step, does that and goes on." if promote_first else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
                                       on_click=promote_pattern)
                 if outcomes["learning2"].learning:
@@ -901,8 +904,9 @@ with story_tab:
                     st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
                               icon=":material/arrow_forward:")
             if promote_first:
-                st.caption(f"Promotes the pattern, as a person did in the recorded run, then goes on to {nxt.title}. "
-                           ":material/arrow_upward: «Promote to collective memory», in Meko's column, only promotes.")
+                person = "as a person did in the recorded run" if replaying else "as a person does here"
+                st.caption(f"Promotes the pattern, {person}, then goes on to {nxt.title}. :material/arrow_upward: "
+                           "«Promote to collective memory», in Meko's column, only promotes.")
         if len(story.done) > 1:
             with st.expander("Earlier steps", icon=":material/history:"):
                 for c, out in story.done[:-1]:
@@ -1390,7 +1394,10 @@ with meko_tab:
         st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
                    "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
                    "all of them.")
-        first_stop = next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
+        # the investigator's decision first, where the run has one, since it is that run's point (review of 25 Dec:
+        # the 14 Dec replay opened on week 1's block); otherwise the first decision that is not an allow
+        asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
+        first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
         pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
                             format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
                                                   f"{VENDORS[log[i]['vendor_id']].name}: {log[i]['what']}")

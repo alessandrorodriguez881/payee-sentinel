@@ -119,6 +119,25 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
                for i in at.info)
 
 
+def test_on_the_simulator_next_promotes_too_so_week_3_ends_as_the_first_screen_says(monkeypatch):
+    """A visitor who only presses the sidebar's main button sees the first screen's «21 h early»: after the audit
+    it is «Promote and continue» on the simulator too, as in the replays (review of 25 Dec: the simulator's Next
+    skipped the person's approval, and week 3 ended 6 hours after the attacker asked)."""
+    monkeypatch.delenv("MEKO_API_KEY", raising=False)
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: None)   # the simulator
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    pressed = []
+    while (go := at.sidebar.button[0]).label != "End of the story":
+        pressed.append(go.label)
+        go.click()
+        at.run()
+        assert not at.exception
+    assert pressed.count("Promote and continue") == 1
+    assert pressed[pressed.index("Promote and continue") - 1] == "Next: Thursday · why?"   # right after the audit
+    assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
+
+
 def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     """What a visitor without a key gets: the replay of the run recorded on real Meko, from the first screen's Start
     button to the end of week 3."""
@@ -416,6 +435,12 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     n = len(rec["llm"]["answers"])
     assert any(f"the run's {n} model calls, the investigator's 1 included, cost **\\${_groq_cost(rec):.4f}**"
                in c.value for c in at.caption)
+    # «Open a decision's trace» opens on the investigator's decision, this run's point (review of 25 Dec: it opened on
+    # week 1's block), with what it read in Meko and the ledger's SQL
+    trace = next(s for s in at.selectbox if s.label == "Open a decision's trace")
+    assert trace.index == len(trace.options) - 1 == 13          # the run's last decision, 14 of 14
+    assert any("so the investigator (openai/gpt-oss-120b) was asked: **no objection**" in m.value for m in at.markdown)
+    assert any("The ledger's SQL behind this decision" in m.value for m in at.markdown)
 
 
 def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
