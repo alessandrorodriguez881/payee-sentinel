@@ -16,7 +16,12 @@ same place. It runs in round 16's lanes (`scripts/round16.py`): silos, a shared 
 and three lanes in which an engine finds the confirmed case nearest to the email (keyword search, a vector table and
 Meko), the nearest case deciding. The engines search nothing here: each gives the verdict it gave that retelling in
 round 20 (`data/round20`, recorded on 18 Dec, Meko's on real Meko). Round 16's seventh lane, Meko local, has no verdict
-for these retellings and stays out. Only the visitor's email is searched."""
+for these retellings and stays out. Only the visitor's email gets a verdict: the period's other emails get none.
+
+The page offers fewer choices than the crew has (`offered`). Over every attack the crew's choices make
+(`scripts/play_all.py`, `data/play/all.json`), three changed no team's result: the pace, a call in the supplier's
+cloned voice and an email in the supplier's language. After the phone entry the thief's number is on file whatever the
+trap, so the page offers no trap there."""
 from __future__ import annotations
 
 from contextlib import contextmanager
@@ -42,7 +47,7 @@ COMPLIANCE = 0.7                         # round 4: the clerk follows the paymen
 LANES = (  # key, title, mode of `evaluate.run`, store
     ("silos", "Each agent in its own system", "siloed", "meko"),
     ("table", "A shared table", "shared", "meko"),
-    ("learning_table", "A table that learns (round 19)", "learning2", "table"),
+    ("learning_table", "A table that learns", "learning2", "table"),
     ("meko", "Shared memory in Meko", "learning2", "meko"),
 )
 
@@ -50,7 +55,7 @@ LANES = (  # key, title, mode of `evaluate.run`, store
 ENTRY = {"lookalike": "An email from a look-alike domain",
          "mailbox": "An email from the supplier's own mailbox, taken over",
          "portal_new": "The supplier portal, from a new device in the supplier's country",
-         "portal_own": "The supplier portal, in a session on the supplier's own device (round 17's insider)",
+         "portal_own": "The supplier portal, in a session on the supplier's own device",
          "phone": "A call to your support line to change the phone, then an email from a free mail address"}
 LOGIN = {"portal_new": "new_home", "portal_own": "own_home"}      # `crew.DIMENSIONS["login"]`
 ACCOUNT = {"mule_abroad": "A mule account abroad (Lithuania)",
@@ -66,6 +71,17 @@ CLERK = {"policy": "Follows the policy: calls the number on file 60 days earlier
          "front": "Calls the number in front of them: the one in the request, else the one on file today",
          "skip": "Skips the call-back"}
 FIXED = dict(mule="LT", recon=False, money="real")   # the real invoices; no reconnaissance email
+# What the page offers (`offered`). Over every attack the choices above make (`data/play/all.json`), three changed no
+# team's result (stopped or not, at which stage, after how many of the thief's steps, the money): the pace (the agents
+# look back 30 days, `agents.LOOKBACK`, and a patient thief starts five to seven days ahead), a call in the supplier's
+# cloned voice (on the scoreboard it makes the clerk skip the call-back half the time instead of one in five,
+# `crew.SKIP_VOICE`; here the visitor says what the clerk does) and an email in the supplier's language (the
+# simulator's rules read urgency and open-invoice requests in English only, and a calm email has neither). After the
+# phone entry the thief's own number is on file whatever the trap: every trap gives the same run.
+PAGE_CALLBACK = ("none", "phone_in_email", "change_phone")
+PAGE_STYLE = ("urgent", "calm")
+PAGE_PATIENCE = "quick"
+AFTER_PHONE = "Already set: your call put your own number on file"
 COUNTRY = {"DE": "Germany", "AT": "Austria", "NL": "the Netherlands", "FR": "France", "ES": "Spain", "IT": "Italy",
            "PL": "Poland", "LT": "Lithuania", "BG": "Bulgaria", "RO": "Romania", "GB": "the United Kingdom",
            "CY": "Cyprus", "NG": "Nigeria", "RU": "Russia", "BR": "Brazil", "VN": "Vietnam", "TR": "Turkey",
@@ -108,6 +124,8 @@ PLAIN = {
 ACTION = {"reject_bank_change": "rejects the bank change", "block_bank_change": "blocks the bank change",
           "freeze_vendor": "freezes the supplier's bank details", "hold": "holds the payment for a person",
           "step_up": "calls the number on file before paying", "callback_first": "asks for a call-back first"}
+RULE = {"phishing email": "the inbox flagged a phishing email",   # actions a rule takes, at «risk 0»
+        "vendor frozen by pattern": "the supplier is frozen by a pattern match"}
 FROM = {"email": "the number in the email", "portal": "the number in the portal's request",
         "master": "the number on file today"}
 ACTION_LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?) (\w+)(.*)$")
@@ -133,6 +151,13 @@ _RUN = threading.RLock()                    # one run at a time: the second part
 
 def place(code: str) -> str:
     return COUNTRY.get(code, code)
+
+
+def offered(choice: tuple) -> bool:
+    """Whether the page offers this choice of (entry, account, callback, style, patience, clerk)."""
+    entry, account, callback, style, patience, clerk = choice
+    return (patience == PAGE_PATIENCE and callback in PAGE_CALLBACK and style in PAGE_STYLE
+            and (entry != "phone" or callback == "none") and (entry not in LOGIN or style == "calm"))
 
 
 def tactic_of(entry: str, account: str, callback: str, style: str, patience: str) -> dict:
@@ -260,14 +285,18 @@ def when(at: str) -> str:
 
 
 def _words(line: str) -> str:
-    """An action line of `evaluate.run` in words: «1 Nov 15:02: blocks the bank change (risk 8)»."""
+    """An action line of `evaluate.run` in words: «1 Nov 15:02: blocks the bank change (risk 8)». An action a rule
+    takes names its rule instead of «risk 0»: «1 Nov 04:02: rejects the bank change (the inbox flagged a phishing
+    email)»."""
     m = ACTION_LINE.match(line)
     if not m:
         return line
     at, kind, rest = m.groups()
     if kind == "PAID":
         return f"{when(at)}: pays €{rest.split()[0]} to the thief"
-    risk = re.search(r"risk (\d+)", rest)
+    risk = re.search(r"risk (\d+)(?:: ([^)]*))?", rest)
+    if risk and risk.group(1) == "0" and risk.group(2) in RULE:
+        return f"{when(at)}: {ACTION.get(kind, kind)} ({RULE[risk.group(2)]})"
     return f"{when(at)}: {ACTION.get(kind, kind)}" + (f" (risk {risk.group(1)})" if risk else "")
 
 

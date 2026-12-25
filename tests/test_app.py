@@ -556,54 +556,89 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
 
 
 def test_play_the_thief_runs_the_visitors_attack_in_four_teams():
-    """«Play the thief» (`payee_sentinel/play.py`): nothing runs until the visitor presses «Run my attack». Its first
-    attempt (the supplier's own mailbox, an account in its own name, its phone changed first, the clerk calls the number
-    in front of them) is paid in silos and stopped early by the three teams that share context, the shared table among
-    them; with no trap for the call-back and the clerk skipping it, every team pays. The honest label is always
-    there."""
+    """«Play the thief» (`payee_sentinel/play.py`), the tab after «Measured results»: it says up top that it runs offline
+    and calls no Meko, and nothing runs until the visitor presses «Run my attack». Its first attempt (the supplier's own
+    mailbox, an account in its own name, its phone changed first, the clerk calls the number in front of them) is paid
+    in silos and stopped early by the three teams that share context, the shared table among them; with no trap for the
+    call-back and the clerk skipping it, every team pays. A changed attack hides the old result until it runs. The page
+    offers no pace, no cloned voice and no email in the supplier's language, and no trap after the phone entry."""
     at = AppTest.from_file(APP, default_timeout=120).run()
+    assert [t.label for t in at.tabs] == ["Story", "What Meko recorded", "Measured results", "Play the thief",
+                                          "Try your own files"]
     tab = next(t for t in at.tabs if t.label == "Play the thief")
     assert not tab.error and not tab.success
-    said = " ".join(c.value for c in tab.caption)
-    assert "runs once on our offline simulator, the scoreboard's engine" in said and "Nothing here calls Meko" in said
+    assert "runs offline, on our simulator, in a few seconds: nothing here calls Meko" in tab.info[0].value
+    assert any(c.value.startswith("Nothing here calls Meko: your attack runs offline") for c in tab.caption)
+    assert not any(r.label == "Your pace" for r in tab.radio)
+    assert next(r for r in tab.radio if r.label == "The email").options == ["Urgent, in English", "Calm, in English"]
+    trap = next(r for r in tab.radio if r.label == "The call-back trap")
+    assert len(trap.options) == 3 and not any("cloned voice" in o for o in trap.options) and not trap.disabled
     next(b for b in tab.button if b.label == "Run my attack").click().run()
     assert not at.exception
     tab = next(t for t in at.tabs if t.label == "Play the thief")
-    teams = ["**Each agent in its own system**", "**A shared table**", "**A table that learns (round 19)**",
+    teams = ["**Each agent in its own system**", "**A shared table**", "**A table that learns**",
              "**Shared memory in Meko**"]
     assert [m.value for m in tab.markdown if m.value in teams] == teams
     assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"]
     assert [e.value for e in tab.success] == ["Stopped before any money left"] * 3
-    assert "a learning table does what Meko does" in tab.info[0].value
+    line = next(i.value for i in tab.info if "a table that learns does what Meko does" in i.value)
+    assert "a plain vector table comes close (54 of 56, with 1 false alarm)" in line and "try it" not in line
+    said = " ".join(c.value for c in tab.caption)
+    assert ("Of the 180 attacks this page can set up, every team stops 160; only the agents in silos pay for 17; every "
+            "team pays for 3") in said and "the shared table, which does not learn, stops the same attacks" in said
     next(r for r in tab.radio if r.label == "The call-back trap").set_value("none").run()
     tab = next(t for t in at.tabs if t.label == "Play the thief")
-    next(r for r in tab.radio if r.label.startswith("And the buyer's clerk")).set_value("skip").run()
+    next(r for r in tab.radio if r.label.startswith("And the buyer's clerk") and r.key == "play_clerk"
+         ).set_value("skip").run()
     tab = next(t for t in at.tabs if t.label == "Play the thief")
-    assert any("press «Run my attack» to run this one" in c.value for c in tab.caption)
+    assert any(c.value == "You changed your attack: press «Run my attack» to run it." for c in tab.caption)
+    assert not tab.error and not tab.success and not any(m.value in teams for m in tab.markdown)
     next(b for b in tab.button if b.label == "Run my attack").click().run()
     tab = next(t for t in at.tabs if t.label == "Play the thief")
     assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 4 and not tab.success
+    # after the phone entry the thief's number is on file: no trap to choose, and the attack runs
+    next(r for r in tab.radio if r.label == "How you get in").set_value("phone").run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    trap = next(r for r in tab.radio if r.label == "The call-back trap")
+    assert trap.disabled and trap.options == ["Already set: your call put your own number on file"]
+    next(b for b in tab.button if b.label == "Run my attack").click().run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert not at.exception and [m.value for m in tab.markdown if m.value in teams] == teams
 
 
 def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
-    """The game's second part (`play.retell`): nothing runs until «Send this email». Its first email, S6 told again in
-    Spanish with the clerk skipping the call-back, is paid in the three lanes without the confirmed cases and in keyword
-    search's (its nearest case is L1, a legitimate change); the vector table's and Meko's lanes hold the payment. The
-    retold legitimate change below opens on one of keyword search's false alarms."""
+    """The game's second part (`play.retell`): the score comes first (round 20's verdicts on every retelling, a plain
+    vector table close to Meko), and nothing runs until «Send this email». Its first email, S6 told again in Spanish with
+    the clerk skipping the call-back, is paid in the three lanes without the confirmed cases, shown in one card since
+    they end the same, and in keyword search's (its nearest case is L1, a legitimate change); the vector table's and
+    Meko's lanes hold the payment. The retold legitimate change below opens on one of keyword search's false alarms."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     tab = next(t for t in at.tabs if t.label == "Play the thief")
     assert not tab.error and not tab.success
+    tables = [t.value for t in tab.table]
+    board = next(t for t in tables if "Retold scams it recognises (of 56)" in t.columns)
+    assert list(board["Engine"]) == ["Keyword search", "Vector table", "Meko"]
+    assert list(board["Retold scams it recognises (of 56)"]) == [41, 54, 56]
+    assert list(board["False alarms on the 56 retold legitimate changes"]) == [9, 1, 0]
     said = " ".join(c.value for c in tab.caption)
-    assert "The email verdicts were recorded on 18 Dec (round 20), Meko's on real Meko. Nothing here calls Meko." in said
-    legit = tab.table[0].value                     # the expander's table, the only one before the run
+    assert ("A plain vector table comes close. Keyword search finds 41 to 52 of the 56, with 9 to 13 false alarms, "
+            "depending on its settings (as registered before the run, this lane's: 41 with 9; without one-letter "
+            "words: 52 with 13)") in said
+    assert "the email verdicts were recorded on 18 Dec (round 20), Meko's on real Meko" in said
+    legit = next(t for t in tables if "Verdict" in t.columns)      # the expander's: the only verdicts before the run
     assert list(legit["Engine"]) == ["Keyword search", "Vector table", "Meko"]
     assert list(legit["Verdict"]) == ["flagged as like a confirmed scam", "not flagged", "not flagged"]
     next(b for b in tab.button if b.label == "Send this email").click().run()
     assert not at.exception
     tab = next(t for t in at.tabs if t.label == "Play the thief")
-    assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 4
+    assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 2
     assert [s.value for s in tab.success] == ["Payment held at the run"] * 2
-    verdicts = tab.table[0].value                  # the retold scam's table comes first now
+    cards = ["**Without the confirmed cases**", "**Keyword search over the confirmed cases**",
+             "**A vector table over the confirmed cases**", "**Meko, with the confirmed cases**"]
+    assert [m.value for m in tab.markdown if m.value in cards] == cards
+    assert any(c.value.startswith("Each agent in its own system · A shared table · Meko, without the confirmed cases. "
+                                  "The three end the same") for c in tab.caption)
+    verdicts = next(t.value for t in tab.table if "Verdict" in t.value.columns)    # the retold scam's comes first
     assert list(verdicts["Verdict"]) == ["not flagged", "flagged as like a confirmed scam",
                                          "flagged as like a confirmed scam"]
     assert list(verdicts["Nearest confirmed case"])[1:] == [
@@ -612,4 +647,7 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     said = " ".join(c.value for c in tab.caption)
     assert ("Of round 20's 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
             "cases stop none; keyword search's lane stops 41, the vector table's 54 and Meko's 56") in said
-    assert "finds 41 to 52 of the 56, with 9 to 13 false alarms" in said
+    next(r for r in tab.radio if r.label == "Told again in").set_value("pl").run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert any(c.value == "You changed the email or the clerk: press «Send this email» to run it." for c in tab.caption)
+    assert not tab.error and not tab.success

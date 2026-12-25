@@ -82,9 +82,11 @@ def test_a_portal_attack_sends_no_email_and_the_insider_shows_no_new_device():
 
 
 def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
-    """`data/play/all.json` (`scripts/play_all.py`): the 792 attacks, run once beforehand. The table that learns does
-    what Meko does in all of them and the shared table stops the same ones; every team pays only when the account is in
-    the supplier's own name and the clerk skips the call-back. A sample of rows runs again to the same result."""
+    """`data/play/all.json` (`scripts/play_all.py`): the 792 attacks the thief's choices make, run once beforehand,
+    of which the page offers 180. The table that learns does what Meko does in all of them and the shared table stops
+    the same ones; every team pays only when the account is in the supplier's own name and the clerk skips the
+    call-back. The choices the page leaves out change no team's result in any pair of attacks that differ only in them.
+    A sample of rows runs again to the same result."""
     import json
     import play_all
     data = json.loads((Path(__file__).resolve().parents[1] / "data" / "play" / "all.json").read_text(encoding="utf-8"))
@@ -94,12 +96,22 @@ def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
     s = data["summary"]
     assert s["learning_table_as_meko"] == s["table_outcome_as_meko"] == 792
     assert s["who_pays"] == {"none": 732, "silos": 46, "silos table learning_table meko": 14}
+    assert s["page"] == {"attacks": 180, "who_pays": {"none": 160, "silos": 17, "silos table learning_table meko": 3},
+                         "learning_table_as_meko": 180, "table_outcome_as_meko": 180, "table_first_action_as_meko": 69}
+    assert sum(play.offered(c) for c in play_all.choices()) == 180
+    pairs = lambda n: dict(pairs=n, changed=0)  # noqa: E731
+    assert s["left_out"] == dict(pace=pairs(396), voice=pairs(198), language=pairs(216),
+                                 trap_after_phone=dict.fromkeys(("phone_in_email", "change_phone", "voice"), pairs(54)))
     everyone = [r["choice"] for r in rows if not r["lanes"]["meko"]["stopped"]]
     assert all(c[1] == "own_name" and c[5] == "skip" for c in everyone)
     readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
-    assert ("Of the 792 attacks the page can set up, every team stops 732, only silos pay for 46, and every team pays "
-            "for 14, each with an account in the supplier's own name and a clerk who skips the call-back; in all 792 "
-            "the table that learns does what Meko does") in readme
+    assert ("Of the 180 attacks the page can set up, every team stops 160, only silos pay for 17, and every team pays "
+            "for 3, each with an account in the supplier's own name and a clerk who skips the call-back; in all 180 "
+            "the table that learns does what Meko does, and the shared table, which does not learn, reaches the same "
+            "result, in 111 of them with a different first action") in readme
+    assert ("Three of the thief's choices are left out because they changed no team's result in any of the 792 "
+            "attacks they make: the pace, a call in the supplier's cloned voice and an email in the supplier's "
+            "language") in readme
     for i in (0, 97, 401, 791):
         assert play_all.row(tuple(rows[i]["choice"])) == rows[i]
 
@@ -191,7 +203,23 @@ def test_every_retelling_is_counted_as_the_page_says():
     assert ("Of the 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
             "cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's 56; with the "
             "call-back made, every lane stops all 56") in readme
-    assert ("Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on the engine (this lane's, "
-            "registered before the run: 41, with 9)") in readme
+    assert ("Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered "
+            "before the run, this lane's: 41 with 9; without one-letter words: 52 with 13)") in readme
+    assert "depending on the engine" not in readme
     for i in (0, 83, 167):
         assert play_all.retold_row(tuple(rows[i]["choice"])) == rows[i]
+
+
+def test_an_action_a_rule_takes_names_its_rule_instead_of_risk_0():
+    import json
+    assert play._words("2026-11-01 04:02 reject_bank_change (risk 0: phishing email)") == \
+        "1 Nov 04:02: rejects the bank change (the inbox flagged a phishing email)"
+    assert play._words("2026-11-05 08:00 block_bank_change (risk 0: vendor frozen by pattern)") == \
+        "5 Nov 08:00: blocks the bank change (the supplier is frozen by a pattern match)"
+    assert play._words("2026-11-01 21:02 block_bank_change (risk 8: bank.callback_to_recently_changed_phone)") == \
+        "1 Nov 21:02: blocks the bank change (risk 8)"
+    rows = json.loads((Path(__file__).resolve().parents[1] / "data" / "play" / "all.json").read_text(
+        encoding="utf-8"))["rows"]
+    rules = {re.search(r"risk 0: ([^)]*)", l["first_action"]).group(1) for r in rows for l in r["lanes"].values()
+             if l["first_action"] and "risk 0" in l["first_action"]}
+    assert rules == set(play.RULE)

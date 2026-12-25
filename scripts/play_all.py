@@ -1,9 +1,10 @@
-"""Every attack the demo's game («Play the thief», `payee_sentinel/play.py`) can set up, run once in its four teams:
-what each team does with it (stopped or not, at which stage, its first action, the money sent and the thief's steps
-still to come). The scoreboard's engine on the offline simulator; no Meko. A portal attack sends no email, so it is
-counted with one style of email only.
+"""Every attack the crew's choices in the demo's game («Play the thief», `payee_sentinel/play.py`) make, run once
+in its four teams: what each team does with it (stopped or not, at which stage, its first action, the money sent and
+the thief's steps still to come). The scoreboard's engine on the offline simulator; no Meko. A portal attack sends no
+email, so it is counted with one style of email only. The summary counts them all and the ones the page offers
+(`play.offered`), and, for each choice the page leaves out, how often it changed a team's result.
 
-    python scripts/play_all.py --out data/play/all.json      # 792 attacks, about 25 minutes
+    python scripts/play_all.py --out data/play/all.json      # 792 attacks, about 25 minutes; the page offers 180
 
 The game's second part, «Retell a confirmed scam» (`play.retell`): each of round 20's 56 retold scams with each
 choice of the clerk, run once in round 16's six lanes, the engines' verdicts as round 20 recorded them; and, for the
@@ -27,10 +28,12 @@ from payee_sentinel import play  # noqa: E402
 
 TEAMS = [key for key, *_ in play.LANES]
 RETOLD_TEAMS = [key for key, *_ in play.RETELL_LANES]
+RESULT = ("stopped", "stage", "steps_before", "loss_eur")     # a team's result, as the page shows it
 
 
 def choices() -> list[tuple]:
-    """The visitor's choices, in the page's order (a portal attack with one style of email)."""
+    """Every choice of the crew's, in the page's order (a portal attack with one style of email); the page offers the
+    ones `play.offered` keeps."""
     return [c for c in itertools.product(play.ENTRY, play.ACCOUNT, play.CALLBACK, play.STYLE, play.PATIENCE,
                                          play.CLERK) if c[0] not in play.LOGIN or c[3] == "calm"]
 
@@ -42,7 +45,7 @@ def row(c: tuple) -> dict:
                                        for r in game.lanes})
 
 
-def summary(rows: list[dict]) -> dict:
+def counts(rows: list[dict]) -> dict:
     """Who pays, and how often the table that learns and the shared table do what Meko's team does."""
     def same(a: str, b: str, fields: tuple) -> int:
         return sum(all(r["lanes"][a][f] == r["lanes"][b][f] for f in fields) for r in rows)
@@ -51,6 +54,32 @@ def summary(rows: list[dict]) -> dict:
                 learning_table_as_meko=same("learning_table", "meko", ("stopped", "stage", "first_action", "loss_eur")),
                 table_outcome_as_meko=same("table", "meko", ("stopped", "stage", "loss_eur")),
                 table_first_action_as_meko=same("table", "meko", ("first_action",)))
+
+
+def unchanged(rows: list[dict], i: int, a: str, b: str, entry: str | None = None) -> dict:
+    """The pairs of attacks that differ only in choice `i` (`a`, then `b`), within one way in if `entry` is given, and
+    in how many of them a team's result changes."""
+    by = {tuple(r["choice"]): r["lanes"] for r in rows}
+    pairs = changed = 0
+    for c, lanes in by.items():
+        if c[i] != a or (entry and c[0] != entry):
+            continue
+        other = by.get(c[:i] + (b,) + c[i + 1:])
+        if other is None:
+            continue
+        pairs += 1
+        changed += any(tuple(lanes[t][f] for f in RESULT) != tuple(other[t][f] for f in RESULT) for t in lanes)
+    return dict(pairs=pairs, changed=changed)
+
+
+def summary(rows: list[dict]) -> dict:
+    """The counts over every attack and over the ones the page offers; and, for each choice the page leaves out, the
+    pairs of attacks that differ only in it and how many of them change a team's result (`play.PAGE_CALLBACK`)."""
+    left_out = dict(pace=unchanged(rows, 4, "slow", "quick"), voice=unchanged(rows, 2, "voice", "none"),
+                    language=unchanged(rows, 3, "local", "calm"),
+                    trap_after_phone={c: unchanged(rows, 2, c, "none", "phone")
+                                      for c in ("phone_in_email", "change_phone", "voice")})
+    return dict(counts(rows), page=counts([r for r in rows if play.offered(tuple(r["choice"]))]), left_out=left_out)
 
 
 def retold_choices() -> list[tuple]:

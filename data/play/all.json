@@ -8,7 +8,46 @@
   },
   "learning_table_as_meko": 792,
   "table_outcome_as_meko": 792,
-  "table_first_action_as_meko": 300
+  "table_first_action_as_meko": 300,
+  "page": {
+   "attacks": 180,
+   "who_pays": {
+    "none": 160,
+    "silos": 17,
+    "silos table learning_table meko": 3
+   },
+   "learning_table_as_meko": 180,
+   "table_outcome_as_meko": 180,
+   "table_first_action_as_meko": 69
+  },
+  "left_out": {
+   "pace": {
+    "pairs": 396,
+    "changed": 0
+   },
+   "voice": {
+    "pairs": 198,
+    "changed": 0
+   },
+   "language": {
+    "pairs": 216,
+    "changed": 0
+   },
+   "trap_after_phone": {
+    "phone_in_email": {
+     "pairs": 54,
+     "changed": 0
+    },
+    "change_phone": {
+     "pairs": 54,
+     "changed": 0
+    },
+    "voice": {
+     "pairs": 54,
+     "changed": 0
+    }
+   }
+  }
  },
  "teams": [
   "silos",

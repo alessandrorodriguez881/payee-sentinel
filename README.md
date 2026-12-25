@@ -6,8 +6,8 @@ supplier portal, the inbox, the support line, the vendor master, the payment run
 sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
 (account takeover), from the side of the company that pays.
 
-**What Meko adds: it recognises a confirmed scam told again in other words.** Eight scams an analyst confirmed, each
-rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of
+**What Meko adds: it recognises a confirmed scam told again in other words.** Eight invented scams standing for
+ones an analyst confirmed, each rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of
 honest changes, where keyword search found 41 to 52, with 9 to 13 false alarms, and an exact table none (round 20). A
 small test: Meko searched only those 16 cases, and a plain vector table came close (54, with 1 false alarm). Against a
 crew that keeps retelling known scams, a shared table let €370,107 through in 75 periods and Meko €0, at the same
@@ -173,7 +173,8 @@ with nothing new written since, so Meko answered 165 ([a third world](docs/RESUL
 False positives and [steps](docs/RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
-other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by
+other ([round 19](docs/RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](docs/RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 invented cases in English standing for ones an analyst confirmed (8 scams and 8 legitimate
+changes), each rewritten once by
 another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
 pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
 and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds 52, with 13 false
@@ -194,8 +195,8 @@ keep that pattern in a shared memory in Meko.
 
 **Recall by meaning:** Meko recognises a known scam told again in other words. On real Meko, 56 of 56
 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 %]), with no false alarm on 56
-rewrites of legitimate changes (keyword search 41 to 52, with 9 to 13 false alarms; an exact table none; round 20): 16 cases
-an analyst confirmed in English (8 scams and 8 legitimate changes), each
+rewrites of legitimate changes (keyword search 41 to 52, with 9 to 13 false alarms; an exact table none; round 20): 16 invented
+cases in English standing for ones an analyst confirmed (8 scams and 8 legitimate changes), each
 rewritten once by another model (gpt-oss-120b) in seven languages. Against a crew that keeps doing it, over 75 periods on the simulator with round 7's
 verdicts, a shared table lets **€370,107** through and Meko **€0**, at the same friction (3.35 and 3.36 per period;
 round 16). On round 7's emails, a plain vector table came within one email of Meko: 30 of 32 scams, with 1 false
@@ -215,7 +216,7 @@ and steps count periods 2-4 of each chain.
 ## Four numbers
 | What was tested | Result | 95 % interval |
 |---|---|---|
-| Known scams sent again in seven languages, on real Meko (round 20) | 16 cases an analyst confirmed in English (8 scams and 8 legitimate changes), each rewritten once by another model (gpt-oss-120b) in seven languages: Meko recognises **56 of 56** rewrites of the scams, with no false alarm on the 56 of legitimate changes; keyword search 41 to 52, with 9 to 13 false alarms; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
+| Known scams sent again in seven languages, on real Meko (round 20) | 16 invented cases in English standing for ones an analyst confirmed (8 scams and 8 legitimate changes), each rewritten once by another model (gpt-oss-120b) in seven languages: Meko recognises **56 of 56** rewrites of the scams, with no false alarm on the 56 of legitimate changes; keyword search 41 to 52, with 9 to 13 false alarms; an exact table of accounts, phones and names, none | 93.6 % to 100 % |
 | 320 attacks, with best practices in every team (round 4) | Meko stops **319** and lets €12,535 through; so does a shared table, later (in hours: a median of 5, a mean of 56) unless it also learns what a person approves (round 19); silos stop 305 and lose €710,176 | 98.3 % to 99.99 % |
 | A consortium member's Meko key is stolen and used to forge records (round 8) | With every shared record signed, **0 of 373** forged records are acted on | 0 % to 1 % |
 | A crew that learns from what stopped it (round 17) | Meko and a shared table let out the same money; on the 2,158 attempts in periods 2-4 that both stop before any money moves, Meko acts **1.55 steps** (25 hours) earlier than a table that does not learn (one that learns what a person approves was not run against this crew) | 1.46 to 1.65 steps |
@@ -300,21 +301,26 @@ or amount after its approval and the signature no longer matches: the payment st
 back to a person.
 
 **Play the thief.** A tab of its own lets you set up one attack (how the thief gets in, where the money goes, the trap
-for the call-back, the email and the pace) and say what the buyer's clerk does with the call-back, which the
-scoreboard draws. The attempt takes the place of one attack in round 4's second period and runs once, in a few
-seconds, on our offline simulator, in four teams with round 4's best practices: silos, a shared table, a table that
+for the call-back and the email) and say what the buyer's clerk does with the call-back, which the scoreboard draws.
+Everything in it runs offline: the attempt takes the place of one attack in round 4's second period and runs once, in
+a few seconds, on our simulator, in four teams with round 4's best practices: silos, a shared table, a table that
 learns (round 19) and Meko (the simulator's offline Meko: nothing here calls Meko). Each team shows what its agents
-noticed and where it stops the attempt or pays. Of the 792 attacks the page can set up, every team stops 732, only
-silos pay for 46, and every team pays for 14, each with an account in the supplier's own name and a clerk who skips
-the call-back; in all 792 the table that learns does what Meko does ([`data/play/all.json`](data/play/all.json)).
-What Meko adds is recall by meaning, the game's second part: pick one of round 20's retold scams (eight confirmed
-scams, each told again in seven languages) and a careful thief sends it from the supplier's own mailbox, in round
-16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real Meko, 18 Dec; Meko
-local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
-call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector
-table's 54 and Meko's 56; with the call-back made, every lane stops all 56
+noticed and where it stops the attempt or pays. Of the 180 attacks the page can set up, every team stops 160, only
+silos pay for 17, and every team pays for 3, each with an account in the supplier's own name and a clerk who skips
+the call-back; in all 180 the table that learns does what Meko does, and the shared table, which does not learn,
+reaches the same result, in 111 of them with a different first action ([`data/play/all.json`](data/play/all.json)).
+Three of the thief's choices are left out because they changed no team's result in any of the 792 attacks they make:
+the pace, a call in the supplier's cloned voice and an email in the supplier's language. What Meko adds over a
+shared table is recall by meaning, in the same service that holds the agents' signals, and a plain vector table
+comes close (54 of 56, with 1 false alarm). The game's second part shows it with the verdicts recorded on 18 Dec:
+pick one of round 20's retold scams (eight known scams, each told again in seven languages) and a careful thief
+sends it from the supplier's own mailbox, in round 16's lanes, each engine with the verdict it recorded for that
+email in round 20 (Meko's on real Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56
+retold scams, with the clerk skipping the call-back, the three lanes without the confirmed cases stop none, keyword
+search's lane stops 41, the vector table's 54 and Meko's 56; with the call-back made, every lane stops all 56
 ([`data/play/retold.json`](data/play/retold.json)). Keyword search finds 41 to 52, with 9 to 13 false alarms,
-depending on the engine (this lane's, registered before the run: 41, with 9).
+depending on its settings (as registered before the run, this lane's: 41 with 9; without one-letter words: 52 with
+13).
 
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in

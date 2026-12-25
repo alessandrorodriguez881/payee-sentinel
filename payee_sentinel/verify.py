@@ -295,8 +295,8 @@ def round20(c: Checks) -> None:
     kw = f"{hit['keywords']} to {k2}, with {false['keywords']} to {k2_false} false alarms"
     kw_table = f"{hit['keywords']}-{k2} ({false['keywords']}-{k2_false} false alarms)"
     iv_both = f"[{pct(lo)}-{pct(hi)} %; by scam, {pct(lo8)}-{pct(hi8)} %]"
-    source = (f"{cases} cases an analyst confirmed in English ({len(scams)} scams and {legit} legitimate changes), "
-              f"each rewritten once by another model (gpt-oss-120b) in seven languages")
+    source = (f"{cases} invented cases in English standing for ones an analyst confirmed ({len(scams)} scams and "
+              f"{legit} legitimate changes), each rewritten once by another model (gpt-oss-120b) in seven languages")
     src = ("data/round20/results.json, real Meko's verdicts of 18 Dec on the emails in seven languages; keyword "
            "search without one-letter words run again now (scripts/round6_meaning.py, offline)")
     c.says(f"| A known scam rewritten by another model in seven languages ({cases} cases: "
@@ -320,7 +320,8 @@ def round20(c: Checks) -> None:
            f"{v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
     # what Meko adds, at the top of the README, with how small the test is
-    c.says(f"{WORDS[len(scams)].capitalize()} scams an analyst confirmed, each rewritten by another model in "
+    c.says(f"{WORDS[len(scams)].capitalize()} invented scams standing for ones an analyst confirmed, each rewritten "
+           f"by another model in "
            f"{WORDS[len(ROUND20_LANGUAGES)]} languages: real Meko recognised {hit['meko']} of {n}, with {meko_false} "
            f"on {n_legit} rewrites of honest changes, where keyword search found {kw}, and an exact table {none} "
            f"(round 20). A small test: Meko searched only "
