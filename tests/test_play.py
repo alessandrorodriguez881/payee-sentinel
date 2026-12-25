@@ -11,6 +11,7 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 from payee_sentinel import play  # noqa: E402
 from payee_sentinel.evaluate import run, run_chain  # noqa: E402
 from payee_sentinel.scenario import generate  # noqa: E402
+from payee_sentinel.verify import pages  # noqa: E402
 import round19  # noqa: E402
 
 
@@ -104,7 +105,7 @@ def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
                                  trap_after_phone=dict.fromkeys(("phone_in_email", "change_phone", "voice"), pairs(54)))
     everyone = [r["choice"] for r in rows if not r["lanes"]["meko"]["stopped"]]
     assert all(c[1] == "own_name" and c[5] == "skip" for c in everyone)
-    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
+    readme = pages()                    # «More in the demo», in docs/DETAILS.md since the README is one page
     assert ("Of the 180 attacks the page can set up, both stop 160, only silos pay for 17, and both pay for 3, each "
             "with an account in the supplier's own name and a clerk who skips the call-back") in readme
     assert ("In these attacks a shared table and a table that learns (round 19), one click away under «Compare with a "
@@ -199,7 +200,7 @@ def test_every_retelling_is_counted_as_the_page_says():
         for key in ("keywords", "vectors", "meko"):
             if r["choice"][1] == "skip":
                 assert r["lanes"][key]["stopped"] == r["lanes"][key]["flagged"], (r["choice"], key)
-    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
+    readme = pages()
     assert ("Of the 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
             "cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's 56; with the "
             "call-back made, every lane stops all 56") in readme

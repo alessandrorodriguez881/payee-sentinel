@@ -55,10 +55,12 @@ def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
 
 
 def test_the_scoreboard_counts_the_events_of_round_4s_forty_periods():
-    """The theme asks for a stream of up to ~2,000 events: the README gives the size of each of round 4's periods."""
+    """The theme asks for a stream of up to ~2,000 events: the README's long form, docs/DETAILS.md, gives the size of
+    each of round 4's periods."""
     from payee_sentinel.scenario import generate
+    from payee_sentinel.verify import pages
     sizes = [len(generate(seed).events) for seed in (501 + 10 * chain + i for chain in range(10) for i in range(4))]
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    readme = pages()
     assert f"about {round(sum(sizes) / len(sizes), -2):,.0f} events ({min(sizes):,} to {max(sizes):,})" in readme
 
 
@@ -162,8 +164,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
     # «What Meko recorded» shows the run in Meko's own portal (docs/media, screenshots of 16 Dec)
     assert any(e.label.startswith("In Meko's own portal: the run recorded on 10 Dec") for e in at.expander)
-    # «Measured results» keeps the README's paragraph on what Meko adds over a shared table, word for word (folded)
-    readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    # «Measured results» keeps the paragraph on what Meko adds over a shared table, word for word (folded), as the
+    # README's long form, docs/DETAILS.md, has it under «The scoreboard, row by row»
+    from payee_sentinel.verify import pages
+    readme = pages()
     adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds over a shared table:**")]
     assert len(adds) == 1 and " ".join(adds[0].split()) in readme
     recall = [m.value for m in at.markdown if m.value.startswith("**Recall by meaning:**")]

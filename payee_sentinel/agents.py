@@ -18,8 +18,8 @@ before the first run that used it, with its date beside it; see `docs/HYPOTHESES
 investigator (`investigator.py`) reads the doubtful payments after these rules and may only turn a release into a hold
 for a person.
 
-Assumption stated in the README: the vendor master keeps only the current contact values. The history of who
-changed a phone number, and from where, lives in the portal and the support line.
+Assumption stated in docs/DETAILS.md (honest notes): the vendor master keeps only the current contact values. The
+history of who changed a phone number, and from where, lives in the portal and the support line.
 """
 from __future__ import annotations
 

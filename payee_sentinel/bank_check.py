@@ -25,8 +25,8 @@ had confirmed, and the attack patterns of those cases (a pattern counts from whe
 person approves it a little later).
 
 `view="siloed"` asks the same question of agents that each keep to their own system: the vendor-master agent reads
-only what it wrote itself, as the README's siloed lane does, and the vendor master keeps only the current contact
-values (no phone history, so no number "on file 60 days earlier"). Shared memory is the default.
+only what it wrote itself, as the siloed lane of the scoreboard does, and the vendor master keeps only the current
+contact values (no phone history, so no number "on file 60 days earlier"). Shared memory is the default.
 """
 from __future__ import annotations
 
@@ -304,7 +304,8 @@ class CheckMemory(Memory):
 
     def phones(self, vendor_id: str) -> dict:
         """The supplier's phone on file at the check's moment and 60 days earlier, from the phone changes in memory,
-        and when it last changed. In silos the vendor master keeps only the current number (README, honest notes)."""
+        and when it last changed. In silos the vendor master keeps only the current number (docs/DETAILS.md, honest
+        notes)."""
         v = self.vendors[vendor_id]
         changes = sorted((datetime.fromisoformat(h.metadata["at"]), h.metadata["new_phone"]) for h in self.stored(vendor_id)
                          if h.metadata.get("kind") == "signal" and h.metadata.get("type") == "contact.phone_changed"

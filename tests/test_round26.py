@@ -94,7 +94,7 @@ def test_the_same_call_fails_or_gets_through_the_same_way_in_every_lane(dev):
 
 
 def test_the_readme_says_what_the_committed_run_gave():
-    """The README's honest note on round 26 quotes data/round26/results.json, verdicts included."""
+    """The honest note on round 26 quotes data/round26/results.json, verdicts included."""
     root = Path(__file__).resolve().parents[1]
     d = json.loads((root / "data" / "round26" / "results.json").read_text(encoding="utf-8"))
     m, rule = d["new"]["main"]["meko"], d["new"]["main"]["meko_rule"]
@@ -102,7 +102,8 @@ def test_the_readme_says_what_the_committed_run_gave():
     assert rule["stopped"] == m["stopped"] == rule["attacks"] == 320
     assert srule["stopped"] == stable["stopped"] == smeko["stopped"]
     assert d["verdicts"] == {"H92": True, "H93": True, "H94": True, "H95": False, "H96": True}
-    note = " ".join((root / "README.md").read_text(encoding="utf-8").split())
+    from payee_sentinel.verify import pages             # the honest notes are in docs/DETAILS.md
+    note = pages()
     assert (f"cuts honest freezes from {m['honest_frozen']} to {rule['honest_frozen']} on ten new chains without "
             f"losing a stop") in note
     assert f"it loses {320 - srule['stopped']} of 320, as many as Meko as built and the table" in note

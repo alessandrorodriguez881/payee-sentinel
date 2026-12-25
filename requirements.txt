@@ -1,16 +1,18 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7).
-# Last changed on 25 Dec 2026, about 21:09, because the jury of 25 Dec renamed «Play the thief» to «Try to fool it»
-# (retelling first; silos against Meko, the tables one click away), which changed payee_sentinel/play.py (docstring)
-# and payee_sentinel/verify.py (the limits say once that a table stops as many). Before it, at about 19:22, a fresh
-# reviewer's fixes to the game changed play.py (the choices the page offers; a rule's action named instead of «risk
-# 0») and verify.py (the 16 cases are invented, standing for ones an analyst confirmed); at about 17:28, the game
-# gained its second part (50a204a); at about 00:40, the demo says «the same service» for what Meko adds and that
-# keyword search «finds 41 to 52» (no «only»), and verify.py checks the earlier run on Meko Cloud (16 Dec) at the top.
-# On 24 Dec at about 23:15: keyword search both as pre-registered and without one-letter words (41 to 52, round 20)
-# in the README, the demo and DETAILS; at about 06:33, the README's new top, what Meko adds first and Meko Cloud as
-# proof that it runs; at about 04:28, the sentence on silos and a shared table in round 13's three worlds; on 23 Dec
-# at about 23:28, story.py was split into story.py, lane.py and world.py, and rounds 11 and 17-19 moved to scripts/.
+# Last changed on 25 Dec 2026, about 21:35, because the README became one page and what it said besides moved to
+# docs/DETAILS.md, so payee_sentinel/verify.py reads both (still 74 of 74), and agents.py and bank_check.py cite DETAILS
+# for the siloed vendor master. Before it, at about 21:09, because the jury of 25 Dec renamed «Play the thief» to «Try
+# to fool it» (retelling first; silos against Meko, the tables one click away), which changed payee_sentinel/play.py
+# (docstring) and payee_sentinel/verify.py (the limits say once that a table stops as many). Before it, at about 19:22,
+# a fresh reviewer's fixes to the game changed play.py (the choices the page offers; a rule's action named instead of
+# «risk 0») and verify.py (the 16 cases are invented, standing for ones an analyst confirmed); at about 17:28, the game
+# gained its second part (50a204a); at about 00:40, the demo says «the same service» for what Meko adds and that keyword
+# search «finds 41 to 52» (no «only»), and verify.py checks the earlier run on Meko Cloud (16 Dec) at the top. On 24 Dec
+# at about 23:15: keyword search both as pre-registered and without one-letter words (41 to 52, round 20) in the README,
+# the demo and DETAILS; at about 06:33, the README's new top, what Meko adds first and Meko Cloud as proof that it runs;
+# at about 04:28, the sentence on silos and a shared table in round 13's three worlds; on 23 Dec at about 23:28,
+# story.py was split into story.py, lane.py and world.py, and rounds 11 and 17-19 moved to scripts/.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

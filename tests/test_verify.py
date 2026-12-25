@@ -6,7 +6,7 @@ from payee_sentinel import verify
 def test_the_quick_check_finds_every_number_it_reads_in_the_readme(capsys):
     assert verify.main(["--quick"]) == 0
     out = capsys.readouterr().out
-    assert "❌" not in out and "numbers match README.md." in out
+    assert "❌" not in out and "numbers match README.md and docs/DETAILS.md." in out
 
 
 def test_exact_intervals_match_the_published_bounds():
@@ -38,10 +38,12 @@ def test_half_up_rounding_as_written():
 
 
 def test_the_criteria_table_points_at_proofs_that_exist():
-    """Each «Check it» of «Where each judging criterion is answered» names something that is there."""
+    """Each «Check it» of «Where each judging criterion is answered» (docs/DETAILS.md, since the README is one page)
+    names something that is there."""
     import re
-    readme = (verify.ROOT / "README.md").read_text(encoding="utf-8")
-    table = readme[readme.index("## Where each judging criterion is answered"):readme.index("## Run it")]
+    details = (verify.ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8")
+    start = details.index("## Where each judging criterion is answered")
+    table = details[start:details.index("\n## ", start)]
     assert table.count("**Check it:**") == 6
     tape = (verify.ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json").read_text(encoding="utf-8")
     traces = (verify.ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")

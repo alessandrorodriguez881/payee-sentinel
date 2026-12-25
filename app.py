@@ -594,7 +594,8 @@ with story_tab:
                              "**Analyst** — a person who confirms cases and approves what becomes shared knowledge")
         st.caption("Why it matters: business email compromise losses reported to the FBI reached $2.77 billion in 2024 "
                    "(FBI IC3, 2024 Internet Crime Report), and 45 % of the 521 finance professionals in the AFP's 2025 "
-                   "Payments Fraud and Control Survey cited vendor-imposter fraud. Sources in the README.")
+                   "Payments Fraud and Control Survey cited vendor-imposter fraud. Sources: docs/DETAILS.md, «Why it "
+                   "matters».")
     else:
         ch, outcomes = story.done[-1]
         st.subheader(ch.title)
@@ -1719,7 +1720,7 @@ with results_tab:
                    "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                    "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
                    "docs/RESULTS.md.")
-    with st.expander("Recall by meaning, in one paragraph (as in the README)"):
+    with st.expander("Recall by meaning, in one paragraph (as in docs/DETAILS.md)"):
         st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "

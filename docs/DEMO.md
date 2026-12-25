@@ -1,7 +1,7 @@
 # The demo, in detail
 
-The README keeps a short version of this page. This page began as the README's demo text of 5 Dec 2026 and has
-been edited since, as the demo changed.
+docs/DETAILS.md keeps a short version of this page («What the demo shows»). This page began as the README's demo
+text of 5 Dec 2026 and has been edited since, as the demo changed.
 
 ## The three weeks
 The demo replays the same two weeks for two teams of agents with the same rules: week 1, a takeover of Nordwind

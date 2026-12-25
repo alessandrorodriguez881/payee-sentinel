@@ -157,5 +157,6 @@ def test_the_published_run_is_what_the_readme_says():
         "keywords": (592, 261681.48, 4.27), "vectors": (599, 0.0, 3.87), "meko_hosted": (599, 0.0, 3.36),
         "meko_local": (592, 222440.82, 4.08)}
     assert all(v["attacks"] == 600 and v["periods"] == 75 for v in lanes.values())
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
+    from payee_sentinel.verify import pages             # the README and its long form, docs/DETAILS.md
+    readme = pages()
     assert "€370,107" in readme and "€222,441" in readme and "€261,681" in readme

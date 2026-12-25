@@ -104,7 +104,7 @@ def test_the_run_searches_each_valid_version_once_in_every_lane(monkeypatch):
 
 
 def test_the_committed_run_is_reported_as_it_came_out():
-    """data/round27/results.json, the frozen file's run: no arm measured; the README's honest note and docs/RESULTS.md
+    """data/round27/results.json, the frozen file's run: no arm measured; the honest note (docs/DETAILS.md) and docs/RESULTS.md
     quote its counts."""
     d = json.loads((ROOT / "data" / "round27" / "results.json").read_text(encoding="utf-8"))
     rw = json.loads(s27.EMAILS.read_text(encoding="utf-8"))
@@ -122,7 +122,8 @@ def test_the_committed_run_is_reported_as_it_came_out():
     for lane in own:
         assert lanes["scam"][lane]["flagged"] == ns and lanes["legitimate"][lane]["flagged"] == 0
     assert own["meko"] == ns + nl and own["keywords"] == own["vectors"] == 27
-    note = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    from payee_sentinel.verify import pages             # the honest notes are in docs/DETAILS.md
+    note = pages()
     assert "the model wrote no version without the table's words (0 of 32 valid)" in note
     assert f"in the first arm {nl} of the 16 versions of legitimate changes passed the checks (14 were needed)" in note
     assert (f"Meko, keywords and a vector table each flagged all {ns} scam versions and none of the {nl} legitimate "

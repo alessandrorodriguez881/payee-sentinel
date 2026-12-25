@@ -94,14 +94,15 @@ def test_on_the_development_chain_no_thief_is_spared_a_call_and_honest_payments_
 
 
 def test_the_readme_says_what_the_committed_run_gave():
-    """The README's honest note on round 25 quotes data/round25/results.json, verdicts included."""
+    """The honest note on round 25 quotes data/round25/results.json, verdicts included."""
     d = json.loads((ROOT / "data" / "round25" / "results.json").read_text(encoding="utf-8"))
     assert d["verdicts"] == {"H97": True, "H98": True, "H99": True, "H100": False} and d["illustrative"]
     r4, careful = d["new"]["round4"]["main"], d["new"]["careful"]["main"]
     w, m, half = r4["witness_main"], r4["meko"], r4["witness_told_half"]
     assert careful["witness_main"]["let_through"] == 0
     assert careful["shared_table"]["let_through"] == careful["meko"]["let_through"] == careful["meko_rule"]["let_through"]
-    note = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    from payee_sentinel.verify import pages             # the honest notes are in docs/DETAILS.md
+    note = pages()
     assert "A consortium witness is illustrative only (round 25" in note
     assert (f"spared {w['witness_spared']} of the stricter rule's {w['witness_spared'] + w['honest_callbacks_asked']} "
             f"honest call-backs") in note

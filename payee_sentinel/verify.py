@@ -1,9 +1,10 @@
-"""Every headline number of the README, checked against what produces it, with no key and no network:
+"""Every headline number of the README and of its long form, docs/DETAILS.md, checked against what produces it, with
+no key and no network:
 
     python -m payee_sentinel.verify            # about a minute: reruns rounds 4 and 8 on the offline simulator
     python -m payee_sentinel.verify --quick    # reads only data/ and recordings/, in a few seconds
 
-Each line gives what the README says, where this check took it from, and ✅ or ❌. Theme 03's scoreboard (round 4) and
+Each line gives what the README or DETAILS says, where this check took it from, and ✅ or ❌. Theme 03's scoreboard (round 4) and
 round 8 are run again from scratch on the offline simulator, with the commands `docs/RESULTS.md` gives; the size of
 each period's event stream comes from the generator; the rounds on real Meko and the long ones come from what they
 wrote (`data/`, `recordings/`), and their 95 % intervals are recomputed here; the demo's run is replayed from its
@@ -23,6 +24,7 @@ import sys
 
 ROOT = Path(__file__).resolve().parents[1]
 ROUND4_CHAINS = [[500 + 10 * k + i for i in range(1, 5)] for k in range(10)]
+PAGES = ("README.md", "docs/DETAILS.md")      # the README and its long form, where the checks look
 WORDS = {2: "two", 3: "three", 7: "seven", 8: "eight", 16: "sixteen", 40: "forty"}     # as the README writes them
 ROUND8_CHAINS = [[600 + 10 * k + i for i in range(1, 4)] for k in range(10)]
 # round 4's lanes, as docs/RESULTS.md names them -> (the engine's mode, best practices)
@@ -100,14 +102,14 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
         c.says(text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
-    # the limits at the top: every lane over all forty, after the same lanes in the three worlds on Meko Cloud; and the
+    # the limits: every lane over all forty, after the same lanes in the three worlds on Meko Cloud; and the
     # same parity in one clause under «Why Meko, and not a shared table?»
     meko, table, alone = lanes["meko"], lanes["shared_table"], lanes["silos"]
     periods = sum(len(chain) for chain in ROUND4_CHAINS)
     lanes_stop = (f"a table, like Meko, {meko['stopped']}" if table["stopped"] == meko["stopped"]
                   else f"a table {table['stopped']} and Meko {meko['stopped']}")
     c.says(f"over the {WORDS.get(periods, periods)} worlds on our simulator, silos stop {alone['stopped']} of "
-           f"{alone['attacks']}, and {lanes_stop} (round 4)", src + " (the limits at the top)")
+           f"{alone['attacks']}, and {lanes_stop} (round 4)", src + " (the limits)")
     c.rows.append((table["stopped"] == meko["stopped"] and " ".join(
         f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)".split())
         in c.flat, f"a shared table stops as many attacks as Meko ({meko['stopped']} of {meko['attacks']}, round 4)",
@@ -120,7 +122,7 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
     payments = int(Decimal(str(later["payments"] / later["periods"])).quantize(Decimal("1E1"), rounding=ROUND_HALF_UP))
     c.says(f"The cost: {fixed(per_period(meko), 1)} false positives per six-week period of about {payments} payments "
            f"({fixed(per_period(table), 1)} for a table, {fixed(per_period(alone), 0)} in silos).",
-           src + "; honest payments held, changes blocked and suppliers frozen, periods 2-4 (the limits at the top)")
+           src + "; honest payments held, changes blocked and suppliers frozen, periods 2-4 (the limits)")
     silos, careful = lanes["silos"], lanes["silos"]["by_family"]["careful_mailbox"]
     c.says(f"of the {silos['attacks'] - silos['stopped']} attacks that silos with Verification of Payee and policy "
            f"call-backs still missed in round 4, {careful['attacks'] - careful['stopped']} came this way",
@@ -151,10 +153,17 @@ def exact_interval(k: int, n: int, level: float = 0.95) -> tuple[float, float]:
     return lower, upper
 
 
+def pages() -> str:
+    """The README and docs/DETAILS.md, each folded to single spaces, as the checks read them (and the tests that quote
+    them): a sentence that moved from the README to DETAILS is still found."""
+    return " ¶ ".join(" ".join((ROOT / path).read_text(encoding="utf-8").split()) for path in PAGES)
+
+
 class Checks:
     def __init__(self) -> None:
-        self.readme = (ROOT / "README.md").read_text(encoding="utf-8")
-        self.flat = " ".join(self.readme.split())      # line breaks inside a sentence do not matter
+        # the README is one page since the jury of 25 Dec: what it said besides moved, with its headings, to its long
+        # form, docs/DETAILS.md, so a figure is found in either; line breaks inside a sentence do not matter
+        self.flat = pages()
         self.rows: list[tuple[bool, str, str]] = []
         self.others: dict[str, str] = {}               # the demo and DETAILS, folded the same way
 
@@ -182,13 +191,13 @@ class Checks:
         bad = 0
         for ok, text, source in self.rows:
             bad += not ok
-            where = text[1:text.index("]")] if text.startswith("[") else "README.md"
+            where = text[1:text.index("]")] if text.startswith("[") else " or ".join(PAGES)
             print(f"{'✅' if ok else '❌'} {text}\n     from {source}" + ("" if ok else f"\n     NOT IN {where}"))
         others = sorted({text[1:text.index("]")] for _, text, _ in self.rows if text.startswith("[")})
         if others:
-            print(f"\nA line that starts with [a file] is checked in that file ({', '.join(others)}), not in README.md.")
-        print(f"\n{len(self.rows) - bad} of {len(self.rows)} numbers match README.md." + (" Differences above." if bad
-                                                                                           else ""))
+            print(f"\nA line that starts with [a file] is checked in that file ({', '.join(others)}) alone.")
+        print(f"\n{len(self.rows) - bad} of {len(self.rows)} numbers match {' and '.join(PAGES)}."
+              + (" Differences above." if bad else ""))
         return 1 if bad else 0
 
 
@@ -430,7 +439,7 @@ def round13(c: Checks) -> None:
     c.says(f"three periods also ran on Meko Cloud and "
            f"{'gave the simulator' + chr(39) + 's result attack by attack' if alike else 'differed from the simulator'}, "
            f"{each} stopped early in each", src)
-    # at the top of the README, after what Meko adds: the three periods on Meko Cloud together
+    # the README's «How Meko is used»: the three periods on Meko Cloud together
     def span(values: list) -> str:
         lo, hi = min(values), max(values)
         return str(lo) if lo == hi else f"{lo} or {hi}" if hi - lo == 1 else f"{lo} to {hi}"
@@ -462,7 +471,7 @@ def round13(c: Checks) -> None:
            "recorded on 23 Dec")
     c.says(f"(the first run, on 16 Dec, learned {'none' if none else 'some'}:",
            "data/round13/cloud_501.json, the same period on Meko Cloud on 16 Dec, recorded")
-    # the other lanes in the same three worlds, on the simulator (H119-H122), in the limits at the top
+    # the other lanes in the same three worlds, on the simulator (H119-H122), in the limits
     lanes = json.loads((ROOT / "data" / "round13" / "cloud_worlds_lanes.json").read_text(encoding="utf-8"))
     t = lanes["totals"]
     silos, table, meko = t["silos"], t["shared_table"], t["meko"]

@@ -44,8 +44,8 @@ def test_a_virtual_environment_in_the_clone_is_not_read(tmp_path, monkeypatch):
 
 
 def test_the_currency_signs_survive():
-    readme = (ROOT / "README.md").read_text(encoding="utf-8")
-    assert "€85,250" in readme and "£450.7 million" in readme and "$2.77 billion" in readme
+    readme, details = ((ROOT / path).read_text(encoding="utf-8") for path in ("README.md", "docs/DETAILS.md"))
+    assert "€85,250" in readme and "£450.7 million" in details and "$2.77 billion" in details
     assert "€85,250" in (ROOT / "app.py").read_text(encoding="utf-8")
 
 

@@ -106,12 +106,13 @@ def test_the_saved_answers_replay_to_the_committed_results(tmp_path, monkeypatch
 
 
 def test_the_readme_says_what_the_committed_run_gave():
-    """The README's honest note on round 23 quotes data/round23/results.json, verdicts included."""
+    """The honest note on round 23 quotes data/round23/results.json, verdicts included."""
     s = json.loads((ROOT / "data" / "round23" / "results.json").read_text(encoding="utf-8"))["summary"]
     assert (s["payments"], s["held_control"], s["released_by_line"], s["held_only_with_line"]) == (29, 20, 2, 1)
     assert s["H86"]["holds"] and s["H87"]["holds"] and not any(r["attacker"] for r in s["released"])
     assert s["E26"] == {"mention_with_line": 0, "mention_without_line": 0}
-    note = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    from payee_sentinel.verify import pages             # the honest notes are in docs/DETAILS.md
+    note = pages()
     assert f"Asked again about the {s['payments']} payments it held in round 12 (12 Dec)" in note
     assert f"temperature 0, it held {s['held_control']}." in note
     assert (f"it released {s['released_by_line']} of the {s['held_control']} held payments, both honest, at the "
