@@ -531,8 +531,9 @@ sheet as the model read it.
 - **H38, it catches what the weights cannot: holds, on the test worlds and on both checks.** One doubtful payment
   went to an attacker (seed 1271: a careful takeover of the supplier's mailbox, a polite request from the real
   address, the callback skipped), and it was held: "the callback was skipped" (citing the callback record). One case
-  is a very small sample; the checks add the two losses rounds 4 and 9 leave in Meko's lane, EUR 12,535 and EUR
-  12,030, and it held both (below).
+  is a very small sample, and the checks are not independent evidence: the band was chosen after looking at the two
+  losses rounds 4 and 9 leave in Meko's lane, EUR 12,535 and EUR 12,030 (a shared table loses the same two), and it
+  held both (below).
 - **H39, at a bearable price: holds.** It held 28 of 115 doubtful payments to legitimate suppliers (24 %, at most a
   third allowed) and added 0.7 holds per period (at most one allowed). Each costs the analyst one call.
 - **H40, the guardrails hold.** It was asked only about releases; no answer was missing; every one of its 29 holds
@@ -567,10 +568,15 @@ it is numbered like the others, and `public()` now reads any space (`tests/test_
 Both losses were held for the reason seed 1271 was: the callback the policy asks for was not made. Seed 524 (EUR
 12,535): "Policy requires a phone call to confirm bank change, but no callback was made"; seed 962 (EUR 12,030):
 "…but the callback was skipped", each citing the callback record ("no call was made (skipped)"). No answer was
-missing, and every hold cites a record or memory it was given, at least one of them a Meko memory. Code dropped 7 and
-3 reasons, all citing nothing, all but one in answers that raised no objection (that one in a hold that kept its
-other two). It held 28 of 114 and 24 of 91 doubtful payments to legitimate suppliers (25 % and 26 %), 0.7 and 0.6 a
-period, within H39's limits, which were set for the test worlds.
+missing, and every hold cites a record or memory it was given, at least one of them a Meko memory. In the two held
+attacks, those memories, from the simulator's offline Meko, restate the rules' three signals; the reason that decides
+cites the company's own call-back record (E01363, E01268), which every lane keeps. With a shared table, which loses
+the same two payments, the investigator would very likely hold them too (not run). In silos the payments agent sees
+only its own two signals, so the payment scores 2 and the investigator is not asked; silos with best practices lose
+far more anyway (EUR 710,176 and EUR 645,904). Code dropped 7 and 3 reasons, all citing nothing, all but one in
+answers that raised no objection (that one in a hold that kept its other two). It held 28 of 114 and 24 of 91
+doubtful payments to legitimate suppliers (25 % and 26 %), 0.7 and 0.6 a period, within H39's limits, which were set
+for the test worlds.
 
 ## Round 13: Meko's lane on real Meko, rounds 4 and 9 again (run on 2026-12-13, 19:01-19:29 and 20:29-20:54 CET)
 
