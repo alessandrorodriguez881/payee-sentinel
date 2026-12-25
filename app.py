@@ -989,9 +989,10 @@ def play_thief() -> None:
         st.markdown(f"**Your attack on {sup['name']} ({play.COUNTRY.get(sup['country'], sup['country'])}), the same in "
                     f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
         st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
-        for col, lane in zip(st.columns(len(game.lanes)), game.lanes):
-            with col:
-                play_lane(lane)
+        for first in range(0, len(game.lanes), 2):     # two by two: four columns are too narrow beside the sidebar
+            for col, lane in zip(st.columns(2), game.lanes[first:first + 2]):
+                with col:
+                    play_lane(lane)
         st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
         st.info(PLAY_LINE, icon=":material/lightbulb:")
         st.caption(play_counts())
