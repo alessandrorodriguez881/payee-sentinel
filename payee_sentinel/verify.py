@@ -389,10 +389,12 @@ def round8(c: Checks) -> None:
 def round17(c: Checks) -> None:
     h = json.loads((ROOT / "data" / "round17" / "test.json").read_text(encoding="utf-8"))["summary"]["H58"]
     lo, hi = h["interval"]
-    c.says(f"on the {h['attempts']:,} attempts both stop before any money moves, Meko acts **{fixed(h['lead_steps'], 2)} "
-           f"steps** ({fixed(h['lead_hours'], 0)} hours) earlier than a table that does not learn (one that learns "
-           f"what a person approves was not run against this crew) | {fixed(lo, 2)} to {fixed(hi, 2)} steps |",
-           "data/round17/test.json (H58; the bootstrap over the ten chains was run with the round, ~25 min)")
+    # H58 counts the learner's attempts in periods 2-4 only (`LATER` in scripts/round17.py), as RESULTS says
+    c.says(f"on the {h['attempts']:,} attempts in periods 2-4 that both stop before any money moves, Meko acts "
+           f"**{fixed(h['lead_steps'], 2)} steps** ({fixed(h['lead_hours'], 0)} hours) earlier than a table that does "
+           f"not learn (one that learns what a person approves was not run against this crew) | {fixed(lo, 2)} to "
+           f"{fixed(hi, 2)} steps |",
+           "data/round17/test.json (H58, periods 2-4; the bootstrap over the ten chains ran with the round, ~25 min)")
 
 
 def round13(c: Checks) -> None:
