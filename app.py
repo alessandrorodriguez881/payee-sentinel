@@ -13,7 +13,7 @@ import re
 
 import streamlit as st
 
-from payee_sentinel import pilot
+from payee_sentinel import pilot, play
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
@@ -470,8 +470,8 @@ if (ss.pop("start", False) or clicked) and nxt:
         status.update(label="Done", state="complete")
     st.rerun()
 
-story_tab, meko_tab, results_tab, pilot_tab = st.tabs(
-    ["Story", "What Meko recorded", "Measured results", "Try your own files"])
+story_tab, play_tab, meko_tab, results_tab, pilot_tab = st.tabs(
+    ["Story", "Play the thief", "What Meko recorded", "Measured results", "Try your own files"])
 
 # ---------- the story ----------
 with story_tab:
@@ -910,6 +910,96 @@ with story_tab:
                         (a, a_name), (b, b_name) = ((("alone", "on its own"), ("consortium", "in the consortium"))
                                                     if c.act else (("siloed", "silos"), ("learning2", "Meko")))
                         st.markdown(f"**{c.title}** — {a_name}: {out[a].headline} · {b_name}: {out[b].headline}")
+
+# ---------- play the thief (25 Dec): the visitor's attack, once, on the scoreboard's engine ----------
+PLAY_LINE = ("With these tactics a learning table does what Meko does; Meko's addition is recall by meaning (round 20, "
+             "in «Measured results»).")
+PLAY_LABEL = ("Your attack runs once on our offline simulator, the scoreboard's engine; Meko's lane is the simulator's "
+              "offline Meko. You choose what the clerk does; on the scoreboard it is drawn (the clerk follows the "
+              "policy 70% of the time). The loss is that supplier's invoices for the period. Nothing here calls Meko.")
+
+
+@st.cache_data(show_spinner="Running your attack in four teams of agents…", max_entries=64)
+def played(choice: tuple) -> play.Play:
+    return play.play(*choice)
+
+
+@st.cache_data
+def play_counts() -> str:
+    """Every attack the page can set up, run once beforehand (`scripts/play_all.py`, `data/play/all.json`)."""
+    path = Path(__file__).resolve().parent / "data" / "play" / "all.json"
+    s = json.loads(path.read_text(encoding="utf-8"))["summary"]
+    who, n = s["who_pays"], s["attacks"]
+    return (f"Of the {n} attacks this page can set up, every team stops {who['none']}; only the agents in silos pay "
+            f"for {who['silos']}; every team pays for {who['silos table learning_table meko']}, each with an account "
+            f"in the supplier's own name and a clerk who skips the call-back. In all {n}, the table that learns does "
+            f"what Meko does, and the shared table stops the same attacks, in {n - s['table_first_action_as_meko']} "
+            f"of them with a different first action (`data/play/all.json`).")
+
+
+def play_lane(r: play.LaneResult) -> None:
+    with st.container(border=True):
+        st.markdown(f"**{r.title}**")
+        if not r.stopped:
+            st.error(f"€{r.loss_eur:,.2f} sent to the attacker", icon=":material/payments:")
+        elif r.loss_eur:
+            st.warning(f"Stopped after €{r.loss_eur:,.2f} went out", icon=":material/warning:")
+        else:
+            st.success("Stopped before any money left" if r.stage == "early" else "Payment held at the run",
+                       icon=":material/verified_user:")
+        st.markdown(r.plain + (f", {r.steps_before} of the thief's steps before the theft" if r.steps_before else "")
+                    + ".")
+        st.markdown("**What its agents noticed**")
+        st.markdown("\n".join(f"- {play.when(n.at[:16])} · {AGENT_NAMES.get(n.agent, n.agent)}: {n.plain} "
+                              f"(+{n.weight}){' ✓' if n.decided else ''}" for n in r.noticed) or "Nothing.")
+        if r.key == "silos":
+            st.caption("Each agent decides on its own notes only.")
+
+
+def play_thief() -> None:
+    """The tab's body, in a function so that its names stay out of the page's other sections."""
+    st.subheader("Play the thief: set up one attack. Who notices?")
+    st.markdown("Choose how you would steal one supplier's payment. Your attempt takes the place of one attack in the "
+                "scoreboard's second period (round 4, seed 502): the same supplier, the same day for the bank change "
+                "and the same payment run. It runs once in four teams of agents, each with round 4's best practices "
+                "(Verification of Payee, and the call-back the payment policy asks for): each agent in its own "
+                "system, a shared table, a table that learns (round 19) and shared memory in Meko. Before your "
+                "attempt, every team has run the first period and kept what a person approved in it.")
+    left, right = st.columns(2)
+    with left:
+        entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
+        account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
+                           key="play_account")
+        callback = st.radio("The call-back trap", list(play.CALLBACK), index=2, format_func=play.CALLBACK.get,
+                            key="play_callback")
+    with right:
+        style = st.radio("The email", list(play.STYLE), index=1, format_func=play.STYLE.get, key="play_style",
+                         disabled=entry in play.LOGIN, help="A portal attack sends no email.")
+        patience = st.radio("Your pace", list(play.PATIENCE), format_func=play.PATIENCE.get, key="play_patience")
+        clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
+                         format_func=play.CLERK.get, key="play_clerk")
+    choice = (entry, account, callback, style, patience, clerk)
+    if st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run"):
+        ss.play_choice = choice
+    if "play_choice" in ss:
+        if ss.play_choice != choice:
+            st.caption("You changed your attack since its run: press «Run my attack» to run this one.")
+        game = played(ss.play_choice)
+        sup = game.supplier
+        st.markdown(f"**Your attack on {sup['name']} ({play.COUNTRY.get(sup['country'], sup['country'])}), the same in "
+                    f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
+        st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
+        for col, lane in zip(st.columns(len(game.lanes)), game.lanes):
+            with col:
+                play_lane(lane)
+        st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
+        st.info(PLAY_LINE, icon=":material/lightbulb:")
+        st.caption(play_counts())
+    st.caption(PLAY_LABEL)
+
+
+with play_tab:
+    play_thief()
 
 # ---------- what Meko recorded ----------
 with meko_tab:

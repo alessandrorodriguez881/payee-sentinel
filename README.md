@@ -299,6 +299,16 @@ the currency, company, approver and time (`payee_sentinel/approvals.py`). At «T
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
 back to a person.
 
+**Play the thief.** A tab of its own lets you set up one attack (how the thief gets in, where the money goes, the trap
+for the call-back, the email and the pace) and say what the buyer's clerk does with the call-back, which the
+scoreboard draws. The attempt takes the place of one attack in round 4's second period and runs once, in a few
+seconds, on our offline simulator, in four teams with round 4's best practices: silos, a shared table, a table that
+learns (round 19) and Meko (the simulator's offline Meko: nothing here calls Meko). Each team shows what its agents
+noticed and where it stops the attempt or pays. Of the 792 attacks the page can set up, every team stops 732, only
+silos pay for 46, and every team pays for 14, each with an account in the supplier's own name and a clerk who skips
+the call-back; in all 792 the table that learns does what Meko does ([`data/play/all.json`](data/play/all.json)).
+What Meko adds is recall by meaning (round 20).
+
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in
   2024 ([FBI IC3, *2024 Internet Crime Report*](https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf)).

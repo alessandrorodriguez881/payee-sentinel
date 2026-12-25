@@ -423,7 +423,7 @@ def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
     15 Oct sends 2 transfers to the bank and keeps the EUR 42,180 to Lithuania out of the file."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    tab = at.tabs[3]
+    tab = next(t for t in at.tabs if t.label == "Try your own files")
     assert tab.selectbox[0].value.strftime("%Y-%m-%d") == "2026-10-15"
     text = " ".join(m.value for m in tab.markdown)
     assert "**2 transfers go in this run's bank file" in text and "1 stays out of it.**" in text
@@ -553,3 +553,34 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     at.button(key="tour_network").click().run()
     assert not at.exception and len(at.get("graphviz_chart")) == 1
     assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
+
+
+def test_play_the_thief_runs_the_visitors_attack_in_four_teams():
+    """«Play the thief» (`payee_sentinel/play.py`): nothing runs until the visitor presses «Run my attack». Its first
+    attempt (the supplier's own mailbox, an account in its own name, its phone changed first, the clerk calls the number
+    in front of them) is paid in silos and stopped early by the three teams that share context, the shared table among
+    them; with no trap for the call-back and the clerk skipping it, every team pays. The honest label is always
+    there."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert not tab.error and not tab.success
+    said = " ".join(c.value for c in tab.caption)
+    assert "runs once on our offline simulator, the scoreboard's engine" in said and "Nothing here calls Meko" in said
+    next(b for b in tab.button if b.label == "Run my attack").click().run()
+    assert not at.exception
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    titles = [m.value for m in tab.markdown if m.value.startswith("**") and m.value.endswith("**")
+              and m.value != "**What its agents noticed**"]
+    assert titles == ["**Each agent in its own system**", "**A shared table**", "**A table that learns (round 19)**",
+                      "**Shared memory in Meko**"]
+    assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"]
+    assert [e.value for e in tab.success] == ["Stopped before any money left"] * 3
+    assert "a learning table does what Meko does" in tab.info[0].value
+    next(r for r in tab.radio if r.label == "The call-back trap").set_value("none").run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    next(r for r in tab.radio if r.label.startswith("And the buyer's clerk")).set_value("skip").run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert any("press «Run my attack» to run this one" in c.value for c in tab.caption)
+    next(b for b in tab.button if b.label == "Run my attack").click().run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 4 and not tab.success
