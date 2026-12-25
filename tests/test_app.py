@@ -80,7 +80,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     assert any("bank change blocked." in m.value for m in at.markdown)   # the auditor's explanation
     assert any("**mid → high**" in m.value for m in at.markdown)       # Meko's self-learning loop fixed a search
     assert any("**Found at Bertoli Imballaggi S.r.l.:**" in m.value for m in at.markdown)   # looking back, week 1
-    assert at.selectbox[0].label == "Open a decision's trace"
+    assert any(s.label == "Open a decision's trace" for s in at.selectbox)   # in «What Meko recorded»
     _button(at, "Promote to collective memory").click()  # a person approves the pattern
     at.run()
     assert any("Promoted to Meko's collective memory" in s.value for s in at.success)
@@ -569,10 +569,9 @@ def test_play_the_thief_runs_the_visitors_attack_in_four_teams():
     next(b for b in tab.button if b.label == "Run my attack").click().run()
     assert not at.exception
     tab = next(t for t in at.tabs if t.label == "Play the thief")
-    titles = [m.value for m in tab.markdown if m.value.startswith("**") and m.value.endswith("**")
-              and m.value != "**What its agents noticed**"]
-    assert titles == ["**Each agent in its own system**", "**A shared table**", "**A table that learns (round 19)**",
-                      "**Shared memory in Meko**"]
+    teams = ["**Each agent in its own system**", "**A shared table**", "**A table that learns (round 19)**",
+             "**Shared memory in Meko**"]
+    assert [m.value for m in tab.markdown if m.value in teams] == teams
     assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"]
     assert [e.value for e in tab.success] == ["Stopped before any money left"] * 3
     assert "a learning table does what Meko does" in tab.info[0].value
@@ -584,3 +583,33 @@ def test_play_the_thief_runs_the_visitors_attack_in_four_teams():
     next(b for b in tab.button if b.label == "Run my attack").click().run()
     tab = next(t for t in at.tabs if t.label == "Play the thief")
     assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 4 and not tab.success
+
+
+def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
+    """The game's second part (`play.retell`): nothing runs until «Send this email». Its first email, S6 told again in
+    Spanish with the clerk skipping the call-back, is paid in the three lanes without the confirmed cases and in keyword
+    search's (its nearest case is L1, a legitimate change); the vector table's and Meko's lanes hold the payment. The
+    retold legitimate change below opens on one of keyword search's false alarms."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert not tab.error and not tab.success
+    said = " ".join(c.value for c in tab.caption)
+    assert "The email verdicts were recorded on 18 Dec (round 20), Meko's on real Meko. Nothing here calls Meko." in said
+    legit = tab.table[0].value                     # the expander's table, the only one before the run
+    assert list(legit["Engine"]) == ["Keyword search", "Vector table", "Meko"]
+    assert list(legit["Verdict"]) == ["flagged as like a confirmed scam", "not flagged", "not flagged"]
+    next(b for b in tab.button if b.label == "Send this email").click().run()
+    assert not at.exception
+    tab = next(t for t in at.tabs if t.label == "Play the thief")
+    assert [e.value for e in tab.error] == ["€201,424.02 sent to the attacker"] * 4
+    assert [s.value for s in tab.success] == ["Payment held at the run"] * 2
+    verdicts = tab.table[0].value                  # the retold scam's table comes first now
+    assert list(verdicts["Verdict"]) == ["not flagged", "flagged as like a confirmed scam",
+                                         "flagged as like a confirmed scam"]
+    assert list(verdicts["Nearest confirmed case"])[1:] == [
+        "S6 · the careful attacker: a calm notice from the supplier's real mailbox (its own case)"] * 2
+    assert any("«Nuevos datos bancarios»" in m.value for m in tab.markdown)
+    said = " ".join(c.value for c in tab.caption)
+    assert ("Of round 20's 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
+            "cases stop none; keyword search's lane stops 41, the vector table's 54 and Meko's 56") in said
+    assert "finds 41 to 52 of the 56, with 9 to 13 false alarms" in said

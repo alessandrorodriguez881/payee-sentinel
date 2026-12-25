@@ -912,11 +912,21 @@ with story_tab:
                         st.markdown(f"**{c.title}** — {a_name}: {out[a].headline} · {b_name}: {out[b].headline}")
 
 # ---------- play the thief (25 Dec): the visitor's attack, once, on the scoreboard's engine ----------
-PLAY_LINE = ("With these tactics a learning table does what Meko does; Meko's addition is recall by meaning (round 20, "
-             "in «Measured results»).")
+PLAY_LINE = ("With these tactics a learning table does what Meko does; Meko's addition is recall by meaning — try it "
+             "below.")
 PLAY_LABEL = ("Your attack runs once on our offline simulator, the scoreboard's engine; Meko's lane is the simulator's "
               "offline Meko. You choose what the clerk does; on the scoreboard it is drawn (the clerk follows the "
-              "policy 70% of the time). The loss is that supplier's invoices for the period. Nothing here calls Meko.")
+              "policy 70% of the time). The loss is that supplier's invoices for the period. The email verdicts were "
+              "recorded on 18 Dec (round 20), Meko's on real Meko. Nothing here calls Meko.")
+RETELL_INTRO = ("An analyst confirmed 16 bank-change emails in English, 8 scams and 8 legitimate changes (round 6). In "
+                "round 20 another model (gpt-oss-120b) told each one again for a new supplier, once in each of seven "
+                "languages, and three engines looked among the 16 for the case nearest to each retelling, the nearest "
+                "case deciding: keyword search, a vector table (multilingual-e5-small) and real Meko (18 Dec). Pick a "
+                "retold scam: a careful thief sends it from the supplier's own mailbox, for an account in the "
+                "supplier's own name, in the same place as the attack above. It runs in round 16's lanes: silos, a "
+                "shared table, Meko without the confirmed cases, and one lane for each engine (the same learning as "
+                "Meko's lane, plus the verdict that engine recorded for this retelling). Only your email is searched. "
+                "Round 16's seventh lane, Meko local, has no verdict for these emails and is left out.")
 
 
 @st.cache_data(show_spinner="Running your attack in four teams of agents…", max_entries=64)
@@ -937,6 +947,59 @@ def play_counts() -> str:
             f"of them with a different first action (`data/play/all.json`).")
 
 
+@st.cache_data(show_spinner="Sending the email to six teams of agents…", max_entries=64)
+def retold(choice: tuple) -> play.Retold:
+    return play.retell(*choice)
+
+
+@st.cache_data
+def retold_counts() -> str:
+    """Every retold scam with every choice of the clerk, run once beforehand (`scripts/play_all.py --retold`)."""
+    path = Path(__file__).resolve().parent / "data" / "play" / "retold.json"
+    s = json.loads(path.read_text(encoding="utf-8"))["summary"]
+    n, skip, f = s["retellings"], s["stops"]["skip"], s["flagged"]
+    none = [skip[k] for k in ("silos", "table", "meko_no_cases")]
+    called = all(v == n for clerk in ("policy", "front") for v in s["stops"][clerk].values())
+    alarms = lambda k: f"{f[k]['legitimate'] or 'no'} false alarm{'' if f[k]['legitimate'] == 1 else 's'}"  # noqa: E731
+    return (f"Of round 20's {n} retold scams, with the clerk skipping the call-back, the three lanes without the "
+            f"confirmed cases stop " + ("none" if not any(none) else ", ".join(map(str, none)))
+            + f"; keyword search's lane stops {skip['keywords']}, the vector table's {skip['vectors']} and Meko's "
+              f"{skip['meko']}"
+            + (f". When the clerk makes the call-back, every lane stops all {n}: the real supplier says no" if called
+               else "")
+            + f". Keyword search finds 41 to 52 of the {n}, with 9 to 13 false alarms on the {n} retold legitimate "
+              f"changes, depending on the engine (this lane's, registered before the run: {f['keywords']['scam']}, "
+              f"with {f['keywords']['legitimate']}); the vector table flags {f['vectors']['scam']}, with "
+              f"{alarms('vectors')}, and Meko {f['meko']['scam']}, with {alarms('meko')} (`data/play/retold.json`, "
+              f"`data/round20`).")
+
+
+def recorded_email(mail: dict) -> None:
+    """A retelling as the engines read it in round 20, with round 20's invented values in its gaps."""
+    filled = lambda text: re.sub(r"\[([A-Z]+)\]",  # noqa: E731
+                                 lambda m: mail["fill"].get(m.group(1), m.group(0)), text)
+    with st.container(border=True, height=220):
+        st.markdown(f"**{filled(mail['subject'])}**")
+        st.text(filled(mail["body"]))
+
+
+def verdict_table(verdicts: dict, own: str) -> None:
+    """What each engine found for one retelling in round 20: the nearest confirmed case decides."""
+    cases = play.round20()[0]
+    rows = []
+    for name, engine in play.ENGINES.items():
+        v, top = verdicts[name], verdicts[name]["top"]
+        rows.append({"Engine": engine,
+                     "Nearest confirmed case": (f"{top} · {cases[top]['kind']}" + (" (its own case)" if top == own
+                                                                                    else "")) if top else "none",
+                     "Was": cases[top]["label"] if top else "—",
+                     "Score": f"{v['ranked'][0][1]:.2f}" if v["ranked"] else "—",
+                     "Verdict": "flagged as like a confirmed scam" if v["flagged"] else "not flagged"})
+    st.table(rows)
+    st.caption("Scores do not compare across engines: keyword search gives BM25 points, the vector table and Meko a "
+               "similarity from 0 to 1.")
+
+
 def play_lane(r: play.LaneResult) -> None:
     with st.container(border=True):
         st.markdown(f"**{r.title}**")
@@ -954,6 +1017,11 @@ def play_lane(r: play.LaneResult) -> None:
                               f"(+{n.weight}){' ✓' if n.decided else ''}" for n in r.noticed) or "Nothing.")
         if r.key == "silos":
             st.caption("Each agent decides on its own notes only.")
+        if r.recall:
+            top = r.recall["top"]
+            st.caption(f"{play.ENGINES[r.recall['engine']]}: the nearest confirmed case is "
+                       + (f"{top}, {'a scam' if play.round20()[0][top]['label'] == 'scam' else 'a legitimate change'}"
+                          if top else "none") + (": flagged." if r.recall["flagged"] else ": not flagged."))
 
 
 def play_thief() -> None:
@@ -996,7 +1064,63 @@ def play_thief() -> None:
         st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
         st.info(PLAY_LINE, icon=":material/lightbulb:")
         st.caption(play_counts())
+    st.divider()
+    retell_part()
     st.caption(PLAY_LABEL)
+
+
+def retell_part() -> None:
+    """The game's second part: one of round 20's retold scams as a careful thief's email, in round 16's lanes."""
+    st.subheader("Retell a confirmed scam: who recalls it?")
+    st.markdown(RETELL_INTRO)
+    cases, emails, verdicts = play.round20()
+    scams = [c for c in cases if cases[c]["label"] == "scam"]
+    left, right = st.columns(2)
+    with left:
+        case = st.selectbox("The confirmed scam", scams, index=scams.index("S6"),
+                            format_func=lambda c: f"{c} · {cases[c]['kind']}", key="retell_case")
+        language = st.radio("Told again in", list(play.LANGUAGE), index=1, format_func=play.LANGUAGE.get,
+                            horizontal=True, key="retell_language")
+    with right:
+        clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
+                         format_func=play.CLERK.get, key="retell_clerk")
+    choice = (f"{case}-{language}", clerk)
+    if st.button("Send this email", type="primary", icon=":material/send:", key="retell_run"):
+        ss.retell_choice = choice
+    if "retell_choice" in ss:
+        if ss.retell_choice != choice:
+            st.caption("You changed the email or the clerk since its run: press «Send this email» to run this one.")
+        game = retold(ss.retell_choice)
+        st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the engines read it on 18 Dec** "
+                    "(with round 20's invented values in its gaps; in this attempt the supplier's name and the "
+                    "thief's account fill them):")
+        recorded_email(emails[game.email])
+        verdict_table(game.verdicts, game.case)
+        sup = game.supplier
+        st.markdown(f"**The careful thief's attack on {sup['name']} "
+                    f"({play.COUNTRY.get(sup['country'], sup['country'])}), the same in every lane.** Its invoices are "
+                    f"due in the payment run of {play.when(game.payment_run[:10])}.")
+        st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
+        for first in range(0, len(game.lanes), 2):
+            for col, lane in zip(st.columns(2), game.lanes[first:first + 2]):
+                with col:
+                    play_lane(lane)
+        st.caption("It opens on S6, the careful attacker's calm notice, in Spanish: one of the 15 retold scams keyword "
+                   "search's lane misses. " + retold_counts())
+    with st.expander("A retold legitimate change: does any engine raise a false alarm?",
+                     icon=":material/notifications_off:"):
+        legit = sorted((i for i in emails if emails[i]["label"] == "legitimate"),
+                       key=lambda i: (emails[i]["source"], list(play.LANGUAGE).index(emails[i]["style"])))
+        pick = st.selectbox("A legitimate change, told again", legit, index=legit.index("L2-es"), key="retell_legit",
+                            format_func=lambda i: (f"{emails[i]['source']} · {cases[emails[i]['source']]['kind']} · "
+                                                   f"{play.LANGUAGE[emails[i]['style']]}"))
+        recorded_email(emails[pick])
+        verdict_table(verdicts[pick], emails[pick]["source"])
+        st.caption("No attack here: this is a real supplier's change, so a flag is a false alarm and the change waits "
+                   "for a check. "
+                   "It opens on one of keyword search's false alarms; over the 56 retold legitimate changes, keyword "
+                   "search raises 9 to 13, depending on the engine (this lane's: 9), the vector table 1 and Meko none "
+                   "(round 20).")
 
 
 with play_tab:

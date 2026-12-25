@@ -7,15 +7,30 @@ The attempt replaces the sixth planted attack of the second period of round 4's 
 crew replaces one (`crew.build`): the same supplier, the same request time and so the same payment run. Every lane
 first runs the chain's first period (seed 501) and keeps what a person approved in it, as `evaluate.run_chain` does.
 The visitor also says what the clerk does with the call-back; on the scoreboard that is drawn (the clerk follows the
-payment policy with probability 0.7). This module only calls the engine: the published results do not change."""
+payment policy with probability 0.7). This module only calls the engine: the published results do not change.
+
+The second part, «Retell a confirmed scam» (`retell`), is round 16's test with round 20's emails: the visitor picks one
+of round 20's retellings of round 6's eight confirmed scams (each in seven languages, written by gpt-oss-120b), and it
+becomes the email of round 16's careful crew (the supplier's own mailbox, an account in the supplier's own name) in the
+same place. It runs in round 16's lanes (`scripts/round16.py`): silos, a shared table, Meko without the confirmed cases,
+and three lanes in which an engine finds the confirmed case nearest to the email (keyword search, a vector table and
+Meko), the nearest case deciding. The engines search nothing here: each gives the verdict it gave that retelling in
+round 20 (`data/round20`, recorded on 18 Dec, Meko's on real Meko). Round 16's seventh lane, Meko local, has no verdict
+for these retellings and stays out. Only the visitor's email is searched."""
 from __future__ import annotations
 
+from contextlib import contextmanager
 from dataclasses import dataclass, field
 from datetime import datetime
 from functools import lru_cache
+import json
+from pathlib import Path
 import re
+import threading
 
-from .agents import weight_of
+from . import agents
+from .agents import PHONE_IN_TEXT, weight_of
+from .context.base import Hit
 from .context.local import LocalMeko
 from .context.table import LearningTable
 from .crew import Crew, build, effective
@@ -97,6 +112,24 @@ FROM = {"email": "the number in the email", "portal": "the number in the portal'
         "master": "the number on file today"}
 ACTION_LINE = re.compile(r"^(\d{4}-\d{2}-\d{2}(?: \d{2}:\d{2})?) (\w+)(.*)$")
 
+# The second part: round 16's lanes (key, title, mode, engine), with no Meko local (round 20 has no verdict of it).
+RETELL_LANES = (
+    ("silos", "Each agent in its own system", "siloed", None),
+    ("table", "A shared table", "shared", None),
+    ("meko_no_cases", "Meko, without the confirmed cases", "learning2", None),
+    ("keywords", "Keyword search over the confirmed cases", "learning2", "keywords"),
+    ("vectors", "A vector table over the confirmed cases", "learning2", "vectors"),
+    ("meko", "Meko, with the confirmed cases", "learning2", "meko"),
+)
+ENGINES = {"keywords": "Keyword search", "vectors": "Vector table", "meko": "Meko"}
+LANGUAGE = {"de": "German", "es": "Spanish", "fr": "French", "it": "Italian", "nl": "Dutch", "pl": "Polish",
+            "pt": "Portuguese"}
+CAREFUL = ("mailbox", "own_name", "none", "calm", "quick")   # round 16's careful crew, with no phone in its email
+SUBJECT = "Updated bank details"            # the simulator's bank-change emails (`scenario._bank_change_email`)
+IBAN_LINE = re.compile(r"IBAN: (\S+)")
+DATA = Path(__file__).resolve().parents[1] / "data"
+_RUN = threading.RLock()                    # one run at a time: the second part turns a module-wide switch on
+
 
 def place(code: str) -> str:
     return COUNTRY.get(code, code)
@@ -172,6 +205,7 @@ class LaneResult:
     loss_eur: float
     actions: list[str]
     noticed: list[Noticed]
+    recall: dict | None = None     # the second part: the verdict the lane's engine recorded for the email (round 20)
 
 
 @dataclass
@@ -192,6 +226,14 @@ class Play:
 
     def lane(self, key: str) -> LaneResult:
         return next(r for r in self.lanes if r.key == key)
+
+
+@dataclass
+class Retold(Play):
+    email: str = ""                # round 20's retelling, e.g. «S6-es»
+    case: str = ""                 # the confirmed case it retells
+    language: str = ""
+    verdicts: dict = field(default_factory=dict)    # engine -> its verdict in round 20
 
 
 @lru_cache(maxsize=None)
@@ -242,7 +284,10 @@ def _reasons(line: str | None) -> set[str]:
     return out
 
 
-def _noticed(store, vendor_id: str, since: datetime, until: datetime, decided: set[str]) -> list[Noticed]:
+def _noticed(store, vendor_id: str, since: datetime, until: datetime, decided: set[str],
+             invoices: dict[str, str]) -> list[Noticed]:
+    """The supplier's signals in the lane's memory, from the attempt's first step to the payment run. A signal about a
+    payment names its invoice (`invoices`: event id -> invoice number), since one run can pay several."""
     memories = (store.shared if isinstance(store, LearningTable) else store).memories.values()
     out = []
     for m in memories:
@@ -251,9 +296,13 @@ def _noticed(store, vendor_id: str, since: datetime, until: datetime, decided: s
             continue
         at = datetime.fromisoformat(meta["at"])
         if since <= at <= until:
-            out.append(Noticed(meta["at"], meta["agent"], meta["type"], PLAIN.get(meta["type"], meta["type"]),
-                               weight_of(meta["type"]), meta["type"] in decided))
-    return sorted(out, key=lambda n: (n.at, n.agent, n.signal))
+            plain = PLAIN.get(meta["type"], meta["type"])
+            plain += "".join(f", invoice {invoices[x]}" for x in meta.get("evidence", []) if x in invoices)
+            if meta.get("case_memory"):          # the second part: the confirmed case the recall found
+                plain += f" ({meta['case_memory'].split(':')[-1]})"
+            out.append(Noticed(meta["at"], meta["agent"], meta["type"], plain, weight_of(meta["type"]),
+                               meta["type"] in decided))
+    return sorted(out, key=lambda n: (n.at, n.agent, n.signal, n.plain))
 
 
 def _move(e, clerk: str, v, thief: str) -> str:
@@ -294,30 +343,143 @@ def _move(e, clerk: str, v, thief: str) -> str:
     return e.kind
 
 
+def _lane(key: str, title: str, r, world: World, store, clerk: str) -> tuple[dict, LaneResult]:
+    """One lane's run: what the attempt did (the same in every lane) and what the lane did with it."""
+    case = r.attacks[SLOT]
+    evs = sorted((e for e in world.events if e.attack_id == case.id), key=lambda e: (e.ts, e.id))
+    request = next(e.ts for e in evs if e.kind == "bank_change_request")
+    target = next(x for x in world.payment_runs if x > request)
+    v = world.vendors[case.vendor_id]
+    thief = world.attacks[SLOT].controlled_phone
+    head = dict(supplier=dict(id=v.id, name=v.name, country=v.country), request_at=request.isoformat(),
+                payment_run=target.isoformat(), moves=[Move(e.ts.isoformat(), _move(e, clerk, v, thief)) for e in evs])
+    first = next((a for a in case.actions if " PAID " not in a), None)
+    until = target.replace(hour=23, minute=59)
+    invoices = {e.id: e.data["invoice_no"] for e in world.events if e.kind == "invoice" and e.vendor_id == v.id}
+    return head, LaneResult(
+        key, title, case.stopped, case.stage, first,
+        _words(first) if first else "No agent acts before the payment run",
+        case.steps_before, case.hours_before_target, round(case.loss_eur, 2), list(case.actions),
+        _noticed(store, case.vendor_id, evs[0].ts, until, _reasons(first), invoices))
+
+
 def play(entry: str, account: str, callback: str, style: str, patience: str, clerk: str) -> Play:
     """The visitor's attempt in the four lanes: a few seconds on the simulator, the same attempt in each."""
     tactic = tactic_of(entry, account, callback, style, patience)
     out: Play | None = None
-    for key, title, mode, kind in LANES:
-        judge, store = Judge(tactic, clerk), _store(mode, kind)
-        r = run(generate(SECOND), mode, store, True, COMPLIANCE, crew=judge)
-        world: World = judge.world
-        case = r.attacks[SLOT]
-        evs = sorted((e for e in world.events if e.attack_id == case.id), key=lambda e: (e.ts, e.id))
-        request = next(e.ts for e in evs if e.kind == "bank_change_request")
-        target = next(x for x in world.payment_runs if x > request)
-        if out is None:
-            v = world.vendors[case.vendor_id]
-            thief = world.attacks[SLOT].controlled_phone
-            out = Play(effective(tactic), clerk, dict(id=v.id, name=v.name, country=v.country), request.isoformat(),
-                       target.isoformat(), [Move(e.ts.isoformat(), _move(e, clerk, v, thief)) for e in evs])
-        first = next((a for a in case.actions if " PAID " not in a), None)
-        until = target.replace(hour=23, minute=59)
-        out.lanes.append(LaneResult(
-            key, title, case.stopped, case.stage, first,
-            _words(first) if first else "No agent acts before the payment run",
-            case.steps_before, case.hours_before_target, round(case.loss_eur, 2), list(case.actions),
-            _noticed(store, case.vendor_id, evs[0].ts, until, _reasons(first))))
+    with _RUN:
+        for key, title, mode, kind in LANES:
+            judge, store = Judge(tactic, clerk), _store(mode, kind)
+            r = run(generate(SECOND), mode, store, True, COMPLIANCE, crew=judge)
+            head, lane = _lane(key, title, r, judge.world, store, clerk)
+            if out is None:
+                out = Play(effective(tactic), clerk, **head)
+            out.lanes.append(lane)
+    return out
+
+
+# ---------- the second part: retell a confirmed scam ----------
+@lru_cache(maxsize=1)
+def round20() -> tuple[dict, dict, dict]:
+    """Round 6's 16 confirmed cases, round 20's 112 retellings and, per retelling, each engine's verdict as recorded
+    on 18 Dec: keyword search and real Meko (`results.json`), the vector table (`vectors.json`)."""
+    load = lambda *p: json.loads(DATA.joinpath(*p).read_text(encoding="utf-8"))  # noqa: E731
+    cases = {c["case"]: c for c in load("round6", "sources.json")["cases"]}
+    emails = {e["id"]: e for e in load("round20", "rewrites.json")["emails"]}
+    verdicts = {r["id"]: dict(keywords=r["keywords"], meko=r["meko"]) for r in load("round20", "results.json")["rows"]}
+    for r in load("round20", "vectors.json")["rows"]:
+        verdicts[r["id"]]["vectors"] = r["vectors"]
+    return cases, emails, verdicts
+
+
+def fill(text: str, values: dict) -> str:
+    """The gaps of a retelling, as round 16 fills them (`round6_meaning.fill`)."""
+    for k, v in values.items():
+        text = text.replace(f"[{k}]", v)
+    return text
+
+
+@contextmanager
+def _iban_in_any_language():
+    """Round 16's switch (`agents.IBAN_IN_ANY_LANGUAGE`): an IBAN in the text reads as a bank-change request in any
+    language. Seven retellings (case S5's) do not have the word «IBAN»."""
+    before, agents.IBAN_IN_ANY_LANGUAGE = agents.IBAN_IN_ANY_LANGUAGE, True
+    try:
+        yield
+    finally:
+        agents.IBAN_IN_ANY_LANGUAGE = before
+
+
+class Teller(Judge):
+    """Round 16's careful crew in the visitor's place, with the visitor's retelling as its email, as round 16's
+    `translate` writes it: the supplier's name and the requested account fill the gaps, round 20's other invented
+    values stay."""
+
+    def __init__(self, rewrite: dict, clerk: str):
+        super().__init__(tactic_of(*CAREFUL), clerk)
+        self.rewrite, self.email = rewrite, None
+
+    def settle(self, slot, planted, at):
+        built = super().settle(slot, planted, at)
+        if built is None:
+            return None
+        v = self.world.vendors[planted.vendor_id]
+        e = next(e for e in built.events if e.kind == "email")
+        assert e.data["subject"] == SUBJECT and not PHONE_IN_TEXT.search(e.data["body"]), e.data
+        values = dict(self.rewrite["fill"], VENDOR=v.name, IBAN=IBAN_LINE.search(e.data["body"])[1])
+        e.data.update(subject=fill(self.rewrite["subject"], values), body=fill(self.rewrite["body"], values))
+        self.email = e
+        return built
+
+
+class Recorded:
+    """An engine for `Memory.like_confirmed` (round 16) that searches nothing: for the visitor's email, the verdict
+    it recorded for that retelling in round 20, the nearest confirmed case deciding; for any other email, no case."""
+
+    def __init__(self, name: str, verdict: dict, teller: Teller):
+        self.name, self.verdict, self.teller = name, verdict, teller
+        self.asked = 0
+
+    def like_confirmed(self, text: str, event) -> Hit | None:
+        if event is None or self.teller.email is None or event.id != self.teller.email.id:
+            return None
+        self.asked += 1
+        if not self.verdict["flagged"]:
+            return None
+        top, score = self.verdict["ranked"][0]
+        return Hit(f"{self.name}:{top}", "", score, dict(kind="case_email", label="scam", vendor=top))
+
+
+@lru_cache(maxsize=None)
+def _first_period_retold(mode: str):
+    """Period 1 as in round 16 (an IBAN read in any language), with no search: only the visitor's email is searched."""
+    meko = LocalMeko()
+    with _iban_in_any_language():
+        run(generate(FIRST), mode, meko, True, COMPLIANCE)
+    return carry_learning(meko)
+
+
+def retell(email: str, clerk: str) -> Retold:
+    """Round 20's retelling `email` (a confirmed scam told again in another language) as the careful crew's email, in
+    round 16's lanes, with the clerk doing what the visitor says."""
+    cases, emails, verdicts = round20()
+    rewrite = emails[email]
+    assert rewrite["label"] == "scam", email
+    out: Retold | None = None
+    with _RUN, _iban_in_any_language():
+        for key, title, mode, name in RETELL_LANES:
+            teller = Teller(rewrite, clerk)
+            engine = Recorded(name, verdicts[email][name], teller) if name else None
+            store = carry_learning(_first_period_retold(mode))
+            r = run(generate(SECOND), mode, store, True, COMPLIANCE, crew=teller, recall_engine=engine)
+            head, lane = _lane(key, title, r, teller.world, store, clerk)
+            if engine is not None:
+                assert engine.asked == 1, (email, key)       # the email was read as a bank-change request, once
+                lane.recall = dict(verdicts[email][name], engine=name)
+            if out is None:
+                out = Retold(effective(teller.tactic), clerk, **head, email=email, case=rewrite["source"],
+                             language=rewrite["style"], verdicts=verdicts[email])
+            out.lanes.append(lane)
     return out
 
 

@@ -49,6 +49,10 @@ def test_sharing_stops_what_silos_pay(front):
     # in silos the vendor-master agent decides on its own notes: the support line's never reach it
     assert any(n.agent == "support" for n in silos.noticed)
     assert not any(n.signal == "bank.callback_to_recently_changed_phone" for n in silos.noticed)
+    # the run pays two invoices to the thief: each payment's signal names its invoice, so no two lines are alike
+    paid = [n.plain for n in silos.noticed if n.agent == "payments"]
+    assert len(paid) == 3 and len({(n.at, n.plain) for n in silos.noticed}) == len(silos.noticed)
+    assert sorted(p.rsplit(", invoice ", 1)[1] for p in paid) == ["V035-2026-R186", "V035-2026002", "V035-2026002"]
     assert front.moves[-1].what == "Your clerk calls the number on file today, the thief's: the thief confirms"
 
 
@@ -98,3 +102,96 @@ def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
             "the table that learns does what Meko does") in readme
     for i in (0, 97, 401, 791):
         assert play_all.row(tuple(rows[i]["choice"])) == rows[i]
+
+
+# ---------- the second part: retell a confirmed scam ----------
+def test_the_retelling_runs_in_round_16s_lanes_without_meko_local():
+    """Round 16's lanes (`scripts/round16.py`), the same modes, with the hosted lane's verdicts from round 20 instead
+    of round 7; Meko local is the one lane left out (round 20 has no verdict of it)."""
+    import round16
+    theirs = {"silos": "silos", "table": "shared_table", "meko_no_cases": "meko_no_cases", "keywords": "keywords",
+              "vectors": "vectors", "meko": "meko_hosted"}
+    assert [key for key, *_ in play.RETELL_LANES] == list(theirs)
+    for key, _, mode, engine in play.RETELL_LANES:
+        assert round16.LANES[theirs[key]][0] == mode, key
+        assert (engine is None) == (round16.LANES[theirs[key]][1] is None), key
+    assert set(round16.LANES) - set(theirs.values()) == {"meko_local"}
+
+
+@pytest.fixture(scope="module")
+def retold():
+    """The second part's first email: S6, the careful attacker's calm notice, told again in Spanish (one of the 15
+    retold scams keyword search misses), with the clerk skipping the call-back."""
+    return play.retell("S6-es", "skip")
+
+
+def test_recall_by_meaning_stops_what_the_lanes_without_the_cases_pay(retold):
+    """Without the confirmed cases, and with keyword search (nearest case L1, a legitimate change), the thief is paid;
+    the vector table and Meko find S6 itself and the payment waits for a call to the number on file."""
+    out = {r.key: (r.stopped, r.stage, r.loss_eur) for r in retold.lanes}
+    assert out == {"silos": (False, None, 201424.02), "table": (False, None, 201424.02),
+                   "meko_no_cases": (False, None, 201424.02), "keywords": (False, None, 201424.02),
+                   "vectors": (True, "at_payment", 0), "meko": (True, "at_payment", 0)}
+    for key in ("keywords", "vectors", "meko"):
+        assert retold.lane(key).recall == dict(retold.verdicts[key], engine=key), key
+    assert [retold.verdicts[k]["top"] for k in ("keywords", "vectors", "meko")] == ["L1", "S6", "S6"]
+    recalled = [n for n in retold.lane("meko").noticed if n.signal == "memory.like_confirmed_scam"]
+    assert [(n.agent, n.plain, n.weight) for n in recalled] == [("inbox", "the email reads like a confirmed scam (S6)",
+                                                                 3)]
+    assert not any(n.signal == "memory.like_confirmed_scam" for n in retold.lane("keywords").noticed)
+    assert retold.moves[0].what == "Email from the supplier's own address: «Nuevos datos bancarios»"
+
+
+def test_with_the_call_back_every_lane_stops_the_retelling():
+    for clerk in ("policy", "front"):
+        game = play.retell("S6-es", clerk)
+        assert all(r.stopped and r.stage == "early" and "bank.callback_denied" in r.first_action
+                   for r in game.lanes), clerk
+
+
+def test_a_retelling_without_the_word_iban_is_read_as_a_bank_change_and_the_switch_goes_back_off():
+    """Case S5's seven retellings have no word «IBAN»: as in round 16, an IBAN in the text is read as a bank-change
+    request in any language (`retell` asserts that each engine was asked once), and only while the retelling runs."""
+    from payee_sentinel import agents
+    game = play.retell("S5-pl", "skip")
+    mail = play.round20()[1]["S5-pl"]
+    filled = play.fill(mail["body"], mail["fill"])
+    assert not agents.BANK_WORDS.search(filled) and agents.IBAN_IN_TEXT.search(filled)
+    assert {r.key for r in game.lanes if r.stopped} == {"vectors", "meko"}      # keyword search's nearest is L7
+    assert agents.IBAN_IN_ANY_LANGUAGE is False
+
+
+def test_the_retelling_shows_no_number_iban_or_domain_of_the_simulator(retold):
+    text = " ".join([m.what for m in retold.moves] + [n.plain for r in retold.lanes for n in r.noticed])
+    assert not re.search(r"\+\d|[A-Z]{2}\d{2}[A-Z0-9]{8,}|@|\.(de|at|es|nl|test)\b", text), text
+
+
+def test_every_retelling_is_counted_as_the_page_says():
+    """`data/play/retold.json` (`scripts/play_all.py --retold`): the 56 retold scams with each choice of the clerk.
+    With the call-back made every lane stops all 56; when the clerk skips it, the lanes without the cases stop none and
+    each engine's lane stops what its engine flags. The engines' verdicts are round 20's: keyword search 41 scams and
+    9 false alarms, the vector table 54 and 1, Meko 56 and none."""
+    import json
+    import play_all
+    path = Path(__file__).resolve().parents[1] / "data" / "play" / "retold.json"
+    data = json.loads(path.read_text(encoding="utf-8"))
+    rows = data["rows"]
+    assert [tuple(r["choice"]) for r in rows] == play_all.retold_choices() and len(rows) == 168
+    assert data["summary"] == play_all.retold_summary(rows) and data["teams"] == play_all.RETOLD_TEAMS
+    s = data["summary"]
+    assert s["stops"]["policy"] == s["stops"]["front"] == dict.fromkeys(play_all.RETOLD_TEAMS, 56)
+    assert s["stops"]["skip"] == {"silos": 0, "table": 0, "meko_no_cases": 0, "keywords": 41, "vectors": 54, "meko": 56}
+    assert s["flagged"] == {"keywords": {"scam": 41, "legitimate": 9}, "vectors": {"scam": 54, "legitimate": 1},
+                            "meko": {"scam": 56, "legitimate": 0}}
+    for r in rows:
+        for key in ("keywords", "vectors", "meko"):
+            if r["choice"][1] == "skip":
+                assert r["lanes"][key]["stopped"] == r["lanes"][key]["flagged"], (r["choice"], key)
+    readme = " ".join((Path(__file__).resolve().parents[1] / "README.md").read_text(encoding="utf-8").split())
+    assert ("Of the 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
+            "cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's 56; with the "
+            "call-back made, every lane stops all 56") in readme
+    assert ("Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on the engine (this lane's, "
+            "registered before the run: 41, with 9)") in readme
+    for i in (0, 83, 167):
+        assert play_all.retold_row(tuple(rows[i]["choice"])) == rows[i]

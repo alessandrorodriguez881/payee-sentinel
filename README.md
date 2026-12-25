@@ -307,7 +307,14 @@ learns (round 19) and Meko (the simulator's offline Meko: nothing here calls Mek
 noticed and where it stops the attempt or pays. Of the 792 attacks the page can set up, every team stops 732, only
 silos pay for 46, and every team pays for 14, each with an account in the supplier's own name and a clerk who skips
 the call-back; in all 792 the table that learns does what Meko does ([`data/play/all.json`](data/play/all.json)).
-What Meko adds is recall by meaning (round 20).
+What Meko adds is recall by meaning, the game's second part: pick one of round 20's retold scams (eight confirmed
+scams, each told again in seven languages) and a careful thief sends it from the supplier's own mailbox, in round
+16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real Meko, 18 Dec; Meko
+local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
+call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector
+table's 54 and Meko's 56; with the call-back made, every lane stops all 56
+([`data/play/retold.json`](data/play/retold.json)). Keyword search finds 41 to 52, with 9 to 13 false alarms,
+depending on the engine (this lane's, registered before the run: 41, with 9).
 
 ## Why it matters
 - **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in
