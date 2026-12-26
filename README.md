@@ -18,7 +18,7 @@ up!** and wait about a minute): a story in three weeks, recorded on real Meko, w
 pay the thieves €0 and the same agents in silos, run on our simulator, pay €85,250 · **The slides:**
 [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
-![A 43-second tour of the public demo: weeks 1-3 and what Meko recorded](docs/media/demo_tour.gif)
+![A 40-second tour of the public demo: the three figures, the bank change blocked on Tuesday, week 2 in German, week 3 frozen 21 hours before the thief asks, the measured results and a Polish retelling that a vector table pays and Meko holds](docs/media/demo_tour.gif)
 
 ## The scoreboard
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
