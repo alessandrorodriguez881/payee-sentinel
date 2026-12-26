@@ -591,7 +591,8 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
 def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     """Review of 26 Dec (the jury's «dense», 5 against the rivals' 8 to 8.5): at 1360×765 the first screen shows, with
     no scrolling, the title, the story in one sentence, the three figures with a one-line caption each, a one-line
-    caveat and Start; under Start, the replay in one line, what Meko adds in a box of two lines, then «In 60 seconds».
+    caveat and Start; under Start, a line to the game (the tab's own name), the replay in one line, what Meko adds
+    in a box of two lines, then «In 60 seconds».
     What does not fit folds into «The three days…», word for word: the long caveat and week 3. The lengths stand for
     the lines measured on 26 Dec at 1360×765 (a caption line holds about 155 characters there, a box line 125)."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
@@ -606,6 +607,9 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     caveat = [c for c in shown if c.startswith("Here neither team checks the payee's name with the bank")]
     replay = [c for c in shown if c.startswith("You are watching a replay")]
     assert len(caveat) == len(replay) == 1 and len(caveat[0]) <= 160 and len(replay[0]) <= 160
+    game = [c for c in shown if c.startswith("Or play the thief:")]     # the rivals open with «you are the thief»
+    assert len(game) == 1 and len(game[0]) <= 160
+    assert "«Try to fool it»" in game[0] and "Try to fool it" in [t.label for t in at.tabs]
     adds = next(m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises"))
     assert len(adds.replace("**", "")) <= 290 and "56 of 56" in adds and "round 13" in adds
     three = next(e for e in at.expander if e.label.startswith("The three days"))

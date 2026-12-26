@@ -559,6 +559,7 @@ with story_tab:
                    "earlier; with both: round 4" + (", or the careful thief's week (round 21)." if CAREFUL_RUN else
                                                     ", in «Measured results»."))
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+        st.caption("Or play the thief: the «Try to fool it» tab, above.")   # the game, one line under Start (26 Dec)
         st.caption((f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: "
                     "the same calls, the answers Meko gave. " if replaying else "")
                    + f"{len(story.chapters)} steps; all data is invented.")
