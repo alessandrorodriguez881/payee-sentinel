@@ -112,6 +112,9 @@ IBAN_IN_ANY_LANGUAGE = False
 IBAN_IN_TEXT = re.compile(r"\b[A-Z]{2}\d{2}(?: ?[A-Z0-9]){10,30}\b")
 PATTERN_TYPES = re.compile(r"Signal types: \[([^\]]+)\]")
 MODES = ("siloed", "shared", "learning", "learning2")
+# silos on real Meko (26 Dec, `Memory.own`): the agents with a memory of their own, each one system; the analyst is a
+# person, whose resolution of a case reaches them all
+OWN_AGENTS = ("portal", "support", "inbox", "vendor_master", "payments", "auditor")
 LEARNING_MODES = ("learning", "learning2")
 OWN_REACTION = ("pay.", "pattern.", "memory.")   # our own reaction or memory, not what the vendor showed
 # round 24 (docs/HYPOTHESES.md): with `change_log`, an agent in silos also reads these signals, whoever wrote them: the
@@ -199,7 +202,8 @@ class Memory:
     def __init__(self, store: ContextStore, mode: str, vendors: dict[str, Vendor], run_id: str | None = None,
                  patterns: str = "sentinel-patterns", recall: bool = False, run_filter: bool = False,
                  datapacks: dict[str, str] | None = None, case_files: bool = False, recall_engine=None,
-                 doubt: bool = False, change_log: bool = False, freeze_needs_evidence: bool = False):
+                 doubt: bool = False, change_log: bool = False, freeze_needs_evidence: bool = False,
+                 own_memory: bool = False):
         assert mode in MODES                  # `patterns`: another company's patterns and case files stay apart
         self.store, self.mode, self.vendors = store, mode, vendors
         self.recall = recall or recall_engine is not None   # round 6: recognise a bank-change email by its meaning
@@ -209,6 +213,13 @@ class Memory:
         # the similarities are real Meko's (`story.meko_scores`)
         self.doubt = doubt
         self.change_log = change_log          # round 24: in silos, the vendor master reads its own change log
+        # silos on real Meko (26 Dec): each agent writes in a conversation of its own and reads back only that one,
+        # through Meko's run filter, so the silo is Meko's own, not a filter of ours (`own`)
+        self.own_memory = own_memory
+        if own_memory and (mode != "siloed" or run_id is None or self.recall or change_log):
+            raise ValueError("own_memory is for silos with a run id, with no recall by meaning and no change log")
+        self._own: dict[tuple[str, str], str] = {}            # (datapack, agent) -> the agent's own conversation
+        self._own_about: dict[tuple[str, str], set[str]] = {}   # (signals or decisions, vendor) -> agents who wrote
         self.nearest: list[Hit] = []          # the judged emails the last recall found, nearest first (at most 5)
         self.run_id = run_id    # on real Meko, keeps one demo run from reading the signals of earlier runs
         self.run_filter = run_filter and run_id is not None     # see `run_conversation` (since 12-dec)
@@ -286,8 +297,29 @@ class Memory:
                                                             f"run {self.run_id}: what this run's agents remember")
         return self._run_conv
 
-    def _writes_in(self, agent: str) -> str:
+    def own(self, agent: str, datapack_id: str | None = None) -> str:
+        """With `own_memory`, the agent's own conversation in a datapack (the signals' unless another is named), as a
+        case file is one (`case_file`): what the agent writes there goes in it, and its searches pass it to Meko as
+        `run_id`, so they return what that agent wrote and nothing else, as one system per channel would. A person's
+        resolution of a case reaches every agent's own memory (`resolve`), as it reaches each system."""
+        key = (datapack_id or self.signals_dp, agent)
+        if key not in self._own:
+            self._own[key] = self.store.conversation_create(key[0], agent,
+                                                            f"run {self.run_id}: what the {agent} agent alone keeps")
+        return self._own[key]
+
+    def _writes_in(self, agent: str, datapack_id: str | None = None) -> str:
+        if self.own_memory:
+            return self.own(agent, datapack_id)
         return self.run_conversation() or self.conversation(agent)
+
+    def _each_own(self, kind: str, vendor_id: str, datapack_id: str, reader: str, query: str) -> list[Hit]:
+        """With `own_memory`, what an auditor reads across the silos: each agent's own memory searched on its own,
+        only those of the agents that wrote something of that `kind` about the vendor (asking the others would find
+        nothing about it), in the order of their names."""
+        return [h for agent in sorted(self._own_about.get((kind, vendor_id), ()))
+                for h in self.store.memory_search(datapack_id, self.conversation(reader), reader, query, limit=50,
+                                                  run_id=self.own(agent, datapack_id)) if self._ours(h)]
 
     def _only_ours(self) -> dict:
         """The keyword argument that makes a `memory_search` read only this run's memories, when there is a filter."""
@@ -295,6 +327,8 @@ class Memory:
         return {"run_id": conv} if conv else {}
 
     def write(self, sig: Signal) -> None:
+        if self.own_memory:
+            self._own_about.setdefault(("signals", sig.vendor_id), set()).add(sig.agent)
         self.store.memory_add(self.signals_dp, self.case_file(self.signals_dp, sig.vendor_id) or
                               self._writes_in(sig.agent), sig.agent,
                               sig.text(self.vendors[sig.vendor_id]) + self._run_words(), self._tag(sig.metadata()))
@@ -304,18 +338,21 @@ class Memory:
         """A person reviewed the vendor (attack confirmed or activity found legitimate). Signals up to now are
         closed: they stay in memory for the audit, but no longer count towards new decisions."""
         v = self.vendors[vendor_id]
-        self.store.memory_add(self.signals_dp, self.case_file(self.signals_dp, vendor_id) or self._writes_in("analyst"),
-                              "analyst",
-                              f"Risk signals for vendor {vendor_id} {v.name} reviewed by the analyst at "
-                              f"{at:%Y-%m-%d %H:%M}: {verdict} Earlier signals are closed." + self._run_words(),
-                              self._tag(dict(kind="resolution", vendor_id=vendor_id, at=at.isoformat(),
-                                             verdict=verdict)))
+        where = ([self.own(agent) for agent in OWN_AGENTS] if self.own_memory    # each system is told of it
+                 else [self.case_file(self.signals_dp, vendor_id) or self._writes_in("analyst")])
+        for conversation in where:
+            self.store.memory_add(self.signals_dp, conversation, "analyst",
+                                  f"Risk signals for vendor {vendor_id} {v.name} reviewed by the analyst at "
+                                  f"{at:%Y-%m-%d %H:%M}: {verdict} Earlier signals are closed." + self._run_words(),
+                                  self._tag(dict(kind="resolution", vendor_id=vendor_id, at=at.isoformat(),
+                                                 verdict=verdict)))
 
     def remember_case(self, case: str, at: datetime, label: str, text: str, **meta) -> None:
         """A person judged a bank-change email, a scam or a legitimate change: the auditor keeps its words, so the inbox
         agent can recognise the same trick later by its meaning, in other words or another language (rounds 6-7).
         `case` names the supplier whose email it was; `meta` may say which consortium member shared it (`company`)."""
-        self.store.memory_add(self.audit_dp, self._writes_in("auditor"), "auditor", text + self._run_words(),
+        self.store.memory_add(self.audit_dp, self._writes_in("auditor", self.audit_dp), "auditor",
+                              text + self._run_words(),
                               self._tag(dict(meta, kind="case_email", label=label, vendor=case, at=at.isoformat())))
 
     def like_confirmed(self, agent: str, text: str, event: Event | None = None) -> Hit | None:
@@ -356,6 +393,10 @@ class Memory:
         return f"risk signals for vendor {vendor_id} {v.name}" + (f" run {self.run_id}" if self.run_id else "")
 
     def _vendor_hits(self, agent: str, vendor_id: str) -> list[Hit]:
+        if self.own_memory:
+            return [h for h in self.store.memory_search(self.signals_dp, self.conversation(agent), agent,
+                                                        self.query(vendor_id), limit=50, run_id=self.own(agent))
+                    if self._ours(h)]
         case = self.case_file(self.signals_dp, vendor_id)
         if case:
             return self.store.memory_search(self.signals_dp, self.conversation(agent), agent, self.query(vendor_id),
@@ -366,8 +407,11 @@ class Memory:
                 if self._ours(h)]
 
     def history(self, agent: str, vendor_id: str, until: datetime) -> list[Signal]:
-        """Every signal about the vendor up to `until`, closed cases included: what an auditor reads."""
-        sigs = [s for h in self._vendor_hits(agent, vendor_id) if (s := Signal.from_hit(h))
+        """Every signal about the vendor up to `until`, closed cases included: what an auditor reads. With
+        `own_memory`, it reads each agent's own memory in turn (`_each_own`)."""
+        hits = (self._each_own("signals", vendor_id, self.signals_dp, agent, self.query(vendor_id)) if self.own_memory
+                else self._vendor_hits(agent, vendor_id))
+        sigs = [s for h in hits if (s := Signal.from_hit(h))
                 and s.vendor_id == vendor_id and s.at <= until]
         return sorted(sigs, key=lambda s: s.at)
 
@@ -376,7 +420,10 @@ class Memory:
         """Keep the decision itself as a memory in `sentinel-audit`, so an auditor can find it later, with the ids
         of the signal memories it was based on."""
         v = self.vendors[vendor_id]
-        self.store.memory_add(self.audit_dp, self.case_file(self.audit_dp, vendor_id) or self._writes_in(agent), agent,
+        if self.own_memory:
+            self._own_about.setdefault(("decisions", vendor_id), set()).add(agent)
+        self.store.memory_add(self.audit_dp,
+                              self.case_file(self.audit_dp, vendor_id) or self._writes_in(agent, self.audit_dp), agent,
                               f"Decision on vendor {vendor_id} {v.name} by the {agent} agent at {at:%Y-%m-%d %H:%M}: "
                               f"{what}. Risk {risk}; rule: {rule}. {reasoning}" + self._run_words(),
                               self._tag(dict(kind="decision", vendor_id=vendor_id, at=at.isoformat(), agent=agent,
@@ -387,8 +434,9 @@ class Memory:
         v = self.vendors[vendor_id]
         query = f"decision on vendor {vendor_id} {v.name}" + (f" run {self.run_id}" if self.run_id else "")
         case = self.case_file(self.audit_dp, vendor_id)
-        hits = self.store.memory_search(self.audit_dp, self.conversation(agent), agent, query, limit=100 if case else 20,
-                                        **({"run_id": case} if case else self._only_ours()))
+        hits = self._each_own("decisions", vendor_id, self.audit_dp, agent, query) if self.own_memory else \
+            self.store.memory_search(self.audit_dp, self.conversation(agent), agent, query, limit=100 if case else 20,
+                                     **({"run_id": case} if case else self._only_ours()))
         found = [h.metadata for h in hits if self._ours(h) and h.metadata.get("kind") == "decision"
                  and h.metadata.get("vendor_id") == vendor_id]
         return sorted(found, key=lambda d: d["at"])

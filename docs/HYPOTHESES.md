@@ -2126,3 +2126,53 @@ steps 2.12, 2.50 and 2.50 (2.38 over the 24), 13 frictions.
 it gives goes into `docs/RESULTS.md`, in place of the two lines given for context, held hypotheses and failed ones
 alike, and, if it fits in a sentence, into the README after its first figure. If the result would change the README's
 first line, it is reported and the line is left to the author.
+
+## The silos on real Meko: the demo story's siloed lane on Meko Cloud, next to Meko's lane as recorded on 10 Dec (written 2026-12-26 at about 17:20 CET, after the code and a dry run on the simulator, before any write or search on Meko; the commit time is the time of writing)
+
+**Why.** In the demo the silos lose €85,250 in weeks 1-2 and Meko's lane nothing, but only Meko's lane ran on Meko
+Cloud: the siloed lane always ran on the simulator, so a jury could say the gain is simulated. Here the silos run on
+Meko Cloud too, each agent with a memory of its own, as one system per channel would have, so that the separation is
+Meko's own and not a filter of ours.
+
+**Setup.**
+- The demo story. Meko's lane and week 3 replay the run of 10 Dec, the tape the demo opens with
+  (`recordings/real-meko-2026-12-10-0df69c53.json`: 235 calls in Hallberg's and Weller's accounts, 5 answers of the
+  model), call by call, with no call to Meko or to the model (`replay.Relay`); after the audit a person approves the
+  pattern, as in the demo. Their calls are copied to the new tape unchanged and in order.
+- The siloed lane on Meko Cloud's first account (`MEKO_API_KEY`), in four datapacks the demo does not read, those of
+  round 13 on Meko Cloud: `sentinel-smoke` for the signals, `weller-patterns` for the decisions, and `sl-probe-a_case`
+  and `sl-probe-b_cards` for approved patterns and look-alikes, which the silos neither write nor read. No datapack is
+  created or deleted, and the account's others are not touched.
+- Each agent writes in a conversation of its own in each datapack and reads back only that one, passing it to Meko as
+  `run_id` (`Memory.own`), as the demo's searches on real Meko have done since 12 Dec; an auditor reads each agent's
+  memory in turn. A person's resolution of a case would reach every agent's own memory; the silos have none in this
+  story. The rules, the weights, the thresholds and the events are the demo's, and the code's own filter in
+  `Memory.signals` stays.
+
+**What the dry run gives** (`python scripts/record_run.py --silos`: the simulator in Meko's place, the 10 Dec tape
+replayed). The silos make 80 calls next to the 235 replayed: 4 `ensure_datapack`, answered from the account's
+listing, 10 `conversation_create`, 36 `memory_add`, 11 `add_message` and 19 `memory_search` (17 for signals, 2 for
+decisions, in the audit). Four agents keep signals of their own (portal, inbox, vendor master and payments) and two
+keep decisions (vendor master and payments). The thieves get €85,250 from the silos in weeks 1-2 (€48,300, €31,750 and
+€5,200) and nothing from Meko's lane, and the new tape replays call by call with every decision of both lanes as the
+old tape's. On the simulator the silos' own memories change no decision of the demo story (`tests/test_silos_meko.py`).
+
+- **H123 (Meko keeps each silo):** each of the 19 searches returns only memories of the conversation it passes as
+  `run_id`: the searching agent's own signals or decisions, none written by another agent or another run.
+- **H124 (the same decisions):** every decision of the siloed lane on Meko Cloud (time, agent, supplier, action, risk
+  and signal types) is the simulator's, and the thieves get €85,250 from the silos in weeks 1-2, the demo's figure.
+- **H125 (nothing else moves):** Meko's lane and week 3 keep every call and decision of the tape of 10 Dec, and the new
+  tape replays to the end with no key.
+- **E35 (exploratory):** per search, its latency and how many memories Meko returned against how many the conversation
+  held; the tries again; the account's memory searches in Meko's portal before and after, if read.
+
+**Brakes.** Round 21's client: every try of a memory search counts, at most two tries again after a failure in transit
+or a 5xx, and the run stops at once if Meko answers 402 or 429 or with an error about a limit or a quota, and before
+the 41st memory search (`--brake` lowers it, never below the 19 the run makes). Before writing anything it lists the
+account's datapacks and stops if one of the four is missing. The tape is kept when a brake stops the run, with where it
+stopped. 50 of the account's memory searches stay for January: the run waits until the portal's count (Settings ›
+Usage) leaves room for the brake on top of them.
+
+**Run once,** from the clone with the keys: `python scripts/record_run.py --silos --real`. The tape goes to
+`recordings/silos/`, whatever it gives, and `docs/RESULTS.md` reports the held hypotheses and the failed ones alike.
+The demo, the README and the other texts change only once the tape exists.

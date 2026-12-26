@@ -107,12 +107,15 @@ class Lane:
 
     def __init__(self, mode: str, store, run_id: str | None = None, ledger: Ledger | None = None,
                  vendors: dict[str, Vendor] | None = None, patterns: str = "sentinel-patterns", recall: bool = False,
-                 run_filter: bool = False, doubt_rule: bool = False):
+                 run_filter: bool = False, doubt_rule: bool = False, datapacks: dict[str, str] | None = None,
+                 own_memory: bool = False):
         self.mode, self.store, self.ledger = mode, store, ledger    # the ledger: the Meko lane's system of record
         self.vendors = vendors or VENDORS
-        # round 22 (`doubt_rule`): the inbox agent's doubt near a confirmed scam, only on real Meko's similarities
+        # round 22 (`doubt_rule`): the inbox agent's doubt near a confirmed scam, only on real Meko's similarities;
+        # `datapacks` and `own_memory`: the silos on real Meko (26 Dec, `Memory.own`)
         self.mem = SharedMemory(store, mode, self.vendors, run_id, patterns=patterns, recall=recall,
-                                run_filter=run_filter, doubt=doubt_rule and meko_scores(store))
+                                run_filter=run_filter, doubt=doubt_rule and meko_scores(store), datapacks=datapacks,
+                                own_memory=own_memory)
         self.agents = {"portal": PortalAgent(self.mem), "support": SupportAgent(self.mem),
                        "inbox": InboxAgent(self.mem)}
         self.vm, self.pay = VendorMasterAgent(self.mem), PaymentAgent(self.mem)
