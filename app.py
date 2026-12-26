@@ -560,9 +560,10 @@ with story_tab:
         # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
         # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
         with st.container(border=True):
-            st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** On real Meko, "
-                        "56 of 56, no false alarm; keyword search 41-52, with 9-13 false alarms; a vector table 54, "
-                        "with 1 (round 20, a small test). Meko Cloud matched our simulator on 3 periods (round 13).")
+            st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
+                        "On real Meko, 56 of 56, no false alarm; keyword search 41-52, with 9-13 false alarms; "
+                        "a vector table 54, with 1 (round 20, a small test). "
+                        "Meko Cloud matched our simulator on 3 periods (round 13).")
         if replaying:
             tour_bar()
         with st.expander("The three days, and what a check at payment time cannot see",

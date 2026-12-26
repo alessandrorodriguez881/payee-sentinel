@@ -1,6 +1,9 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7).
-# Last changed on 25 Dec 2026, about 21:35, because the README became one page and what it said besides moved to
+# Last changed on 26 Dec 2026, about 15:05, because the demo's first screen got shorter (the jury's «dense»), so
+# payee_sentinel/verify.py checks the figures of its box «What Meko adds» in their new words (75 of 75: two checks
+# where there was one). Before it, on 25 Dec at about 21:35, because the README became one page and what it said
+# besides moved to
 # docs/DETAILS.md, so payee_sentinel/verify.py reads both (still 74 of 74), and agents.py and bank_check.py cite DETAILS
 # for the siloed vendor master. Before it, at about 21:09, because the jury of 25 Dec renamed «Play the thief» to «Try
 # to fool it» (retelling first; silos against Meko, the tables one click away), which changed payee_sentinel/play.py

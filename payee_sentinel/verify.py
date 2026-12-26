@@ -339,7 +339,9 @@ def round20(c: Checks) -> None:
            f"{'' if v_false == 1 else 's'}).", f"{src}, and data/round20/vectors.json")
     # the same figures where the demo and DETAILS say them (each text inside one string of the code)
     k1, f1 = hit["keywords"], false["keywords"]
-    for path, text in (("app.py", f"search found {kw}, and a plain vector table came close"),
+    for path, text in (("app.py", f"On real Meko, {hit['meko']} of {n}, {meko_false}; keyword search {k1}-{k2}, "
+                                  f"with {f1}-{k2_false} false alarms;"),      # the first screen's box (26 Dec)
+                       ("app.py", f"a vector table {v_hit}, with {v_false} (round 20, a small test)"),
                        ("app.py", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword search"),
                        ("app.py", f"keyword search {kw_table}, an exact table {none}"),
                        ("app.py", f"{hit['meko']} {iv_both}, {meko_false}"),
