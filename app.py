@@ -33,6 +33,11 @@ st.html("<style>"
         # «In 60 seconds» (tour_bar), compact, so that each step of the story starts near the top (26 Dec)
         'div.st-key-tour_bar { padding: 0.5rem 0.75rem; }'
         'div.st-key-tour_bar [data-testid="stAlertContainer"] { padding: 0.5rem 0.75rem; }'
+        # A stop's name fits on one line down to about 1,000 px; below that, two lines instead of "the blo…"
+        'div.st-key-tour_bar button { padding-left: 0.5rem; padding-right: 0.5rem; }'
+        'div.st-key-tour_bar button [data-testid="stMarkdownContainer"], '
+        'div.st-key-tour_bar button [data-testid="stMarkdownContainer"] p '
+        '{ white-space: normal; overflow: visible; text-overflow: clip; }'
         "</style>")
 
 load_env()
