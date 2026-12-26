@@ -78,17 +78,19 @@ class Story:
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
                  looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None,
                  mailbox_week2: bool | None = None, careful_week: bool | None = None, doubt_rule: bool | None = None,
-                 make_silo_store=None, silos_on_meko: bool | None = None):
+                 make_silo_store=None, silos_on_meko: bool | None = None, make_alone_store=None,
+                 weller_alone_on_meko: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane runs on the simulator, with no ledger: it stands for separate tools with no
         shared memory. With `make_silo_store` (26 Dec, the jury's "the gain is simulated"), or in the replay of a run
         recorded with it (`silos_on_meko`), it runs on a store of its own, real Meko's, where each agent writes in a
         conversation of its own and reads back only that one (`Memory.own`), in four datapacks the demo does not read
-        (`SILO_DATAPACKS`); the rules, the weights and the events stay the same. `make_member_store` builds week 3's
-        second company's store, its own Meko account (a second key). `recall`: the inbox agents recall bank-change
-        emails by meaning; on unless a replay's recording was made before it existed. `signed`: in week 3 each member
-        signs what it shares and the readers check it (Ed25519, round 8); on unless a replay's recording was made
-        before it existed. `unnamed_countries`: the
+        (`SILO_DATAPACKS`); the rules, the weights and the events stay the same. `make_alone_store` and
+        `weller_alone_on_meko` do the same for Weller on its own, week 3's comparison (`_alone`). `make_member_store`
+        builds week 3's second company's store, its own Meko account (a second key). `recall`: the inbox agents recall
+        bank-change emails by meaning; on unless a replay's recording was made before it existed. `signed`: in week 3
+        each member signs what it shares and the readers check it (Ed25519, round 8); on unless a replay's recording
+        was made before it existed. `unnamed_countries`: the
         attackers log in from countries the story does not name (XA, XB); on unless a replay's recording was made
         before 8-dec, when they were Nigeria and Russia. `promoted_sharing`: on two accounts, the consortium's host
         promotes every record a member writes into the shared datapack and the readers list the promoted memories
@@ -152,6 +154,13 @@ class Story:
                               if silos_on_meko is None else silos_on_meko)     # a store for them, or a tape with them
         if self.silos_on_meko and make_silo_store is None and not replaying:
             raise ValueError("silos_on_meko needs a store for the silos (make_silo_store) or a replay recorded so")
+        self.make_alone_store = make_alone_store
+        self.weller_alone_on_meko = ((make_alone_store is not None
+                                      or (replaying and getattr(store, "weller_alone_on_meko", False)))
+                                     if weller_alone_on_meko is None else weller_alone_on_meko)
+        if self.weller_alone_on_meko and make_alone_store is None and not replaying:
+            raise ValueError("weller_alone_on_meko needs a store for Weller on its own (make_alone_store) or a replay "
+                             "recorded so")
         self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
         self.chapters = (CHAPTERS_CAREFUL if self.careful_week
@@ -207,7 +216,8 @@ class Story:
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
                     weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
                     investigator=self.investigator, mailbox_week2=self.mailbox_week2, careful_week=self.careful_week,
-                    doubt_rule=self.doubt_rule, silos_on_meko=self.silos_on_meko)
+                    doubt_rule=self.doubt_rule, silos_on_meko=self.silos_on_meko,
+                    weller_alone_on_meko=self.weller_alone_on_meko)
 
     @property
     def next_chapter(self) -> Chapter | None:
@@ -373,7 +383,8 @@ class Story:
         account: a person invited it, once, in Meko's portal, to the `consortium` datapack that Hallberg's account
         hosts. Hallberg writes what it shares there with its own key (`_publish`), and Weller's agents read it with
         Weller's key (`_subscribe`); Hallberg's other datapacks stay out of Weller's reach. On real Meko when there is
-        a second account, else on two simulated accounts. Weller on its own, the comparison, stays on the simulator."""
+        a second account, else on two simulated accounts. Weller on its own, the comparison, stays on the simulator
+        unless it runs on Meko too (`_alone`)."""
         hallberg = self.lanes["learning2"]
         if self.week3_on_meko and not self.two_accounts:
             self._start_act_one_account()
@@ -396,13 +407,29 @@ class Story:
         if self.looks_back:
             joined.run_history(HISTORY[BUYER2])
         self._subscribe(joined)
-        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
+        alone = self._alone()
+        if self.looks_back:
+            self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
+        self.act = {"alone": alone, "consortium": joined}
+
+    def _alone(self) -> Lane:
+        """Weller on its own in week 3, the comparison: Meko inside the company, outside the consortium. On the
+        simulator, or (26 Dec, `weller_alone_on_meko`) on a store of its own, real Meko's, in the silos' four datapacks
+        (`SILO_DATAPACKS`), where Meko's run filter keeps its reads to its own run (`run_filter`). Its one recall by
+        meaning can find only the two emails it judged legitimate before the story, so the silos' memories in the same
+        datapacks cannot change its decisions. The emails it judged and its history come first, as before."""
+        if self.weller_alone_on_meko:
+            store = (self.make_alone_store() if self.make_alone_store is not None
+                     else self.lanes["learning2"].store.member("weller-alone"))    # the replay of a run recorded so
+            alone = Lane("learning2", store, f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall,
+                         run_filter=True, datapacks=SILO_DATAPACKS)
+        else:
+            alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
         if self.recall:
             self._judged_before(alone, BUYER2)
         if self.looks_back:
             alone.run_history(HISTORY[BUYER2])
-            self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
-        self.act = {"alone": alone, "consortium": joined}
+        return alone
 
     def _start_act_one_account(self) -> None:
         """Week 3 with one Meko account for both companies (live with one key, and recordings made before 2-dec): the
@@ -419,11 +446,8 @@ class Story:
             joined.run_history(HISTORY[BUYER2])
         self.share(self.lanes["learning2"], BUYER, joined)
         joined.consortium = self._consortium_list(joined)
-        alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
-        if self.recall:
-            self._judged_before(alone, BUYER2)
+        alone = self._alone()
         if self.looks_back:
-            alone.run_history(HISTORY[BUYER2])
             self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
         self.act = {"alone": alone, "consortium": joined}
 

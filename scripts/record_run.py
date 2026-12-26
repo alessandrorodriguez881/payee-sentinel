@@ -55,6 +55,7 @@ demo's, and is kept when a brake stops the run, with where it stopped.
     python scripts/record_run.py --silos          # since 26-dec: the silos on the simulator, to check the mechanism
     python scripts/record_run.py --silos --real   # once, when the account has the memory searches (19, brake 40)
     python scripts/record_run.py --silos --real --brake 30   # a lower brake, so that 50 searches stay for January
+    python scripts/record_run.py --silos --weller-alone --real   # Weller on its own too: 24 searches
 
 With `--silos` (26 Dec, the jury's "the gain is simulated") the siloed lane runs on real Meko as well, next to Meko's
 lane as the run of 10 Dec recorded it: that lane and week 3 replay the old tape call by call, the model's answers too,
@@ -64,7 +65,9 @@ that only it reads back through Meko's run filter (`Memory.own`), in four datapa
 account's datapacks and stops if one of the four is missing; it creates none and deletes none. The brakes are the
 careful week's, with at most 40 memory searches (`--brake` lowers it; the run makes 19), every try counted. Both lanes
 go on one new tape, the silos' calls marked `silos`, with `silos_on_meko`, under `recordings/silos/`; the old tape is
-not changed, and the tape is kept when a brake stops the run, with where it stopped.
+not changed, and the tape is kept when a brake stops the run, with where it stopped. With `--weller-alone`, Weller on
+its own, week 3's comparison, runs on the same account too, in the same four datapacks, reading back only its own run
+(Meko's run filter), its calls marked `weller-alone` (`weller_alone_on_meko`): 5 searches more, under the same brake.
 """
 from __future__ import annotations
 
@@ -228,15 +231,17 @@ def record_careful_week(real: bool, out: Path | None = None, reader: Reader | No
 
 SILO_BRAKE = 40                 # the silos' memory searches on real Meko, at most (`--silos`; `--brake` lowers it)
 SILO_SEARCHES = 19              # what the run makes, counted on the simulator (tests/test_silos_meko.py)
+ALONE_SEARCHES = 5              # and Weller on its own, with `--weller-alone`: 3 memory and 2 context searches
 DEMO_TAPE = RECORDINGS / "real-meko-2026-12-10-0df69c53.json"     # the run of 10 Dec, which opens the demo
 
 
 def record_silos(real: bool, tape: Path = DEMO_TAPE, out: Path | None = None, brake: int = SILO_BRAKE,
-                 client=None) -> tuple[Story | None, Path, str | None]:
+                 client=None, weller_alone: bool = False) -> tuple[Story | None, Path, str | None]:
     """The silos on real Meko next to Meko's lane as `tape` recorded it (`--silos`). Meko's lane and week 3 replay
     `tape` and call nothing; the siloed lane runs on `MEKO_API_KEY`'s account (or `client`, a `careful_client`) with
-    the brakes, or, without `real`, on the simulator. Returns the story (None if it never started), the new tape's path
-    and where the run stopped (None when it ran to the end)."""
+    the brakes, or, without `real`, on the simulator. With `weller_alone`, Weller on its own, week 3's comparison, runs
+    there too, in the same four datapacks and under the same brake (`Story._alone`). Returns the story (None if it
+    never started), the new tape's path and where the run stopped (None when it ran to the end)."""
     if real and client is None:                      # the key comes from .env only when needed
         load_env()
         key = os.environ.get("MEKO_API_KEY", "")
@@ -246,11 +251,14 @@ def record_silos(real: bool, tape: Path = DEMO_TAPE, out: Path | None = None, br
     head = json.loads(Path(tape).read_text(encoding="utf-8"))
     relay, listed, written = Relay(tape), {}, set()
     if real:
-        listed = _guard(client, SILO_DATAPACKS.values(), written, "silos")
-    silo = Recorder(client if real else LocalMeko(), head["engine"], "silos", relay.out)
+        listed = _guard(client, SILO_DATAPACKS.values(), written, "first")
+    inner = client if real else LocalMeko()          # one account for both, as on Meko
+    silo = Recorder(inner, head["engine"], "silos", relay.out)
+    alone = Recorder(inner, head["engine"], "weller-alone", relay.out) if weller_alone else None
     story, stopped = None, "interrupted"
     try:
         story = Story(lambda: relay, run_id=relay.run_id, make_ledger=SqliteLedger, make_silo_store=lambda: silo,
+                      make_alone_store=(lambda: alone) if weller_alone else None,
                       reader=ReplayReader.from_recording(Path(tape)))      # the model's recorded answers, if any
         while story.next_chapter is not None:
             story.advance()
@@ -261,16 +269,20 @@ def record_silos(real: bool, tape: Path = DEMO_TAPE, out: Path | None = None, br
     except Exception as e:      # a brake, a call off the old tape or anything else: the tape is kept, and where
         stopped = f"{type(e).__name__}: {str(e)[:300]}"
     finally:
-        on_tape = sum(e.get("account") == "silos" and e["method"] in SEARCHES for e in relay.out)
+        silos, by_alone = (sum(e.get("account") == who and e["method"] in SEARCHES for e in relay.out)
+                           for who in ("silos", "weller-alone"))
+        counted = getattr(client, "searches", None) if real else None     # on Meko, every try the brake counted
         kept = {k: v for k, v in head.items() if k not in ("engine", "run_id", "recorded_at", "entries")}
         extra = kept | (story.recording_flags() if story is not None else {}) | dict(
-            silos_on_meko=True, meko_lane_from=Path(tape).name, meko_lane_recorded_at=head["recorded_at"],
-            silos_engine="real Meko" if real else "simulator", brake=brake,
-            silo_memory_searches=getattr(client, "searches", on_tape) if real else on_tape,
-            silo_memory_searches_on_tape=on_tape, retries=list(getattr(client, "retries", [])) if real else [],
-            stopped=stopped, chapters_done=[ch.key for ch, _ in story.done] if story is not None else [],
+            silos_on_meko=True, weller_alone_on_meko=weller_alone, meko_lane_from=Path(tape).name,
+            meko_lane_recorded_at=head["recorded_at"], silos_engine="real Meko" if real else "simulator", brake=brake,
+            memory_searches=counted if isinstance(counted, int) else silos + by_alone,
+            silo_memory_searches_on_tape=silos, alone_memory_searches_on_tape=by_alone,
+            retries=list(getattr(client, "retries", [])) if real else [], stopped=stopped,
+            chapters_done=[ch.key for ch, _ in story.done] if story is not None else [],
             datapacks_listed=sorted(listed), datapacks_written=sorted(written))
-        name = f"{'real-meko' if real else 'simulator'}-silos-{date.today():%Y-%m-%d}-{relay.run_id}.json"
+        name = (f"{'real-meko' if real else 'simulator'}-silos{'-alone' if weller_alone else ''}-"
+                f"{date.today():%Y-%m-%d}-{relay.run_id}.json")
         path = out or RECORDINGS / "silos" / name
         path.parent.mkdir(parents=True, exist_ok=True)
         path.write_text(json.dumps(dict(engine=head["engine"], run_id=relay.run_id, recorded_at=now_iso(),
@@ -279,17 +291,20 @@ def record_silos(real: bool, tape: Path = DEMO_TAPE, out: Path | None = None, br
     return story, path, stopped
 
 
-def silos_main(real: bool, brake: int = SILO_BRAKE) -> int:
+def silos_main(real: bool, brake: int = SILO_BRAKE, weller_alone: bool = False) -> int:
     """`--silos`: the run, then what it did, with no key or personal data printed. A brake below the searches the run
     makes would stop it before the end, so it is refused before anything is asked."""
-    if brake < SILO_SEARCHES:
-        raise SystemExit(f"a brake of {brake} stops the run before the end: it makes {SILO_SEARCHES} memory searches")
-    story, path, stopped = record_silos(real, brake=brake)
+    needed = SILO_SEARCHES + (ALONE_SEARCHES if weller_alone else 0)
+    if brake < needed:
+        raise SystemExit(f"a brake of {brake} stops the run before the end: it makes {needed} memory searches")
+    story, path, stopped = record_silos(real, brake=brake, weller_alone=weller_alone)
     head = json.loads(path.read_text(encoding="utf-8"))
-    silos = sum(e.get("account") == "silos" for e in head["entries"])
-    replayed = len(head["entries"]) - silos
-    print(f"saved {path}: run {head['run_id']}, {silos} of the silos' calls recorded next to {replayed} replayed, "
-          f"{head['silo_memory_searches']} memory searches of the {head['brake']} allowed")
+    new = sum(e.get("account") in ("silos", "weller-alone") for e in head["entries"])
+    replayed = len(head["entries"]) - new
+    print(f"saved {path}: run {head['run_id']}, {new} calls recorded next to {replayed} replayed, "
+          f"{head['memory_searches']} memory searches of the {head['brake']} allowed "
+          f"({head['silo_memory_searches_on_tape']} by the silos, {head['alone_memory_searches_on_tape']} by Weller "
+          f"on its own)")
     if real:
         print(f"datapacks written to: {', '.join(head['datapacks_written'])}")
     if stopped:
@@ -297,6 +312,8 @@ def silos_main(real: bool, brake: int = SILO_BRAKE) -> int:
         return 1
     for mode, lane in story.lanes.items():
         print(f"{mode}: lost {lane.lost():,.2f}")
+    if weller_alone:
+        print(f"Weller on its own: lost {story.act['alone'].lost():,.2f}")
     return 0
 
 
@@ -436,7 +453,7 @@ def mailbox_main(real: bool) -> int:
 if __name__ == "__main__":
     if "--silos" in sys.argv:
         brake = int(sys.argv[sys.argv.index("--brake") + 1]) if "--brake" in sys.argv else SILO_BRAKE
-        sys.exit(silos_main("--real" in sys.argv, brake))
+        sys.exit(silos_main("--real" in sys.argv, brake, weller_alone="--weller-alone" in sys.argv))
     if "--careful-week" in sys.argv:
         sys.exit(careful_main("--real" in sys.argv, model="--no-model" not in sys.argv))
     if "--mailbox-doubt" in sys.argv:

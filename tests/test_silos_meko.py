@@ -1,8 +1,9 @@
 """The silos on real Meko (26 Dec, a jury's "the gain is simulated"), on a branch of its own until the run is recorded.
 The siloed lane can run on a store of its own, where each agent writes in a conversation of its own and reads back only
 that one through Meko's run filter (`Memory.own`), in four datapacks the demo does not read (`story.SILO_DATAPACKS`),
-recorded next to Meko's lane as the run of 10 Dec recorded it (`record_run.record_silos`, `replay.Relay`). The rules,
-the weights and the events do not change, and neither do Meko's lane or its tapes.
+recorded next to Meko's lane as the run of 10 Dec recorded it (`record_run.record_silos`, `replay.Relay`). Weller on its
+own, week 3's comparison, can run there too, behind a mark of its own (`weller_alone_on_meko`, `Story._alone`). The
+rules, the weights and the events do not change, and neither do Meko's lane, week 3's consortium or their tapes.
 
 These tests check, with no key and no call to Meko: that the old tapes replay as before, with the silos on the
 simulator; that on the simulator the silos' own memories change no decision; that each agent then reads back only what
@@ -13,6 +14,7 @@ brake stops it."""
 import hashlib
 import importlib.util
 import json
+from datetime import datetime
 from pathlib import Path
 
 import pytest
@@ -27,6 +29,7 @@ from payee_sentinel.story import SILO_DATAPACKS, VENDORS, Story
 ROOT = Path(__file__).resolve().parents[1]
 DEMO_TAPE = ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json"     # the run that opens the demo
 LOST = {"siloed": 85250.0, "learning2": 0}      # silos, weeks 1-2: €48,300 + €31,750 + €5,200; Meko's lane: none
+ALONE = [(datetime(2026, 12, 1, 15, 40), "vendor_master", "V101", "bank change blocked", 18)]   # Weller on its own
 
 
 def _script(name):
@@ -62,6 +65,11 @@ def _lost(story: Story) -> dict[str, float]:
     return {mode: s["lost"] for mode, s in story.summary().items()}
 
 
+def _week3(story: Story) -> dict[str, list]:
+    return {team: [(d["at"], d["agent"], d["vendor_id"], d["what"], d["risk"], d["signal_types"]) for d in lane.log]
+            for team, lane in story.act.items()}
+
+
 @pytest.fixture(scope="module")
 def old_replay() -> tuple[Story, Replayer]:
     return _replay(DEMO_TAPE)
@@ -70,12 +78,16 @@ def old_replay() -> tuple[Story, Replayer]:
 def test_the_old_tapes_have_no_mark_and_replay_with_the_silos_on_the_simulator(old_replay):
     for path in (ROOT / "recordings").rglob("*.json"):
         data = json.loads(path.read_text(encoding="utf-8"))
-        assert not (isinstance(data, dict) and "silos_on_meko" in data), path.name
+        assert not (isinstance(data, dict) and {"silos_on_meko", "weller_alone_on_meko"} & set(data)), path.name
     story, replay = old_replay
     assert replay.silos_on_meko is False and story.silos_on_meko is False
-    assert story.recording_flags()["silos_on_meko"] is False
+    assert replay.weller_alone_on_meko is False and story.weller_alone_on_meko is False
+    flags = story.recording_flags()
+    assert flags["silos_on_meko"] is False and flags["weller_alone_on_meko"] is False
     assert isinstance(story.lanes["siloed"].store, LocalMeko) and not story.lanes["siloed"].mem.own_memory
+    assert isinstance(story.act["alone"].store, LocalMeko) and not story.act["alone"].mem.run_filter
     assert replay.pos == len(replay.entries) and _lost(story) == LOST          # every call, as before
+    assert [d[:5] for d in _week3(story)["alone"]] == ALONE and story.act["alone"].lost() == 0
 
 
 def test_on_the_simulator_the_silos_own_memories_change_no_decision():
@@ -102,6 +114,17 @@ def test_each_agent_in_silos_reads_back_only_what_it_wrote_with_no_filter_of_our
                 "signal"} - {agent} for vendor, agent in about)
 
 
+def test_on_the_simulator_weller_alone_on_a_store_of_its_own_changes_no_decision():
+    usual, own = _play(Story()), _play(Story(make_alone_store=LocalMeko))
+    assert own.weller_alone_on_meko and not own.silos_on_meko and own.recording_flags()["weller_alone_on_meko"] is True
+    alone = own.act["alone"].mem
+    assert alone.run_filter and alone.run_id.endswith("-weller")             # Meko's run filter keeps its reads
+    assert {alone.store.datapacks[n] for n in SILO_DATAPACKS.values()} == {alone.signals_dp, alone.audit_dp,
+                                                                            alone.patterns_dp, alone.legit_dp}
+    assert _week3(own) == _week3(usual) and _decisions(own) == _decisions(usual) and _lost(own) == LOST
+    assert [d[:5] for d in _week3(own)["alone"]] == ALONE
+
+
 def test_own_memories_are_only_for_silos_with_a_run_id():
     for mode, run_id, extra in (("learning2", "r1", {}), ("siloed", None, {}), ("siloed", "r1", dict(recall=True)),
                                 ("siloed", "r1", dict(change_log=True))):
@@ -109,6 +132,8 @@ def test_own_memories_are_only_for_silos_with_a_run_id():
             Memory(LocalMeko(), mode, VENDORS, run_id, own_memory=True, **extra)
     with pytest.raises(ValueError, match="silos_on_meko"):
         Story(silos_on_meko=True)                       # on Meko, but no store for the silos and no tape with them
+    with pytest.raises(ValueError, match="weller_alone_on_meko"):
+        Story(weller_alone_on_meko=True)
 
 
 def test_a_relay_answers_from_the_old_tape_and_copies_each_call_untouched():
@@ -142,12 +167,33 @@ def test_the_silos_recorded_next_to_the_run_of_10_dec_replay_call_by_call(tmp_pa
     assert {e["method"] for e in silos} == {"ensure_datapack", "conversation_create", "memory_add", "memory_search",
                                             "add_message"}
     searches = sum(e["method"] in rr.SEARCHES for e in silos)
-    assert searches == new["silo_memory_searches"] == 19 and rr.SILO_BRAKE == 40      # what a run on Meko would use
+    assert searches == new["memory_searches"] == new["silo_memory_searches_on_tape"] == 19 and rr.SILO_BRAKE == 40
+    assert new["weller_alone_on_meko"] is False and new["alone_memory_searches_on_tape"] == 0
     assert new["chapters_done"][-1] == "network" and new["datapacks_written"] == []
     again, replay = _replay(path)
     assert again.silos_on_meko and replay.pos == len(replay.entries)                  # call by call, the silos too
     assert not isinstance(again.lanes["siloed"].store, LocalMeko) and again.lanes["siloed"].mem.own_memory
+    assert isinstance(again.act["alone"].store, LocalMeko)                             # Weller alone: as before
     assert _decisions(again) == _decisions(old_replay[0]) and _lost(again) == LOST
+    assert _week3(again) == _week3(old_replay[0])
+
+
+def test_with_weller_alone_one_recording_does_both_and_replays_call_by_call(tmp_path, old_replay):
+    rr = _script("record_run")
+    story, path, stopped = rr.record_silos(False, out=tmp_path / "both.json", weller_alone=True)
+    old, new = (json.loads(p.read_text(encoding="utf-8")) for p in (DEMO_TAPE, path))
+    assert stopped is None and new["silos_on_meko"] is True and new["weller_alone_on_meko"] is True
+    assert [e for e in new["entries"] if e.get("account") not in ("silos", "weller-alone")] == old["entries"]
+    alone = [e for e in new["entries"] if e.get("account") == "weller-alone"]
+    assert {e["method"] for e in alone} == {"ensure_datapack", "conversation_create", "memory_add", "collective",
+                                            "context_search", "memory_search", "add_message"}     # no promotion
+    assert sum(e["method"] in rr.SEARCHES for e in alone) == new["alone_memory_searches_on_tape"] == 5
+    assert new["memory_searches"] == 24 == rr.SILO_SEARCHES + rr.ALONE_SEARCHES
+    again, replay = _replay(path)
+    assert again.weller_alone_on_meko and replay.pos == len(replay.entries) == len(old["entries"]) + 125
+    assert not isinstance(again.act["alone"].store, LocalMeko) and again.act["alone"].mem.run_filter
+    assert _week3(again) == _week3(old_replay[0]) and [d[:5] for d in _week3(again)["alone"]] == ALONE
+    assert _decisions(again) == _decisions(old_replay[0]) and _lost(again) == LOST and again.act["alone"].lost() == 0
 
 
 class _Account(LocalMeko):
@@ -176,13 +222,27 @@ def test_on_meko_it_creates_no_datapack_and_writes_only_to_two_of_the_four(tmp_p
     head = json.loads(path.read_text(encoding="utf-8"))
     assert stopped is None and head["silos_engine"] == "real Meko" and _lost(story) == LOST
     assert head["datapacks_listed"] == sorted([*SILO_DATAPACKS.values(), "sentinel-signals", "consortium"])
-    assert head["datapacks_written"] == ["silos: sentinel-smoke", "silos: weller-patterns"]     # signals, decisions
-    assert account.searched == head["silo_memory_searches_on_tape"] == 19
+    assert head["datapacks_written"] == ["first: sentinel-smoke", "first: weller-patterns"]     # signals, decisions
+    assert account.searched == head["silo_memory_searches_on_tape"] == head["memory_searches"] == 19
     assert len(account.datapacks) == len(account.listed)                         # none created
     mem = story.lanes["siloed"].mem
     assert len(account.filters) == 19 and set(account.filters) <= set(mem._own.values())   # each read: one agent's
     assert sorted(a for dp, a in mem._own if dp == mem.signals_dp) == ["inbox", "payments", "portal", "vendor_master"]
     assert sorted(a for dp, a in mem._own if dp == mem.audit_dp) == ["payments", "vendor_master"]     # its decisions
+
+
+def test_on_meko_weller_alone_reads_back_only_its_own_run_and_promotes_nothing(tmp_path):
+    rr = _script("record_run")
+    account = _Account()
+    story, path, stopped = rr.record_silos(True, out=tmp_path / "both.json", client=account, weller_alone=True)
+    head = json.loads(path.read_text(encoding="utf-8"))
+    assert stopped is None and head["memory_searches"] == 24 and account.searched == 22      # 2 are context searches
+    assert head["datapacks_written"] == ["first: sentinel-smoke", "first: sl-probe-a_case", "first: weller-patterns"]
+    silos, alone = story.lanes["siloed"].mem, story.act["alone"].mem
+    assert set(account.filters) <= set(silos._own.values()) | {alone.run_conversation()} and all(account.filters)
+    assert account.filters.count(alone.run_conversation()) == 3
+    assert len(account.datapacks) == len(account.listed) and not any(m.get("promoted") for m in
+                                                                      account.memories.values())
 
 
 def test_on_meko_it_stops_before_writing_if_one_of_the_four_is_missing(tmp_path):
@@ -211,3 +271,10 @@ def test_the_command_line_saves_under_recordings_silos_and_refuses_a_brake_too_l
     assert "19 memory searches of the 19 allowed" in out and rr.SILO_SEARCHES == 19
     with pytest.raises(SystemExit, match="makes 19 memory searches"):
         rr.silos_main(True, brake=18)                   # refused before the key is read or Meko is asked
+    with pytest.raises(SystemExit, match="makes 24 memory searches"):
+        rr.silos_main(True, brake=23, weller_alone=True)
+    assert rr.silos_main(False, weller_alone=True) == 0
+    out = capsys.readouterr().out
+    assert "24 memory searches of the 40 allowed (19 by the silos, 5 by Weller on its own)" in out
+    assert "Weller on its own: lost 0.00" in out
+    assert len(list((tmp_path / "silos").glob("simulator-silos-alone-*-0df69c53.json"))) == 1
