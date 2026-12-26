@@ -70,7 +70,7 @@ pip install -r requirements.txt
 streamlit run app.py                     # the demo: agents in silos, then the same agents sharing memory in Meko
 python -m payee_sentinel.verify          # every headline number, recomputed (about two minutes)
 ```
-The tests, the MCP tool for an assistant or an ERP, and the pilot's shadow run: [docs/DETAILS.md](docs/DETAILS.md#run-it).
+The tests, the MCP tool for an AI assistant (any MCP client), and the pilot's shadow run: [docs/DETAILS.md](docs/DETAILS.md#run-it).
 
 ## The limits
 - The attacks are invented, and most rounds ran on our simulator, which ranks memories by shared words, not meaning.
