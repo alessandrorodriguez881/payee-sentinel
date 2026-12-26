@@ -648,6 +648,48 @@ def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
     assert trap.value == "none" and not trap.disabled
 
 
+def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back():
+    """Streamlit forgets a widget's value while it is not drawn, and the phone entry hides the call-back trap: before
+    the review of 25 Dec, coming back from it set the trap again to «Changes the supplier's phone on file first», and
+    the visitor's attack changed under them. Each trap the page offers besides that one, through the phone entry and
+    back to the other entries, hop after hop and without pressing «Run my attack», is still the trap chosen; and an
+    attack run before the trip shows again on the way back, with no «You changed your attack»."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    changed = "You changed your attack: press «Run my attack» to run it."
+    teams = ["**Each agent in its own system**", "**Shared memory in Meko**", "**A shared table**",
+             "**A table that learns**"]
+
+    def tab():
+        return next(t for t in at.tabs if t.label == "Try to fool it")
+
+    def radio(label):
+        return next(r for r in tab().radio if r.label == label)
+
+    assert radio("How you get in").value == "mailbox" and radio("The call-back trap").value == "change_phone"
+    for trap, entries in (("none", ["phone", "lookalike"]),
+                          ("phone_in_email", ["phone", "portal_new", "phone", "portal_own"])):
+        radio("The call-back trap").set_value(trap).run()
+        for entry in entries:
+            radio("How you get in").set_value(entry).run()
+            assert not at.exception
+            shown = radio("The call-back trap")
+            if entry == "phone":
+                assert shown.disabled and shown.options == ["Already set: your call put your own number on file"]
+            else:
+                assert (shown.value, shown.disabled) == (trap, False), entry
+    # an attack run before the trip through the phone entry shows again on the way back
+    radio("How you get in").set_value("mailbox").run()
+    next(b for b in tab().button if b.label == "Run my attack").click().run()
+    assert [m.value for m in tab().markdown if m.value in teams] == teams
+    radio("How you get in").set_value("phone").run()
+    assert any(c.value == changed for c in tab().caption)
+    assert not any(m.value in teams for m in tab().markdown)
+    radio("How you get in").set_value("mailbox").run()
+    assert not at.exception and radio("The call-back trap").value == "phone_in_email"
+    assert not any(c.value == changed for c in tab().caption)
+    assert [m.value for m in tab().markdown if m.value in teams] == teams
+
+
 def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     """The game's second part (`play.retell`): the score comes first (round 20's verdicts on every retelling, a plain
     vector table close to Meko), and nothing runs until «Send this email». Its first email, S6 told again in Spanish with
