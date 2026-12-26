@@ -74,15 +74,17 @@ The tests, the MCP tool for an AI assistant (any MCP client), and the pilot's sh
 
 ## The limits
 - The attacks are invented, and most rounds ran on our simulator, which ranks memories by shared words, not meaning.
+- On real data: with the City of Madrid's 2025 suppliers (60 a period, open data), on our simulator, silos stop 309 of 320
+  invented attacks and a table, like Meko, 319 (round 9); on 87 real account takeovers (RBA login data, values synthesized), a
+  device check sees 43 % and a memory of where each supplier logs in from sees 83 %, at 0.2 % of legitimate logins (round 10).
 - In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs,
   also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4).
 - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos).
 - What still gets through: a patient thief inside the supplier's real mailbox, and a crew holding a supplier's own
   company papers whenever the clerk skips the call-back (rounds 4 and 17).
 
-Every number in one table, where each judging criterion is answered, and all the honest notes:
-[docs/DETAILS.md](docs/DETAILS.md); the twenty-seven rounds, with their hypotheses and the ones that failed:
-[docs/RESULTS.md](docs/RESULTS.md).
+Every number in one table, where each judging criterion is answered, and all the honest notes: [docs/DETAILS.md](docs/DETAILS.md);
+the twenty-seven rounds, with their hypotheses and the ones that failed: [docs/RESULTS.md](docs/RESULTS.md).
 
 Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and
 made the product decisions. Claude Code wrote most of the code under his direction.
