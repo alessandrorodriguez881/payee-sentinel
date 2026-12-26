@@ -43,7 +43,7 @@ public demo, with no key, runs the same schema on SQLite) and a datapack two com
 | The same vector table on round 20's emails in seven languages (H79) | multilingual-e5-small flags 54 of 56 scams with 1 false alarm (Meko: 56 and 0) and ranks the source case first for 104 of 112 emails against Meko's 111; its two misses and its false alarm are near ties | `docs/RESULTS.md` |
 | A careful crew tells known scams again in German and Spanish, 600 attacks (round 16) | The shared table lets €370,107 through; Meko, with real Meko's verdicts from round 7, €0 at the same friction; a vector table €0 too (on the same emails, round 15, it is one email from Meko each way); keyword search €261,681; Meko local as it ships, with an English embedding model, €222,441 | `docs/RESULTS.md` |
 | A crew that has read our code and holds a supplier's company papers, 960 attempts (round 17) | It gets paid on 24 of its 960 attempts by the shared table and by Meko alike, €2.96M per 40 periods (silos: €6.21M), each time the clerk skipped the call-back after a call in the supplier's cloned voice. Its paid cases leave one signal, too little to learn from, so Meko does no better than the table: that hypothesis failed. On round 11's crew, played on the same attempts in every lane, Meko never lets out more than the table and, on the 2,158 attempts in periods 2-4 that both stop before any money moves, acts **1.55 steps** earlier than a table that does not learn (one that learns what a person approves was not run against this crew) | `docs/RESULTS.md`, round 17 |
-| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee), the clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master keeps no change log (with one, silos would block week 1 too: round 24, which did not run week 2): the fair comparison, with the first two, is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026) |
+| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee), the clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master keeps no change log (with one, silos block both weeks too: round 24 for week 1, an offline check for week 2): the fair comparison, with the first two, is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3, 6, 9 and 10 Dec 2026) |
 | A careful thief against both best practices, one recorded week (round 21) | With Verification of Payee and call-backs to the number on file 60 days earlier in both teams, a thief writing from the supplier's own mailbox, with an account in the supplier's own name, gets **€24,615** from agents in silos (on our simulator) and **€0** from agents sharing memory in Meko (on real Meko), which hold the payment at risk 7; one week and one attack, chosen by a rule before the run, the clerk's lapse included (round 4 measures how often) | `docs/RESULTS.md`; the demo replays it (`recordings/careful/`) |
 | A doubt near a confirmed scam, on emails told without their channel (round 22) | On 48 new emails in German, French and Italian, Meko's nearest case flags all 24 scam versions [85.75-100 %] with no false alarm [0-14.25 %], so a rule for the doubtful ones adds nothing and costs one call in 24: it failed and stays off | `docs/RESULTS.md` |
@@ -202,8 +202,8 @@ over in pieces, and each piece reaches a different system:
 
 In weeks 1 and 2, agents in silos send **€85,250** to the thieves; the same agents sharing memory in Meko send **€0**.
 Here neither team checks the payee's name with the bank, the clerk calls today's number on file, not the one from 60
-days earlier that payment policies ask for, and the siloed vendor master keeps no change log (with one, silos would
-block week 1 too: round 24, which did not run week 2, under «Honest notes»); with the first two, silos stop 305 of
+days earlier that payment policies ask for, and the siloed vendor master keeps no change log (with one, silos
+block both weeks too: round 24 for week 1, an offline check for week 2, under «Honest notes»); with the first two, silos stop 305 of
 320 attacks and sharing 319 ([round 4](#the-scoreboard-row-by-row)). In week 3 the crew tries Weller Maschinenbau, a second company of a
 consortium, on a second, real Meko account.
 Alone, Weller stops the attack only once the thief asks for new bank details; in the consortium, with what the first
@@ -547,9 +547,10 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
 - One assumption shapes the siloed results: the vendor master keeps only the *current* contact values. Who changed a
   phone number, and from where, is known only to the portal and the support line. That is why a vendor-master agent on
   its own trusts a callback to a number the attacker put on file the day before.
-  With a change log of its own, a siloed vendor master would block week 1 too (round 24, at risk 7; it did not run
-  week 2), and in round 4 silos would stop 308 instead of 305; the careful attacker, who changes no contact data,
-  still gets through 9 times in 52 (once with sharing).
+  With a change log of its own, a siloed vendor master blocks both weeks too, each at risk 7: week 1 in round 24, and
+  week 2 in an offline check made on 26 Dec with no hypothesis registered before it (`tests/test_round24.py`); silos
+  then send the thieves €0 in weeks 1-2. In round 4 silos would stop 308 instead of 305; the careful attacker, who
+  changes no contact data, still gets through 9 times in 52 (once with sharing).
 - The offline simulator ranks memories by shared words and exact entities; real Meko adds semantic search and
   extracts facts with an LLM. Results from each are reported separately. Rounds 6 and 7 measure that difference on
   real Meko: within one language it does not show, across languages it does. They are small: 16 confirmed cases and

@@ -83,3 +83,26 @@ def test_the_verdicts():
     base["silos_change_log"] = dict(stopped=312, frictions=0.6)
     v = round24.verdicts(base, week, [row])
     assert not v["H89"]["holds"] and not v["H90"]["holds"] and v["H91"]["holds"]
+
+
+def test_with_its_own_change_log_a_siloed_vendor_master_blocks_week_2_too():
+    """Checked after round 24, on 26 Dec, with no hypothesis registered before it: the demo's story on the simulator,
+    weeks 1 and 2. With the change log, the siloed vendor master blocks Nordwind Logistik's change and Bergmann
+    Verpackung's, each at risk 7, and silos send the thieves nothing; without it, €85,250. Sharing in Meko sends
+    nothing either way."""
+    from payee_sentinel.story import Story
+
+    def weeks_1_and_2(change_log: bool) -> Story:
+        story = Story()
+        story.lanes["siloed"].mem.change_log = change_log
+        while (chapter := story.next_chapter) is not None and chapter.key != "summary":
+            story.advance()
+        return story
+
+    with_log, without = weeks_1_and_2(True), weeks_1_and_2(False)
+    silos = with_log.lanes["siloed"]
+    for vid in ("V001", "V002"):
+        block = next(a for a in silos.vm.actions if a.vendor_id == vid and a.kind == "block_bank_change")
+        assert vid not in silos.vm.applied and block.risk == 7
+    assert silos.lost() == 0 and without.lanes["siloed"].lost() == 85250
+    assert with_log.lanes["learning2"].lost() == without.lanes["learning2"].lost() == 0
