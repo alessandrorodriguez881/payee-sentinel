@@ -151,7 +151,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert _engine(at).value == "Replay of a recorded run"
     # the first screen says what a check at payment time cannot see, as the README's top does
     assert any(m.value.startswith("**What a check at payment time cannot see:**") for m in at.markdown)
-    # and it opens on what Meko adds, as the README's top does, with the same first sentence
+    # and, under Start, it says what Meko adds, as the README's top does, with the same first sentence
     adds = [m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises")]
     readme = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
     assert len(adds) == 1 and f"**{adds[0].split('**')[1]}**" in readme
@@ -348,7 +348,8 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: path)
     at = AppTest.from_file(APP, default_timeout=120).run()
-    assert any("the second company in a Meko account of its own" in c.value for c in at.caption)
+    # the first screen says how week 3 ran, under «The three days…» since 26 Dec (a caption under Start until then)
+    assert any("the second company in a Meko account of its own" in m.value for m in at.markdown)
     _button(at, "Start on Monday morning").click()
     at.run()
     for _ in range(3):                                   # Tuesday, payment run, audit
@@ -497,8 +498,9 @@ def _in_sight(at) -> list[str]:
 
 
 def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_order(monkeypatch):
-    """«In 60 seconds» (jury of 21 Dec, improvement 2; review of 22 Dec): under the title, the story in four moments,
-    each in a sentence with its number, the one shown highlighted. Each button replays the recorded run up to that
+    """«In 60 seconds» (jury of 21 Dec, improvement 2; review of 22 Dec; one row since 26 Dec): the story in four
+    moments, four buttons in a row, the one shown highlighted and its sentence, with its number, under them; on the
+    first screen, one line says what they do. Each button replays the recorded run up to that
     point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in any order;
     «Next stop» goes on from each stop, and the last one draws the chain of traces with the ids docs/TRACES.md gives
     under «Who learned from whom». What proves a number or keeps it honest stays in sight."""
@@ -512,6 +514,8 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     stops = [b.key for b in at.button if (b.key or "").startswith("tour_")]
     assert stops == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
     assert not [i for i in at.info if i.icon == ":material/tour:"]       # on the first screen, no stop is shown yet
+    assert any(c.value.startswith("**In 60 seconds:** the story in four moments") for c in at.caption)
+    assert not any("Tuesday 16:40: the vendor-master agent" in m.value for m in at.markdown)   # nor a stop's sentence
     title = {c.key: c.title for c in CHAPTERS}
     figure = {"tue1": "16:40", "tue2": "09:05", "tue3": "13:20"}         # each moment's number, as its step shows it
 
@@ -582,6 +586,51 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     at.button(key="tour_network").click().run()
     assert not at.exception and len(at.get("graphviz_chart")) == 1
     assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
+
+
+def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
+    """Review of 26 Dec (the jury's «dense», 5 against the rivals' 8 to 8.5): at 1360×765 the first screen shows, with
+    no scrolling, the title, the story in one sentence, the three figures with a one-line caption each, a one-line
+    caveat and Start; under Start, the replay in one line, what Meko adds in a box of two lines, then «In 60 seconds».
+    What does not fit folds into «The three days…», word for word: the long caveat and week 3. The lengths stand for
+    the lines measured on 26 Dec at 1360×765 (a caption line holds about 155 characters there, a box line 125)."""
+    monkeypatch.delenv("MEKO_API_KEY", raising=False)
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    story = [m.value for m in at.markdown if m.value.startswith("Each clue lands in a different system")]
+    assert len(story) == 1 and len(story[0].replace("**", "").split()) <= 35
+    shown = _in_sight(at)
+    notes = {"sent to the attackers in two weeks", "the bank change is blocked on Tuesday",
+             "another company, before the thief asks"}
+    assert notes <= set(shown) and all(len(n) <= 52 for n in notes)
+    caveat = [c for c in shown if c.startswith("Here neither team checks the payee's name with the bank")]
+    replay = [c for c in shown if c.startswith("You are watching a replay")]
+    assert len(caveat) == len(replay) == 1 and len(caveat[0]) <= 160 and len(replay[0]) <= 160
+    adds = next(m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises"))
+    assert len(adds.replace("**", "")) <= 290 and "56 of 56" in adds and "round 13" in adds
+    three = next(e for e in at.expander if e.label.startswith("The three days"))
+    assert any("the siloed vendor master keeps no change log" in c.value and "Verification of Payee" in c.value
+               for c in three.caption)
+    week3 = [m.value for m in three.markdown if m.value.startswith("**Week 3:**")]
+    assert week3 and "21 hours before the attacker asks for new bank details" in week3[0]
+
+
+def test_the_sidebar_labels_each_replay_short_and_explains_the_one_chosen(monkeypatch):
+    """Review of 26 Dec: under each engine, a label of a few words; the long text, with its caveats, only under the
+    engine chosen, so that the sidebar's controls stay near the top."""
+    monkeypatch.delenv("MEKO_API_KEY", raising=False)
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert [c for c in _engine(at).proto.captions if c] == [
+        "Real Meko, 10 Dec: the self-learning loop", "Real Meko, 14 Dec: the investigator",
+        "Real Meko, 18 Dec: a careful thief"]
+    said = [c.value for c in at.sidebar.caption]
+    assert any(c.startswith("Recorded on real Meko on 10 Dec: Meko's self-learning loop") for c in said)
+    assert not any("this run shows no low → high" in c for c in said)
+    _engine(at).set_value("Replay with the investigator (14 Dec)").run()
+    said = [c.value for c in at.sidebar.caption]
+    assert any("this run shows no low → high" in c for c in said)
+    assert not any(c.startswith("Recorded on real Meko on 10 Dec") for c in said)
 
 
 def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
