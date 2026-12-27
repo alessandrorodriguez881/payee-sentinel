@@ -1877,7 +1877,10 @@ about 52, 50 of them kept for January, if that count holds. Since 27 Dec the dem
 
 **E35 (exploratory).** The 24 searches took 572 to 1,909 ms, with a median of 780; the 117 calls to Meko, a median of
 350 ms. Each memory search returned every memory its conversation held in that datapack, no more and no fewer: 1 to 7
-for the silos, 11, 12 and 12 for Weller on its own. The portal's count was not read, before or after.
+for the silos, 11, 12 and 12 for Weller on its own. The portal's count was not read, before or after. Weller on its
+own's 12 reads of approved patterns in `sl-probe-a_case` (`collective`, not searches) each returned the 7 patterns a
+person approved there in the third world on Meko Cloud (seed 511, 23 Dec, above); none matched its story (no
+`pattern.match` among the nine signal types of H126), as on the simulator, where that datapack is empty.
 
 **E36 (exploratory).** Weller on its own's recall by meaning (the German email, a `context_search` in
 `weller-patterns`, which has no run filter): Meko's two nearest were the two emails it had judged legitimate before
