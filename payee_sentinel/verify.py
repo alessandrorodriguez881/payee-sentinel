@@ -507,11 +507,11 @@ def round19(c: Checks) -> None:
 
 
 def demo(c: Checks) -> None:
-    from .context.replay import Replayer, latest_recording
+    from .context.replay import Replayer, demo_recording
     from .ledger import SqliteLedger
     from .reader import ReplayReader
     from .story import CHAPTERS, Story
-    path = latest_recording()
+    path = demo_recording()             # since 27 Dec, the run of 10 Dec with the silos recorded on real Meko too
     replay = Replayer(path)
     story = Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger,
                   reader=ReplayReader.from_recording(path))
@@ -527,8 +527,10 @@ def demo(c: Checks) -> None:
     net = story.network()
     hours = round((net["asked"] - net["consortium"]).total_seconds() / 3600)
     c.says(f"it freezes that supplier **{hours} hours before**", f"{src}: week 3, from the consortium's freeze to the ask")
+    silos = (f"each in a Meko conversation of its own (recorded on {int(replay.recorded_at[8:10])} Dec)"
+             if story.silos_on_meko and replay.recorded_at[5:7] == "12" else "run on our simulator")
     c.says(f"where the agents sharing memory in Meko pay the thieves €{lost['learning2']['lost']:,.0f} and the same "
-           f"agents in silos, run on our simulator, pay €{lost['siloed']['lost']:,.0f}", src + " (the top of the README)")
+           f"agents in silos, {silos}, pay €{lost['siloed']['lost']:,.0f}", src + " (the top of the README)")
     # Meko's own count in each context_search answer (`token_savings`), in both companies' accounts, as the demo's
     # tab «What Meko recorded» adds it up
     lane, weller = story.lanes["learning2"], story.act.get("consortium")

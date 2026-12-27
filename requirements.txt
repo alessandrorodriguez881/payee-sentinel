@@ -1,6 +1,9 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7).
-# Last changed on 26 Dec 2026, about 15:05, because the demo's first screen got shorter (the jury's «dense»), so
+# Last changed on 27 Dec 2026, about 18:45, because the demo opens on the run of 10 Dec with its agents in silos
+# recorded on real Meko too (replay.py, agents.py, lane.py, story.py and verify.py; docs/RESULTS.md, «The silos on
+# real Meko»). Before it, on 26 Dec 2026, about 15:05, because the demo's first screen got shorter (the jury's
+# «dense»), so
 # payee_sentinel/verify.py checks the figures of its box «What Meko adds» in their new words (75 of 75: two checks
 # where there was one). Before it, on 25 Dec at about 21:35, because the README became one page and what it said
 # besides moved to

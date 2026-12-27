@@ -20,7 +20,8 @@ account itself never leaves Hallberg. Week 3 runs on the same engine as weeks 1-
 Meko accounts (both the author's, made for the demo): Hallberg's account hosts the `consortium` datapack and shared it
 with Weller's in Meko's portal (Share › Invite People, as a contributor), and Weller's consortium team works with
 Weller's own key, in its own datapacks and in the shared one (Weller on its own, the comparison, stays on the
-simulator). In a shared datapack a member's key lists and searches only what its own account wrote, and only the owner
+simulator, except in the replay the demo opens on, where it was recorded on real Meko on 27 Dec; see «Three engines»).
+In a shared datapack a member's key lists and searches only what its own account wrote, and only the owner
 may promote, which is how a memory reaches the other members on Meko. So each member writes what it shares with its
 own key, Hallberg's account (the owner) promotes it, and Weller reads the promoted records, each with its fields at
 the end of its text (`Story._promote_shared`, `Story._consortium_hits`); the runs of 3 and 6 Dec read the datapack's
@@ -45,6 +46,13 @@ Three engines answer the agents, and the sidebar switches between them:
   with the case file as one long section, went low → mid; on 30 Nov, with an older case file still in the knowledge
   base, mid → mid. The sidebar also offers the run recorded on 14 Dec, where an investigator model reads a doubtful
   payment. `docs/TRACES.md` is generated from the run of 10 Dec.
+  Since 27 Dec the demo opens on the run of 10 Dec with the agents in silos, and Weller on its own, recorded next to it
+  on real Meko (`recordings/silos/`, `python scripts/record_run.py --silos --weller-alone --real`, run once): the run of
+  10 Dec's 235 calls replay unchanged, and next to them the silos and Weller on its own made 117 calls to real Meko,
+  each agent in a Meko conversation of its own that only it reads back, through Meko's run filter, in four datapacks
+  the Meko lane does not read. The decisions are those of the simulator, €85,250 lost in silos and Weller on its own
+  blocking the bank change on Tuesday 1 Dec at 15:40, and each of their 22 memory searches returned only its own
+  conversation's memories (docs/RESULTS.md, «The silos on real Meko»).
 - **Offline simulator** (`payee_sentinel/context/local.py`): the same calls in memory, with no key.
 - **Real Meko, live**: with a `MEKO_API_KEY` in `.env` (see `.env.example`). `python scripts/meko_smoke.py` checks
   every Meko feature used here against the real service, and `python scripts/record_run.py --real` records a new run

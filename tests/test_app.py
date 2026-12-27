@@ -160,7 +160,11 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     german_week2 = bool(newest.get("german_week2"))
     assert latest_recording().name.startswith("real-meko-2026-12-")     # the demo opens on a run on real Meko
     assert any(f"Replay of a real Meko run recorded {newest['recorded_at'][:10]}" in c.value for c in at.caption)
-    assert any("You are watching a replay of a run recorded on real Meko" in c.value for c in at.caption)
+    # since 27 Dec the silos of that run were recorded on real Meko too, and the first screen and the sidebar say so
+    assert any(c.value.startswith("You are watching a replay of real Meko: sharing recorded on 10 Dec, silos on 27 "
+                                  "Dec, each agent in its own Meko conversation.") for c in at.caption)
+    assert any(c.value.endswith("The agents in silos too, on real Meko, recorded 2026-12-27: each agent in its own "
+                                "Meko conversation") for c in at.sidebar.caption)
     assert any("Ledger: a local SQLite copy" in c.value for c in at.caption)   # no Postgres details, no problem
     # «What Meko recorded» shows the run in Meko's own portal (docs/media, screenshots of 16 Dec)
     assert any(e.label.startswith("In Meko's own portal: the run recorded on 10 Dec") for e in at.expander)
@@ -534,8 +538,8 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
         shown = _in_sight(at)
         if key == "tue2":                                     # round 20's number, with where it comes from
             assert any("56 times out of 56" in v and "round 20" in v for v in shown)
-        if key in ("tue3", "network"):                        # the comparison is simulated, and it says so
-            assert any("Weller on its own, the comparison, runs on the offline simulator" in v for v in shown)
+        if key in ("tue3", "network"):                        # where the comparison ran, and it says so
+            assert any("Weller on its own, the comparison, ran on real Meko too (27 Dec)" in v for v in shown)
         # promoted after «Thursday — why?», as in the recorded run, and not before
         promoted = tiles(at).get("Promoted")
         assert promoted == ("0" if key == "tue1" else "1"), (key, promoted)

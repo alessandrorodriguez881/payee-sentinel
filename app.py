@@ -16,7 +16,7 @@ import streamlit as st
 from payee_sentinel import pilot, play
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
-from payee_sentinel.context.replay import Replayer, ReplayMismatch, latest_recording
+from payee_sentinel.context.replay import Replayer, ReplayMismatch, demo_recording, meko_lane_tape
 from payee_sentinel.ledger import PgLedger, SqliteLedger, open_ledger
 from payee_sentinel.reader import Reader, ReplayReader
 from payee_sentinel.verify import FAMILIES, FAMILY_LANES, euros
@@ -42,11 +42,21 @@ st.html("<style>"
 
 load_env()
 HAS_KEY = os.environ.get("MEKO_API_KEY", "").startswith("mko_tkn_")
-RECORDING = latest_recording()
-# What the recorded run's ledger did on Postgres in Meko (AMP), kept by scripts/record_ledger.py, if it was kept.
+# The run the demo opens on: since 27 Dec, the run of 10 Dec with the agents in silos and Weller on its own recorded
+# next to it on real Meko, each agent in a Meko conversation of its own (recordings/silos/, docs/RESULTS.md)
+RECORDING = demo_recording()
+# What the recorded run's ledger did on Postgres in Meko (AMP), kept by scripts/record_ledger.py, if it was kept; for
+# the tape with the silos, the ledger of the run its Meko lane comes from (10 Dec)
 def _amp(path: Path | None) -> dict | None:
-    kept = path.parent / "ledger" / path.name if path else None
+    lane = meko_lane_tape(path) if path else None
+    kept = lane.parent / "ledger" / lane.name if lane else None
     return json.loads(kept.read_text(encoding="utf-8")) if kept and kept.exists() else None
+
+
+def _day(iso: str) -> str:
+    """A recording's day, as the docs write it: «10 Dec»."""
+    d = datetime.fromisoformat(iso[:10])
+    return f"{d.day} {d:%b}"
 
 
 AMP_LEDGER = _amp(RECORDING)
@@ -54,7 +64,8 @@ AMP_LEDGER = _amp(RECORDING)
 # investigator, and the payment's decision trace keeps the ledger's SQL. Its week-1 search was already strong, because
 # Meko remembered the cases of earlier recordings, so the demo opens on the run above, whose self-learning loop shows
 # low → high.
-INVESTIGATOR_RUN = (RECORDING.parent / "investigator" / "real-meko-2026-12-14-8b5db54b.json" if RECORDING else None)
+INVESTIGATOR_RUN = (meko_lane_tape(RECORDING).parent / "investigator" / "real-meko-2026-12-14-8b5db54b.json"
+                    if RECORDING else None)
 INVESTIGATOR_RUN = INVESTIGATOR_RUN if INVESTIGATOR_RUN and INVESTIGATOR_RUN.exists() else None
 # Since 15-dec, a third recorded run (recordings/series/), on a knowledge base emptied of earlier runs' case files
 # first: at its end the self-learning series replayed every weak question of the run once (docs/HYPOTHESES.md).
@@ -448,11 +459,16 @@ with st.sidebar:
                                "each run reads its own memories back through Meko's run filter, so earlier runs do "
                                "not crowd it out (docs/MEKO_SMOKE.md).")
         if ss.engine in ABOUT:                  # the long label, under the engine chosen only
-            st.caption(ABOUT[ss.engine])
+            st.caption(ABOUT[ss.engine] + (f" The agents in silos and Weller on its own were recorded next to it on "
+                                           f"real Meko on {_day(meko_lane.store.recorded_at)}, each agent in its own "
+                                           "Meko conversation." if ss.engine == REPLAY and story.silos_on_meko else ""))
     st.caption((f":material/replay: Replay of a {meko_lane.store.engine} run recorded "
-                f"{meko_lane.store.recorded_at[:10]}" if replaying else
+                f"{meko_lane.store.meko_lane_recorded_at[:10]}" if replaying else
                 ":material/cloud: Real Meko, mcp.mekodata.ai" if ss.engine == LIVE else
                 ":material/computer: Offline simulator of Meko") + " · all data is invented")
+    if replaying and story.silos_on_meko:          # 27 Dec: the silos ran on real Meko too, next to that run
+        st.caption(f":material/view_column: The agents in silos too, on real Meko, recorded "
+                   f"{meko_lane.store.recorded_at[:10]}: each agent in its own Meko conversation")
     st.caption((":material/database: Ledger: Postgres in Meko (AMP)" if isinstance(story.ledger, PgLedger) else
                 f":material/database: Ledger: a local SQLite copy; the recorded run's {len(AMP_LEDGER['queries'])} "
                 f"ledger queries ran on Postgres in Meko (AMP), {AMP_LEDGER['recorded_at'][:10]}"
@@ -560,8 +576,11 @@ with story_tab:
                                                     ", in «Measured results»."))
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
         st.caption("Or play the thief: the «Try to fool it» tab, above.")   # the game, one line under Start (26 Dec)
-        st.caption((f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: "
-                    "the same calls, the answers Meko gave. " if replaying else "")
+        st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
+                     f"{_day(meko_lane.store.meko_lane_recorded_at)}, silos on {_day(meko_lane.store.recorded_at)}, "
+                     "each agent in its own Meko conversation. " if story.silos_on_meko else
+                     f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: "
+                     "the same calls, the answers Meko gave. ") if replaying else "")
                    + f"{len(story.chapters)} steps; all data is invented.")
         # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
         # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
@@ -637,9 +656,12 @@ with story_tab:
         if ch.act:
             shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
                       "accounts, phones and devices only as fingerprints.")
-            if story.week3_on_meko and story.two_accounts:   # what keeps the comparison honest stays in sight
-                st.caption(":material/hub: Weller is a Meko account of its own, apart from Hallberg's. Weller on its "
-                           "own, the comparison, runs on the offline simulator.")
+            # what keeps the comparison honest stays in sight; since 27 Dec the replay has it on real Meko too
+            alone = (f"Weller on its own, the comparison, ran on real Meko too ({_day(meko_lane.store.recorded_at)}), "
+                     "in its own Meko conversation." if story.weller_alone_on_meko else
+                     "Weller on its own, the comparison, runs on the offline simulator.")
+            if story.week3_on_meko and story.two_accounts:
+                st.caption(":material/hub: Weller is a Meko account of its own, apart from Hallberg's. " + alone)
                 details("How the two Meko accounts share",
                         "Hallberg's account hosts the `consortium` datapack and invited Weller's account to it as a "
                         "contributor. Each member writes what it shares with its own key and Hallberg's account, the "
@@ -651,8 +673,7 @@ with story_tab:
                         "contributor: Hallberg writes what it shares with its own key, Weller's agents read it with "
                         "Weller's key, and Hallberg's other datapacks stay out of Weller's reach." + shared)
             elif story.week3_on_meko:
-                st.caption(":material/hub: Weller's consortium team runs in the same Meko as Hallberg's. Weller on its "
-                           "own, the comparison, runs on the offline simulator.")
+                st.caption(":material/hub: Weller's consortium team runs in the same Meko as Hallberg's. " + alone)
                 details("How the consortium shares in one Meko",
                         "Weller's team has its own memories (by run), its own patterns and case files, and the "
                         "`consortium` datapack they share." + shared)
@@ -1494,8 +1515,12 @@ with meko_tab:
     st.markdown("**Every call to Meko**")
     st.caption("Newest first. Each decision is saved twice: as a conversation turn with its reasoning, and as a "
                "decision record the auditor agent searches when it explains a case."
-               + (f" Replayed from the {meko_lane.store.engine} run recorded on {meko_lane.store.recorded_at[:10]}: "
-                  f"times and latencies are the recorded ones." if replaying else ""))
+               + (f" Replayed from the {meko_lane.store.engine} run recorded on "
+                  f"{meko_lane.store.meko_lane_recorded_at[:10]}: times and latencies are the recorded ones."
+                  if replaying else "")
+               + (f" The agents in silos made calls of their own on real Meko on {meko_lane.store.recorded_at[:10]}, "
+                  "each in its own conversation; this table lists the Meko lane's." if replaying and story.silos_on_meko
+                  else ""))
     st.dataframe([dict(time=datetime.fromisoformat(c.at).astimezone().strftime("%H:%M:%S"),
                        agent=AGENT_NAMES.get(c.agent_id, c.agent_id), call=c.tool,
                        datapack=dp_name.get(c.datapack, c.datapack), what=c.summary,

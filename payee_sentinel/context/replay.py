@@ -13,11 +13,14 @@ Week 3 can run in two Meko accounts (Hallberg's, which hosts the consortium's da
 are recorded on one tape, each call marked with its account, so the replay keeps their order. The silos can run on real
 Meko too (26 Dec): their store's calls are marked `silos` on the same tape, which says so (`silos_on_meko`), and a
 `Relay` lets them be recorded next to a recorded run of Meko's lane without calling Meko for that lane again. Weller on
-its own, week 3's comparison, can join them, its calls marked `weller-alone` (`weller_alone_on_meko`).
+its own, week 3's comparison, can join them, its calls marked `weller-alone` (`weller_alone_on_meko`). Since 27 Dec
+the demo opens on such a tape (`demo_recording`): the run of 10 Dec, with the silos and Weller on its own recorded next to
+it on real Meko.
 """
 from __future__ import annotations
 
 from dataclasses import asdict
+from functools import lru_cache
 import json
 from pathlib import Path
 from typing import Any
@@ -146,6 +149,8 @@ class Replayer:
         self.doubt_rule = bool(data.get("doubt_rule"))                 # round 22's doubt near a confirmed scam (18-dec)
         self.silos_on_meko = bool(data.get("silos_on_meko"))           # the silos on real Meko too (26-dec)
         self.weller_alone_on_meko = bool(data.get("weller_alone_on_meko"))   # and Weller on its own (26-dec)
+        # on a tape with the silos (27-dec), Meko's lane keeps the date it was recorded on, before the silos' own
+        self.meko_lane_recorded_at = data.get("meko_lane_recorded_at", self.recorded_at)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []
@@ -234,3 +239,28 @@ def latest_recording(engine: str = "real Meko") -> Path | None:
         if head.get("engine") == engine:
             found.append((head.get("recorded_at", ""), p))
     return max(found)[1] if found else None
+
+
+def demo_recording() -> Path | None:
+    """The run the demo opens on: the newest recording on real Meko (`latest_recording`), or, since 27 Dec, the same run
+    with the agents in silos and Weller on its own recorded next to it on real Meko, each agent in a Meko conversation
+    of its own (`recordings/silos/`, `scripts/record_run.py --silos --weller-alone --real`): the newest such tape that
+    ran to the end."""
+    latest = latest_recording()
+    if latest is None:
+        return None
+    found = []
+    for p in (RECORDINGS / "silos").glob("real-meko-*.json"):
+        head = json.loads(p.read_text(encoding="utf-8"))
+        if (head.get("silos_on_meko") and head.get("silos_engine") == "real Meko" and head.get("stopped") is None
+                and (RECORDINGS / str(head.get("meko_lane_from"))).resolve() == Path(latest).resolve()):
+            found.append((head.get("recorded_at", ""), p))
+    return max(found)[1] if found else latest
+
+
+@lru_cache(maxsize=16)
+def meko_lane_tape(path: Path) -> Path:
+    """The tape Meko's lane comes from: `path` itself, or, for the silos recorded next to a run (`Relay`, 26 Dec), that
+    run's tape (`meko_lane_from`), whose ledger on Postgres in Meko and portal screenshots are Meko's lane's."""
+    name = json.loads(Path(path).read_text(encoding="utf-8")).get("meko_lane_from")
+    return RECORDINGS / name if name else Path(path)

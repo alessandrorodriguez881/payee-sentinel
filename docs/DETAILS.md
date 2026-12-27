@@ -43,7 +43,7 @@ public demo, with no key, runs the same schema on SQLite) and a datapack two com
 | The same vector table on round 20's emails in seven languages (H79) | multilingual-e5-small flags 54 of 56 scams with 1 false alarm (Meko: 56 and 0) and ranks the source case first for 104 of 112 emails against Meko's 111; its two misses and its false alarm are near ties | `docs/RESULTS.md` |
 | A careful crew tells known scams again in German and Spanish, 600 attacks (round 16) | The shared table lets €370,107 through; Meko, with real Meko's verdicts from round 7, €0 at the same friction; a vector table €0 too (on the same emails, round 15, it is one email from Meko each way); keyword search €261,681; Meko local as it ships, with an English embedding model, €222,441 | `docs/RESULTS.md` |
 | A crew that has read our code and holds a supplier's company papers, 960 attempts (round 17) | It gets paid on 24 of its 960 attempts by the shared table and by Meko alike, €2.96M per 40 periods (silos: €6.21M), each time the clerk skipped the call-back after a call in the supplier's cloned voice. Its paid cases leave one signal, too little to learn from, so Meko does no better than the table: that hypothesis failed. On round 11's crew, played on the same attempts in every lane, Meko never lets out more than the table and, on the 2,158 attempts in periods 2-4 that both stop before any money moves, acts **1.55 steps** earlier than a table that does not learn (one that learns what a person approves was not run against this crew) | `docs/RESULTS.md`, round 17 |
-| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee), the clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master keeps no change log (with one, silos block both weeks too: round 24 for week 1, an offline check for week 2): the fair comparison, with the first two, is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026) |
+| The demo, weeks 1-2 | Agents in silos send **€85,250** to the attackers; the same agents sharing memory in Meko send **€0**. Neither lane checks the payee's name with the bank (Verification of Payee), the clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor master keeps no change log (with one, silos block both weeks too: round 24 for week 1, an offline check for week 2): the fair comparison, with the first two, is round 4 | the app; `tests/test_app.py`, also on the runs recorded on real Meko (9 Nov, 30 Nov, 3 Dec, 6 Dec, 9 Dec and 10 Dec 2026); since 27 Dec the agents in silos ran on real Meko too, each in a Meko conversation of its own, with the same €85,250 (`tests/test_silos_meko.py`) |
 | The demo, week 3 | Another company of the consortium freezes the vendor **21 hours before** the attacker asks for new bank details | the app; `tests/test_app.py`, also on the runs recorded on two real Meko accounts (3, 6, 9 and 10 Dec 2026) |
 | A careful thief against both best practices, one recorded week (round 21) | With Verification of Payee and call-backs to the number on file 60 days earlier in both teams, a thief writing from the supplier's own mailbox, with an account in the supplier's own name, gets **€24,615** from agents in silos (on our simulator) and **€0** from agents sharing memory in Meko (on real Meko), which hold the payment at risk 7; one week and one attack, chosen by a rule before the run, the clerk's lapse included (round 4 measures how often) | `docs/RESULTS.md`; the demo replays it (`recordings/careful/`) |
 | A doubt near a confirmed scam, on emails told without their channel (round 22) | On 48 new emails in German, French and Italian, Meko's nearest case flags all 24 scam versions [85.75-100 %] with no false alarm [0-14.25 %], so a rule for the doubtful ones adds nothing and costs one call in 24: it failed and stays off | `docs/RESULTS.md` |
@@ -193,7 +193,8 @@ the supplier portal, the inbox and the vendor master. The demo follows the crew 
 - **Week 3:** the crew moves to another company of a consortium, which freezes the supplier 21 hours before the thief
   asks for new bank details, with what the first company confirmed.
 
-It replays, call by call, a run recorded on real Meko on 10 Dec 2026. In week 1, Nordwind Logistik's account is taken
+It replays, call by call, a run recorded on real Meko on 10 Dec 2026, with the agents in silos, and Weller on its own,
+recorded next to it on real Meko on 27 Dec, each agent in a Meko conversation of its own. In week 1, Nordwind Logistik's account is taken
 over in pieces, and each piece reaches a different system:
 - **Monday, the supplier portal:** sign-ins from a new device abroad, a password reset, a new contact email and phone.
 - **Tuesday, the inbox and the vendor master:** an email asks to pay a new bank account before Friday. The clerk
@@ -261,8 +262,7 @@ queries, then ask the investigator). The tab «What Meko recorded» counts Meko'
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
 **With both best practices, against a careful thief (round 21).** The sidebar also replays a week of its own,
-recorded once on 18 Dec (the team sharing memory on real Meko, the siloed team on our simulator, as everywhere in the
-story), in which both teams check the payee's name with the bank and call back on the
+recorded once on 18 Dec (the team sharing memory on real Meko, the siloed team on our simulator), in which both teams check the payee's name with the bank and call back on the
 number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
 the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief
 **€24,615**; sharing memory in Meko pays **€0**: the payments agent reads the five signals the other agents wrote and
@@ -578,7 +578,7 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   it back through Meko's run filter (`memory_search` with `run_id`). On real Meko, a new memory among sixty earlier
   copies comes back with the filter and not without it, and a live pass on datapacks that already held the memories of an earlier run ended
   as the recorded run does: €85,250 lost in silos, none with Meko, and Weller's vendor frozen 21 hours before the attacker asks (`docs/MEKO_SMOKE.md`). The demo still opens on the run recorded on 10 Dec,
-  so it needs no key and shows the same thing every time.
+  since 27 Dec with the silos recorded next to it on real Meko, so it needs no key and shows the same thing every time.
 - In the run recorded on 14 Dec, with the investigator, Meko found week 1's case at once, because the knowledge base,
   which the `run_id` filter does not reach, held earlier runs' case files; so its self-learning loop had nothing to fix,
   and that run sits next to the 10 Dec one rather than replacing it.

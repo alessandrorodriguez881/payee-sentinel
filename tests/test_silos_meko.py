@@ -27,7 +27,8 @@ from payee_sentinel.reader import ReplayReader
 from payee_sentinel.story import SILO_DATAPACKS, VENDORS, Story
 
 ROOT = Path(__file__).resolve().parents[1]
-DEMO_TAPE = ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json"     # the run that opens the demo
+DEMO_TAPE = ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json"     # the run of 10 Dec, Meko's lane
+SILOS_TAPE = ROOT / "recordings" / "silos" / "real-meko-silos-alone-2026-12-27-0df69c53.json"   # the demo's, 27 Dec
 LOST = {"siloed": 85250.0, "learning2": 0}      # silos, weeks 1-2: €48,300 + €31,750 + €5,200; Meko's lane: none
 ALONE = [(datetime(2026, 12, 1, 15, 40), "vendor_master", "V101", "bank change blocked", 18)]   # Weller on its own
 
@@ -77,6 +78,8 @@ def old_replay() -> tuple[Story, Replayer]:
 
 def test_the_old_tapes_have_no_mark_and_replay_with_the_silos_on_the_simulator(old_replay):
     for path in (ROOT / "recordings").rglob("*.json"):
+        if path.parent == SILOS_TAPE.parent:            # recorded with them on real Meko (27 Dec): the tests below
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         assert not (isinstance(data, dict) and {"silos_on_meko", "weller_alone_on_meko"} & set(data)), path.name
     story, replay = old_replay
@@ -278,3 +281,63 @@ def test_the_command_line_saves_under_recordings_silos_and_refuses_a_brake_too_l
     assert "24 memory searches of the 40 allowed (19 by the silos, 5 by Weller on its own)" in out
     assert "Weller on its own: lost 0.00" in out
     assert len(list((tmp_path / "silos").glob("simulator-silos-alone-*-0df69c53.json"))) == 1
+
+
+def test_the_run_recorded_on_real_meko_on_27_dec_replays_with_the_demos_decisions(old_replay):
+    """The one run on Meko Cloud (docs/RESULTS.md, «The silos on real Meko»), with no key: Meko's lane and week 3 as on
+    10 Dec, call by call (H125), the silos' decisions and €85,250 (H124), Weller on its own's one block (H126)."""
+    new, old = (json.loads(p.read_text(encoding="utf-8")) for p in (SILOS_TAPE, DEMO_TAPE))
+    assert (new["engine"], new["silos_engine"], new["silos_on_meko"], new["weller_alone_on_meko"]) == (
+        "real Meko", "real Meko", True, True)
+    assert new["stopped"] is None and new["retries"] == [] and new["memory_searches"] == 24 and new["brake"] == 26
+    assert (new["silo_memory_searches_on_tape"], new["alone_memory_searches_on_tape"]) == (19, 5)
+    assert new["datapacks_written"] == ["first: sentinel-smoke", "first: sl-probe-a_case", "first: weller-patterns"]
+    assert new["meko_lane_from"] == DEMO_TAPE.name and new["meko_lane_recorded_at"] == old["recorded_at"]
+    assert [e for e in new["entries"] if e.get("account") not in ("silos", "weller-alone")] == old["entries"]
+    story, replay = _replay(SILOS_TAPE)
+    assert replay.pos == len(replay.entries) == 360 and story.silos_on_meko and story.weller_alone_on_meko
+    assert replay.meko_lane_recorded_at == old["recorded_at"] and replay.recorded_at > old["recorded_at"]
+    assert _decisions(story) == _decisions(old_replay[0]) and _lost(story) == LOST
+    assert _week3(story) == _week3(old_replay[0]) and story.act["alone"].lost() == 0
+    assert [d[:5] for d in _week3(story)["alone"]] == ALONE and len(_week3(story)["alone"][0][5]) == 9
+
+
+def test_on_real_meko_each_memory_search_returned_its_own_conversation_and_nothing_else(monkeypatch):
+    """H123 and H127, from the tape: each memory search of the silos and of Weller on its own returned the memories
+    written, before it, to the conversation it passed to Meko as `run_id`, in that datapack: all of them, and no other."""
+    seen, plain = [], Replayer.__getattr__
+
+    def watched(self, name):
+        call = plain(self, name)
+
+        def run(*args, **kwargs):
+            pos = self.tape["pos"]
+            result = call(*args, **kwargs)
+            seen.append((pos, self.account, name, kwargs.get("run_id")))
+            return result
+        return run
+    monkeypatch.setattr(Replayer, "__getattr__", watched)
+    story, replay = _replay(SILOS_TAPE)
+    held: dict[tuple, list] = {}
+    for i, e in enumerate(replay.entries):
+        if e.get("account") in ("silos", "weller-alone") and e["method"] == "memory_add":
+            call = e["calls"][0]
+            held.setdefault((call["datapack"], call["conversation_id"]), []).extend((i, m) for m in e["result"])
+    searches = [s for s in seen if s[1] in ("silos", "weller-alone") and s[2] == "memory_search"]
+    assert [s[1] for s in searches].count("silos") == 19 and [s[1] for s in searches].count("weller-alone") == 3
+    own = set(story.lanes["siloed"].mem._own.values()) | {story.act["alone"].mem.run_conversation()}
+    for pos, account, _, run_id in searches:
+        e = replay.entries[pos]
+        written = {m for i, m in held.get((e["calls"][0]["datapack"], run_id), []) if i < pos}
+        assert run_id in own and written and {h["__hit__"]["id"] for h in e["result"]} == written, pos
+
+
+def test_the_demo_opens_on_it_and_only_next_to_the_run_it_was_recorded_with(monkeypatch):
+    from payee_sentinel.context import replay as rp
+    assert rp.demo_recording() == SILOS_TAPE and rp.latest_recording() == DEMO_TAPE
+    assert rp.meko_lane_tape(SILOS_TAPE) == DEMO_TAPE and rp.meko_lane_tape(DEMO_TAPE) == DEMO_TAPE
+    monkeypatch.setattr(rp, "latest_recording", lambda *a, **k: None)
+    assert rp.demo_recording() is None
+    other = ROOT / "recordings" / "real-meko-2026-12-09-ebfa0e50.json"
+    monkeypatch.setattr(rp, "latest_recording", lambda *a, **k: other)
+    assert rp.demo_recording() == other

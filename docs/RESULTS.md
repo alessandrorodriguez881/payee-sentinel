@@ -1847,6 +1847,50 @@ simulator's but for their ids, and Groq billed them 4,553 tokens against 4,524, 
 real Meko. The measure covers the five searches behind the stops, not the rest of the demo's work on Meko (the writes,
 the other searches, the decisions): the demo's live runs do that. The demo's companies are still small.
 
+## The silos on real Meko: the demo story's siloed lane, and Weller on its own, on Meko Cloud (run on 2026-12-27, 17:58-17:59 CET)
+Pre-registered in `docs/HYPOTHESES.md` (H123-H125 and E35, committed on 26 Dec at 17:26; H126-H127 and E36, at 17:53),
+before any write or search on Meko. `python scripts/record_run.py --silos --weller-alone --real --brake 26` ran once,
+from the clone that holds the keys, on Meko Cloud's first account. Meko's lane and week 3's consortium replayed the run
+of 10 Dec (`recordings/real-meko-2026-12-10-0df69c53.json`) call by call, with no call to Meko or to the model, and the
+agents in silos and Weller on its own ran on real Meko next to it: each agent in a conversation of its own, which its
+searches pass to Meko as `run_id`, in four datapacks the demo's Meko lane does not read. The run listed the account's
+datapacks first, created none and wrote to three (`sentinel-smoke`, `weller-patterns` and `sl-probe-a_case`). The tape,
+`recordings/silos/real-meko-silos-alone-2026-12-27-0df69c53.json`, holds 360 calls: the run of 10 Dec's 235, unchanged
+and in order, and 125 new ones, 117 of them calls to Meko (the other 8 found their datapacks in the account's listing).
+24 searches of the 26 the brake allowed: 19 by the silos and 5 by Weller on its own (3 memory and 2 context searches);
+nothing was tried again. The portal's count (Settings › Usage) was not read before the run, as the registration asked:
+the run went on our own count, about 76 searches left on 23 Dec (above, the third world on Meko Cloud), which leaves
+about 52, 50 of them kept for January, if that count holds. Since 27 Dec the demo opens on this tape.
+
+- **H123 holds:** each of the silos' 19 memory searches returned only memories of the conversation it passed as
+  `run_id`, all written in this run by the agent that keeps that conversation (the searching agent itself or, for the
+  auditor, the agent whose memory it read); none by another agent or another run.
+- **H124 holds:** the siloed lane's 11 decisions (time, agent, supplier, action, risk and signal types) are the
+  simulator's: Nordwind's bank change applied on Tue 17 Nov at 16:40 and €48,300 paid on Thu 19 Nov; Bergmann's applied
+  on Tue 24 Nov at 15:20 and €31,750 paid on Thu 26 Nov, with €5,200 more to Nordwind's new account. The thieves get
+  €85,250 from the silos in weeks 1-2, the demo's figure.
+- **H125 holds:** Meko's lane and week 3's consortium keep every call and decision of the run of 10 Dec, and the new
+  tape replays to the end with no key: 360 of 360 calls (`tests/test_silos_meko.py`).
+- **H126 holds:** Weller on its own blocks Brenner Stahlbau's bank change (V101) on Tue 1 Dec at 15:40, at risk 18 with
+  the same nine signal types, and makes no other decision, as on the simulator.
+- **H127 holds:** each of its 3 memory searches returned only memories of its run's conversation.
+
+**E35 (exploratory).** The 24 searches took 572 to 1,909 ms, with a median of 780; the 117 calls to Meko, a median of
+350 ms. Each memory search returned every memory its conversation held in that datapack, no more and no fewer: 1 to 7
+for the silos, 11, 12 and 12 for Weller on its own. The portal's count was not read, before or after.
+
+**E36 (exploratory).** Weller on its own's recall by meaning (the German email, a `context_search` in
+`weller-patterns`, which has no run filter): Meko's two nearest were the two emails it had judged legitimate before
+the story (0.60 and 0.51), then three decisions the silos had written in the same datapack a minute earlier (0.42 to
+0.40), which are not judged emails and which the recall leaves out (`Memory.like_confirmed`); the simulator found the
+same two emails first, in the other order (0.046 and 0.045). The vendor master's question about earlier cases (a
+`context_search` in `sl-probe-a_case`) found nothing, on Meko and on the simulator.
+
+**What it shows, and what it does not.** The demo's silos no longer stand on the simulator: on Meko Cloud, with each
+agent's memory kept apart by Meko's own run filter, they make the simulator's decisions and lose the same €85,250, and
+Weller on its own blocks the same bank change. It is one recorded run of one story; it compares agents in silos with
+the same agents sharing memory in Meko, not Meko with a shared table, which round 4 measures.
+
 ## Steps before the theft, every round (added 2026-12-05)
 
 The theme asks how many steps before the theft each attack is stopped; the rounds above reported hours. The measure was
