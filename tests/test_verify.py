@@ -64,3 +64,21 @@ def test_the_attack_bank_counts_every_attack_once_per_family():
         assert sum(f["stopped"] for f in fam.values()) == lane["stopped"]
         assert abs(sum(f["money"] for f in fam.values()) - lane["money"]) < 0.05
         assert lane["later_periods"]["periods"] == 1
+
+
+def test_each_call_to_real_meko_on_tape_counts_once():
+    """The README's count of the calls on tape: the silos' tape of 27 Dec carries the run of 10 Dec's calls unchanged,
+    and they count once; every call has the time it was made, so no two calls are taken for one."""
+    import json
+    tapes = [json.loads(p.read_text(encoding="utf-8")) for p in sorted((verify.ROOT / "recordings").rglob("*.json"))]
+    tapes = [t for t in tapes if isinstance(t, dict) and t.get("engine") == "real Meko" and t.get("entries")]
+    calls = lambda t: [x for e in t["entries"] for x in e.get("calls") or []]     # noqa: E731
+    assert all(x.get("at") and x.get("tool") for t in tapes for x in calls(t))
+    ten = next(t for t in tapes if t["run_id"] == "0df69c53" and not t.get("silos_on_meko"))
+    silos = next(t for t in tapes if t.get("silos_on_meko"))
+    assert {x["at"] for x in calls(ten)} <= {x["at"] for x in calls(silos)}
+    n = verify.meko_calls()
+    assert n["calls"] == sum(len(calls(t)) for t in tapes) - len(calls(ten))
+    assert n["searches"] == sum(x["tool"] in verify.SEARCHES for t in tapes for x in calls(t)) - sum(
+        x["tool"] in verify.SEARCHES for x in calls(ten))
+    assert n["runs"] == len(tapes) and (n["first"], n["last"]) == ("2026-11-09", "2026-12-27")

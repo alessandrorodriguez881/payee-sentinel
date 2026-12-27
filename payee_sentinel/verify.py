@@ -9,7 +9,8 @@ round 8 are run again from scratch on the offline simulator, with the commands `
 each period's event stream comes from the generator; the rounds on real Meko and the long ones come from what they
 wrote (`data/`, `recordings/`), and their 95 % intervals are recomputed here; the demo's run is replayed from its
 recording, call by call, with no key; the token figures come from what Groq billed in the one run of the token table
-(`data/tokens/groq.json`). It exits with 1 if any number differs.
+(`data/tokens/groq.json`); the calls to real Meko are counted again on every tape in `recordings/`. It exits with 1 if
+any number differs.
 """
 from __future__ import annotations
 
@@ -27,6 +28,7 @@ ROUND4_CHAINS = [[500 + 10 * k + i for i in range(1, 5)] for k in range(10)]
 PAGES = ("README.md", "docs/DETAILS.md")      # the README and its long form, where the checks look
 WORDS = {2: "two", 3: "three", 7: "seven", 8: "eight", 16: "sixteen", 40: "forty"}     # as the README writes them
 ROUND8_CHAINS = [[600 + 10 * k + i for i in range(1, 4)] for k in range(10)]
+SEARCHES = ("memory_search", "context_search", "knowledgebase_search")    # the calls that search Meko
 # round 4's lanes, as docs/RESULTS.md names them -> (the engine's mode, best practices)
 FAMILY_LANES = {"silos_no_best_practices": ("siloed", False), "silos": ("siloed", True),
                 "shared_table": ("shared", True), "meko": ("learning2", True)}
@@ -123,6 +125,12 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
     c.says(f"The cost: {fixed(per_period(meko), 1)} false positives per six-week period of about {payments} payments "
            f"({fixed(per_period(table), 1)} for a table, {fixed(per_period(alone), 0)} in silos).",
            src + "; honest payments held, changes blocked and suppliers frozen, periods 2-4 (the limits)")
+    # under the README's scoreboard: the same false positives as a share of the same periods' events
+    from .scenario import generate
+    events = statistics.mean(len(generate(seed).events) for chain in ROUND4_CHAINS for seed in chain[1:])
+    c.says_in("README.md", f"Meko's {fixed(per_period(meko), 1)} false positives a period are "
+                           f"{fixed(100 * per_period(meko) / events, 1)} % of them",
+              src + f"; periods 2-4, {events:,.1f} events each on average (payee_sentinel/scenario.py)")
     silos, careful = lanes["silos"], lanes["silos"]["by_family"]["careful_mailbox"]
     c.says(f"of the {silos['attacks'] - silos['stopped']} attacks that silos with Verification of Payee and policy "
            f"call-backs still missed in round 4, {careful['attacks'] - careful['stopped']} came this way",
@@ -206,6 +214,42 @@ def stream_size(c: Checks) -> None:
     sizes = [len(generate(seed).events) for chain in ROUND4_CHAINS for seed in chain]
     c.says(f"about {round(statistics.mean(sizes), -2):,.0f} events ({min(sizes):,} to {max(sizes):,})",
            f"the generator: the events of round 4's {len(sizes)} periods (payee_sentinel/scenario.py)")
+    c.says_in("README.md", f"{WORDS[len(sizes)]} six-week periods of about {round(statistics.mean(sizes), -2):,.0f} "
+                           "events each (the theme asks for up to about 2,000",
+              f"the generator: the events of round 4's {len(sizes)} periods, under the README's scoreboard")
+
+
+def meko_calls() -> dict:
+    """Every call to real Meko the tapes in recordings/ keep, each counted once: the silos' tape of 27 Dec carries the
+    run of 10 Dec's calls unchanged, and a datapack found in the account's listing made no call. A call is told apart
+    by its time, tool, datapack, conversation and query."""
+    seen: set[tuple] = set()
+    runs: list[str] = []
+    for path in sorted((ROOT / "recordings").rglob("*.json")):
+        tape = json.loads(path.read_text(encoding="utf-8"))
+        if not isinstance(tape, dict) or tape.get("engine") != "real Meko" or not tape.get("entries"):
+            continue
+        calls = {(x["at"], x["tool"], x.get("datapack"), x.get("conversation_id"), x.get("summary"))
+                 for entry in tape["entries"] for x in entry.get("calls") or []}
+        if calls - seen:
+            runs.append(tape["recorded_at"][:10])
+        seen |= calls
+    return dict(calls=len(seen), searches=sum(call[1] in SEARCHES for call in seen), runs=len(runs),
+                first=min(runs), last=max(runs))
+
+
+def recorded_calls(c: Checks) -> None:
+    """How many calls to real Meko are on tape, at the end of the README's «It runs for real on Meko Cloud» and in
+    DETAILS' row for the use of Meko."""
+    from datetime import date
+    n = meko_calls()
+    first, last = (date.fromisoformat(n[k]) for k in ("first", "last"))
+    said = (f"hold {n['calls']:,} calls to real Meko, {n['searches']:,} of them searches, from {n['runs']} runs between "
+            f"{first.day} {first:%b} and {last.day} {last:%b}")
+    src = (f"every tape in recordings/ on real Meko, each call once ({', '.join(SEARCHES)} as searches), "
+           f"recorded from {n['first']} to {n['last']}")
+    c.says_in("README.md", f"The tapes in `recordings/` {said}.", src)
+    c.says_in("docs/DETAILS.md", f"the tapes in `recordings/` {said}", src)
 
 
 def round4(c: Checks) -> None:
@@ -637,10 +681,10 @@ def main(argv: list[str] | None = None) -> int:
         sys.stdout.reconfigure(encoding="utf-8")
     c = Checks()
     steps = [stream_size, round4_families, round20, rounds15_16, round13, round17, round18, round19, demo,
-             careful_week, mcp_tool, series, tokens]
+             careful_week, mcp_tool, series, tokens, recorded_calls]
     if not args.quick:
         steps = [stream_size, round4, round20, rounds15_16, round8, round13, round17, round18, round19, demo,
-                 careful_week, mcp_tool, series, tokens]
+                 careful_week, mcp_tool, series, tokens, recorded_calls]
     for step in steps:
         step(c)
     return c.report()

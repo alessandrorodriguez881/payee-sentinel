@@ -59,7 +59,7 @@ written before each run, and the ones that failed are reported too.
 ## Where each judging criterion is answered
 | Criterion | Where to look |
 |---|---|
-| Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. |
+| Use of Meko (30 %) | [How Meko is used](#how-meko-is-used): every part of the context, from conversations to decision traces, the self-learning loop, Postgres inside a datapack, and a datapack shared by two Meko accounts. Feature by feature, with the code: [docs/MEKO_USAGE.md](MEKO_USAGE.md) **Check it:** the demo's run on real Meko is on tape, every Meko call with its answer (`recordings/real-meko-2026-12-10-0df69c53.json`); the demo and `python -m pytest -q` replay it with no key, and the tab «What Meko recorded» lists the calls. In all, the tapes in `recordings/` hold 5,275 calls to real Meko, 1,364 of them searches, from 17 runs between 9 Nov and 27 Dec (memory, context and knowledge-base searches; `python -m payee_sentinel.verify` counts each call once). |
 | Impact and usefulness (25 %) | [Why it matters](#why-it-matters), [who would pay, and what it works next to](#who-would-pay-and-what-it-works-next-to), and where the product sits: with the company that pays, before the payment run. A pilot in three stages, starting with an offline shadow run on three ERP exports: [docs/PILOT.md](PILOT.md). Before a bank change is applied, an assistant, or an ERP through any MCP client, asks the agents' rule through an MCP tool ([check_bank_change](#ask-it-from-an-assistant-or-an-erp-mcp)). **Check it:** `python -m payee_sentinel.pilot data/pilot_example`, or the demo's tab «Try your own files» with your own ERP exports. |
 | Technical execution (20 %) | Twenty-seven rounds in [docs/RESULTS.md](RESULTS.md), hypotheses written before each run, failures included. The public demo replays real Meko; the tests run on every push (GitHub Actions), and so does `python -m payee_sentinel.verify`, which recomputes every headline number of the README and of this page. [What is measured](#what-is-measured). How the pieces fit: [docs/ARCHITECTURE.md](ARCHITECTURE.md) **Check it:** `python -m payee_sentinel.verify` recomputes every headline number in about two minutes, rounds 4 and 8 from scratch. |
 | Innovation (15 %) | [What is different](#what-is-different) **Check it:** a crew that learns from what stopped it, then the one rule that closes its gap (rounds 11, 17 and 18, `data/round17/`, `data/round18/`); a stolen Meko key against signed shared records (round 8, rerun by `verify`). |
@@ -98,8 +98,8 @@ What Meko adds:
 - **Its self-learning loop.** Once a case is confirmed, the auditor reads Meko's search log, adds what was missing and
   asks Meko to replay the question: in the run recorded on 10 Dec, the one the demo replays, Nordwind's question went
   from low to high (best match 0.82) ([docs/MEKO_USAGE.md](MEKO_USAGE.md)).
-- **A datapack two companies share.** In week 3, another company of the consortium, on its own Meko account, reads
-  what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
+- **A datapack two companies share.** In week 3, another company of the consortium, on a second Meko account (both the author's),
+  reads what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
 
 With name checks and call-backs in every team, a shared table stops as many attacks as Meko (319 of 320, round 4),
 and, once it also learns the patterns a person approves, acts as early (round 19): [the honest notes](#honest-notes).
@@ -300,7 +300,7 @@ attacks a shared table and a table that learns (round 19), one click away under 
 Meko does, the shared table in 111 of the 180 with a different first action.
 
 ## The scoreboard, row by row
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator) |
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |

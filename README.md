@@ -21,7 +21,7 @@ pay the thieves €0 and the same agents in silos, each in a Meko conversation o
 ![A 40-second tour of the public demo: the three figures, the bank change blocked on Tuesday, week 2 in German, week 3 frozen 21 hours before the thief asks, the measured results and a Polish retelling that a vector table pays and Meko holds](docs/media/demo_tour.gif)
 
 ## The scoreboard
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko |
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator) |
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
@@ -30,10 +30,11 @@ pay the thieves €0 and the same agents in silos, each in a Meko conversation o
 | A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41-52 (9-13 false alarms), an exact table none | **56** [93.6-100 %; by scam, 63.1-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-Rows 1-4 are round 4, on our offline simulator of Meko: 320 invented attacks in forty six-week periods, with the same
-agents and the same name checks and call-backs (Verification of Payee, and a call-back that follows the payment policy)
-in every column. Row 5 ran on real Meko (round 20), and row 6 on our simulator with real Meko's verdicts (round 16). How
-each row was measured: [docs/DETAILS.md](docs/DETAILS.md#the-scoreboard-row-by-row).
+Rows 1-4 are round 4, on our offline simulator of Meko: 320 invented attacks in forty six-week periods of about 1,400
+events each (the theme asks for up to about 2,000; Meko's 4.2 false positives a period are 0.3 % of them), with the
+same agents and the same name checks and call-backs (Verification of Payee, and a call-back that follows the payment
+policy) in every column. Row 5 ran on real Meko (round 20), and row 6 on our simulator with real Meko's verdicts
+(round 16). How each row was measured: [docs/DETAILS.md](docs/DETAILS.md#the-scoreboard-row-by-row).
 
 ## Why Meko, and not a shared table?
 What Meko adds:
@@ -44,11 +45,8 @@ What Meko adds:
 - **Its self-learning loop.** Once a case is confirmed, the auditor reads Meko's search log, adds what was missing and
   asks Meko to replay the question: in the run recorded on 10 Dec, the one the demo replays, Nordwind's question went
   from low to high (best match 0.82) ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
-- **A datapack two companies share.** In week 3, another company of the consortium, on its own Meko account, reads
-  what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
-
-With name checks and call-backs in every team, a shared table stops as many attacks as Meko (319 of 320, round 4),
-and, once it also learns the patterns a person approves, acts as early (round 19): [the limits](#the-limits).
+- **A datapack two companies share.** In week 3, another company of the consortium, on a second Meko account (both the author's),
+  reads what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
 
 ## How Meko is used
 Meko is the one place for what would otherwise sit in separate stores: each agent's conversation and signals, the
@@ -59,7 +57,8 @@ and a datapack two companies share. Feature by feature, with the code: [docs/MEK
 **It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
 accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before the
 payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved (round 13;
-an earlier run of the first period, on 16 Dec, learned none).
+an earlier run of the first period, on 16 Dec, learned none). The tapes in `recordings/` hold 5,275 calls to real Meko,
+1,364 of them searches, from 17 runs between 9 Nov and 27 Dec.
 
 ## Run it
 Python 3.12 and no API key: without one, the demo replays the run recorded on real Meko and the measurement runs on our
@@ -78,7 +77,8 @@ The tests, the MCP tool for an AI assistant (any MCP client), and the pilot's sh
   invented attacks and a table, like Meko, 319 (round 9); on 87 real account takeovers (RBA login data, values synthesized), a
   device check sees 43 % and a memory of where each supplier logs in from sees 83 %, at 0.2 % of legitimate logins (round 10).
 - In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs,
-  also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4).
+  also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4);
+  a table that also learns the patterns a person approves acts as early as Meko (round 19).
 - The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos).
 - What still gets through: a patient thief inside the supplier's real mailbox, and a crew holding a supplier's own
   company papers whenever the clerk skips the call-back (rounds 4 and 17).
