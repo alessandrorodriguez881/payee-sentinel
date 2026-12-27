@@ -13,10 +13,10 @@ small test: Meko searched only those 16 cases, and a plain vector table came clo
 crew that keeps retelling known scams, a shared table let €370,107 through in 75 periods and Meko €0, at the same
 friction (round 16, on our simulator with real Meko's verdicts; a vector table €0 too).
 
-**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (if it sleeps, press **Yes, get this app back
-up!** and wait about a minute): a story in three weeks, recorded on real Meko, where the agents sharing memory in Meko
-pay the thieves €0 and the same agents in silos, each in a Meko conversation of its own (recorded on 27 Dec), pay
-€85,250 · **The slides:** [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
+**Try it:** <https://payee-sentinel.streamlit.app>, no sign-in and no key (a scheduled job opens it about every 40 minutes; if
+it ever sleeps, press **Yes, get this app back up!** and wait about a minute): a story in three weeks, recorded on real Meko,
+where the agents sharing memory in Meko pay the thieves €0 and the same agents in silos, each in a Meko conversation of its own
+(recorded on 27 Dec), pay €85,250 · **The slides:** [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
 ![A 40-second tour of the public demo: the three figures, the bank change blocked on Tuesday, week 2 in German, week 3 frozen 21 hours before the thief asks, the measured results and a Polish retelling that a vector table pays and Meko holds](docs/media/demo_tour.gif)
 

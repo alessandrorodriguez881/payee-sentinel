@@ -19,8 +19,10 @@ model's answers recorded in that run (no model is called), and the ledger is a l
 4. **Check it while logged out:** the first screen, Start, every step to the end (€0 against €85,250), then week 3.
 5. **Put the link at the top of the README.**
 6. **Keep it awake.** Free apps fall asleep after a while without visitors. A scheduled GitHub workflow can open the
-   demo every few hours and press the wake-up button if it sleeps: `.github/workflows/keep-demo-awake.yml` does that
-   every hour (GitHub runs scheduled workflows when it can: asked for every 6 hours, it ran about once a day).
+   demo now and then and press the wake-up button if it sleeps: `.github/workflows/keep-demo-awake.yml` does that
+   about every 40 minutes, in runs of about 5.5 hours that queue one after another, since GitHub starts scheduled
+   workflows only when it can (asked for every hour, it started about two a day from 25 Nov to 14 Dec). Each visit is
+   logged in its run's summary.
 7. **After a push that changes `payee_sentinel/`, restart the app.** A running app reads `app.py` again on every
    visit but keeps the package modules it already imported, and the workflow above keeps it from ever sleeping and
    starting fresh. On 1 Dec 2026 the public demo ran the new `app.py` with an older `story.py` and stopped at the
