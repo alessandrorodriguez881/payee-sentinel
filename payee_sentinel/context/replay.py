@@ -10,7 +10,10 @@ Only the parsed results the agents use are kept (memories, hits, ids, grades), n
 the account's name and e-mail.
 
 Week 3 can run in two Meko accounts (Hallberg's, which hosts the consortium's datapack, and Weller's own): both stores
-are recorded on one tape, each call marked with its account, so the replay keeps their order.
+are recorded on one tape, each call marked with its account, so the replay keeps their order. The silos can run on real
+Meko too (26 Dec): their store's calls are marked `silos` on the same tape, which says so (`silos_on_meko`), and a
+`Relay` lets them be recorded next to a recorded run of Meko's lane without calling Meko for that lane again. Weller on
+its own, week 3's comparison, can join them, its calls marked `weller-alone` (`weller_alone_on_meko`).
 """
 from __future__ import annotations
 
@@ -141,6 +144,8 @@ class Replayer:
         self.mailbox_week2 = bool(data.get("mailbox_week2"))           # week 2 from Bergmann's own mailbox (16-dec)
         self.careful_week = bool(data.get("careful_week"))             # round 21's week of its own (18-dec)
         self.doubt_rule = bool(data.get("doubt_rule"))                 # round 22's doubt near a confirmed scam (18-dec)
+        self.silos_on_meko = bool(data.get("silos_on_meko"))           # the silos on real Meko too (26-dec)
+        self.weller_alone_on_meko = bool(data.get("weller_alone_on_meko"))   # and Weller on its own (26-dec)
         self.account = ""
         self.tape = dict(entries=data["entries"], pos=0)      # one tape, shared with the second account's replayer
         self.calls: list[Call] = []
@@ -188,6 +193,34 @@ class Replayer:
                 self.datapacks[key] = result
             return result
         return call
+
+
+class Relay(Replayer):
+    """A recording replayed into a new one: each call is answered from the old tape, as a `Replayer` answers it, and its
+    entry is copied, untouched, onto the new tape (`out`), where a `Recorder` of another store adds its own calls in
+    the order they come. So a store can be added to a recorded run without calling Meko again for the stores already
+    recorded: the silos on real Meko next to Meko's lane as it was recorded (26 Dec). The old tape is not changed."""
+
+    def __init__(self, path: Path, out: list | None = None):
+        super().__init__(path)
+        self.out = [] if out is None else out
+
+    def member(self, account: str) -> Relay:
+        twin = object.__new__(Relay)
+        twin.__dict__.update(self.__dict__)      # the same tape and the same new one
+        twin.account, twin.calls, twin.last_search, twin.datapacks = account, [], {}, {}
+        twin.context_searches = []
+        return twin
+
+    def __getattr__(self, name: str):
+        call = Replayer.__getattr__(self, name)            # AttributeError for anything that is not a store's method
+
+        def relayed(*args, **kwargs):
+            pos = self.tape["pos"]
+            result = call(*args, **kwargs)
+            self.out.append(self.tape["entries"][pos])
+            return result
+        return relayed
 
 
 def latest_recording(engine: str = "real Meko") -> Path | None:
