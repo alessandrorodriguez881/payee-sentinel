@@ -5,11 +5,13 @@ memory through Meko. Run it from this folder (so the theme in .streamlit/ loads)
 """
 from __future__ import annotations
 
+import copy
 from datetime import datetime
 import json
 import os
 from pathlib import Path
 import re
+import threading
 
 import streamlit as st
 
@@ -1057,9 +1059,44 @@ def tables_counts() -> str:
               f"(`data/play/all.json`).")
 
 
-@st.cache_data(show_spinner="Sending the email to six teams of agents…", max_entries=64)
+@st.cache_data(show_spinner=False)
+def retold_ready() -> dict:
+    """`play.READY`, run beforehand (`scripts/play_all.py --ready`, `data/play/retold_ready.json`): the page's opening
+    choice and the video's. Read only when «Send this email» is pressed, so the page's first load does not wait."""
+    path = Path(__file__).resolve().parent / "data" / "play" / "retold_ready.json"
+    return json.loads(path.read_text(encoding="utf-8"))["runs"]
+
+
+@st.cache_resource(show_spinner=False)
+def retold_runs() -> tuple[threading.Lock, dict]:
+    """The other choices' runs, kept for every visitor as `st.cache_data` would keep them (64 at most), but made in the
+    page, so the wait can say which team the email has reached (on the live demo a choice's first run takes about
+    10 s)."""
+    return threading.Lock(), {}
+
+
 def retold(choice: tuple) -> play.Retold:
-    return play.retell(*choice)
+    """«Send this email»: `play.READY` at once, from the runs made beforehand; any other choice runs in round 16's six
+    lanes, saying which one it has reached, and is kept for the next visitor."""
+    ready = retold_ready().get(" ".join(choice))
+    if ready is not None:
+        return play.retold_from(ready)
+    lock, runs = retold_runs()
+    with lock:
+        game = runs.get(choice)
+    if game is None:
+        note = st.empty()
+
+        def reached(i: int, n: int, title: str) -> None:
+            note.info(f"Sending the email to six teams of agents… team {i} of {n}: {title}",
+                      icon=":material/hourglass_top:")
+        game = play.retell(*choice, progress=reached)
+        note.empty()
+        with lock:
+            runs[choice] = game
+            while len(runs) > 64:
+                del runs[next(iter(runs))]
+    return copy.deepcopy(game)
 
 
 @st.cache_data
@@ -1186,6 +1223,9 @@ def play_thief() -> None:
     st.divider()
     plan_attack()
     st.caption(PLAY_END)
+    # 27 Dec (a fresh review, at 1024 px): room under the tab's last line, so that Streamlit Cloud's floating button, in
+    # the bottom right corner, does not sit on it
+    st.space(80)
 
 
 def plan_attack() -> None:

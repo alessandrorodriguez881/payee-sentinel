@@ -11,11 +11,17 @@ choice of the clerk, run once in round 16's six lanes, the engines' verdicts as 
 same engines, how many of round 20's 56 retold scams and 56 retold legitimate changes each one flags.
 
     python scripts/play_all.py --retold data/play/retold.json   # 168 runs, about seven minutes
+
+The runs «Send this email» answers at once (`play.READY`: the page's opening choice and the video's), whole, as the
+page shows them:
+
+    python scripts/play_all.py --ready data/play/retold_ready.json   # 2 runs, a few seconds
 """
 from __future__ import annotations
 
 import argparse
 from collections import Counter
+import dataclasses
 import itertools
 import json
 from pathlib import Path
@@ -121,9 +127,17 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
     ap.add_argument("--retold")
+    ap.add_argument("--ready")
     args = ap.parse_args()
-    if not (args.out or args.retold):
-        ap.error("give --out, --retold or both")
+    if not (args.out or args.retold or args.ready):
+        ap.error("give --out, --retold, --ready or more than one")
+    if args.ready:
+        runs = {" ".join(c): dataclasses.asdict(play.retell(*c)) for c in play.READY}
+        text = ('{\n "note": "play.READY, run beforehand (scripts/play_all.py --ready): the page answers them at once",'
+                '\n "runs": {\n' + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}"
+                                             for k, v in runs.items()) + "\n }\n}\n")
+        Path(args.ready).write_text(text, encoding="utf-8", newline="\n")
+        print(f"{args.ready}: {', '.join(runs)}")
     if args.out:
         rows = [row(c) for c in choices()]
         write(args.out, dict(summary=summary(rows), teams=TEAMS), rows)

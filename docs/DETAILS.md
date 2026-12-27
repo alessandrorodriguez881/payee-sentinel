@@ -284,6 +284,9 @@ mailbox, in round 16's lanes, each engine with the verdict it recorded for that 
 Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
 call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54
 and Meko's 56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](../data/play/retold.json)).
+The page's opening email (S6 in Spanish) and the video's (S1 in Polish), with the clerk skipping the call-back, answer
+at once: they were run beforehand ([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs
+them again; any other choice runs while the page says which team the email has reached.
 Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered before the run,
 this lane's: 41 with 9; without one-letter words: 52 with 13). Then, plan an attack of your own (how the thief gets
 in, where the money goes, the trap for the call-back and the email) and say what the buyer's clerk does with the

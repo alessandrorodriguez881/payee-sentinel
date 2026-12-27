@@ -261,6 +261,20 @@ class Retold(Play):
     verdicts: dict = field(default_factory=dict)    # engine -> its verdict in round 20
 
 
+# «Send this email» with the page's opening choice (S6 told again in Spanish) and the video's (S1 in Polish), the clerk
+# skipping the call-back, run beforehand (`scripts/play_all.py --ready`, `data/play/retold_ready.json`): the page
+# answers them at once, even on the live demo's first visit after a restart (about 10 s otherwise). A test runs them
+# again and checks they are the same.
+READY = (("S6-es", "skip"), ("S1-pl", "skip"))
+
+
+def retold_from(data: dict) -> Retold:
+    """A `Retold` from its JSON (`dataclasses.asdict`), as `data/play/retold_ready.json` keeps the runs made
+    beforehand."""
+    lanes = [LaneResult(**dict(r, noticed=[Noticed(**n) for n in r["noticed"]])) for r in data["lanes"]]
+    return Retold(**dict(data, moves=[Move(**m) for m in data["moves"]], lanes=lanes))
+
+
 @lru_cache(maxsize=None)
 def _first_period(mode: str, store: str):
     """What a lane keeps from period 1 (seed 501): the patterns and look-alikes a person approved."""
@@ -488,15 +502,18 @@ def _first_period_retold(mode: str):
     return carry_learning(meko)
 
 
-def retell(email: str, clerk: str) -> Retold:
+def retell(email: str, clerk: str, progress=None) -> Retold:
     """Round 20's retelling `email` (a confirmed scam told again in another language) as the careful crew's email, in
-    round 16's lanes, with the clerk doing what the visitor says."""
+    round 16's lanes, with the clerk doing what the visitor says. `progress(i, n, title)`, if given, is called as the
+    i-th of the n lanes starts: the page says which team the email has reached."""
     cases, emails, verdicts = round20()
     rewrite = emails[email]
     assert rewrite["label"] == "scam", email
     out: Retold | None = None
     with _RUN, _iban_in_any_language():
-        for key, title, mode, name in RETELL_LANES:
+        for i, (key, title, mode, name) in enumerate(RETELL_LANES, 1):
+            if progress is not None:
+                progress(i, len(RETELL_LANES), title)
             teller = Teller(rewrite, clerk)
             engine = Recorded(name, verdicts[email][name], teller) if name else None
             store = carry_learning(_first_period_retold(mode))

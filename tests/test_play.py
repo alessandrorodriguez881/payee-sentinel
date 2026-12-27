@@ -211,6 +211,24 @@ def test_every_retelling_is_counted_as_the_page_says():
         assert play_all.retold_row(tuple(rows[i]["choice"])) == rows[i]
 
 
+def test_the_runs_made_beforehand_are_the_ones_the_game_makes(retold):
+    """`data/play/retold_ready.json` (`scripts/play_all.py --ready`): «Send this email» answers the page's opening
+    choice and the video's from it, at once (27 Dec, a fresh review: about 10 s on the live demo the first time). Each
+    is what `play.retell` gives now, field by field, and comes back whole from its JSON. As it runs, `play.retell`
+    says which lane it has reached."""
+    import dataclasses
+    import json
+    path = Path(__file__).resolve().parents[1] / "data" / "play" / "retold_ready.json"
+    runs = json.loads(path.read_text(encoding="utf-8"))["runs"]
+    assert list(runs) == [" ".join(c) for c in play.READY] == ["S6-es skip", "S1-pl skip"]
+    reached = []
+    fresh = {"S6-es skip": retold, "S1-pl skip": play.retell("S1-pl", "skip", progress=lambda *a: reached.append(a))}
+    assert reached == [(i, 6, title) for i, (_, title, *_) in enumerate(play.RETELL_LANES, 1)]
+    for key, game in fresh.items():
+        assert runs[key] == dataclasses.asdict(game), key
+        assert play.retold_from(runs[key]) == game, key
+
+
 def test_an_action_a_rule_takes_names_its_rule_instead_of_risk_0():
     import json
     assert play._words("2026-11-01 04:02 reject_bank_change (risk 0: phishing email)") == \

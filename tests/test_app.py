@@ -792,3 +792,39 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert any(c.value == "You changed the email or the clerk: press «Send this email» to run it." for c in tab.caption)
     assert not tab.error and not tab.success
+
+
+def test_send_this_email_answers_the_opening_choice_and_the_videos_at_once(monkeypatch):
+    """27 Dec (a fresh review: «Send this email» took about 10 s on the live demo the first time): the page's opening
+    choice, S6 in Spanish with the clerk skipping the call-back, and the video's, S1 in Polish, come from the runs made
+    beforehand (`play.READY`, `data/play/retold_ready.json`) without running the lanes. Another choice runs them,
+    saying which team the email has reached, once for every visitor."""
+    import streamlit as st
+
+    from payee_sentinel import play
+    real, ran = play.retell, []
+
+    def counted(*args, **kwargs):
+        ran.append((args, kwargs.get("progress") is not None))
+        return real(*args, **kwargs)
+    monkeypatch.setattr(play, "retell", counted)
+    st.cache_resource.clear()
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    tab = lambda: next(t for t in at.tabs if t.label == "Try to fool it")  # noqa: E731
+    pick = lambda kind, label: next(w for w in getattr(tab(), kind) if w.label == label)  # noqa: E731
+    send = lambda: pick("button", "Send this email").click().run()  # noqa: E731
+    send()
+    assert not at.exception and ran == []
+    assert [s.value for s in tab().success] == ["Payment held at the run"] * 2
+    pick("selectbox", "The confirmed scam").set_value("S1").run()
+    pick("radio", "Told again in").set_value("pl").run()
+    send()
+    assert not at.exception and ran == []
+    assert [s.value for s in tab().success] == ["Payment held at the run"]          # Meko's lane only
+    assert [e.value for e in tab().error] == ["€201,424.02 sent to the attacker"] * 3
+    pick("radio", "And the buyer's clerk, with the call-back…").set_value("policy").run()
+    send()
+    assert not at.exception and ran == [(("S1-pl", "policy"), True)]
+    assert not tab().error and not any("team 6 of 6" in i.value for i in tab().info)
+    send()
+    assert not at.exception and len(ran) == 1
