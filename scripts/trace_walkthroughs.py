@@ -19,8 +19,8 @@ sys.path.insert(0, str(ROOT))
 
 from payee_sentinel.context import load_env  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
-from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, CHAPTERS, LANES, VENDORS, VENDORS2,  # noqa: E402
-                                   VENDORS2_LOOK_BACK, Story, _asks_bank_change, _n)
+from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, CHAPTERS, LANES, SILO_DATAPACKS, VENDORS,  # noqa: E402
+                                   VENDORS2, VENDORS2_LOOK_BACK, Story, _asks_bank_change, _n)
 
 ALL_VENDORS, ALL_LANES = {**VENDORS, **VENDORS2, **VENDORS2_LOOK_BACK}, {**LANES, **ACT_LANES}
 
@@ -37,14 +37,18 @@ PICKS = [  # (lane, vendor, outcome, why this one)
 ]
 
 
-def walkthrough(n: int, lane_key: str, d: dict, why: str) -> list[str]:
+def walkthrough(n: int, lane_key: str, d: dict, why: str, own: str | None = None) -> list[str]:
+    """`own`: the datapack the search really ran in, when the agent searched its own conversation there (the silos on
+    real Meko, 27 Dec); the decision trace names the lane's usual one."""
     v = ALL_VENDORS[d["vendor_id"]]
     out = [f"## {n}. {why}", "",
            f"**{ALL_LANES[lane_key]} · {AGENT_NAMES[d['agent']]}, {d['at']:%A %d %B %H:%M}: {d['what']}** "
            f"(outcome `{d['outcome']}`, risk {d['risk']}, decision trace `{str(d['trace_id'])[:8]}`)", "",
            f"- **Rule:** {d['rule']}.",
            f"- **Reasoning saved with the decision:** {d['reasoning']}",
-           f"- **Search behind it:** `{d['query']}` in `{d['datapack']}`, {_n(len(d['memory_ids']), 'memory').replace('memorys', 'memories')} found."]
+           f"- **Search behind it:** `{d['query']}` in `{own or d['datapack']}`"
+           + (" (in the agent's own conversation)" if own else "")
+           + f", {_n(len(d['memory_ids']), 'memory').replace('memorys', 'memories')} found."]
     if d.get("related_case"):
         own = d["related_case"].startswith(v.name)       # on real Meko, a case file left by an earlier demo run
         out.append(f"- **Earlier case Meko pointed to for the request:** {d['related_case']} (knowledge base, "
@@ -73,11 +77,15 @@ def main() -> None:
         from payee_sentinel.context.meko import MekoClient
         story, source = Story(MekoClient), "real Meko"
     elif replay:
-        from payee_sentinel.context.replay import Replayer, latest_recording
+        from payee_sentinel.context.replay import Replayer, demo_recording
         from payee_sentinel.reader import ReplayReader
-        rec = Replayer(latest_recording())          # with the model's recorded answers, as the demo replays it
-        story = Story(lambda: rec, run_id=rec.run_id, reader=ReplayReader.from_recording(latest_recording()))
-        source = f"a replay of the real-Meko run recorded on {rec.recorded_at[:10]}, `recordings/`"
+        path = demo_recording()                     # the tape the demo opens on: since 27 Dec, with the silos on Meko
+        rec = Replayer(path)                        # with the model's recorded answers, as the demo replays it
+        story = Story(lambda: rec, run_id=rec.run_id, reader=ReplayReader.from_recording(path))
+        source = (f"a replay of real Meko: the run recorded on {rec.meko_lane_recorded_at[:10]}, with its agents in "
+                  f"silos and Weller on its own recorded next to it on {rec.recorded_at[:10]}, `recordings/`"
+                  if story.silos_on_meko else
+                  f"a replay of the real-Meko run recorded on {rec.recorded_at[:10]}, `recordings/`")
     else:
         story, source = Story(LocalMeko), "offline simulator of Meko"
     for ch in CHAPTERS:
@@ -90,8 +98,11 @@ def main() -> None:
              f"({source}, run `{story.run_id}`). Every decision the "
              f"agents make, allow included, is saved in Meko as a conversation turn with its reasoning, its plan, the "
              f"query it ran and the ids of the memories it found (`payee_sentinel/lane.py`, `Lane._decision`). "
-             f"The siloed lane runs the same agents and rules on the simulator, each agent reading only its own "
-             f"signals.", ""]
+             + ("The siloed lane runs the same agents and rules, each agent reading only its own signals: here on "
+                "real Meko, each agent in a Meko conversation of its own, in four datapacks the sharing team does not "
+                "read (`SILO_DATAPACKS`, `payee_sentinel/story.py`)." if story.silos_on_meko else
+                "The siloed lane runs the same agents and rules on the simulator, each agent reading only its own "
+                "signals."), ""]
     header = len(lines)
     n, numbered = 0, {}                     # decision trace -> its walkthrough's number
     for lane_key, vid, outcome, why in PICKS:
@@ -103,7 +114,8 @@ def main() -> None:
         used.add(id(d))
         n += 1
         numbered[str(d["trace_id"])] = n
-        lines += walkthrough(n, lane_key, d, why)
+        lines += walkthrough(n, lane_key, d, why,
+                             own=SILO_DATAPACKS["signals"] if lane_key == "siloed" and story.silos_on_meko else None)
     meko = story.lanes["learning2"]
     first = meko.learning.get("V001", {})
     if first.get("after"):

@@ -45,7 +45,8 @@ Three engines answer the agents, and the sidebar switches between them:
   mid → high (0.71 → 0.82) and, in Weller's account, Brenner's low → high (0.48 → 0.84). The runs of 9 Nov and 3 Dec,
   with the case file as one long section, went low → mid; on 30 Nov, with an older case file still in the knowledge
   base, mid → mid. The sidebar also offers the run recorded on 14 Dec, where an investigator model reads a doubtful
-  payment. `docs/TRACES.md` is generated from the run of 10 Dec.
+  payment. `docs/TRACES.md` is generated from the replay the demo opens on: the run of 10 Dec, with its silos of
+  27 Dec.
   Since 27 Dec the demo opens on the run of 10 Dec with the agents in silos, and Weller on its own, recorded next to it
   on real Meko (`recordings/silos/`, `python scripts/record_run.py --silos --weller-alone --real`, run once): the run of
   10 Dec's 235 calls replay unchanged, and next to them the silos and Weller on its own made 117 calls to real Meko,

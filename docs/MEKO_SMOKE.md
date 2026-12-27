@@ -328,7 +328,8 @@ instead of the search that found them, so the code was changed, both accounts we
 
 `docs/TRACES.md` is generated from this recording (`scripts/trace_walkthroughs.py --replay`), with two new
 walkthroughs for the look-back freezes, and the demo replays it by default (the newest real-Meko recording in
-`recordings/`).
+`recordings/`). Since 27 Dec both use it with its agents in silos, and Weller on its own, recorded next to it on
+real Meko (`recordings/silos/`; `docs/RESULTS.md`, «The silos on real Meko»).
 
 ## The run filter: earlier runs no longer crowd a run out (2026-12-12, 01:20-01:33 CET)
 On 9 Nov a pass on datapacks holding twelve earlier runs missed its own signals (above). Meko's `memory_search` takes
