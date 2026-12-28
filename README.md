@@ -18,7 +18,7 @@ it ever sleeps, press **Yes, get this app back up!** and wait about a minute): a
 where the agents sharing memory in Meko pay the thieves €0 and the same agents in silos, each in a Meko conversation of its own
 (recorded on 27 Dec), pay €85,250 · **The slides:** [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
-![A 44-second tour, one idea per screen: a known scam retold in Polish, which keyword search and a vector table pay and Meko holds; 56 of 56 retold scams recognised; Tuesday's bank change blocked; the approved pattern freezing the next supplier, in German, and another company's 21 hours before the thief asks; the trace behind it; and what 320 invented attacks cost with and without sharing, with invented suppliers and with Madrid's real ones](docs/media/demo_tour.gif)
+![A 44-second tour, one idea per screen: a known scam retold in Polish, which basic keyword search and a vector table pay and Meko holds; 56 of 56 retold scams recognised; Tuesday's bank change blocked; the approved pattern freezing the next supplier, in German, and another company's 21 hours before the thief asks; the trace behind it; and what 320 invented attacks cost with and without sharing, with invented suppliers and with Madrid's real ones](docs/media/demo_tour.gif)
 ## The scoreboard
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |
 |---|---|---|---|
