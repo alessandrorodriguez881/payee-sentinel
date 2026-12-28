@@ -458,6 +458,21 @@ def round13(c: Checks) -> None:
     r = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     c.says(f"round 13 ran it again on Meko local, with the same {r['stopped']} stopped",
            "data/round13/round4.json, Meko's lane of round 4 on Meko local (Meko's own engine)")
+    # 28 Dec: the scoreboard's footer gives that run's figures (a fresh jury, on 27 Dec, read Meko's column as the
+    # simulator alone), and so do DETAILS and the demo
+    local = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))
+    m, sim, calls = local["rows"]["meko_local"], local["rows"]["simulator"], local["calls_by_tool"]
+    same = all(m[k] == sim[k] for k in ("attacks", "stopped", "money"))
+    fp, fp_sim = (f"{x['frictions_per_period_2_4']:.2f}" for x in (m, sim))
+    src = "data/round13/round4.json, Meko's lane of round 4's forty periods on Meko local (H42-H44), and its calls"
+    c.says(f"Meko's column then ran all {WORDS[sum(len(chain) for chain in ROUND4_CHAINS)]} periods again on Meko's own "
+           f"open-source engine, on the author's laptop ([Meko local](https://github.com/yugabyte/meko) "
+           f"{local['engine'].split()[2]}; {sum(calls.values()):,} calls, {calls['memory_search']:,} of them searches): "
+           f"{'the same ' if same else ''}{m['stopped']} of {m['attacks']} and {euros(m['money'])}, and {fp} false "
+           f"positives a period", src)
+    c.says_in("docs/DETAILS.md", f"{fp} false positives a period, against {fp_sim} on the simulator (round 13;", src)
+    c.says_in("app.py", f"{'the same ' if same else ''}{m['stopped']} and {euros(m['money'])}, and {fp} false positives",
+              src)
     first, again = (json.loads((ROOT / "data" / "round13" / f).read_text(encoding="utf-8"))
                     for f in ("cloud_501.json", "cloud_501_account2.json"))
     r, sim = again["rows"]["meko_cloud"], again["rows"]["simulator"]

@@ -19,9 +19,8 @@ where the agents sharing memory in Meko pay the thieves €0 and the same agents
 (recorded on 27 Dec), pay €85,250 · **The slides:** [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
 ![A 40-second tour of the public demo: the three figures, the bank change blocked on Tuesday, week 2 in German, week 3 frozen 21 hours before the thief asks, the measured results and a Polish retelling that a vector table pays and Meko holds](docs/media/demo_tour.gif)
-
 ## The scoreboard
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator) |
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator; 1-3 also on Meko local, below) |
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
@@ -30,11 +29,13 @@ where the agents sharing memory in Meko pay the thieves €0 and the same agents
 | A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41-52 (9-13 false alarms), an exact table none | **56** [93.6-100 %; by scam, 63.1-100 %], no false alarm |
 | Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
-Rows 1-4 are round 4, on our offline simulator of Meko: 320 invented attacks in forty six-week periods of about 1,400
-events each (the theme asks for up to about 2,000; Meko's 4.2 false positives a period are 0.3 % of them), with the
-same agents and the same name checks and call-backs (Verification of Payee, and a call-back that follows the payment
-policy) in every column. Row 5 ran on real Meko (round 20), and row 6 on our simulator with real Meko's verdicts
-(round 16). How each row was measured: [docs/DETAILS.md](docs/DETAILS.md#the-scoreboard-row-by-row).
+Rows 1-4 are round 4, on our offline simulator of Meko: 320 invented attacks in forty six-week periods of about 1,400 events
+each (the theme asks for up to about 2,000; Meko's 4.2 false positives a period are 0.3 % of them), with the same agents and
+the same name checks and call-backs (Verification of Payee, and a call-back that follows the payment policy) in every
+column. Meko's column then ran all forty periods again on Meko's own open-source engine, on the author's laptop
+([Meko local](https://github.com/yugabyte/meko) 1.20261210.0; 31,606 calls, 11,090 of them searches): the same 319 of 320
+and €12,535, and 4.23 false positives a period (round 13). Row 5 ran on real Meko (round 20), and row 6 on our simulator
+with real Meko's verdicts (round 16). How each row was measured: [docs/DETAILS.md](docs/DETAILS.md#the-scoreboard-row-by-row).
 
 ## Why Meko, and not a shared table?
 What Meko adds:
@@ -59,7 +60,6 @@ accounts (both the author's), and each gave our simulator's result attack by att
 payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved (round 13;
 an earlier run of the first period, on 16 Dec, learned none). The tapes in `recordings/` hold 5,275 calls to real Meko,
 1,364 of them searches, from 17 runs between 9 Nov and 27 Dec.
-
 ## Run it
 Python 3.12 and no API key: without one, the demo replays the run recorded on real Meko and the measurement runs on our
 offline simulator. In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`,

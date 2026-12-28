@@ -303,7 +303,7 @@ attacks a shared table and a table that learns (round 19), one click away under 
 Meko does, the shared table in 111 of the 180 with a different first action.
 
 ## The scoreboard, row by row
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator) |
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator; 1-3 also on Meko local, below) |
 |---|---|---|---|
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
@@ -331,12 +331,14 @@ Groq billed **4,553 tokens** for the traces from Meko. With 60 suppliers, as in 
 company's records are 51,077 tokens of text, more than the free key carries in a minute
 ([docs/TOKENS.md](TOKENS.md)).
 
-**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko;
-three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8 stopped early in each
-(the first on its second run; the second starting from what the first learned; the third from another chain, on the
-first account). A plain vector
-table comes close on rows 5 and 6 and on round 7's emails (row 5: 54 of 56, with 1 false alarm). How each row was
-measured is just below.
+**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko.
+Meko's column then ran all forty periods again on Meko's own open-source engine, on the author's laptop
+([Meko local](https://github.com/yugabyte/meko) 1.20261210.0; 31,606 calls, 11,090 of them searches): the same 319 of 320
+and €12,535, and 4.23 false positives a period, against 4.20 on the simulator (round 13; that run did not count row 4's
+steps before the theft); three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8
+stopped early in each (the first on its second run; the second starting from what the first learned; the third from
+another chain, on the first account). A plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5:
+54 of 56, with 1 false alarm). How each row was measured is just below.
 
 <details>
 <summary><b>How each row was measured</b></summary>

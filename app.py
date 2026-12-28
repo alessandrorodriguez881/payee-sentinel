@@ -1591,10 +1591,11 @@ with results_tab:
     st.caption("Rows 1-4: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
                "column (Verification of Payee, and a callback that follows the payment policy); false positives and "
                "steps count periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column "
-               "again on Meko local, with the same 319. Row 5: round 20, on real Meko (just below). Row 6: round 16, on "
-               "the simulator with real Meko's verdicts, at the same friction. A shared table that also learns what a "
-               "person approves acts as early as Meko (round 19), and a plain vector table came close on round 7's "
-               "emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
+               "again on Meko local, Meko's own open-source engine: the same 319 and €12,535, and 4.23 false positives "
+               "a period instead of 4.20 (steps not counted there). Row 5: round 20, on real Meko (just below). Row 6: "
+               "round 16, on the simulator with real Meko's verdicts, at the same friction. A shared table that also "
+               "learns what a person approves acts as early as Meko (round 19), and a plain vector table came close on "
+               "round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 invented bank-change emails standing "
                 "for ones an analyst confirmed, 8 scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
