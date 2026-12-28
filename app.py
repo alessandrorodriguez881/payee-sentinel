@@ -40,6 +40,16 @@ st.html("<style>"
         'div.st-key-tour_bar button [data-testid="stMarkdownContainer"], '
         'div.st-key-tour_bar button [data-testid="stMarkdownContainer"] p '
         '{ white-space: normal; overflow: visible; text-overflow: clip; }'
+        # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
+        # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
+        'div.st-key-money_cards { scroll-margin: 1rem; }'
+        'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
+        'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
+        'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
+        'div[class*="st-key-money_red"] > div:nth-child(2) p, div[class*="st-key-money_green"] > div:nth-child(2) p '
+        '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
+        'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
+        '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
         "</style>")
 
 load_env()
@@ -981,6 +991,8 @@ PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its me
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
 PLAY_END = ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko's on real Meko; your attack runs offline "
             "on our simulator, the scoreboard's engine.")
+SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-money_cards')?.scrollIntoView({block: 'nearest', "
+              "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 150)</script>")
 RETELL_INTRO = ("Pick one of eight known scams, told again by another model in one of seven languages: a careful thief "
                 "sends it from the supplier's own mailbox, for an account in the supplier's own name, in the same "
                 "place as the attack you can plan below. Which teams recognise a scam they already know, told in "
@@ -1162,6 +1174,27 @@ def verdict_table(verdicts: dict, own: str) -> None:
                "similarity from 0 to 1.")
 
 
+def money_cards(game: play.Retold, sent: bool) -> None:
+    """What the thief gets in each engine's lane, very large and before anything else, with the confirmed case that
+    engine finds nearest (28 Dec: a reader with three minutes did not get it from the table and the lanes, all below).
+    When the email has just been `sent`, the page moves only what it takes to show the three cards whole."""
+    cases = play.round20()[0]
+    with st.container(key="money_cards"):
+        for col, r in zip(st.columns(3), [r for r in game.lanes if r.recall]):
+            top, paid = r.recall["top"], r.loss_eur > 0
+            color = "red" if paid else "green"
+            nearest = ("none" if not top else f"{top}, the known scam" if top == game.case else
+                       f"{top}, another known scam" if cases[top]["label"] == "scam" else f"{top}, a legitimate change")
+            with col, st.container(border=True, height="stretch", key=f"money_{color}_{r.recall['engine']}"):
+                st.markdown(f"**{play.ENGINES[r.recall['engine']]}**")
+                st.markdown(f":{color}[**€{r.loss_eur:,.2f}**]" if paid else f":{color}[**€0**]")
+                st.markdown(f":{color}[**" + ("paid to the thief" if paid else "payment held" if r.stage == "at_payment"
+                                              else "bank change rejected") + "**]")
+                st.markdown(f"Closest case it finds: **{nearest}**")
+        if sent:
+            st.html(SHOW_CARDS, unsafe_allow_javascript=True)
+
+
 def lane_outcome(r: play.LaneResult) -> None:
     if not r.stopped:
         st.error(f"€{r.loss_eur:,.2f} sent to the attacker", icon=":material/payments:")
@@ -1306,7 +1339,8 @@ def retell_part() -> None:
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
                          format_func=play.CLERK.get, key="retell_clerk")
     choice = (f"{case}-{language}", clerk)
-    if st.button("Send this email", type="primary", icon=":material/send:", key="retell_run"):
+    sent = st.button("Send this email", type="primary", icon=":material/send:", key="retell_run")
+    if sent:
         ss.retell_choice = choice
     ran = ss.get("retell_choice")
     if ran is not None and ran != choice:
@@ -1314,6 +1348,7 @@ def retell_part() -> None:
     elif ran is not None:
         game = retold(ran)
         sup = game.supplier
+        money_cards(game, sent)
         st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the thief sends it from "
                     f"{sup['name']}'s own mailbox:**")
         email_box(**game.sent)

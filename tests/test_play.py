@@ -221,6 +221,10 @@ def test_every_retelling_is_counted_as_the_page_says():
         for key in ("keywords", "vectors", "meko"):
             if r["choice"][1] == "skip":
                 assert r["lanes"][key]["stopped"] == r["lanes"][key]["flagged"], (r["choice"], key)
+    # the page's three large cards have words for every end there is: paid, payment held, bank change rejected
+    assert {(lane["stage"], (lane["first_action"] or "")[17:].split(" ")[0], lane["loss_eur"] > 0) for r in rows
+            for lane in (r["lanes"][k] for k in ("keywords", "vectors", "meko"))} == {
+        (None, "", True), ("at_payment", "step_up", False), ("early", "reject_bank_change", False)}
     past_both = [r["choice"][0] for r in rows if r["choice"][1] == "skip"
                  and not r["lanes"]["keywords"]["stopped"] and not r["lanes"]["vectors"]["stopped"]]
     assert past_both == ["S1-pl"]

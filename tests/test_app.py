@@ -790,9 +790,9 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     vector table close to Meko), and nothing runs until «Send this email». Its first email (28 Dec: the video's), S1 told
     again in Polish with the clerk skipping the call-back, is paid in the three lanes without the confirmed cases, shown
     in one card since they end the same, in keyword search's and in the vector table's (the nearest case of both is L7,
-    a legitimate change); Meko's lane holds the payment. The email shown is the attempt's own: the supplier that signs
-    it is the one the decision is about. The retold legitimate change below opens on one of keyword search's false
-    alarms."""
+    a legitimate change); Meko's lane holds the payment. Three large cards say so before anything else (28 Dec). The
+    email shown is the attempt's own: the supplier that signs it is the one the decision is about. The retold legitimate
+    change below opens on one of keyword search's false alarms."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert not tab.error and not tab.success
@@ -826,8 +826,15 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     assert list(verdicts["Verdict"]) == ["not flagged", "not flagged", "flagged as like a confirmed scam"]
     assert [case.split(" ·")[0] for case in verdicts["Nearest confirmed case"]] == ["L7", "L7", "S1"]
     assert verdicts["Nearest confirmed case"].iloc[2].endswith("(its own case)")
-    # the email as the thief sends it: signed by the supplier of the decision below, its account without a digit
+    # the three cards, then the email as the thief sends it: signed by the supplier of the decision below, its account
+    # without a digit
     heads = [m.value for m in tab.markdown]
+    first = heads.index("**Keyword search**")
+    paid = [":red[**€201,424.02**]", ":red[**paid to the thief**]", "Closest case it finds: **L7, a legitimate change**"]
+    assert heads[first:first + 13] == [
+        "**Keyword search**", *paid, "**Vector table**", *paid,
+        "**Meko**", ":green[**€0**]", ":green[**payment held**]", "Closest case it finds: **S1, the known scam**",
+        "**S1, told again in Polish, as the thief sends it from Falkenrot Kunststoff GmbH's own mailbox:**"]
     assert "**S1, told again in Polish, as the thief sends it from Falkenrot Kunststoff GmbH's own mailbox:**" in heads
     assert any(h.startswith("**The careful thief's attack on Falkenrot Kunststoff GmbH (Germany)") for h in heads)
     assert "**Zaktualizowane dane bankowe**" in heads and any("«Zaktualizowane dane bankowe»" in h for h in heads)
@@ -878,5 +885,11 @@ def test_send_this_email_answers_the_opening_choice_at_once(monkeypatch):
     send()
     assert not at.exception and ran == [(("S6-es", "policy"), True)]
     assert not tab().error and not any("team 6 of 6" in i.value for i in tab().info)
+    # with the call-back made, the real supplier says no: every card is green, whatever its engine finds
+    money = [m.value for m in tab().markdown if m.value.startswith((":red[**", ":green[**", "Closest case it finds: "))]
+    rejected = [":green[**€0**]", ":green[**bank change rejected**]"]
+    assert money == [*rejected, "Closest case it finds: **L1, a legitimate change**",
+                     *rejected, "Closest case it finds: **S6, the known scam**",
+                     *rejected, "Closest case it finds: **S6, the known scam**"]
     send()
     assert not at.exception and len(ran) == 1

@@ -288,8 +288,9 @@ The page opens on S1 in Polish, with the clerk skipping the call-back: the only 
 keyword search's lane and the vector table (without one-letter words, keyword search flags it too). It answers at once,
 and so does S6 in Spanish: both were run beforehand
 ([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs them again; any other choice runs
-while the page says which team the email has reached. The page shows the email as the thief sends it in this attempt,
-with that supplier's name and the account's digits hidden; the engines read the same text on 18 Dec with other
+while the page says which team the email has reached. Three cards come first, one for each engine: the money the thief
+gets in its lane, or €0, and the confirmed case it finds nearest. The page shows the email as the thief sends it in this
+attempt, with that supplier's name and the account's digits hidden; the engines read the same text on 18 Dec with other
 invented names in it.
 Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered before the run,
 this lane's: 41 with 9; without one-letter words: 52 with 13). Then, plan an attack of your own (how the thief gets
