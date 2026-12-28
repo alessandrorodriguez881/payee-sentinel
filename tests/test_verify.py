@@ -54,6 +54,19 @@ def test_the_criteria_table_points_at_proofs_that_exist():
     assert (verify.ROOT / "data" / "pilot_example").is_dir()
 
 
+def test_the_portal_labels_a_decision_with_its_conversations_id():
+    """docs/TRACES.md: a decision's id is its message's in Meko, and the `trace_id` beside it in Meko's portal
+    (docs/media/meko_portal_trace.png shows 7ea6290aa605…) is its conversation's. Both, as the tape has them."""
+    import json
+    tape = json.loads((verify.ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json").read_text(encoding="utf-8"))
+    block = next(e for e in tape["entries"] if e["method"] == "add_message" and e["result"].startswith("bd17ce0b"))
+    conversation = block["calls"][0]["conversation_id"]
+    assert conversation.startswith("7ea6290aa605")
+    assert any(e["method"] == "conversation_create" and e["result"] == conversation for e in tape["entries"])
+    traces = (verify.ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
+    assert f"`{conversation[:8]}…` for `{block['result'][:8]}`" in traces
+
+
 def test_the_attack_bank_counts_every_attack_once_per_family():
     from payee_sentinel.verify import FAMILIES, by_family, run_family_lanes
     lanes = by_family(run_family_lanes([[501, 502]]))

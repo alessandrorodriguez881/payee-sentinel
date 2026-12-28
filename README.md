@@ -18,7 +18,7 @@ it ever sleeps, press **Yes, get this app back up!** and wait about a minute): a
 where the agents sharing memory in Meko pay the thieves €0 and the same agents in silos, each in a Meko conversation of its own
 (recorded on 27 Dec), pay €85,250 · **The slides:** [docs/Payee_Sentinel_presentation.pdf](docs/Payee_Sentinel_presentation.pdf)
 
-![A 40-second tour of the public demo: the three figures, the bank change blocked on Tuesday, week 2 in German, week 3 frozen 21 hours before the thief asks, the measured results and a Polish retelling that a vector table pays and Meko holds](docs/media/demo_tour.gif)
+![A 44-second tour, one idea per screen: a known scam retold in Polish, which keyword search and a vector table pay and Meko holds; 56 of 56 retold scams recognised; Tuesday's bank change blocked; the approved pattern freezing the next supplier, in German, and another company's 21 hours before the thief asks; the trace behind it; and what 320 invented attacks cost with and without sharing, with invented suppliers and with Madrid's real ones](docs/media/demo_tour.gif)
 ## The scoreboard
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |
 |---|---|---|---|
@@ -36,7 +36,6 @@ Payee, and a call-back that follows the payment policy) in every column. Meko's 
 open-source engine, on the author's laptop ([Meko local](https://github.com/yugabyte/meko) 1.20261210.0; 31,606 calls, 11,090 of them
 searches): the same 319 of 320 and €12,535, and 4.23 false positives a period (round 13). On row 3, a table that also learns what a
 person approves acts as early (round 19). How each row was measured: [docs/DETAILS.md](docs/DETAILS.md#the-scoreboard-row-by-row).
-
 ## Why Meko, and not a shared table?
 What Meko adds:
 - **It recognises a known scam told again in other words:** 56 of 56 on real Meko, where keyword search finds 41 to
@@ -48,7 +47,6 @@ What Meko adds:
   from low to high (best match 0.82) ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
 - **A datapack two companies share.** In week 3, another company of the consortium, on a second Meko account (both the author's),
   reads what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
-
 ## How Meko is used
 Meko is the one place for what would otherwise sit in separate stores: each agent's conversation and signals, the
 patterns a person promoted to collective memory, every decision's trace, the confirmed case files in its knowledge
@@ -70,12 +68,14 @@ streamlit run app.py                     # the demo: agents in silos, then the s
 python -m payee_sentinel.verify          # every headline number, recomputed (about two minutes)
 ```
 The tests, the MCP tool for an AI assistant (any MCP client), and the pilot's shadow run: [docs/DETAILS.md](docs/DETAILS.md#run-it).
-
 ## The limits
 - The attacks are invented, and most rounds ran on our simulator, which ranks memories by shared words, not meaning.
-- On real data: with the City of Madrid's 2025 suppliers (60 a period, open data), on our simulator, silos stop 309 of 320
-  invented attacks and a table, like Meko, 319 (round 9); on 87 real account takeovers (RBA login data, values synthesized), a
-  device check sees 43 % and a memory of where each supplier logs in from sees 83 %, at 0.2 % of legitimate logins (round 10).
+- In the demo's story neither team checks the payee's name with the bank or calls the number from 60 days earlier, and the
+  siloed vendor master keeps no change log; with one, silos block both weeks too.
+- On real data: with the City of Madrid's 2025 suppliers (60 a period) and their real amounts (open data), on our simulator,
+  silos stop 309 of 320 invented attacks and let €645,904 through; a table, like Meko, stops 319 and lets €12,030 through
+  (round 9); on 87 real account takeovers (RBA login data, values synthesized), a device check sees 43 % and a memory of
+  where each supplier logs in from sees 83 %, at 0.2 % of legitimate logins (round 10).
 - In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs,
   also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4);
   a table that also learns the patterns a person approves acts as early as Meko (round 19).

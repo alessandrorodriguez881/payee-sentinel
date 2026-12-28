@@ -22,6 +22,7 @@ from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, CHAPTERS, LANES, SILO_DATAPACKS, VENDORS,  # noqa: E402
                                    VENDORS2, VENDORS2_LOOK_BACK, Story, _asks_bank_change, _n)
 
+PORTAL_RUN = "0df69c53"   # the run whose week-1 block docs/media/meko_portal_trace.png shows, in Meko's own portal
 ALL_VENDORS, ALL_LANES = {**VENDORS, **VENDORS2, **VENDORS2_LOOK_BACK}, {**LANES, **ACT_LANES}
 
 PICKS = [  # (lane, vendor, outcome, why this one)
@@ -192,9 +193,14 @@ def who_learned_from_whom(story: Story, numbered: dict[str, int]) -> list[str]:
         return f'    {key}["' + "<br/>".join(lines) + '"]'
 
     pattern, hours = cand["ids"][0][:8], round((asks.ts - act3.at).total_seconds() / 3600)
+    # Meko's portal labels a turn with its conversation's id, not its message's: said for the run its screenshot shows
+    portal = (" A decision's id is the id of its message in Meko; the `trace_id` that Meko's portal shows beside it is "
+              "the id of its conversation (in the [screenshot](media/meko_portal_trace.png), "
+              f"`{hallberg.mem.conversation(stop['agent'])[:8]}…` for `{str(stop['trace_id'])[:8]}`)."
+              if story.run_id == PORTAL_RUN else "")
     return ["## Who learned from whom", "",
             "The decisions in this run that rest on what another agent, or another company, learned. The ids are "
-            "decision traces and memories of this run; the walkthroughs below explain each decision.", "",
+            "decision traces and memories of this run; the walkthroughs below explain each decision." + portal, "",
             "```mermaid", '%%{init: {"flowchart": {"wrappingWidth": 400}}}%%', "flowchart TD",
             box("A", f"Hallberg · week 1 · {when(stop['at'])}", f"{AGENT_NAMES[stop['agent']]}: {stop['what']}",
                 f"on {len(stop['signals'])} signals in Meko, written by",
