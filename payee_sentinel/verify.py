@@ -370,7 +370,7 @@ def round20(c: Checks) -> None:
                       for label in ("scam", "legitimate"))
     c.says(f"a vector table finds {v_hit}, with {v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, in what Meko adds over a shared table")
-    c.says(f"plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5: {v_hit} of {n}, with "
+    c.says(f"plain vector table comes close on rows 1 and 2 and on round 7's emails (row 1: {v_hit} of {n}, with "
            f"{v_false} false alarm{'' if v_false == 1 else 's'})",
            "data/round20/vectors.json: H79, the vector table (multilingual-e5-small) on the same emails, offline")
     # what Meko adds, at the top of the README, with how small the test is

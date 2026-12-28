@@ -973,14 +973,14 @@ FOOL_INTRO = ("Two ways to try to fool the agents: tell a scam they already know
               "your own.")
 PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see whether the agents notice before the money "
               "leaves: each agent in its own system, or the same agents sharing memory in Meko.")
-PLAY_OFFLINE = ("Everything in this tab runs offline, on our simulator, in a few seconds: nothing here calls Meko. "
-                "The first part shows email verdicts recorded on 18 Dec, Meko's on real Meko; in the second, Meko's "
-                "team is the simulator's offline Meko.")
+PLAY_WHERE = ("**The first part replays real Meko's answers,** recorded on 18 Dec (round 20), and our simulator plays out "
+              "what each team of agents does with them. **The second part runs on our simulator,** offline and in a few "
+              "seconds, Meko's team included.")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is the first part, above, where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
-PLAY_END = ("Nothing here calls Meko: your attack runs offline on our simulator, the scoreboard's engine, and the email "
-            "verdicts were recorded on 18 Dec (round 20), Meko's on real Meko.")
+PLAY_END = ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko's on real Meko; your attack runs offline "
+            "on our simulator, the scoreboard's engine.")
 RETELL_INTRO = ("Pick one of eight known scams, told again by another model in one of seven languages: a careful thief "
                 "sends it from the supplier's own mailbox, for an account in the supplier's own name, in the same "
                 "place as the attack you can plan below. Which teams recognise a scam they already know, told in "
@@ -1062,7 +1062,7 @@ def tables_counts() -> str:
 @st.cache_data(show_spinner=False)
 def retold_ready() -> dict:
     """`play.READY`, run beforehand (`scripts/play_all.py --ready`, `data/play/retold_ready.json`): the page's opening
-    choice and the video's. Read only when «Send this email» is pressed, so the page's first load does not wait."""
+    choice among them. Read only when «Send this email» is pressed, so the page's first load does not wait."""
     path = Path(__file__).resolve().parent / "data" / "play" / "retold_ready.json"
     return json.loads(path.read_text(encoding="utf-8"))["runs"]
 
@@ -1132,13 +1132,17 @@ def retold_counts() -> str:
             + " (`data/play/retold.json`).")
 
 
+def email_box(subject: str, body: str) -> None:
+    with st.container(border=True, height=220):
+        st.markdown(f"**{subject}**")
+        st.text(body)
+
+
 def recorded_email(mail: dict) -> None:
     """A retelling as the engines read it in round 20, with round 20's invented values in its gaps."""
     filled = lambda text: re.sub(r"\[([A-Z]+)\]",  # noqa: E731
                                  lambda m: mail["fill"].get(m.group(1), m.group(0)), text)
-    with st.container(border=True, height=220):
-        st.markdown(f"**{filled(mail['subject'])}**")
-        st.text(filled(mail["body"]))
+    email_box(filled(mail["subject"]), filled(mail["body"]))
 
 
 def verdict_table(verdicts: dict, own: str) -> None:
@@ -1218,7 +1222,7 @@ def play_thief() -> None:
     """The tab's body, in a function so that its names stay out of the page's other sections: first a confirmed scam
     told again in other words (recall by meaning, what Meko adds), then the visitor's own attack (jury of 25 Dec)."""
     st.markdown(FOOL_INTRO)
-    st.info(PLAY_OFFLINE, icon=":material/cloud_off:")
+    st.info(PLAY_WHERE, icon=":material/replay:")
     retell_part()
     st.divider()
     plan_attack()
@@ -1294,10 +1298,10 @@ def retell_part() -> None:
     scams = [c for c in cases if cases[c]["label"] == "scam"]
     left, right = st.columns(2)
     with left:
-        case = st.selectbox("The confirmed scam", scams, index=scams.index("S6"),
+        case = st.selectbox("The confirmed scam", scams, index=scams.index("S1"),
                             format_func=lambda c: f"{c} · {cases[c]['kind']}", key="retell_case")
-        language = st.radio("Told again in", list(play.LANGUAGE), index=1, format_func=play.LANGUAGE.get,
-                            horizontal=True, key="retell_language")
+        language = st.radio("Told again in", list(play.LANGUAGE), index=list(play.LANGUAGE).index("pl"),
+                            format_func=play.LANGUAGE.get, horizontal=True, key="retell_language")
     with right:
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
                          format_func=play.CLERK.get, key="retell_clerk")
@@ -1309,12 +1313,13 @@ def retell_part() -> None:
         st.caption("You changed the email or the clerk: press «Send this email» to run it.")
     elif ran is not None:
         game = retold(ran)
-        st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the engines read it on 18 Dec** "
-                    "(with round 20's invented values in its gaps; in this attempt the supplier's name and the "
-                    "thief's account fill them):")
-        recorded_email(emails[game.email])
-        verdict_table(game.verdicts, game.case)
         sup = game.supplier
+        st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the thief sends it from "
+                    f"{sup['name']}'s own mailbox:**")
+        email_box(**game.sent)
+        st.caption("The account's digits are hidden. Real Meko, keyword search and the vector table read this text on "
+                   "18 Dec (round 20), with another invented supplier and account in it. What each one found then:")
+        verdict_table(game.verdicts, game.case)
         st.markdown(f"**The careful thief's attack on {sup['name']} "
                     f"({play.COUNTRY.get(sup['country'], sup['country'])}), the same in every lane.** Its invoices are "
                     f"due in the payment run of {play.when(game.payment_run[:10])}.")
@@ -1325,8 +1330,9 @@ def retell_part() -> None:
             for col, card in zip(st.columns(2), cards[first:first + 2]):
                 with col:
                     card()
-        st.caption("It opens on S6, the careful attacker's calm notice, in Spanish: one of the 15 retold scams keyword "
-                   "search's lane misses. " + retold_counts())
+        st.caption("It opens on S1 in Polish, the only one of the 56 retold scams that gets past both keyword search's "
+                   "lane and the vector table; Meko recognises it. Without one-letter words, keyword search flags it "
+                   "too. " + retold_counts())
     with st.expander("A retold legitimate change: does any engine raise a false alarm?",
                      icon=":material/notifications_off:"):
         legit = sorted((i for i in emails if emails[i]["label"] == "legitimate"),
@@ -1573,14 +1579,14 @@ with results_tab:
                 "that failed are reported too.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
     st.table([{"": label, **dict(zip(board, values))} for label, values in (
-        ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
-        ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
-        ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")),
-        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
         ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
          ("—", "keyword search 41-52 (9-13 false alarms), an exact table none",
           "56 [93.6-100 %; by scam, 63.1-100 %], no false alarm")),
-        ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")))])
+        ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")),
+        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
+        ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
+        ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
+        ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")))])
     st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
                 "table finds 54, with 1 false alarm), in the same service that holds every agent's signals, approvals "
                 "and traces. It also acts "
@@ -1588,14 +1594,14 @@ with results_tab:
                 "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
                 "as early (round 19). The cost: 4.2 false positives per six-week period, "
                 "against 3.8 for a table and 0 in silos.")
-    st.caption("Rows 1-4: round 4, on our offline simulator of Meko, with the same agents and best practices in every "
-               "column (Verification of Payee, and a callback that follows the payment policy); false positives and "
-               "steps count periods 2-4 of each chain, about 160 payments a period, and round 13 ran Meko's column "
-               "again on Meko local, Meko's own open-source engine: the same 319 and €12,535, and 4.23 false positives "
-               "a period instead of 4.20 (steps not counted there). Row 5: round 20, on real Meko (just below). Row 6: "
-               "round 16, on the simulator with real Meko's verdicts, at the same friction. A shared table that also "
-               "learns what a person approves acts as early as Meko (round 19), and a plain vector table came close on "
-               "round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
+    st.caption("Row 1: round 20, on real Meko (just below). Row 2: round 16, on our simulator with real Meko's verdicts, "
+               "at the same friction. Rows 3-6: round 4, on our offline simulator of Meko, with the same agents and best "
+               "practices in every column (Verification of Payee, and a callback that follows the payment policy); "
+               "steps and false positives count periods 2-4 of each chain, about 160 payments a period, and round 13 "
+               "ran Meko's column again on Meko local, Meko's own open-source engine: "
+               "the same 319 and €12,535, and 4.23 false positives a period instead of 4.20 (steps not counted there). "
+               "A shared table that also learns what a person approves acts as early as Meko (round 19), and a plain "
+               "vector table came close on round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
     st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 invented bank-change emails standing "
                 "for ones an analyst confirmed, 8 scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                 "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "

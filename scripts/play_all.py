@@ -12,8 +12,8 @@ same engines, how many of round 20's 56 retold scams and 56 retold legitimate ch
 
     python scripts/play_all.py --retold data/play/retold.json   # 168 runs, about seven minutes
 
-The runs «Send this email» answers at once (`play.READY`: the page's opening choice and the video's), whole, as the
-page shows them:
+The runs «Send this email» answers at once (`play.READY`: the page's opening choice, also the video's, and the careful
+attacker's own notice), whole, as the page shows them:
 
     python scripts/play_all.py --ready data/play/retold_ready.json   # 2 runs, a few seconds
 """

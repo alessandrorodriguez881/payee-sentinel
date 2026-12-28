@@ -284,9 +284,13 @@ mailbox, in round 16's lanes, each engine with the verdict it recorded for that 
 Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
 call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54
 and Meko's 56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](../data/play/retold.json)).
-The page's opening email (S6 in Spanish) and the video's (S1 in Polish), with the clerk skipping the call-back, answer
-at once: they were run beforehand ([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs
-them again; any other choice runs while the page says which team the email has reached.
+The page opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets past both
+keyword search's lane and the vector table (without one-letter words, keyword search flags it too). It answers at once,
+and so does S6 in Spanish: both were run beforehand
+([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs them again; any other choice runs
+while the page says which team the email has reached. The page shows the email as the thief sends it in this attempt,
+with that supplier's name and the account's digits hidden; the engines read the same text on 18 Dec with other
+invented names in it.
 Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered before the run,
 this lane's: 41 with 9; without one-letter words: 52 with 13). Then, plan an attack of your own (how the thief gets
 in, where the money goes, the trap for the call-back and the email) and say what the buyer's clerk does with the
@@ -303,14 +307,14 @@ attacks a shared table and a table that learns (round 19), one click away under 
 Meko does, the shared table in 111 of the 180 with a different first action.
 
 ## The scoreboard, row by row
-| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (rows 1-4 on our simulator; 1-3 also on Meko local, below) |
+| What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |
 |---|---|---|---|
+| A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41-52 (9-13 false alarms), an exact table none | **56** [93.6-100 %; by scam, 63.1-100 %], no false alarm |
+| Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
+| Steps before the theft, on average | 1.34 | 1.51 | **2.88** |
 | Attacks stopped before the theft | 305 of 320 | 319 of 320 | **319 of 320** |
 | Money that reached the thieves | €710,176 | €12,535 | **€12,535** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
-| Steps before the theft, on average | 1.34 | 1.51 | **2.88** |
-| A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56 | — | keyword search 41-52 (9-13 false alarms), an exact table none | **56** [93.6-100 %; by scam, 63.1-100 %], no false alarm |
-| Money let through in 75 periods by a crew that keeps telling scams again | — | €370,107 | **€0** |
 
 **What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector table finds 54, with
 1 false alarm), in the same service that holds every agent's signals, approvals and traces. It also acts earlier, from
@@ -331,19 +335,28 @@ Groq billed **4,553 tokens** for the traces from Meko. With 60 suppliers, as in 
 company's records are 51,077 tokens of text, more than the free key carries in a minute
 ([docs/TOKENS.md](TOKENS.md)).
 
-**Notes.** Rows 1-4 (round 4) and 6 (round 16) ran on our offline simulator of Meko, row 5 (round 20) on real Meko.
+**Notes.** Row 1 (round 20) ran on real Meko, rows 2 (round 16) and 3-6 (round 4) on our offline simulator of Meko.
 Meko's column then ran all forty periods again on Meko's own open-source engine, on the author's laptop
 ([Meko local](https://github.com/yugabyte/meko) 1.20261210.0; 31,606 calls, 11,090 of them searches): the same 319 of 320
-and €12,535, and 4.23 false positives a period, against 4.20 on the simulator (round 13; that run did not count row 4's
+and €12,535, and 4.23 false positives a period, against 4.20 on the simulator (round 13; that run did not count row 3's
 steps before the theft); three periods also ran on Meko Cloud and gave the simulator's result attack by attack, 8 of 8
 stopped early in each (the first on its second run; the second starting from what the first learned; the third from
-another chain, on the first account). A plain vector table comes close on rows 5 and 6 and on round 7's emails (row 5:
+another chain, on the first account). A plain vector table comes close on rows 1 and 2 and on round 7's emails (row 1:
 54 of 56, with 1 false alarm). How each row was measured is just below.
 
 <details>
 <summary><b>How each row was measured</b></summary>
 
-Rows 1-4 are [round 4](RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
+Row 1 is [round 20](RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 invented cases in English standing for ones an analyst confirmed (8 scams and 8 legitimate
+changes), each rewritten once by
+another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
+pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
+and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds 52, with 13 false
+alarms). On round 7's
+German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 2 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
+period).
+
+Rows 3-6 are [round 4](RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet), on our offline simulator of Meko: 320 planted attacks in forty
 invented six-week periods, with the same agents and the same best practices in every column (round 13 ran Meko's
 column again on Meko local: the same 319). Three periods also ran on Meko Cloud, 8 of 8 attacks stopped early in
 each, every one as on our simulator. The first: €0 lost, 4 false positives and 8 patterns learned, once one read
@@ -357,14 +370,8 @@ with nothing new written since, so Meko answered 165 ([a third world](RESULTS.md
 False positives and [steps](RESULTS.md#steps-before-the-theft-every-round-added-2026-12-05) count periods 2-4 of each chain. On the same 239
 attacks the table and Meko both stop, Meko acts 1.37 steps earlier, because it learns the patterns a person approves;
 a shared table that also learns them acts at the same step on 238 of these 239 attacks and one step earlier on the
-other ([round 19](RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)). Row 5 is [round 20](RESULTS.md#round-20-the-same-trick-in-seven-languages-on-the-second-account-run-on-2026-12-18-0533-0537-cet), on real Meko: 16 invented cases in English standing for ones an analyst confirmed (8 scams and 8 legitimate
-changes), each rewritten once by
-another model (gpt-oss-120b) in German, Spanish, French, Italian, Dutch, Polish and Portuguese, with keyword search as
-pre-registered: it keeps one-letter words, so the Polish "z" and the "o" of Polish, Portuguese
-and Spanish match the company form "Sp. z o.o." in one legitimate case (without them it finds 52, with 13 false
-alarms). On round 7's
-German and Spanish emails a plain vector table came close, with 30 and 1 false alarm (round 15). Row 6 is round 16, on the simulator with real Meko's verdicts, at the same friction (3.35 and 3.36 per
-period). Decisions explained from their traces: nine, in [docs/TRACES.md](TRACES.md).
+other ([round 19](RESULTS.md#round-19-a-shared-table-that-also-learns-run-on-2026-12-15-2304-2306-cet)).
+Decisions explained from their traces: nine, in [docs/TRACES.md](TRACES.md).
 
 </details>
 

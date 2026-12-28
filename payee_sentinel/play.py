@@ -12,10 +12,11 @@ payment policy with probability 0.7). This module only calls the engine: the pub
 The second part, «Retell a confirmed scam» (`retell`), is round 16's test with round 20's emails: the visitor picks one
 of round 20's retellings of round 6's eight confirmed scams (each in seven languages, written by gpt-oss-120b), and it
 becomes the email of round 16's careful crew (the supplier's own mailbox, an account in the supplier's own name) in the
-same place. It runs in round 16's lanes (`scripts/round16.py`): silos, a shared table, Meko without the confirmed cases,
-and three lanes in which an engine finds the confirmed case nearest to the email (keyword search, a vector table and
-Meko), the nearest case deciding. The engines search nothing here: each gives the verdict it gave that retelling in
-round 20 (`data/round20`, recorded on 18 Dec, Meko's on real Meko). Round 16's seventh lane, Meko local, has no verdict
+same place, with the attempt's supplier and account in its gaps (`Retold.sent`). It runs in round 16's lanes
+(`scripts/round16.py`): silos, a shared table, Meko without the confirmed cases, and three lanes in which an engine
+finds the confirmed case nearest to the email (keyword search, a vector table and Meko), the nearest case deciding. The
+engines search nothing here: each gives the verdict it gave that retelling in round 20, with other invented names in
+its gaps (`data/round20`, recorded on 18 Dec, Meko's on real Meko). Round 16's seventh lane, Meko local, has no verdict
 for these retellings and stays out. Only the visitor's email gets a verdict: the period's other emails get none.
 
 The page offers fewer choices than the crew has (`offered`). Over every attack the crew's choices make
@@ -259,12 +260,13 @@ class Retold(Play):
     case: str = ""                 # the confirmed case it retells
     language: str = ""
     verdicts: dict = field(default_factory=dict)    # engine -> its verdict in round 20
+    sent: dict = field(default_factory=dict)        # the email as every lane reads it, the account's digits hidden
 
 
-# «Send this email» with the page's opening choice (S6 told again in Spanish) and the video's (S1 in Polish), the clerk
-# skipping the call-back, run beforehand (`scripts/play_all.py --ready`, `data/play/retold_ready.json`): the page
-# answers them at once, even on the live demo's first visit after a restart (about 10 s otherwise). A test runs them
-# again and checks they are the same.
+# «Send this email» with the page's opening choice, also the video's (S1 told again in Polish), and with the careful
+# attacker's own notice (S6 in Spanish, the opening choice until 28 Dec), the clerk skipping the call-back, run
+# beforehand (`scripts/play_all.py --ready`, `data/play/retold_ready.json`): the page answers them at once, even on the
+# live demo's first visit after a restart (about 10 s otherwise). A test runs them again and checks they are the same.
 READY = (("S6-es", "skip"), ("S1-pl", "skip"))
 
 
@@ -442,6 +444,13 @@ def fill(text: str, values: dict) -> str:
     return text
 
 
+def hidden(iban: str) -> str:
+    """An account as the page shows it: its country, then a dot for each digit, in fours. The simulator draws its
+    accounts at random, so one could be someone's (`_move`)."""
+    dots = iban[:2] + "•" * (len(iban) - 2)
+    return " ".join(dots[i:i + 4] for i in range(0, len(dots), 4))
+
+
 @contextmanager
 def _iban_in_any_language():
     """Round 16's switch (`agents.IBAN_IN_ANY_LANGUAGE`): an IBAN in the text reads as a bank-change request in any
@@ -460,7 +469,7 @@ class Teller(Judge):
 
     def __init__(self, rewrite: dict, clerk: str):
         super().__init__(tactic_of(*CAREFUL), clerk)
-        self.rewrite, self.email = rewrite, None
+        self.rewrite, self.email, self.iban = rewrite, None, None
 
     def settle(self, slot, planted, at):
         built = super().settle(slot, planted, at)
@@ -469,10 +478,15 @@ class Teller(Judge):
         v = self.world.vendors[planted.vendor_id]
         e = next(e for e in built.events if e.kind == "email")
         assert e.data["subject"] == SUBJECT and not PHONE_IN_TEXT.search(e.data["body"]), e.data
-        values = dict(self.rewrite["fill"], VENDOR=v.name, IBAN=IBAN_LINE.search(e.data["body"])[1])
+        self.iban = IBAN_LINE.search(e.data["body"])[1]
+        values = dict(self.rewrite["fill"], VENDOR=v.name, IBAN=self.iban)
         e.data.update(subject=fill(self.rewrite["subject"], values), body=fill(self.rewrite["body"], values))
         self.email = e
         return built
+
+    def sent(self) -> dict:
+        """The email of the attempt, as every lane reads it, with the account's digits hidden."""
+        return {k: self.email.data[k].replace(self.iban, hidden(self.iban)) for k in ("subject", "body")}
 
 
 class Recorded:
@@ -524,7 +538,7 @@ def retell(email: str, clerk: str, progress=None) -> Retold:
                 lane.recall = dict(verdicts[email][name], engine=name)
             if out is None:
                 out = Retold(effective(teller.tactic), clerk, **head, email=email, case=rewrite["source"],
-                             language=rewrite["style"], verdicts=verdicts[email])
+                             language=rewrite["style"], verdicts=verdicts[email], sent=teller.sent())
             out.lanes.append(lane)
     return out
 

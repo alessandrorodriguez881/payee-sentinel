@@ -9,6 +9,7 @@ import pytest
 sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from payee_sentinel import play  # noqa: E402
+from payee_sentinel.context.local import LocalMeko  # noqa: E402
 from payee_sentinel.evaluate import run, run_chain  # noqa: E402
 from payee_sentinel.scenario import generate  # noqa: E402
 from payee_sentinel.verify import pages  # noqa: E402
@@ -133,8 +134,8 @@ def test_the_retelling_runs_in_round_16s_lanes_without_meko_local():
 
 @pytest.fixture(scope="module")
 def retold():
-    """The second part's first email: S6, the careful attacker's calm notice, told again in Spanish (one of the 15
-    retold scams keyword search misses), with the clerk skipping the call-back."""
+    """S6, the careful attacker's calm notice, told again in Spanish (one of the 15 retold scams keyword search misses;
+    the second part's first email until 28 Dec), with the clerk skipping the call-back."""
     return play.retell("S6-es", "skip")
 
 
@@ -179,11 +180,31 @@ def test_the_retelling_shows_no_number_iban_or_domain_of_the_simulator(retold):
     assert not re.search(r"\+\d|[A-Z]{2}\d{2}[A-Z0-9]{8,}|@|\.(de|at|es|nl|test)\b", text), text
 
 
+def test_the_email_shown_is_the_attempts_own_with_its_account_hidden(retold):
+    """28 Dec (a fresh jury got lost: the email shown was signed by round 20's invented supplier, and the decision was
+    about another): the page shows the email the lanes read in the attempt, with the supplier the decision is about
+    and the account the thief asks for, in the country the steps name, without a digit of it."""
+    recorded = play.round20()[1]["S6-es"]
+    teller = play.Teller(recorded, "skip")
+    with play._iban_in_any_language():
+        run(generate(play.SECOND), "siloed", LocalMeko(), True, play.COMPLIANCE, crew=teller)
+    read, iban = teller.email.data, teller.iban
+    assert read["body"].count(iban) == 1 and len(iban) == 22
+    assert play.hidden(iban) == "DE•• •••• •••• •••• •••• ••"
+    assert retold.sent == {"subject": read["subject"], "body": read["body"].replace(iban, play.hidden(iban))}
+    body = retold.sent["body"]
+    assert retold.supplier["name"] == "Falkenrot Kunststoff GmbH" and body.count("Falkenrot Kunststoff GmbH") == 2
+    assert "a new account in Germany, held by Falkenrot Kunststoff GmbH" in retold.moves[1].what
+    assert recorded["fill"]["VENDOR"] not in body and recorded["fill"]["IBAN"] not in body
+    assert not re.search(r"[A-Z]{2}\d{2}[A-Z0-9]{8,}", body)
+
+
 def test_every_retelling_is_counted_as_the_page_says():
     """`data/play/retold.json` (`scripts/play_all.py --retold`): the 56 retold scams with each choice of the clerk.
     With the call-back made every lane stops all 56; when the clerk skips it, the lanes without the cases stop none and
-    each engine's lane stops what its engine flags. The engines' verdicts are round 20's: keyword search 41 scams and
-    9 false alarms, the vector table 54 and 1, Meko 56 and none."""
+    each engine's lane stops what its engine flags; S1 in Polish, the page's opening email, is the only one that gets
+    past both keyword search's lane and the vector table. The engines' verdicts are round 20's: keyword search 41 scams
+    and 9 false alarms, the vector table 54 and 1, Meko 56 and none."""
     import json
     import play_all
     path = Path(__file__).resolve().parents[1] / "data" / "play" / "retold.json"
@@ -200,7 +221,17 @@ def test_every_retelling_is_counted_as_the_page_says():
         for key in ("keywords", "vectors", "meko"):
             if r["choice"][1] == "skip":
                 assert r["lanes"][key]["stopped"] == r["lanes"][key]["flagged"], (r["choice"], key)
+    past_both = [r["choice"][0] for r in rows if r["choice"][1] == "skip"
+                 and not r["lanes"]["keywords"]["stopped"] and not r["lanes"]["vectors"]["stopped"]]
+    assert past_both == ["S1-pl"]
+    import round6_meaning as r6              # without one-letter words, keyword search flags that one too, as the page says
+    polish, cases = next(e["text"] for e in r6.new_emails(20) if e["id"] == "S1-pl"), r6.confirmed_cases()
+    nearest = [r6.keyword_lane(cases, min_len=n)(polish)[0][0] for n in (1, 2)]
+    assert [next(c["label"] for c in cases if c["case"] == i) for i in nearest] == ["legitimate", "scam"]
     readme = pages()
+    assert ("The page opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets "
+            "past both keyword search's lane and the vector table (without one-letter words, keyword search flags it "
+            "too).") in readme
     assert ("Of the 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
             "cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's 56; with the "
             "call-back made, every lane stops all 56") in readme
@@ -213,9 +244,9 @@ def test_every_retelling_is_counted_as_the_page_says():
 
 def test_the_runs_made_beforehand_are_the_ones_the_game_makes(retold):
     """`data/play/retold_ready.json` (`scripts/play_all.py --ready`): «Send this email» answers the page's opening
-    choice and the video's from it, at once (27 Dec, a fresh review: about 10 s on the live demo the first time). Each
-    is what `play.retell` gives now, field by field, and comes back whole from its JSON. As it runs, `play.retell`
-    says which lane it has reached."""
+    choice (S1 in Polish) and S6 in Spanish from it, at once (27 Dec, a fresh review: about 10 s on the live demo the
+    first time). Each is what `play.retell` gives now, field by field, and comes back whole from its JSON. As it runs,
+    `play.retell` says which lane it has reached."""
     import dataclasses
     import json
     path = Path(__file__).resolve().parents[1] / "data" / "play" / "retold_ready.json"

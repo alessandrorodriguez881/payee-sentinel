@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 28 Dec 2026, about 11:37, because payee_sentinel/verify.py also checks the scoreboard's new sentence on
-# round 13 (Meko's column of round 4 run again on Meko local) in the README, docs/DETAILS.md and the demo.
+# Last changed on 28 Dec 2026, about 15:21, because payee_sentinel/play.py keeps the retold email as the thief sends it in
+# the visitor's attempt, and payee_sentinel/verify.py reads the scoreboard's rows by their new numbers.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
