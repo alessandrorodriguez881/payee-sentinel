@@ -123,14 +123,19 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     assert sorted(metrics.values()) == ["€0", "€85,250"]
     assert any("Bergmann Verpackung GmbH: stopped Tue 24 Nov 09:05" in m.value for m in at.markdown)
     assert any("after Bergmann's confirmed case" in m.value for m in at.markdown)   # the loop runs for week 2 too
+    def real_case():                                     # the two companies one fake supplier robbed, each fact sourced
+        return [c.value for c in at.caption if "more than $120 million from two companies" in c.value]
+    assert not real_case()
     _button(at, "Next:").click()                         # week 3, Monday: another company in the consortium
     at.run()
+    assert len(real_case()) == 1 and "justice.gov/usao-sdny" in real_case()[0] and "theregister.com" in real_case()[0]
+    assert real_case()[0].count("$") == 1                # a pair of them would be drawn as a formula
     assert any("bank details frozen by an approved pattern (Mon 13:20)" in s.value for s in at.success)
     assert any("**Found at Lerche Hydraulik GmbH:**" in m.value for m in at.markdown)  # Weller looks back by fingerprint
-    for _ in range(2):                                   # Tuesday, then what the consortium shares
+    for shown in (1, 0):                                 # Tuesday, then what the consortium shares
         _button(at, "Next:").click()
         at.run()
-        assert not at.exception
+        assert not at.exception and len(real_case()) == shown
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     assert any("after Brenner's confirmed case" in m.value for m in at.markdown)     # and in Weller's own account
     curve = next(d.value for d in at.dataframe if "best_after" in d.value.columns)  # one row per confirmed case

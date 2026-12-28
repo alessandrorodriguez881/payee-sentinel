@@ -665,6 +665,14 @@ with story_tab:
             st.success("Promoted to Meko's collective memory, as in the recorded run: every agent will check new "
                        "vendors against it.", icon=":material/hub:")
         st.write(ch.story)
+        # week 3 in real life, one thief and two companies: the Department of Justice gives the years and the amount and
+        # names neither company; the press does
+        if ch.act and ch.kind == "events":
+            st.caption("It happens: between 2013 and 2015, one fake supplier took more than $120 million from two "
+                       "companies ([US Department of Justice](https://www.justice.gov/usao-sdny/pr/"
+                       "lithuanian-man-sentenced-5-years-prison-theft-over-120-million-fraudulent-business)), "
+                       "Google and Facebook "
+                       "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")
         if ch.act:
             shared = (" Only what Hallberg's analyst confirmed and a person approved is shared, and the attacker's "
                       "accounts, phones and devices only as fingerprints.")

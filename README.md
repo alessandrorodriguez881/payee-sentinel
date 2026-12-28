@@ -1,10 +1,8 @@
 # Payee Sentinel
-
-**A thief takes over one of your suppliers' accounts and asks you to pay its next invoice into a new bank account.
-Payee Sentinel stops that payment before the money leaves.** Each system of an accounts-payable team sees one clue (the
-supplier portal, the inbox, the support line, the vendor master, the payment run); the agents share what each of them
-sees through [Meko](https://mekodata.ai). Built for ContextCon: Remember Everything, theme 03 "Remember the Attacker"
-(account takeover), from the side of the company that pays.
+**A thief takes over one of your suppliers' accounts and asks you to pay its next invoice into a new bank account. Payee Sentinel stops
+that payment before the money leaves.** Each system of an accounts-payable team sees one clue (the supplier portal, the inbox, the
+support line, the vendor master, the payment run); the agents share what each of them sees through [Meko](https://mekodata.ai). Built
+for ContextCon: Remember Everything, theme 03 "Remember the Attacker" (account takeover), from the side of the company that pays.
 
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight invented scams standing for
 ones an analyst confirmed, each rewritten by another model in seven languages: real Meko recognised 56 of 56, with no false alarm on 56 rewrites of
@@ -45,8 +43,10 @@ What Meko adds:
 - **Its self-learning loop.** Once a case is confirmed, the auditor reads Meko's search log, adds what was missing and
   asks Meko to replay the question: in the run recorded on 10 Dec, the one the demo replays, Nordwind's question went
   from low to high (best match 0.82) ([docs/MEKO_USAGE.md](docs/MEKO_USAGE.md)).
-- **A datapack two companies share.** In week 3, another company of the consortium, on a second Meko account (both the author's),
-  reads what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
+- **A datapack two companies share.** Thieves go from one company to the next: between 2013 and 2015, one fake supplier took more
+  than $120 million from two ([US Department of Justice](https://www.justice.gov/usao-sdny/pr/lithuanian-man-sentenced-5-years-prison-theft-over-120-million-fraudulent-business)),
+  Google and Facebook ([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)). In the demo's week 3, another company of the consortium,
+  on a second Meko account (both the author's), reads what the first one confirmed there and freezes a supplier 21 hours before the thief asks for new bank details.
 ## How Meko is used
 Meko is the one place for what would otherwise sit in separate stores: each agent's conversation and signals, the
 patterns a person promoted to collective memory, every decision's trace, the confirmed case files in its knowledge

@@ -10,9 +10,11 @@ notes.
 
 **The scam in one sentence:** a thief takes over a supplier's account on your supplier portal, changes its email and
 phone, and asks you to pay a new bank account. You know the supplier, so nobody doubts it, and each clue lands in a
-different system, so nobody sees the whole picture. Supplier impersonation happens for real: Facebook and Google paid
-about $120 million to a man posing as Quanta, one of their suppliers, with fake invoices
-([The Register, 2019](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).
+different system, so nobody sees the whole picture. Supplier impersonation happens for real: between 2013 and 2015,
+Facebook and Google paid more than $120 million to a man posing as Quanta, one of their suppliers, with fake invoices
+([US Department of Justice, 19 Dec 2019](https://www.justice.gov/usao-sdny/pr/lithuanian-man-sentenced-5-years-prison-theft-over-120-million-fraudulent-business),
+which does not name the companies; [The Register, 2019](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/),
+which does).
 
 **Where it sits:** on the side of the company that pays, not the bank. A bank sees a payment once it has left; Payee
 Sentinel watches the supplier's account, the inbox and the vendor master, and stops a bank-detail change before the
