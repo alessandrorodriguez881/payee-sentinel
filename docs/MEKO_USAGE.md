@@ -312,6 +312,8 @@ The live service and the offline simulator behave the same for everything above 
   quiet service. In nine rehearsals in a row right after it, new memories did not show up in searches in time, and
   the Meko lane lost like the siloed one. The cause, as far as we can measure it: a new memory is searchable at once,
   but for hours its score is about half its similarity, so near-identical copies from earlier runs outrank it
-  ([MEKO_SMOKE.md](MEKO_SMOKE.md)). On empty datapacks this does not matter;
+  ([MEKO_SMOKE.md](MEKO_SMOKE.md)). On empty datapacks this does not matter, and in December we no longer saw it: in
+  the four runs recorded from 3 to 10 Dec ([recordings](../recordings)), `context_search` put a scam confirmed 14 to 41
+  seconds earlier first, with a score of 0.69 to 0.86;
 - what Meko learns stays learned: once a case file is in `sentinel-patterns`, a later demo run finds it in week 1
   too. A recording therefore needs a clean set of datapacks (clearing them deletes data, so it is Alessandro's call).
