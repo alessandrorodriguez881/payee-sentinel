@@ -152,8 +152,9 @@ honest ones stopped by mistake count periods 2-4 of each chain: 30 periods and 4
 | **All 320 attacks** | 163 | 305 | 319 | 319 |
 | Money that reached the thieves | €7,490,208 | €710,176 | €12,535 | €12,535 |
 | Honest payments held by mistake | 0 | 0 | 20 | 17 |
-| Honest bank changes blocked by mistake | 0 | 0 | 95 | 81 |
+| Honest bank changes blocked by mistake, of 420 | 0 | 0 | 95 | 81 |
 | Honest suppliers frozen by mistake | 0 | 0 | 0 | 28 |
+| Honest payments that waited for an analyst's call | 0 | 0 | 198 | 193 |
 
 - Name checks and call-backs alone stop most families. Of the 15 attacks they miss, 9 are the careful thief, whose
   account in the supplier's own name passes Verification of Payee (E4 above).
@@ -162,6 +163,11 @@ honest ones stopped by mistake count periods 2-4 of each chain: 30 periods and 4
   none: 3.83 and 4.20 frictions per period, as in the table above.
 - The reference lane loses €7,490,207.56. Rounded to the euro, as every other amount here, that is €7,490,208; the
   table above said €7,490,207 until 15 Dec.
+- **Added on 29 Dec 2026 (no new hypothesis; the script ran again and every other figure came out the same): the price
+  in full.** Honest suppliers asked for 420 bank changes in the 30 periods, 14 in each, so Meko blocks 19 % of them and
+  the table 23 %, until an analyst's call clears them. And 193 honest payments waited for such a call with Meko and 198
+  with the table, 6.43 and 6.60 a period, none in silos: the step-up calls that rounds 1 and 2 reported, which the
+  frictions above leave out (since H6 they are holds, blocked changes and frozen suppliers).
 
 ## Round 5: a consortium of companies against a mule network (run on 2026-11-10, 21:05-21:13 CET)
 

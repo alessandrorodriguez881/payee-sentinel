@@ -26,7 +26,7 @@ import sys
 ROOT = Path(__file__).resolve().parents[1]
 ROUND4_CHAINS = [[500 + 10 * k + i for i in range(1, 5)] for k in range(10)]
 PAGES = ("README.md", "docs/DETAILS.md")      # the README and its long form, where the checks look
-WORDS = {2: "two", 3: "three", 7: "seven", 8: "eight", 16: "sixteen", 40: "forty"}     # as the README writes them
+WORDS = {2: "two", 3: "three", 5: "five", 7: "seven", 8: "eight", 16: "sixteen", 40: "forty"}     # as the README writes them
 ROUND8_CHAINS = [[600 + 10 * k + i for i in range(1, 4)] for k in range(10)]
 SEARCHES = ("memory_search", "context_search", "knowledgebase_search")    # the calls that search Meko
 # round 4's lanes, as docs/RESULTS.md names them -> (the engine's mode, best practices)
@@ -58,10 +58,19 @@ def run_family_lanes(chains: list[list[int]] = ROUND4_CHAINS, compliance: float 
             for lane, (mode, best) in FAMILY_LANES.items()}
 
 
+def honest_changes(seed: int) -> int:
+    """The bank changes a period's honest suppliers ask for, as its generator makes them (payee_sentinel/scenario.py)."""
+    from .scenario import generate
+    return sum(e.kind == "bank_change_request" and not e.attack_id for e in generate(seed).events)
+
+
 def by_family(runs: dict) -> dict:
     """Per lane: what it stopped before any money moved and what got through, per attack family over the 40 periods,
-    and the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4 of each chain."""
+    and the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4 of each chain; with them,
+    how many honest bank changes there were in all, and the honest payments that waited for an analyst's call before
+    they were paid (the rounds' step-up calls), which the false positives leave out."""
     out = {}
+    asked = {r.seed: honest_changes(r.seed) for chain in next(iter(runs.values())) for r in chain[1:]}
     for lane, chains in runs.items():
         every = [r for chain in chains for r in chain]
         later = [r for chain in chains for r in chain[1:]]
@@ -72,14 +81,16 @@ def by_family(runs: dict) -> dict:
                          money=round(sum(r.loss for r in every), 2),
                          later_periods=dict(periods=len(later), payments=sum(r.payments for r in later),
                                             honest_payments_held=sum(r.fp_holds for r in later),
+                                            honest_changes=sum(asked[r.seed] for r in later),
                                             honest_changes_blocked=sum(r.blocked_legit_changes for r in later),
-                                            honest_suppliers_frozen=sum(r.false_freezes for r in later)))
+                                            honest_suppliers_frozen=sum(r.false_freezes for r in later),
+                                            honest_payments_called=sum(r.fp_step_ups for r in later)))
     return out
 
 
 def family_rows(lanes: dict) -> list[str]:
-    """The README's attack bank: one row per family, then the totals, the money and the honest ones stopped by
-    mistake, in the order of FAMILY_LANES."""
+    """DETAILS' attack bank: one row per family, then the totals, the money, the honest ones stopped by mistake and the
+    honest payments that waited for a call, in the order of FAMILY_LANES."""
     order = list(FAMILY_LANES)
 
     def row(label: str, cells: list[str]) -> str:
@@ -92,16 +103,22 @@ def family_rows(lanes: dict) -> list[str]:
         rows.append(row(f"{name} ({n.pop()})", [str(lanes[lane]["by_family"][k]["stopped"]) for lane in order]))
     rows.append(row(f"**All {lanes['meko']['attacks']} attacks**", [str(lanes[lane]["stopped"]) for lane in order]))
     rows.append(row("Money that reached the thieves", [euros(lanes[lane]["money"]) for lane in order]))
+    asked = {lanes[lane]["later_periods"]["honest_changes"] for lane in order}
+    assert len(asked) == 1, "the lanes saw different honest bank changes"
     for key, label in (("honest_payments_held", "Honest payments held by mistake"),
-                       ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
-                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake")):
+                       ("honest_changes_blocked", f"Honest bank changes blocked by mistake, of {asked.pop()}"),
+                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"),
+                       ("honest_payments_called", "Honest payments that waited for an analyst's call")):
         rows.append(row(label, [str(lanes[lane]["later_periods"][key]) for lane in order]))
     return rows
 
 
 def families(c: "Checks", lanes: dict, src: str) -> None:
-    for text in family_rows(lanes):
+    rows = family_rows(lanes)
+    for text in rows:
         c.says(text, src)
+    for text in (rows[-3], rows[-1]):         # the honest bank changes and the calls, in the round's own section too
+        c.says_in("docs/RESULTS.md", text, src)
     later = lanes["meko"]["later_periods"]
     c.says(f"periods 2-4 of each chain: {later['periods']} periods and {later['payments']:,} payments", src)
     # the limits: every lane over all forty, after the same lanes in the three worlds on Meko Cloud; and the
@@ -125,6 +142,19 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
     c.says(f"The cost: {fixed(per_period(meko), 1)} false positives per six-week period of about {payments} payments "
            f"({fixed(per_period(table), 1)} for a table, {fixed(per_period(alone), 0)} in silos).",
            src + "; honest payments held, changes blocked and suppliers frozen, periods 2-4 (the limits)")
+    # the rest of the price, the same sentence in the README, DETAILS and the demo: the blocked changes are among those
+    # false positives, and the payments that wait for a call are not
+    s, t, m = (lane["later_periods"] for lane in (alone, table, meko))
+    changes, blocked = m["honest_changes"], m["honest_changes_blocked"]
+    quiet = not s["honest_changes_blocked"] and not s["honest_payments_called"]
+    calls = (f"About one honest bank change in {WORDS[round(changes / blocked)]} waits for an analyst's call ({blocked} "
+             f"of {changes}; a table, {t['honest_changes_blocked']}), and so do "
+             f"{fixed(m['honest_payments_called'] / m['periods'], 1)} honest payments a period, not counted in the "
+             f"{fixed(per_period(meko), 1)} (a table, {fixed(t['honest_payments_called'] / t['periods'], 1)}); "
+             f"in silos, {'none' if quiet else 'some'}.")
+    for path in ("README.md", "docs/DETAILS.md", "app.py"):
+        c.says_in(path, calls, src + f"; periods 2-4: {m['honest_payments_called']} calls in {m['periods']} periods "
+                                     f"(a table, {t['honest_payments_called']})")
     # under the README's scoreboard: the same false positives as a share of the same periods' events
     from .scenario import generate
     events = statistics.mean(len(generate(seed).events) for chain in ROUND4_CHAINS for seed in chain[1:])

@@ -5,9 +5,10 @@
 No new run and no new hypothesis: round 4 runs again exactly as `python -m payee_sentinel.verify` runs it (ten chains of
 four six-week periods, seeds 501-594, callbacks that follow the policy 70 % of the time), with its reference lane
 without best practices, and each lane is counted per attack family: what it stopped before any money moved and what
-got through, then the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4. The counting
-is `payee_sentinel.verify.by_family`, so `verify --quick` checks the README against this file and `verify` against a
-fresh run.
+got through, then the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4, of how many
+honest bank changes, and the honest payments that waited for an analyst's call. The counting is
+`payee_sentinel.verify.by_family`, so `verify --quick` checks the README against this file and `verify` against a fresh
+run.
 """
 from __future__ import annotations
 

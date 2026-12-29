@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 28 Dec 2026, about 15:21, because payee_sentinel/play.py keeps the retold email as the thief sends it in
-# the visitor's attempt, and payee_sentinel/verify.py reads the scoreboard's rows by their new numbers.
+# Last changed on 29 Dec 2026, about 01:34, because payee_sentinel/verify.py counts the honest payments and bank
+# changes that wait for a call, and the comments of play.py, story.py and world.py say what the code does.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

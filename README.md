@@ -53,15 +53,13 @@ patterns a person promoted to collective memory, every decision's trace, the con
 base, the payment ledger (Postgres inside a datapack; the public demo, with no key, runs the same schema on SQLite)
 and a datapack two companies share. Feature by feature, with the code: [docs/MEKO_USAGE.md](docs/MEKO_USAGE.md).
 
-**It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
-accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before the
-payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved (round 13;
-an earlier run of the first period, on 16 Dec, learned none). The tapes in `recordings/` hold 5,275 calls to real Meko,
-1,364 of them searches, from 17 runs between 9 Nov and 27 Dec.
+**It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko accounts (both the
+author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before the payment run, €0 lost, 4 or 5 false
+positives, and 6 to 8 attack patterns learned from what a person approved (round 13; an earlier run of the first period, on 16 Dec,
+learned none). The tapes in `recordings/` hold 5,275 calls to real Meko, 1,364 of them searches, from 17 runs between 9 Nov and 27 Dec.
 ## Run it
-Python 3.12 and no API key: without one, the demo replays the run recorded on real Meko and the measurement runs on our
-offline simulator. In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`,
-or `venv\Scripts\activate` on Windows):
+Python 3.12 and no API key: without one, the demo replays the run recorded on real Meko and the measurement runs on our offline simulator.
+In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`, or `venv\Scripts\activate` on Windows):
 ```bash
 pip install -r requirements.txt
 streamlit run app.py                     # the demo: agents in silos, then the same agents sharing memory in Meko
@@ -79,7 +77,9 @@ The tests, the MCP tool for an AI assistant (any MCP client), and the pilot's sh
 - In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs,
   also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round 4);
   a table that also learns the patterns a person approves acts as early as Meko (round 19).
-- The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos).
+- The cost: 4.2 false positives per six-week period of about 160 payments (3.8 for a table, 0 in silos). About one
+  honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a
+  period, not counted in the 4.2 (a table, 6.6); in silos, none.
 - What still gets through: a patient thief inside the supplier's real mailbox, and a crew holding a supplier's own
   company papers whenever the clerk skips the call-back (rounds 4 and 17).
 

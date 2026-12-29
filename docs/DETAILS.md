@@ -323,7 +323,9 @@ Meko does, the shared table in 111 of the 180 with a different first action.
 1 false alarm), in the same service that holds every agent's signals, approvals and traces. It also acts earlier, from
 what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: a median of 5, a mean of 56),
 until the table also learns what a person approves; then the table acts as early (round 19). The cost: 4.2 false
-positives per six-week period, against 3.8 for a table and 0 in silos.
+positives per six-week period, against 3.8 for a table and 0 in silos. About one honest bank change in five waits for
+an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table,
+6.6); in silos, none.
 
 **Tokens, as Meko estimates them:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of
 the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures Meko returns with each answer;
@@ -446,14 +448,16 @@ payments ([`scripts/round4_families.py`](../scripts/round4_families.py), `data/r
 | **All 320 attacks** | 163 | 305 | 319 | 319 |
 | Money that reached the thieves | €7,490,208 | €710,176 | €12,535 | €12,535 |
 | Honest payments held by mistake | 0 | 0 | 20 | 17 |
-| Honest bank changes blocked by mistake | 0 | 0 | 95 | 81 |
+| Honest bank changes blocked by mistake, of 420 | 0 | 0 | 95 | 81 |
 | Honest suppliers frozen by mistake | 0 | 0 | 0 | 28 |
+| Honest payments that waited for an analyst's call | 0 | 0 | 198 | 193 |
 
 Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose account in
 the supplier's own name passes the name check (43 of 52 stopped). Sharing stops every attack but one careful thief,
 at a price in honest bank changes held for a call. Meko holds fewer honest payments and bank changes than a table,
 but freezes 28 honest suppliers that a table does not, and it acts earlier (the scoreboard above); a table that
-learns what a person approves does the same on all three (round 19).
+learns what a person approves does the same on all three (round 19). The payments that waited for a call were released
+after it, and the scoreboard's false positives leave them out.
 
 ## What is measured
 Invented data, rounds 1-5 and 8 on the offline Meko simulator; round 9 on the same simulator with a real payer's suppliers, round 10 with real login fingerprints as well, round 11 with a crew that learns, round 12 with an investigator and round 14 with the ledger choosing the call-back's number; rounds 6-7 and 20 on real Meko, round 13 on real Meko's engine (Meko local), round 15 a vector table against round 7's Meko figures, round 16 the money that recognition saves, on the simulator with each engine's verdicts, round 17 round 11's crew on the same attempts in every lane, next to a crew that has read this repository. `docs/HYPOTHESES.md` was written

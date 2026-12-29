@@ -218,6 +218,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         fam["silos_no_best_practices"]["stopped"])
     assert bank.loc["Honest suppliers frozen by mistake", "A shared table"] == str(
         fam["shared_table"]["later_periods"]["honest_suppliers_frozen"])
+    assert bank.loc["Honest bank changes blocked by mistake, of 420", "Payee Sentinel (Meko)"] == str(
+        fam["meko"]["later_periods"]["honest_changes_blocked"]) and fam["meko"]["later_periods"]["honest_changes"] == 420
+    assert bank.loc["Honest payments that waited for an analyst's call", "Payee Sentinel (Meko)"] == str(
+        fam["meko"]["later_periods"]["honest_payments_called"])
     # «Measured results» shows rounds 6, 7 and 20 as they came out of their runs on real Meko (data/round6, 7 and 20)
     s6, s7, s20 = (json.loads((ROOT / "data" / r / "results.json").read_text(encoding="utf-8"))["summary"]
                    for r in ("round6", "round7", "round20"))

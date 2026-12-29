@@ -1635,7 +1635,8 @@ with results_tab:
                 "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
                 "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
                 "as early (round 19). The cost: 4.2 false positives per six-week period, "
-                "against 3.8 for a table and 0 in silos.")
+                "against 3.8 for a table and 0 in silos. "
+                "About one honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table, 6.6); in silos, none.")
     st.caption("Row 1: round 20, on real Meko (just below). Row 2: round 16, on our simulator with real Meko's verdicts, "
                "at the same friction. Rows 3-6: round 4, on our offline simulator of Meko, with the same agents and best "
                "practices in every column (Verification of Payee, and a callback that follows the payment policy); "
@@ -1736,12 +1737,15 @@ with results_tab:
                      **{cols[lane]: euros(fam[lane]["money"]) for lane in FAMILY_LANES}}]
                  + [{"": label, **{cols[lane]: str(fam[lane]["later_periods"][key]) for lane in FAMILY_LANES}}
                     for key, label in (("honest_payments_held", "Honest payments held by mistake"),
-                                       ("honest_changes_blocked", "Honest bank changes blocked by mistake"),
-                                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"))])
+                                       ("honest_changes_blocked", "Honest bank changes blocked by mistake, of "
+                                                                  f"{fam['meko']['later_periods']['honest_changes']}"),
+                                       ("honest_suppliers_frozen", "Honest suppliers frozen by mistake"),
+                                       ("honest_payments_called", "Honest payments that waited for an analyst's call"))])
         st.caption("Name checks and call-backs alone stop most families; what they miss is mostly the careful thief, whose "
                    "account in the supplier's own name passes the name check. Sharing stops every attack but one careful "
                    "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
-                   "that a table does not (scripts/round4_families.py, data/round4/families.json).")
+                   "that a table does not. The payments that waited for a call were released after it, and the "
+                   "scoreboard's false positives leave them out (scripts/round4_families.py, data/round4/families.json).")
     with st.expander("Known scams told again, in German and Spanish (round 16)"):
         r16 = round16()
         lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),

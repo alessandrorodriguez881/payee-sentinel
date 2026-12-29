@@ -76,7 +76,15 @@ def test_the_attack_bank_counts_every_attack_once_per_family():
         assert sum(f["attacks"] for f in fam.values()) == lane["attacks"] == 16
         assert sum(f["stopped"] for f in fam.values()) == lane["stopped"]
         assert abs(sum(f["money"] for f in fam.values()) - lane["money"]) < 0.05
-        assert lane["later_periods"]["periods"] == 1
+        later = lane["later_periods"]
+        assert later["periods"] == 1
+        # of how many honest bank changes: every period's suppliers ask for 14, whatever the lane
+        assert later["honest_changes"] == 14 and 0 <= later["honest_changes_blocked"] <= 14
+        assert 0 <= later["honest_payments_held"] + later["honest_payments_called"] < later["payments"]
+    # with each system alone no honest payment waits for a call; with shared memory some do
+    assert lanes["silos"]["later_periods"]["honest_payments_called"] == 0
+    assert lanes["shared_table"]["later_periods"]["honest_payments_called"] > 0
+    assert lanes["meko"]["later_periods"]["honest_payments_called"] > 0
 
 
 def test_each_call_to_real_meko_on_tape_counts_once():

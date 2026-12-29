@@ -1,6 +1,6 @@
 {
- "ran_at": "2026-12-15 22:39",
- "finished_at": "2026-12-15 22:40",
+ "ran_at": "2026-12-29 01:34",
+ "finished_at": "2026-12-29 01:37",
  "chains": [
   [
    501,
@@ -105,8 +105,10 @@
     "periods": 30,
     "payments": 4752,
     "honest_payments_held": 0,
+    "honest_changes": 420,
     "honest_changes_blocked": 0,
-    "honest_suppliers_frozen": 0
+    "honest_suppliers_frozen": 0,
+    "honest_payments_called": 0
    }
   },
   "silos": {
@@ -149,8 +151,10 @@
     "periods": 30,
     "payments": 4752,
     "honest_payments_held": 0,
+    "honest_changes": 420,
     "honest_changes_blocked": 0,
-    "honest_suppliers_frozen": 0
+    "honest_suppliers_frozen": 0,
+    "honest_payments_called": 0
    }
   },
   "shared_table": {
@@ -193,8 +197,10 @@
     "periods": 30,
     "payments": 4752,
     "honest_payments_held": 20,
+    "honest_changes": 420,
     "honest_changes_blocked": 95,
-    "honest_suppliers_frozen": 0
+    "honest_suppliers_frozen": 0,
+    "honest_payments_called": 198
    }
   },
   "meko": {
@@ -237,8 +243,10 @@
     "periods": 30,
     "payments": 4752,
     "honest_payments_held": 17,
+    "honest_changes": 420,
     "honest_changes_blocked": 81,
-    "honest_suppliers_frozen": 28
+    "honest_suppliers_frozen": 28,
+    "honest_payments_called": 193
    }
   }
  }
