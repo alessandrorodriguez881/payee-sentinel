@@ -39,6 +39,9 @@ the agents do not use themselves.
 | [Memory, asked by the people's own tools](#memory-asked-by-the-peoples-own-tools) | Our own MCP tool: an assistant or ERP asks before bank details change. | [`mcp_server.py`](../payee_sentinel/mcp_server.py) |
 | [Model tokens, counted in Meko](#model-tokens-counted-in-meko-run-on-real-meko) | Each model call's tokens go to Meko; a script reads Meko's own counts. | [`reader.py`](../payee_sentinel/reader.py) |
 
+The run the demo replays, its three weeks on 10 Dec, made 242 calls to 16 of Meko's tools and endpoints
+([its tape](../recordings/real-meko-2026-12-10-0df69c53.json)); the queries to Postgres are not among them.
+
 The tools behind these features are on the live MCP server (57 tools on 9 Nov 2026, against 28 in the documentation we
 read on 8 Nov). The self-learning ones were found by listing the server's tools; their descriptions say only
 `context_search` calls count.

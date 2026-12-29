@@ -270,7 +270,7 @@ def meko_calls() -> dict:
 
 def recorded_calls(c: Checks) -> None:
     """How many calls to real Meko are on tape, at the end of the README's «It runs for real on Meko Cloud» and in
-    DETAILS' row for the use of Meko."""
+    DETAILS' row for the use of Meko; and how many the demo's own run made, under MEKO_USAGE's table."""
     from datetime import date
     n = meko_calls()
     first, last = (date.fromisoformat(n[k]) for k in ("first", "last"))
@@ -280,6 +280,10 @@ def recorded_calls(c: Checks) -> None:
            f"recorded from {n['first']} to {n['last']}")
     c.says_in("README.md", f"The tapes in `recordings/` {said}.", src)
     c.says_in("docs/DETAILS.md", f"the tapes in `recordings/` {said}", src)
+    demo = ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json"
+    tools = [x["tool"] for entry in json.loads(demo.read_text(encoding="utf-8"))["entries"] for x in entry["calls"]]
+    c.says_in("docs/MEKO_USAGE.md", f"made {len(tools)} calls to {len(set(tools))} of Meko's tools and endpoints",
+              f"every call on the tape the demo replays, recordings/{demo.name}")
 
 
 def round4(c: Checks) -> None:
