@@ -1,5 +1,5 @@
 """The relative links of the README and of docs/: each file they name is in the repository, and each #anchor is a
-heading of that file (as GitHub writes it) or an <a id>. The README is one page since the jury of 25 Dec, and what it
+heading of that file (as GitHub writes it) or an <a id>. The README is one page since 25 Dec, and what it
 said besides moved to docs/DETAILS.md with its headings, so a link that still pointed at the README would break."""
 import re
 import unicodedata
@@ -48,5 +48,5 @@ def test_every_relative_link_of_the_readme_and_docs_leads_somewhere():
 
 
 def test_the_readme_is_one_page():
-    """The jury of 25 Dec: at most 90 lines, the rest in docs/DETAILS.md."""
+    """At most 90 lines, the rest in docs/DETAILS.md."""
     assert len((ROOT / "README.md").read_text(encoding="utf-8").splitlines()) <= 90

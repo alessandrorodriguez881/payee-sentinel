@@ -82,15 +82,15 @@ class Story:
                  weller_alone_on_meko: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane runs on the simulator, with no ledger: it stands for separate tools with no
-        shared memory. With `make_silo_store` (26 Dec, the jury's "the gain is simulated"), or in the replay of a run
-        recorded with it (`silos_on_meko`), it runs on a store of its own, real Meko's, where each agent writes in a
-        conversation of its own and reads back only that one (`Memory.own`), in four datapacks the demo does not read
-        (`SILO_DATAPACKS`); the rules, the weights and the events stay the same. `make_alone_store` and
-        `weller_alone_on_meko` do the same for Weller on its own, week 3's comparison (`_alone`). `make_member_store`
-        builds week 3's second company's store, its own Meko account (a second key). `recall`: the inbox agents recall
-        bank-change emails by meaning; on unless a replay's recording was made before it existed. `signed`: in week 3
-        each member signs what it shares and the readers check it (Ed25519, round 8); on unless a replay's recording
-        was made before it existed. `unnamed_countries`: the
+        shared memory. With `make_silo_store` (since 26 Dec, so that neither side of the comparison is simulated), or in
+        the replay of a run recorded with it (`silos_on_meko`), it runs on a store of its own, real Meko's, where each
+        agent writes in a conversation of its own and reads back only that one (`Memory.own`), in four datapacks the
+        demo does not read (`SILO_DATAPACKS`); the rules, the weights and the events stay the same. `make_alone_store`
+        and `weller_alone_on_meko` do the same for Weller on its own, week 3's comparison (`_alone`).
+        `make_member_store` builds week 3's second company's store, its own Meko account (a second key). `recall`: the
+        inbox agents recall bank-change emails by meaning; on unless a replay's recording was made before it existed.
+        `signed`: in week 3 each member signs what it shares and the readers check it (Ed25519, round 8); on unless a
+        replay's recording was made before it existed. `unnamed_countries`: the
         attackers log in from countries the story does not name (XA, XB); on unless a replay's recording was made
         before 8-dec, when they were Nigeria and Russia. `promoted_sharing`: on two accounts, the consortium's host
         promotes every record a member writes into the shared datapack and the readers list the promoted memories

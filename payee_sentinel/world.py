@@ -281,9 +281,9 @@ _EN = {"mon3": dict(story=next(c for c in CHAPTERS if c.key == "mon3").story.rep
                                         timedelta(hours=5, minutes=35), VENDORS2))}
 CHAPTERS_BEFORE_2DEC = [replace(ch, **_EN[ch.key]) if ch.key in _EN else ch for ch in CHAPTERS]
 
-# Until 8-dec the attackers logged in from named countries (Nigeria, and Russia in week 2), a stereotype a review
-# flagged. Since then the story names none: XA and XB, codes ISO 3166 leaves to its users, stand for countries the
-# vendor has never logged in from, which is all the agents check. A recording made before replays the story as it ran.
+# Until 8-dec the attackers logged in from named countries (Nigeria, and Russia in week 2), a stereotype.
+# Since then the story names none: XA and XB, codes ISO 3166 leaves to its users, stand for countries the vendor has
+# never logged in from, which is all the agents check. A recording made before replays the story as it ran.
 NAMED_COUNTRIES = {"NG": "XA", "RU": "XB"}
 _UNNAMED_STORY = {"mon1": ("from a new device in Nigeria,",
                            "from a new device, in a country Nordwind has never logged in from (XA in the logs),"),

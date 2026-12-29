@@ -1,7 +1,7 @@
-"""«Try to fool it» («Play the thief» until the jury of 25 Dec), the demo's game: the visitor sets up one attack and it runs once on the offline
-simulator, the scoreboard's engine (`evaluate.run`, with round 4's best practices in every lane), in four lanes: each
-agent in its own system (silos), a shared table, a table that learns (round 19) and shared memory in Meko with learning
-(learning v2). Meko's lane is the simulator's offline Meko: nothing here calls Meko.
+"""«Try to fool it» («Play the thief» until 25 Dec), the demo's game: the visitor sets up one attack and it runs once on
+the offline simulator, the scoreboard's engine (`evaluate.run`, with round 4's best practices in every lane), in four
+lanes: each agent in its own system (silos), a shared table, a table that learns (round 19) and shared memory in Meko
+with learning (learning v2). Meko's lane is the simulator's offline Meko: nothing here calls Meko.
 
 The attempt replaces the sixth planted attack of the second period of round 4's first chain (seed 502), as round 11's
 crew replaces one (`crew.build`): the same supplier, the same request time and so the same payment run. Every lane

@@ -93,8 +93,8 @@ REPLAY_14, REPLAY_21 = "Replay with the investigator (14 Dec)", "Replay of a car
 REPLAYS = {REPLAY: RECORDING, REPLAY_14: INVESTIGATOR_RUN, REPLAY_21: CAREFUL_RUN}
 ENGINES = ([SIMULATOR] + ([REPLAY] if RECORDING else []) + ([REPLAY_14] if INVESTIGATOR_RUN else [])
            + ([REPLAY_21] if CAREFUL_RUN else []) + ([LIVE] if HAS_KEY else []))
-# Under each engine, a short label (review of 26 Dec: the long ones pushed the sidebar's controls down); the long text
-# shows under the engine chosen, and only that one (ABOUT)
+# Under each engine, a short label, since long ones push the sidebar's controls down; the long text shows under the
+# engine chosen, and only that one (ABOUT)
 CAPTIONS = {REPLAY: "Real Meko, 10 Dec: the self-learning loop", REPLAY_14: "Real Meko, 14 Dec: the investigator",
             REPLAY_21: "Real Meko, 18 Dec: a careful thief"}
 ABOUT = {REPLAY: "Recorded on real Meko on 10 Dec: Meko's self-learning loop fixes a weak search (low → high).",
@@ -278,15 +278,15 @@ def in_one_line(t: dict) -> str:
 
 
 def details(label: str, text: str) -> None:
-    """A long explanation, folded under a label that says what it holds (review of 22 Dec: what proves a number or
-    keeps it honest stays in sight, and only the long explanations fold). Nothing is removed."""
+    """A long explanation, folded under a label that says what it holds: what proves a number or keeps it honest stays
+    in sight, and only the long explanations fold. Nothing is removed."""
     with st.expander(label, icon=":material/info:"):
         st.caption(text)
 
 
-# the 60-second tour (jury of 21 Dec, improvement 2; review of 22 Dec): the story in four moments, each in a sentence
-# with its number, under the title; each button replays the recorded run up to that point. Short labels: the buttons
-# get a quarter of the page, and at 1,024 px longer ones were cut (review of 25 Dec)
+# the 60-second tour: the story in four moments, each in a sentence with its number, under the title; each button
+# replays the recorded run up to that point. Short labels: the buttons get a quarter of the page, and at 1,024 px
+# longer ones are cut
 TOUR = (("tue1", "Week 1: the block",
          "Tuesday 16:40: the vendor-master agent reads what the portal and inbox agents wrote to Meko and blocks the "
          "thief's new bank account. In silos the change goes through, and on Thursday €48,300 goes to the attackers."),
@@ -361,7 +361,7 @@ def trace_chain(story: Story, net: dict) -> str | None:
 
 
 def who_is_who(story: Story) -> str:
-    """The diagram's legend (review of 22 Dec): who pays, and whose supplier each one is."""
+    """The diagram's legend: who pays, and whose supplier each one is."""
     hallberg, joined = story.lanes["learning2"], story.act["consortium"]
     return (f"Who is who: {BUYER} and {BUYER2} pay their suppliers, and share in the consortium what they confirm. "
             f"{hallberg.vendors['V001'].name} and {hallberg.vendors['V002'].name} supply {BUYER.split()[0]}, and "
@@ -392,7 +392,7 @@ ss = st.session_state
 if "story" not in ss:
     ss.engine = DEFAULT_ENGINE
     ss.story = new_story(DEFAULT_ENGINE)
-if "tour_goto" in ss:              # a tour button: the replay runs here, with a word while it does (review of 22 Dec)
+if "tour_goto" in ss:              # a tour button: the replay runs here, with a word while it does
     with st.spinner("Replaying the recorded run to this stop…"):
         replay_to(ss.pop("tour_goto"))
 story: Story = ss.story
@@ -421,9 +421,9 @@ def go_to(key: str) -> None:
 
 
 def tour_bar() -> None:
-    """«In 60 seconds» (review of 22 Dec): the story in four moments, each button replaying the recorded run up to that
-    point, the one shown highlighted. Since 26 Dec in one row, with only the sentence of the stop shown under it (or what
-    the buttons do), so that a step starts near the top of the screen."""
+    """«In 60 seconds»: the story in four moments, each button replaying the recorded run up to that point, the one
+    shown highlighted. In one row, with only the sentence of the stop shown under it (or what the buttons do), so that a
+    step starts near the top of the screen."""
     at = story.done[-1][0].key if story.done else None
     with st.container(border=True, gap="xsmall", key="tour_bar"):
         for col, (i, (key, label, _)) in zip(st.columns(len(TOUR)), enumerate(TOUR, 1)):
@@ -447,9 +447,9 @@ with st.sidebar:
     nxt = story.next_chapter
     waiting = bool(story.done and story.done[-1][0].kind == "audit"
                    and not meko_lane.candidates.get("V001", {}).get("promoted", True))
-    # a person promotes the pattern here, before the next step: one click, named after the approval, does both
-    # (review of 21 Dec: a grey Next until «Promote» was found in Meko's column); on every engine, so that week 3
-    # always ends as the first screen says, 21 hours early (review of 25 Dec: the simulator's Next skipped it)
+    # a person promotes the pattern here, before the next step: one click, named after the approval, does both (a grey
+    # Next would send the visitor to look for «Promote» in Meko's column); on every engine, so that week 3 always ends
+    # as the first screen says, 21 hours early
     promote_first = waiting and nxt is not None
     st.progress(len(story.done) / len(story.chapters), text=f"Step {len(story.done)} of {len(story.chapters)}")
     clicked = st.button("Promote and continue" if promote_first else f"Next: {nxt.title}" if nxt else
@@ -568,9 +568,9 @@ with story_tab:
                        "same payment (round 4). How often a careful thief gets through is round 4's measurement, not "
                        "this week's.")
     elif not story.done:
-        # 26 Dec (jury's «dense», 5 against the rivals' 8-8.5): at 1360×765, down to Start on one screen, in this order:
-        # the story in one sentence, where it ends, its one-line caveat and Start; then what Meko adds, in a box, and
-        # the tour. The long caveat, week 3 and how the run was recorded fold into «The three days…», word for word
+        # at 1360×765, a laptop's browser, everything down to Start fits on one screen, in this order: the story in one
+        # sentence, where it ends, its one-line caveat and Start; then what Meko adds, in a box, and the tour. The long
+        # caveat, week 3 and how the run was recorded fold into «The three days…», word for word
         st.subheader("A thief takes over your supplier's account. Who notices?")
         st.markdown("Each clue lands in a different system, and the same agents, with the same rules, run in two "
                     "teams: **one keeps each system's memory apart**, as tools do today; **the other shares it "
@@ -984,9 +984,8 @@ with story_tab:
                                                     if c.act else (("siloed", "silos"), ("learning2", "Meko")))
                         st.markdown(f"**{c.title}** — {a_name}: {out[a].headline} · {b_name}: {out[b].headline}")
 
-# ---------- try to fool it (25 Dec; «Play the thief» until the jury of 25 Dec, night): first a confirmed scam told
-# again in other words, which is what Meko adds; then the visitor's own attack, silos against Meko, with the two
-# tables one click away ----------
+# ---------- try to fool it («Play the thief» until 25 Dec): first a confirmed scam told again in other words, which
+# is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
 FOOL_INTRO = ("Two ways to try to fool the agents: tell a scam they already know in other words, or plan an attack of "
               "your own.")
 PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see whether the agents notice before the money "
@@ -1261,15 +1260,15 @@ def lanes_together(lanes: list) -> None:
 
 def play_thief() -> None:
     """The tab's body, in a function so that its names stay out of the page's other sections: first a confirmed scam
-    told again in other words (recall by meaning, what Meko adds), then the visitor's own attack (jury of 25 Dec)."""
+    told again in other words (recall by meaning, what Meko adds), then the visitor's own attack."""
     st.markdown(FOOL_INTRO)
     st.info(PLAY_WHERE, icon=":material/replay:")
     retell_part()
     st.divider()
     plan_attack()
     st.caption(PLAY_END)
-    # 27 Dec (a fresh review, at 1024 px): room under the tab's last line, so that Streamlit Cloud's floating button, in
-    # the bottom right corner, does not sit on it
+    # room under the tab's last line, so that at 1,024 px Streamlit Cloud's floating button, in the bottom right
+    # corner, does not sit on it
     st.space(80)
 
 
@@ -1293,7 +1292,7 @@ def plan_attack() -> None:
             callback = "none"
         else:
             # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
-            # apart, and the radio starts from it when it comes back (review of 25 Dec)
+            # apart, and the radio starts from it when it comes back
             traps = list(play.PAGE_CALLBACK)
             callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
                                 format_func=play.CALLBACK.get, key="play_callback")
@@ -1403,7 +1402,7 @@ with meko_tab:
     now, played, steps = tally(story), len(story.done), len(story.chapters)
     so_far = played < steps
     # the counts grow with each step: whoever opens this tab halfway sees the steps played so far, and a replay says
-    # its whole run next to them, as the README and docs/DETAILS.md quote it (review of 21 Dec)
+    # its whole run next to them, as the README and docs/DETAILS.md quote it
     whole = whole_run(ss.engine, str(REPLAYS[ss.engine])) if replaying and so_far else None
     # step 0 is the run's set-up (Story.__init__): what the company had before the story is in Meko already, so the
     # counts do not start at zero (seen on the public demo, 21 Dec)
@@ -1532,8 +1531,8 @@ with meko_tab:
         st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
                    "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
                    "all of them.")
-        # the investigator's decision first, where the run has one, since it is that run's point (review of 25 Dec:
-        # the 14 Dec replay opened on week 1's block); otherwise the first decision that is not an allow
+        # the investigator's decision first, where the run has one, since it is that run's point; otherwise the first
+        # decision that is not an allow
         asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
         first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
         pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,

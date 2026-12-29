@@ -57,15 +57,15 @@ demo's, and is kept when a brake stops the run, with where it stopped.
     python scripts/record_run.py --silos --real --brake 30   # a lower brake, so that 50 searches stay for January
     python scripts/record_run.py --silos --weller-alone --real   # Weller on its own too: 24 searches
 
-With `--silos` (26 Dec, the jury's "the gain is simulated") the siloed lane runs on real Meko as well, next to Meko's
-lane as the run of 10 Dec recorded it: that lane and week 3 replay the old tape call by call, the model's answers too,
-and call nothing (`Relay`), while the silos run on `MEKO_API_KEY`'s account, each agent in a conversation of its own
-that only it reads back through Meko's run filter (`Memory.own`), in four datapacks the demo does not read
-(`story.SILO_DATAPACKS`). The rules, the weights and the events are the same. Before anything is written it lists the
-account's datapacks and stops if one of the four is missing; it creates none and deletes none. The brakes are the
-careful week's, with at most 40 memory searches (`--brake` lowers it; the run makes 19), every try counted. Both lanes
-go on one new tape, the silos' calls marked `silos`, with `silos_on_meko`, under `recordings/silos/`; the old tape is
-not changed, and the tape is kept when a brake stops the run, with where it stopped. With `--weller-alone`, Weller on
+With `--silos` (since 26 Dec) the siloed lane runs on real Meko as well, so that neither side of the comparison is
+simulated, next to Meko's lane as the run of 10 Dec recorded it: that lane and week 3 replay the old tape call by call,
+the model's answers too, and call nothing (`Relay`), while the silos run on `MEKO_API_KEY`'s account, each agent in a
+conversation of its own that only it reads back through Meko's run filter (`Memory.own`), in four datapacks the demo
+does not read (`story.SILO_DATAPACKS`). The rules, the weights and the events are the same. Before anything is written
+it lists the account's datapacks and stops if one of the four is missing; it creates none and deletes none. The brakes
+are the careful week's, with at most 40 memory searches (`--brake` lowers it; the run makes 19), every try counted. Both
+lanes go on one new tape, the silos' calls marked `silos`, with `silos_on_meko`, under `recordings/silos/`; the old tape
+is not changed, and the tape is kept when a brake stops the run, with where it stopped. With `--weller-alone`, Weller on
 its own, week 3's comparison, runs on the same account too, in the same four datapacks, reading back only its own run
 (Meko's run filter), its calls marked `weller-alone` (`weller_alone_on_meko`): 5 searches more, under the same brake.
 """

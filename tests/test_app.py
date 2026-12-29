@@ -65,7 +65,7 @@ def _rows(labels) -> list[str]:
 
 
 def test_the_scoreboard_opens_with_the_rows_where_meko_is_ahead():
-    """28 Dec (a fresh jury): the same six rows in the same order in the README and docs/DETAILS.md (the demo's are
+    """The same six rows in the same order in the README and docs/DETAILS.md (the demo's are
     checked with the rest of its table), and the notes under them name each row's round by its new number."""
     said = {}
     for page in ("README.md", "docs/DETAILS.md"):
@@ -157,8 +157,8 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
 
 def test_on_the_simulator_next_promotes_too_so_week_3_ends_as_the_first_screen_says(monkeypatch):
     """A visitor who only presses the sidebar's main button sees the first screen's «21 h early»: after the audit
-    it is «Promote and continue» on the simulator too, as in the replays (review of 25 Dec: the simulator's Next
-    skipped the person's approval, and week 3 ended 6 hours after the attacker asked)."""
+    it is «Promote and continue» on the simulator too, as in the replays (a plain Next would skip the person's
+    approval, and week 3 would end 6 hours after the attacker asks)."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     monkeypatch.setattr("payee_sentinel.context.replay.latest_recording", lambda *a, **k: None)   # the simulator
@@ -481,8 +481,8 @@ def test_the_demo_offers_the_run_with_the_investigator_next_to_the_default_one(m
     n = len(rec["llm"]["answers"])
     assert any(f"the run's {n} model calls, the investigator's 1 included, cost **\\${_groq_cost(rec):.4f}**"
                in c.value for c in at.caption)
-    # «Open a decision's trace» opens on the investigator's decision, this run's point (review of 25 Dec: it opened on
-    # week 1's block), with what it read in Meko and the ledger's SQL
+    # «Open a decision's trace» opens on the investigator's decision, this run's point, and not on week 1's block, with
+    # what it read in Meko and the ledger's SQL
     trace = next(s for s in at.selectbox if s.label == "Open a decision's trace")
     assert trace.index == len(trace.options) - 1 == 13          # the run's last decision, 14 of 14
     assert any("so the investigator (openai/gpt-oss-120b) was asked: **no objection**" in m.value for m in at.markdown)
@@ -539,12 +539,11 @@ def _in_sight(at) -> list[str]:
 
 
 def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_order(monkeypatch):
-    """«In 60 seconds» (jury of 21 Dec, improvement 2; review of 22 Dec; one row since 26 Dec): the story in four
-    moments, four buttons in a row, the one shown highlighted and its sentence, with its number, under them; on the
-    first screen, one line says what they do. Each button replays the recorded run up to that
-    point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in any order;
-    «Next stop» goes on from each stop, and the last one draws the chain of traces with the ids docs/TRACES.md gives
-    under «Who learned from whom». What proves a number or keeps it honest stays in sight."""
+    """«In 60 seconds»: the story in four moments, four buttons in a row, the one shown highlighted and its sentence,
+    with its number, under them; on the first screen, one line says what they do. Each button replays the recorded run
+    up to that point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in
+    any order; «Next stop» goes on from each stop, and the last one draws the chain of traces with the ids
+    docs/TRACES.md gives under «Who learned from whom». What proves a number or keeps it honest stays in sight."""
     from payee_sentinel.story import CHAPTERS
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.delenv("ANTHROPIC_API_KEY", raising=False)
@@ -630,10 +629,9 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
 
 
 def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
-    """Review of 26 Dec (the jury's «dense», 5 against the rivals' 8 to 8.5): at 1360×765 the first screen shows, with
-    no scrolling, the title, the story in one sentence, the three figures with a one-line caption each, a one-line
-    caveat and Start; under Start, a line to the game (the tab's own name), the replay in one line, what Meko adds
-    in a box of two lines, then «In 60 seconds».
+    """At 1360×765, a laptop's browser, the first screen shows, with no scrolling, the title, the story in one
+    sentence, the three figures with a one-line caption each, a one-line caveat and Start; under Start, a line to the
+    game (the tab's own name), the replay in one line, what Meko adds in a box of two lines, then «In 60 seconds».
     What does not fit folds into «The three days…», word for word: the long caveat and week 3. The lengths stand for
     the lines measured on 26 Dec at 1360×765 (a caption line holds about 155 characters there, a box line 125)."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
@@ -648,7 +646,7 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     caveat = [c for c in shown if c.startswith("Here neither team checks the payee's name with the bank")]
     replay = [c for c in shown if c.startswith("You are watching a replay")]
     assert len(caveat) == len(replay) == 1 and len(caveat[0]) <= 160 and len(replay[0]) <= 160
-    game = [c for c in shown if c.startswith("Or play the thief:")]     # the rivals open with «you are the thief»
+    game = [c for c in shown if c.startswith("Or play the thief:")]     # the line that leads to the game
     assert len(game) == 1 and len(game[0]) <= 160
     assert "«Try to fool it»" in game[0] and "Try to fool it" in [t.label for t in at.tabs]
     adds = next(m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises"))
@@ -661,7 +659,7 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
 
 
 def test_the_sidebar_labels_each_replay_short_and_explains_the_one_chosen(monkeypatch):
-    """Review of 26 Dec: under each engine, a label of a few words; the long text, with its caveats, only under the
+    """Under each engine, a label of a few words; the long text, with its caveats, only under the
     engine chosen, so that the sidebar's controls stay near the top."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
@@ -679,7 +677,7 @@ def test_the_sidebar_labels_each_replay_short_and_explains_the_one_chosen(monkey
 
 
 def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
-    """«Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until the jury of 25 Dec), the tab after «Measured
+    """«Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until 25 Dec), the tab after «Measured
     results»: it says up top that its first part replays real Meko's recorded answers and its second runs offline on our
     simulator, and that second part, «Plan an attack», runs nothing until the visitor presses «Run my attack». Its first
     attempt (the supplier's own mailbox, an account in its own name, its phone changed first, the clerk calls the number
@@ -741,7 +739,7 @@ def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
     next(b for b in tab.button if b.label == "Run my attack").click().run()
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert not at.exception and [m.value for m in tab.markdown if m.value in teams] == teams
-    # back to an email entry: the trap chosen before the phone entry is still chosen (review of 25 Dec, night)
+    # back to an email entry: the trap chosen before the phone entry is still chosen
     next(r for r in tab.radio if r.label == "How you get in").set_value("mailbox").run()
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     trap = next(r for r in tab.radio if r.label == "The call-back trap")
@@ -749,9 +747,9 @@ def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
 
 
 def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back():
-    """Streamlit forgets a widget's value while it is not drawn, and the phone entry hides the call-back trap: before
-    the review of 25 Dec, coming back from it set the trap again to «Changes the supplier's phone on file first», and
-    the visitor's attack changed under them. Each trap the page offers besides that one, through the phone entry and
+    """Streamlit forgets a widget's value while it is not drawn, and the phone entry hides the call-back trap: left
+    to itself, coming back from it sets the trap again to «Changes the supplier's phone on file first», and the
+    visitor's attack changes under them. Each trap the page offers besides that one, through the phone entry and
     back to the other entries, hop after hop and without pressing «Run my attack», is still the trap chosen; and an
     attack run before the trip shows again on the way back, with no «You changed your attack»."""
     at = AppTest.from_file(APP, default_timeout=120).run()
@@ -859,9 +857,9 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
 
 
 def test_send_this_email_answers_the_opening_choice_at_once(monkeypatch):
-    """27 Dec (a fresh review: «Send this email» took about 10 s on the live demo the first time): the page's opening
-    choice, also the video's (S1 in Polish, the clerk skipping the call-back), and S6 in Spanish come from the runs made
-    beforehand (`play.READY`, `data/play/retold_ready.json`) without running the lanes. Another choice runs them,
+    """«Send this email» takes about 10 s on the live demo the first time, so the page's opening choice, also the
+    video's (S1 in Polish, the clerk skipping the call-back), and S6 in Spanish come from the runs made beforehand
+    (`play.READY`, `data/play/retold_ready.json`) without running the lanes. Another choice runs them,
     saying which team the email has reached, once for every visitor."""
     import streamlit as st
 

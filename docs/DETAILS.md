@@ -1,6 +1,6 @@
 # Payee Sentinel in detail
 
-The [README](../README.md) is the short version, one page since the jury of 25 Dec 2026. This page keeps the rest of
+The [README](../README.md) is the short version, one page since 25 Dec 2026. This page keeps the rest of
 what the README said, edited with the later rounds and corrections: the key numbers in full, where each judging
 criterion is answered, how Meko is used and why, how it decides, the MCP tool, why it matters and who would pay, the
 demo's story, the scoreboard row by row, every round, what is different, how to run all of it and all the honest

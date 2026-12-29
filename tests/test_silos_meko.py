@@ -1,9 +1,9 @@
-"""The silos on real Meko (26 Dec, a jury's "the gain is simulated"), on a branch of its own until the run is recorded.
-The siloed lane can run on a store of its own, where each agent writes in a conversation of its own and reads back only
-that one through Meko's run filter (`Memory.own`), in four datapacks the demo does not read (`story.SILO_DATAPACKS`),
-recorded next to Meko's lane as the run of 10 Dec recorded it (`record_run.record_silos`, `replay.Relay`). Weller on its
-own, week 3's comparison, can run there too, behind a mark of its own (`weller_alone_on_meko`, `Story._alone`). The
-rules, the weights and the events do not change, and neither do Meko's lane, week 3's consortium or their tapes.
+"""The silos on real Meko (26 Dec), so that neither side of the comparison is simulated. The siloed lane can run on a
+store of its own, where each agent writes in a conversation of its own and reads back only that one through Meko's run
+filter (`Memory.own`), in four datapacks the demo does not read (`story.SILO_DATAPACKS`), recorded next to Meko's lane
+as the run of 10 Dec recorded it (`record_run.record_silos`, `replay.Relay`). Weller on its own, week 3's comparison,
+can run there too, behind a mark of its own (`weller_alone_on_meko`, `Story._alone`). The rules, the weights and the
+events do not change, and neither do Meko's lane, week 3's consortium or their tapes.
 
 These tests check, with no key and no call to Meko: that the old tapes replay as before, with the silos on the
 simulator; that on the simulator the silos' own memories change no decision; that each agent then reads back only what

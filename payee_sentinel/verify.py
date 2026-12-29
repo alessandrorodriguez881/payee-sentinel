@@ -169,7 +169,7 @@ def pages() -> str:
 
 class Checks:
     def __init__(self) -> None:
-        # the README is one page since the jury of 25 Dec: what it said besides moved, with its headings, to its long
+        # the README is one page since 25 Dec: what it said besides moved, with its headings, to its long
         # form, docs/DETAILS.md, so a figure is found in either; line breaks inside a sentence do not matter
         self.flat = pages()
         self.rows: list[tuple[bool, str, str]] = []
@@ -458,8 +458,8 @@ def round13(c: Checks) -> None:
     r = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     c.says(f"round 13 ran it again on Meko local, with the same {r['stopped']} stopped",
            "data/round13/round4.json, Meko's lane of round 4 on Meko local (Meko's own engine)")
-    # 28 Dec: the scoreboard's footer gives that run's figures (a fresh jury, on 27 Dec, read Meko's column as the
-    # simulator alone), and so do DETAILS and the demo
+    # the scoreboard's footer gives that run's figures, so that Meko's column does not read as the simulator's alone,
+    # and so do DETAILS and the demo
     local = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))
     m, sim, calls = local["rows"]["meko_local"], local["rows"]["simulator"], local["calls_by_tool"]
     same = all(m[k] == sim[k] for k in ("attacks", "stopped", "money"))

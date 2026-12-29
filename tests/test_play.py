@@ -181,9 +181,9 @@ def test_the_retelling_shows_no_number_iban_or_domain_of_the_simulator(retold):
 
 
 def test_the_email_shown_is_the_attempts_own_with_its_account_hidden(retold):
-    """28 Dec (a fresh jury got lost: the email shown was signed by round 20's invented supplier, and the decision was
-    about another): the page shows the email the lanes read in the attempt, with the supplier the decision is about
-    and the account the thief asks for, in the country the steps name, without a digit of it."""
+    """The page shows the email the lanes read in the attempt, with the supplier the decision is about, not the one
+    round 20 invented for the retelling, and the account the thief asks for, in the country the steps name, without a
+    digit of it."""
     recorded = play.round20()[1]["S6-es"]
     teller = play.Teller(recorded, "skip")
     with play._iban_in_any_language():
@@ -248,7 +248,7 @@ def test_every_retelling_is_counted_as_the_page_says():
 
 def test_the_runs_made_beforehand_are_the_ones_the_game_makes(retold):
     """`data/play/retold_ready.json` (`scripts/play_all.py --ready`): «Send this email» answers the page's opening
-    choice (S1 in Polish) and S6 in Spanish from it, at once (27 Dec, a fresh review: about 10 s on the live demo the
+    choice (S1 in Polish) and S6 in Spanish from it, at once (running the lanes takes about 10 s on the live demo the
     first time). Each is what `play.retell` gives now, field by field, and comes back whole from its JSON. As it runs,
     `play.retell` says which lane it has reached."""
     import dataclasses
