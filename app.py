@@ -415,6 +415,14 @@ def start() -> None:
     ss.start = True
 
 
+def open_run(engine: str) -> None:
+    """A first screen's button to another recorded run, from its start: the sidebar's choice, which phones keep folded
+    away. The sidebar's radio then shows the run chosen here."""
+    for k in ("revoked_note", "forged_note", "approval_check", "promoted_now"):
+        ss.pop(k, None)
+    ss.engine, ss.story = engine, new_story(engine)
+
+
 def go_to(key: str) -> None:
     """A tour button: the replay up to its stop runs in the page, under a spinner (it can take a moment online)."""
     ss.tour_goto = key
@@ -471,7 +479,7 @@ with st.sidebar:
                                "each run reads its own memories back through Meko's run filter, so earlier runs do "
                                "not crowd it out (docs/MEKO_SMOKE.md).")
         if ss.engine in ABOUT:                  # the long label, under the engine chosen only
-            st.caption(ABOUT[ss.engine] + (f" The agents in silos and Weller on its own were recorded next to it on "
+            st.caption(ABOUT[ss.engine] + (f" The agents in silos, the second company's too, were recorded next to it on "
                                            f"real Meko on {_day(meko_lane.store.recorded_at)}, each agent in its own "
                                            "Meko conversation." if ss.engine == REPLAY and story.silos_on_meko else ""))
     st.caption((f":material/replay: Replay of a {meko_lane.store.engine} run recorded "
@@ -525,18 +533,21 @@ with story_tab:
         # 26 Dec, as the main first screen: down to Start on one screen at 1360×765 (the story in one sentence, where
         # the week ends, its one-line caveat); the days, the long captions and the caveat fold below, word for word
         st.subheader("Both best practices, and a careful thief. Who notices?")
-        st.markdown("Both teams check the payee's name with the bank and call the number on file 60 days earlier; "
-                    "**a careful thief writes from a supplier's own mailbox**, for an account in that supplier's name.")
+        st.markdown("Both teams check the payee's name with the bank, and their policy is to call the number on file 60 "
+                    "days earlier. **A careful thief writes from a supplier's own mailbox**, for an account in that "
+                    "supplier's name, and the clerk calls the number in that email.")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
                 ("Agents in silos", "€24,615", "Dupont's invoice goes to the thief; Kessler is paid"),
                 ("Sharing memory in Meko", "€0", "Dupont's payment held at risk 7; Kessler is paid"),
-                ("Round 4: 52 such thieves", "43 → 51", "stopped in silos → sharing; one gets through all"))):
+                ("Of 52 such thieves", "43 → 51", "stopped in silos → sharing, on our simulator"))):
             col.metric(label, value, border=True)          # short labels: st.metric cuts long ones
             col.caption(note)
-        st.caption("One week and one attack, chosen before the run; it compares sharing with silos, not with a shared "
-                   "table, which holds the same payment (round 4).")
-        st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+        st.caption("One week and one attack, chosen before the run. A change log would not help the silos: this thief "
+                   "changes no contact data. A shared table holds the same payment.")
+        go, back = st.columns([1, 3])
+        go.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+        back.button("Back to the three weeks", icon=":material/arrow_back:", on_click=open_run, args=(DEFAULT_ENGINE,))
         st.caption(("You are watching a replay of a run recorded on real Meko on "
                     f"{meko_lane.store.recorded_at[:10]}, with the rules alone (the siloed team on our simulator). "
                     if replaying else "") + f"{len(story.chapters)} steps; all data is invented.")
@@ -584,9 +595,8 @@ with story_tab:
                  "another company, before the thief asks"))):   # short labels: st.metric cuts long ones
             col.metric(label, value, border=True)
             col.caption(note)
-        st.caption("Here neither team checks the payee's name with the bank or calls the number on file 60 days "
-                   "earlier; with both: round 4" + (", or the careful thief's week (round 21)." if CAREFUL_RUN else
-                                                    ", in «Measured results»."))
+        st.caption("Here neither team checks the payee's name with the bank or calls the number on file 60 days earlier"
+                   + (": the week with both is below." if CAREFUL_RUN else "; with both: «Measured results»."))
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
         st.caption("Or play the thief: the «Try to fool it» tab, above.")   # the game, one line under Start (26 Dec)
         st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
@@ -597,11 +607,18 @@ with story_tab:
                    + f"{len(story.chapters)} steps; all data is invented.")
         # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
         # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
-        with st.container(border=True):
+        # next to it since 30 Dec: the week in which both teams have every check, for whoever asks «and with those?»
+        adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
+        with adds:
             st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
                         "On real Meko, 56 of 56, no false alarm; keyword search 41-52, with 9-13 false alarms; "
-                        "a vector table 54, with 1 (round 20, a small test). "
-                        "Meko Cloud matched our simulator on 3 periods (round 13).")
+                        "a vector table 54, with 1 (a small test). Meko Cloud matched our simulator on 3 periods.")
+        if checks:
+            with checks:
+                st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "
+                            "old number; a careful thief writes from the supplier's own mailbox. Agents in silos still "
+                            "pay **€24,615**; sharing memory in Meko, **€0**.")
+                st.button("Watch that week", icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
         if replaying:
             tour_bar()
         with st.expander("The three days, and what a check at payment time cannot see",
@@ -651,10 +668,9 @@ with story_tab:
                              "**Payments agent** — the Thursday payment run")
             cast[2].markdown("**Auditor agent** — explains each decision from its trace\n\n"
                              "**Analyst** — a person who confirms cases and approves what becomes shared knowledge")
-        st.caption("Why it matters: business email compromise losses reported to the FBI reached $2.77 billion in 2024 "
-                   "(FBI IC3, 2024 Internet Crime Report), and 45 % of the 521 finance professionals in the AFP's 2025 "
-                   "Payments Fraud and Control Survey cited vendor-imposter fraud. Sources: docs/DETAILS.md, «Why it "
-                   "matters».")
+        st.caption("Why it matters: business email compromise losses reported to the FBI reached $3.05 billion in 2025 "
+                   "(FBI IC3, 2025 Internet Crime Report), and 74 % of the US organisations in the AFP's 2026 Payments "
+                   "Fraud and Control Survey met it that year. Sources: docs/DETAILS.md, «Why it matters».")
     else:
         ch, outcomes = story.done[-1]
         st.subheader(ch.title)

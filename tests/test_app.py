@@ -673,7 +673,18 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     assert len(game) == 1 and len(game[0]) <= 160
     assert "«Try to fool it»" in game[0] and "Try to fool it" in [t.label for t in at.tabs]
     adds = next(m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises"))
-    assert len(adds.replace("**", "")) <= 290 and "56 of 56" in adds and "round 13" in adds
+    assert len(adds.replace("**", "")) <= 290 and "56 of 56" in adds and "a small test" in adds
+    folded = [c.value for e in at.tabs[0].expander for c in e.caption]
+    first = [c.value for c in at.tabs[0].caption if c.value not in folded]
+    assert first and not any(re.search(r"\bround \d", x) for x in [*first, adds])       # no lab words in sight
+    checks = next(m.value for m in at.markdown if m.value.startswith("**And with every check in place?**"))
+    assert len(checks.replace("**", "")) <= 290 and "€24,615" in checks and "€0" in checks
+    _button(at, "Watch that week").click().run()                    # one click to the week with every check in place
+    assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
+    assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
+    _button(at, "Back to the three weeks").click().run()
+    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
+    assert _engine(at).value == "Replay of a recorded run"
     three = next(e for e in at.expander if e.label.startswith("The three days"))
     assert any("the siloed vendor master keeps no change log" in c.value and "Verification of Payee" in c.value
                for c in three.caption)

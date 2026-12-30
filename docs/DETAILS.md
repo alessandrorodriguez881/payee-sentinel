@@ -34,7 +34,7 @@ public demo, with no key, runs the same schema on SQLite) and a datapack two com
 ## Key numbers
 | What | Result | Source |
 |---|---|---|
-| The problem | **$2.77 billion** in business email compromise losses reported to the FBI's IC3 in 2024 | FBI IC3, *2024 Internet Crime Report* (link below) |
+| The problem | **$3.05 billion** in business email compromise losses reported to the FBI's IC3 in 2025 | FBI IC3, *2025 Internet Crime Report* (link below) |
 | A real payer's supplier book, 320 attacks (round 9) | The same comparison on 60 of the City of Madrid's real suppliers per period (their 2025 amounts and invoicing rhythm, pseudonymised; the attacks are invented): Meko stops **319**, lets through **0.064 %** of the money silos would lose, and acts **2.8 steps** before the theft against 1.5 for a shared table, at about 4.3 frictions per six-week period | `docs/RESULTS.md`; `data/README.md` |
 | Real attackers' logins, 87 account takeovers (round 10) | In a real login dataset (31 million logins, takeovers labelled by the service's incident team), 57 % of takeovers come on a device the account already used: a device check sees 43 %, remembering each supplier's login countries **83 %**, at a cost of 0.2 % of legitimate logins. In the simulator the memory gives Meko back about half of the head start real logins take away (**2.85** steps before the theft on portal attacks, against 2.29 without it and 3.47 with invented logins) | `docs/RESULTS.md`; `data/README.md` |
 | A crew that learns, 3 × 320 attacks (round 11) | A crew that changes its tactic after every stop (its way in, an account in the supplier's own name, a call in the supplier's cloned voice) gets **€72,597 more out per period** than the static crew from silos with best practices. Meko still stops 319 of 320, but lets €32,414 out over the three replicates, where the shared table lets out none: that hypothesis failed, and why is in the results. Played on the same attempts in every lane (round 17), the two let out exactly the same | `docs/RESULTS.md`, rounds 11 and 17 |
@@ -146,12 +146,16 @@ the server as a client would and asks it this through the protocol: block, and i
 ## Why it matters
 Redirecting a supplier's payments is one of the costliest frauds companies face, and it is the case this project
 models (a vendor's account taken over, then a request to pay a new IBAN):
-- **$2.77 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in
-  2024, across 21,442 complaints: the second-costliest crime type, after investment fraud (FBI IC3, *2024 Internet
-  Crime Report*, https://www.ic3.gov/AnnualReport/Reports/2024_IC3Report.pdf).
-- **79 %** of 521 respondents said their organisations were victims of attempted or actual payments fraud in 2024;
-  business email compromise was the No. 1 avenue (63 %), and **vendor-imposter fraud** was cited by 45 %, up 11
-  points (AFP, *2025 Payments Fraud and Control Survey*, press release of 15 April 2025, https://www.financialprofessionals.org/about/learn-more/press-releases/Details/survey-79-percent-of-organizations-were-victims-of-attempted-or-actual-payments-fraud-activity-in-2024).
+- **$3.05 billion** in business email compromise losses reported to the FBI's Internet Crime Complaint Center in
+  2025, across 24,768 complaints, up from $2.77 billion in 2024: the second-costliest crime type, after investment
+  fraud (FBI IC3, *2025 Internet Crime Report*, pages 9, 25 and 26,
+  https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf). Its glossary describes a scam on those who work with
+  suppliers or often pay by wire, through compromised email accounts, phone numbers and other channels (page 59).
+- **74 %** of the US organisations surveyed met business email compromise in 2025, and 76 % attempted or actual
+  payments fraud of any kind (AFP, *2026 Payments Fraud and Control Survey*, 465 treasury practitioners, press release of
+  14 April 2026, https://www.financialprofessionals.org/about/learn-more/press-releases/Details/over-75-percent-of-us-firms-experienced-payments-fraud-in-2025-while-ai-adoption-for-fraud-mitigation-lags).
+  The year before it was 63 %, and **vendor-imposter fraud** was cited by 45 %, up 11 points (AFP, *2025 Payments Fraud
+  and Control Survey*, 521 respondents, press release of 15 April 2025, https://www.financialprofessionals.org/about/learn-more/press-releases/Details/survey-79-percent-of-organizations-were-victims-of-attempted-or-actual-payments-fraud-activity-in-2024).
 - **£450.7 million** lost to authorised push payment fraud in the UK in 2024, £84.9 million of it by businesses and
   other non-personal accounts (UK Finance, *Annual Fraud Report 2025*, press release of 28 May 2025, https://www.ukfinance.org.uk/news-and-insight/press-release/fraud-report-2025-press-release).
 - **Two real cases of the pattern this project models** (U.S. Department of Justice press releases, public domain):
@@ -163,7 +167,8 @@ models (a vendor's account taken over, then a request to pay a new IBAN):
   https://www.justice.gov/usao-nm/pr/us-attorneys-office-announces-sentencing-new-york-man-role-scheme-defrauding-bernalillo).
 
 These figures cover more than vendor takeovers; they show the scale of the problem, not the share this project would
-prevent. Each was checked at its source on 11 Nov 2026, and the two cases on 6 Dec 2026.
+prevent. Each was checked at its source: the 2025 figures of the FBI and the AFP on 30 Dec 2026, the two cases on 6 Dec
+2026 and the rest on 11 Nov 2026.
 
 ## Who would pay, and what it works next to
 - **Who pays:** the company that pays the suppliers (its finance team), as it pays for the account-verification
@@ -575,7 +580,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
   With a change log of its own, a siloed vendor master blocks both weeks too, each at risk 7: week 1 in round 24, and
   week 2 in an offline check made on 26 Dec with no hypothesis registered before it (`tests/test_round24.py`); silos
   then send the thieves €0 in weeks 1-2. In round 4 silos would stop 308 instead of 305; the careful attacker, who
-  changes no contact data, still gets through 9 times in 52 (once with sharing).
+  changes no contact data, still gets through 9 times in 52 (once with sharing). In the recorded week with both best
+  practices (round 21), silos with that change log would still pay the careful thief €24,615: an offline check made on
+  30 Dec, again with no hypothesis registered before it (`tests/test_careful_week.py`).
 - The offline simulator ranks memories by shared words and exact entities; real Meko adds semantic search and
   extracts facts with an LLM. Results from each are reported separately. Rounds 6 and 7 measure that difference on
   real Meko: within one language it does not show, across languages it does. They are small: 16 confirmed cases and

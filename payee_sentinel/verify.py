@@ -426,7 +426,7 @@ def round20(c: Checks) -> None:
     k1, f1 = hit["keywords"], false["keywords"]
     for path, text in (("app.py", f"On real Meko, {hit['meko']} of {n}, {meko_false}; keyword search {k1}-{k2}, "
                                   f"with {f1}-{k2_false} false alarms;"),      # the first screen's box (26 Dec)
-                       ("app.py", f"a vector table {v_hit}, with {v_false} (round 20, a small test)"),
+                       ("app.py", f"a vector table {v_hit}, with {v_false} (a small test)"),
                        ("app.py", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword search"),
                        ("app.py", f"keyword search {kw_table}, an exact table {none}"),
                        ("app.py", f"{hit['meko']} {iv_both}, {meko_false}"),
@@ -706,6 +706,14 @@ def careful_week(c: Checks) -> None:
     c.says(f"Agents in silos pay the thief **€{lost['siloed']['lost']:,.0f}**; sharing memory in Meko pays "
            f"**€{lost['learning2']['lost']:,.0f}**",
            f"{path.relative_to(ROOT).as_posix()}, round 21's week on real Meko, replayed call by call")
+    c.says_in("README.md", f"| **€{lost['siloed']['lost']:,.0f}** sent to the thief | "
+              f"**€{lost['learning2']['lost']:,.0f}**: the payment is held |", f"{path.relative_to(ROOT).as_posix()}")
+    c.says_in("app.py", f"**€{lost['siloed']['lost']:,.0f}**; sharing memory in Meko, "
+              f"**€{lost['learning2']['lost']:,.0f}**", f"{path.relative_to(ROOT).as_posix()} (the first screen)")
+    log = json.loads((ROOT / "data" / "round24" / "results.json").read_text(encoding="utf-8"))["part_a"]["round4"][
+        "silos_change_log"]
+    c.says_in("README.md", f"With a change log too, the silos stop {log['stopped']} and lose €{log['money']:,.0f} (round 24)",
+              "data/round24/results.json, part A")
 
 
 def tokens(c: Checks) -> None:

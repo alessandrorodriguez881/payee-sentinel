@@ -51,6 +51,19 @@ def _payments(story: Story, mode: str, vendor_id: str) -> list[tuple[str, bool, 
             if p["vendor"] == VENDORS[vendor_id].name]
 
 
+def test_a_change_log_in_silos_does_not_stop_the_careful_thief():
+    """Checked after round 21, on 30 Dec, with no hypothesis registered before it: the change log that blocks weeks 1
+    and 2 in silos (round 24) has nothing to show here, because this thief changes no contact data. The siloed team
+    still pays the invoice of €24,615 to the thief, and sharing in Meko still holds it."""
+    s = Story(careful_week=True)
+    s.lanes["siloed"].mem.change_log = True
+    while s.next_chapter is not None:
+        s.advance()
+    thief = CAREFUL_CREW["V005"]["iban"]
+    assert _payments(s, "siloed", "V005") == [("paid", True, 24615.0, thief)]
+    assert _payments(s, "learning2", "V005") == [("hold", False, 24615.0, thief)]
+
+
 def test_the_week_is_round_4s_careful_attack_on_dupont_and_a_real_change_at_kessler():
     assert [c.key for c in CHAPTERS_CAREFUL] == ["careful_mon", "careful_wed", "careful_run"]
     mon, wed, run = CHAPTERS_CAREFUL

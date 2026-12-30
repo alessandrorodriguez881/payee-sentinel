@@ -49,7 +49,7 @@ Three engines answer the agents, and the sidebar switches between them:
   27 Dec.
   Since 27 Dec the demo opens on the run of 10 Dec with the agents in silos, and Weller on its own, recorded next to it
   on real Meko (`recordings/silos/`, `python scripts/record_run.py --silos --weller-alone --real`, run once): the run of
-  10 Dec's 235 calls replay unchanged, and next to them the silos and Weller on its own made 117 calls to real Meko,
+  10 Dec's 235 recorded answers (242 calls to Meko) replay unchanged, and next to them the silos and Weller on its own made 117 calls to real Meko,
   each agent in a Meko conversation of its own that only it reads back, through Meko's run filter, in four datapacks
   the Meko lane does not read. The decisions are those of the simulator, €85,250 lost in silos and Weller on its own
   blocking the bank change on Tuesday 1 Dec at 15:40, and each of their 22 memory searches returned only its own
