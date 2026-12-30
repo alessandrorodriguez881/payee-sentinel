@@ -54,6 +54,17 @@ def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
     assert f"| Steps before the theft, on average | {s['steps']} | {t['steps']} | **{m['steps']}** |" in readme
 
 
+def test_madrids_row_in_the_readme_is_round_9_as_reported():
+    """Round 4 again on the City of Madrid's real suppliers and amounts: the money each lane let through."""
+    results = (ROOT / "docs" / "RESULTS.md").read_text(encoding="utf-8")
+    start = results.index("\n## Round 9")
+    nine = results[start:results.index("\n## ", start + 5)]
+    money = [re.search(rf"^\| \*\*{lane}\*\* \| \**\d+\** \| (€[\d,]+) \|", nine, re.M).group(1)
+             for lane in ("Silos with best practices", "Shared table", "Meko")]
+    assert (f"| The same, with the City of Madrid's real suppliers and amounts | {money[0]} | {money[1]} | "
+            f"**{money[2]}** |") in (ROOT / "README.md").read_text(encoding="utf-8")
+
+
 # the scoreboard's rows in the README, docs/DETAILS.md and the demo (28 Dec): first the ones where Meko is ahead of a
 # shared table, then the rest
 ROWS = ("A known scam rewritten", "Money let through in 75 periods", "Steps before the theft",
@@ -65,18 +76,26 @@ def _rows(labels) -> list[str]:
 
 
 def test_the_scoreboard_opens_with_the_rows_where_meko_is_ahead():
-    """The same six rows in the same order in the README and docs/DETAILS.md (the demo's are
-    checked with the rest of its table), and the notes under them name each row's round by its new number."""
-    said = {}
+    """docs/DETAILS.md has the six rows in this order (the demo's are checked with the rest of its table), and the notes
+    under them name each row's round by its new number. The README, since 30 Dec, says the first two on their own,
+    before the table with the other four."""
+    said, rows = {}, {}
     for page in ("README.md", "docs/DETAILS.md"):
         lines = (ROOT / page).read_text(encoding="utf-8").splitlines()
         first = next(i for i, line in enumerate(lines) if line.startswith("| What theme 03 asks for |")) + 2
         table = lines[first:next(i for i in range(first, len(lines)) if not lines[i].startswith("|"))]
-        assert _rows(line.split("|")[1].strip() for line in table) == list(ROWS), page
+        rows[page] = [line.split("|")[1].strip() for line in table]
         said[page] = " ".join(" ".join(lines).split())
-    assert ("Row 1 ran on real Meko (round 20), and row 2 on our simulator with real Meko's verdicts (round 16). Rows 3-6 "
-            "are round 4, on our offline simulator of Meko") in said["README.md"]
-    assert "On row 3, a table that also learns what a person approves acts as early (round 19)." in said["README.md"]
+    assert _rows(rows["docs/DETAILS.md"]) == list(ROWS)
+    madrid = "The same, with the City of Madrid's real suppliers and amounts"      # round 9, under the money of round 4
+    assert rows["README.md"].index(madrid) == 3
+    assert _rows(r for r in rows["README.md"] if r != madrid) == list(ROWS[2:])
+    top = said["README.md"]
+    assert (top.index("| **Meko**, the live service | **56** | **0** |") < top.index("a shared table let €370,107 through")
+            < top.index("| What theme 03 asks for |"))
+    assert ("On our simulator of Meko, with the same agents, name checks and call-backs in every column (rounds 4 and "
+            "9).") in top
+    assert "once it learns what a person approves, acts as early as Meko (round 19)" in top
     assert ("**Notes.** Row 1 (round 20) ran on real Meko, rows 2 (round 16) and 3-6 (round 4) on our offline simulator "
             "of Meko.") in said["docs/DETAILS.md"]
     for number in ("Row 1 is [round 20](", "Row 2 is round 16,", "Rows 3-6 are [round 4]("):
@@ -256,13 +275,13 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         assert float(board.loc[next(i for i in board.index if i.startswith("False positives")), col]) == float(
             r4["frictions"])
         assert board.loc["Steps before the theft, on average", col] == r4["steps"]
-    # ... and rows 1 and 2 as the README's scoreboard has them
-    top = " ".join((ROOT / "README.md").read_text(encoding="utf-8").split())
+    # ... and rows 1 and 2 as the scoreboard of docs/DETAILS.md has them
+    top = " ".join((ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8").split())
     for label in ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
                   "Money let through in 75 periods by a crew that keeps telling scams again"):
         silos, table, meko = (board.loc[label, c] for c in ("Each agent in its own system", "A shared table",
                                                             "Shared memory in Meko"))
-        first, _, rest = meko.partition(" ")       # the README bolds Meko's number
+        first, _, rest = meko.partition(" ")       # DETAILS bolds Meko's number
         assert f"| {label} | {silos} | {table} | **{first}**{' ' + rest if rest else ''} |" in top
     # ... and round 11 as its one run came out (data/round11/summary.json)
     s11 = json.loads((ROOT / "data" / "round11" / "summary.json").read_text(encoding="utf-8"))["lanes"]

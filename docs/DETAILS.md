@@ -349,6 +349,11 @@ stopped early in each (the first on its second run; the second starting from wha
 another chain, on the first account). A plain vector table comes close on rows 1 and 2 and on round 7's emails (row 1:
 54 of 56, with 1 false alarm). How each row was measured is just below.
 
+**It runs for real on Meko Cloud.** Three of the measurement's forty six-week periods ran on Meko Cloud, on two Meko
+accounts (both the author's), and each gave our simulator's result attack by attack: 24 of 24 attacks stopped before
+the payment run, €0 lost, 4 or 5 false positives, and 6 to 8 attack patterns learned from what a person approved
+(round 13; an earlier run of the first period, on 16 Dec, learned none).
+
 <details>
 <summary><b>How each row was measured</b></summary>
 
@@ -405,7 +410,8 @@ five channels: the supplier portal (logins, password resets, contact changes), t
 master and invoices. 320 planted attacks in all, in ten chains of four periods, with the same agents and the same best
 practices in every column ([round 4](RESULTS.md#round-4-a-fair-comparison-best-practices-in-every-lane-run-on-2026-11-10-2051-2056-cet),
 on our offline simulator of Meko; round 13 ran it again on Meko local, with the same 319 stopped). False positives
-and steps count periods 2-4 of each chain.
+and steps count periods 2-4 of each chain. These are forty six-week periods of about 1,400 events each (the theme asks
+for up to about 2,000), and Meko's 4.2 false positives a period are 0.3 % of them.
 
 </details>
 
@@ -628,6 +634,9 @@ How the public demo is deployed, and what must never go into its secrets: `docs/
 - The Meko MCP client follows the reference client in
   [yugabyte/canned-agents](https://github.com/yugabyte/canned-agents) (Apache-2.0; its licence and the data's are in
   [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md); the rest is MIT, [LICENSE](../LICENSE)).
+- In the three worlds on Meko Cloud, our simulator's silos and shared table, with the same name checks and call-backs,
+  also stop all 24; over the forty worlds on our simulator, silos stop 305 of 320, and a table, like Meko, 319 (round
+  4); a table that also learns the patterns a person approves acts as early as Meko (round 19).
 - Week 3 is one illustrative case, not the measurement. Its crew also asks for the open invoices on Monday, and that
   email completes the match with Hallberg's approved pattern (6 of its 10 signal types); without it, the consortium
   would freeze the vendor on Tuesday, at the attacker's own email. Over 160 attacks, round 5 measured 41-61 stopped

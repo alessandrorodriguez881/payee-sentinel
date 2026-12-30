@@ -485,12 +485,13 @@ with st.sidebar:
                 f":material/database: Ledger: a local SQLite copy; the recorded run's {len(AMP_LEDGER['queries'])} "
                 f"ledger queries ran on Postgres in Meko (AMP), {AMP_LEDGER['recorded_at'][:10]}"
                 if replaying and AMP_LEDGER else ":material/database: Ledger: a local SQLite copy"))
-    st.caption(f":material/smart_toy: {story.reader.label} reads the emails and explains decisions; it never decides"
+    st.caption(f":material/smart_toy: {story.reader.label} reads the emails and explains decisions; it can ask a person "
+               "to look, never release a payment"
                if story.reader else ":material/smart_toy: Language model off: this week was recorded with the rules "
                "alone, and replays the same way" if story.careful_week else
                ":material/smart_toy: Language model off: no Groq or Claude key here, so the rules "
                "alone run, exactly as measured. With a key, a model reads each email and explains each decision; it "
-               "never decides")
+               "can ask a person to look, never release a payment")
 
 if engine != ss.engine or restart:
     ss.engine = engine
@@ -1617,7 +1618,7 @@ with meko_tab:
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("**The README's scoreboard, row by row.** Every hypothesis was written before its run, and the ones "
+    st.markdown("**The scoreboard, row by row.** Every hypothesis was written before its run, and the ones "
                 "that failed are reported too.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
     st.table([{"": label, **dict(zip(board, values))} for label, values in (
