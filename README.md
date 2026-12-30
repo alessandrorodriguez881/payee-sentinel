@@ -3,9 +3,9 @@
 Payee Sentinel stops that payment before the money leaves.**
 
 **[Open the demo](https://payee-sentinel.streamlit.app)** · **[Slides](docs/Payee_Sentinel_presentation.pdf)** ·
-**[Every part of Meko, with its code](docs/MEKO_USAGE.md)** · **[Decisions, traced step by step](docs/TRACES.md)**
+**[Meko, part by part, with its code](docs/MEKO_USAGE.md)** · **[Decisions, traced](docs/TRACES.md)** · **[Each judging criterion, answered](docs/DETAILS.md#where-each-judging-criterion-is-answered)**
 
-![A 51-second tour, one idea per screen: Anna, who pays the invoices, calls to check new bank details, and the thief answers; every system gets an agent; Tuesday's bank change, paid in silos and blocked with shared memory; a person confirming the attack; the approved pattern freezing the next supplier, in German; a known scam retold in Polish, which basic keyword search and a vector table pay and Meko holds; 56 of 56 retold scams recognised; another company's supplier frozen 21 hours before the thief asks; the trace behind it; a week with every check in place, where a careful thief still gets €24,615 in silos and nothing with shared memory; and what 320 invented attacks cost with and without sharing, with invented suppliers and with Madrid's real ones, and its price: about one honest bank change in five blocked until someone calls](docs/media/demo_tour.gif)
+![A 51-second tour, one idea per screen: Anna calls to check new bank details, and the thief answers; the same change, paid in silos and blocked with shared memory; the next supplier frozen at the first email; a known scam retold in Polish, which Meko recognises; another company's supplier frozen 21 hours before the thief asks; a careful thief; and what 320 invented attacks cost, with the price of stopping them](docs/media/demo_tour.gif)
 
 **The problem.** Anna pays the invoices. A supplier sends new bank details, so she calls to check, and the thief
 answers: the phone number was changed the day before. The portal, the inbox and the support line each saw one clue;
@@ -25,10 +25,10 @@ company and the next. Built for ContextCon: Remember Everything, theme 03, "Reme
 | **Money sent to the thieves** | **€85,250** | **€0** |
 | **A week with every check in place.** Both teams check the payee's name and are told to call the old number. A careful thief writes from the supplier's own mailbox | **€24,615** sent to the thief | **€0**: the payment is held |
 
-Both sides ran on real Meko (sharing on 10 Dec, silos on 27 Dec). The last row is a week of its own, 18 Dec, its silos
-on our simulator: the clerk calls the number in the thief's email, and a change log would not help, because this thief
-changes no contact data. The demo replays every run, with no sign-in and no key; if it sleeps, press **Yes, get this
-app back up!** and wait about a minute.
+Weeks 1 to 3 ran on real Meko on both sides (sharing on 10 Dec, silos on 27 Dec). The last row is a separate test:
+sharing ran on real Meko (18 Dec), the silos on our simulator. Its clerk calls the number in the thief's email, not the
+old one, and a change log would not help, because this thief changes no contact data. The demo replays every run, with
+no sign-in and no key; if it sleeps, press **Yes, get this app back up!** and wait about a minute.
 ## Why Meko, and not a shared table?
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight invented scams and eight honest
 bank changes, each rewritten by another model in seven languages (round 20, a small test):
@@ -71,10 +71,11 @@ on Groq) reads the emails and explains; it can ask a person to look, never relea
 | The same, with the City of Madrid's real suppliers and amounts | €645,904 | €12,030 | **€12,030** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 
-On our simulator of Meko, with the same agents, name checks and call-backs in every column (rounds 4 and 9). With a
-change log too, the silos stop 308 and lose €550,525 (round 24). Meko's own open-source engine gives the same 319 and
-€12,535. **On Meko Cloud**, three of the forty periods gave the simulator's result, attack by attack: 24 of 24 stopped,
-€0 lost (round 13).
+Every column has the same agents, name checks and call-backs, and the agents in silos remember their own clues for the
+same 30 days: all that changes is what they share. The table was measured on our simulator (rounds 4 and 9). **Then
+Meko's column ran on Meko itself.** On its own open-source engine, each of the 320 attacks ended the same way (31,606
+calls, round 13). **On Meko Cloud**, three of the forty periods did too: 24 of 24 stopped, €0 lost. With a change log
+too, the silos stop 308 and lose €550,525 (round 24).
 ## Run it
 Python 3.12 and no API key: the demo replays the runs on real Meko, and the measurement runs on our offline simulator.
 In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`, or `venv\Scripts\activate` on Windows):
@@ -90,8 +91,7 @@ The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DE
 - In weeks 1 to 3 nobody checks the payee's name with the bank or calls the old number, and the silos keep no change
   log; with one, they block both weeks too. Week 3's 21 hours need the odd email of that Monday.
 - A shared table also stops 319 of the 320 and the careful thief's week and, once it learns what a person approves,
-  acts as early as Meko (round 19).
-  On our simulator, silos and a table also stop all 24 of Meko Cloud's attacks.
+  acts as early as Meko (round 19). On our simulator, silos and a table also stop all 24 of Meko Cloud's attacks.
 - The price: about one honest bank change in five is blocked until someone calls (81 of 420; a table, 95; silos, none).
 - Two thieves still get through: a patient one inside the supplier's real mailbox, and one with the supplier's own
   papers when the clerk skips the call-back (rounds 4 and 17).

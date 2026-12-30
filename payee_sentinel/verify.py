@@ -496,6 +496,7 @@ def round17(c: Checks) -> None:
 
 
 def round13(c: Checks) -> None:
+    from .agents import LOOKBACK
     r = json.loads((ROOT / "data" / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     c.says(f"round 13 ran it again on Meko local, with the same {r['stopped']} stopped",
            "data/round13/round4.json, Meko's lane of round 4 on Meko local (Meko's own engine)")
@@ -514,6 +515,13 @@ def round13(c: Checks) -> None:
     c.says_in("docs/DETAILS.md", f"{fp} false positives a period, against {fp_sim} on the simulator (round 13;", src)
     c.says_in("app.py", f"{'the same ' if same else ''}{m['stopped']} and {euros(m['money'])}, and {fp} false positives",
               src)
+    # the README says it attack by attack: `differences` compares when each one was stopped and the money it took
+    # (scripts/round13.py), and lists the attack (`case`) if either changes; and what the silos' agents remember
+    moved = [d for d in local["differences"] if "case" in d]
+    c.says_in("README.md", f"{'each' if not moved else 'not each'} of the {m['attacks']} attacks ended the same way "
+                           f"({sum(calls.values()):,} calls, round 13)", src)
+    c.says_in("README.md", f"the agents in silos remember their own clues for the same {LOOKBACK.days} days",
+              "payee_sentinel/agents.py, LOOKBACK: the window every agent reads, in silos and sharing")
     first, again = (json.loads((ROOT / "data" / "round13" / f).read_text(encoding="utf-8"))
                     for f in ("cloud_501.json", "cloud_501_account2.json"))
     r, sim = again["rows"]["meko_cloud"], again["rows"]["simulator"]
@@ -558,10 +566,9 @@ def round13(c: Checks) -> None:
            f"{'none' if none else 'some'}).",
            f"{src}; the earlier run of the first period, data/round13/cloud_501.json, recorded on 16 Dec")
     periods = sum(len(chain) for chain in ROUND4_CHAINS)
-    c.says_in("README.md", f"{WORDS[len(rows)]} of the {WORDS[periods]} periods gave "
-                           f"{'the simulator' + chr(39) + 's result, attack by attack' if alike else 'another result'}: "
+    c.says_in("README.md", f"{WORDS[len(rows)]} of the {WORDS[periods]} periods {'did too' if alike else 'did not'}: "
                            f"{sum(early)} of {sum(row['attacks'] for row in rows)} stopped, "
-                           f"{euros(sum(row['money'] for row in rows))} lost (round 13)", src)
+                           f"{euros(sum(row['money'] for row in rows))} lost", src)
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
@@ -642,8 +649,8 @@ def demo(c: Checks) -> None:
         f"its own ({net['alone']:%a %H:%M})"))
     days = [f"{int(d[8:10])} Dec" for d in (replay.meko_lane_recorded_at, replay.recorded_at) if d[5:7] == "12"]
     c.rows.append((story.silos_on_meko and len(days) == 2 and
-                   f"Both sides ran on real Meko (sharing on {days[0]}, silos on {days[-1]})" in c.flat,
-                   f"Both sides ran on real Meko (sharing on {', silos on '.join(days)})", src))
+                   f"Weeks 1 to 3 ran on real Meko on both sides (sharing on {days[0]}, silos on {days[-1]})" in c.flat,
+                   f"Weeks 1 to 3 ran on real Meko on both sides (sharing on {', silos on '.join(days)})", src))
     # Meko's own count in each context_search answer (`token_savings`), in both companies' accounts, as the demo's
     # tab «What Meko recorded» adds it up
     lane, weller = story.lanes["learning2"], story.act.get("consortium")
