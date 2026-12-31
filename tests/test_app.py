@@ -591,6 +591,7 @@ def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
     assert "The agents in silos too, on the same engine: each agent in its own Meko conversation" in said
     assert "Weller on its own, the comparison, ran there too, in its own Meko conversation" in said
     assert "a person approved is shared" not in said                    # nobody approves a pattern in this week
+    assert "The agents in silos made calls of their own on the same engine on 2026-12-31" in said
     assert "A new supplier is on file, with the attacker's account" in [e.value for e in at.error]
     assert "Vendor-master agent: new supplier blocked (Mon 09:40)" in [s.value for s in at.success]
     lines = " ".join(m.value for m in at.markdown)

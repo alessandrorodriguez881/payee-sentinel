@@ -592,7 +592,8 @@ with story_tab:
             st.button("Back to the three weeks", icon=":material/arrow_back:", on_click=open_run,
                       args=(DEFAULT_ENGINE,))
         silos_on = "every team on it" if story.silos_on_meko else "the siloed team on our simulator"
-        st.caption((f"You are watching a replay of a run recorded on {ran_on(meko_lane.store)} on "
+        st.caption((f"You are watching a replay of a run recorded on {ran_on(meko_lane.store)}"
+                    f"{',' if meko_lane.store.engine == 'Meko local' else ''} on "
                     f"{meko_lane.store.recorded_at[:10]}, with the rules alone ({silos_on}). "
                     if replaying else "") + f"{len(story.chapters)} steps"
                    + (", then the second company in 2 more" if SECOND_RUN and not story.second_company else "")
@@ -1724,7 +1725,8 @@ with meko_tab:
                + (f" Replayed from the {meko_lane.store.engine} run recorded on "
                   f"{meko_lane.store.meko_lane_recorded_at[:10]}: times and latencies are the recorded ones."
                   if replaying else "")
-               + (f" The agents in silos made calls of their own on real Meko on {meko_lane.store.recorded_at[:10]}, "
+               + (f" The agents in silos made calls of their own on {'the same engine' if ss.engine == REPLAY_28 else 'real Meko'} "
+                  f"on {meko_lane.store.recorded_at[:10]}, "
                   "each in its own conversation; this table lists the Meko lane's." if replaying and story.silos_on_meko
                   else ""))
     st.dataframe([dict(time=datetime.fromisoformat(c.at).astimezone().strftime("%H:%M:%S"),
