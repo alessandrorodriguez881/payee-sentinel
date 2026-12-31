@@ -869,6 +869,8 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     # on a laptop the cards start below the fold: pressing the button brings them into view, once
     shown = lambda key: any(f"'.st-key-{key}')?.scrollIntoView" in h.proto.body for h in at.get("html"))  # noqa: E731
     assert shown("play_cards") and not shown("again_cards")
+    # and it waits until their place on the page holds still: they may be in a fold that is still opening
+    assert any("if (at !== was && tries++ < 15)" in h.proto.body for h in at.get("html"))
     next(b for b in tab.button if b.label == "Six weeks later: try it on the next company").click().run()
     tab = game(at)
     assert not at.exception and shown("again_cards") and not shown("play_cards")

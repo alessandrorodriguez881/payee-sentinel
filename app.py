@@ -1375,8 +1375,13 @@ AGAIN = ("You used the same account again, so a shared list of confirmed account
          "too.")
 PLAY_END = ("What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team "
             "does with it, and your attack, run on our simulator, Meko's team included.")
-SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-CARDS')?.scrollIntoView({block: 'nearest', "
-              "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 150)</script>")
+# brings the cards into view once their place on the page holds still: the fold they are in may still be opening, and on a
+# phone the last card then ended below the screen
+SHOW_CARDS = ("<script>(() => { let was, tries = 0; const go = () => { const cards = document.querySelector('.st-key-CARDS'), "
+              "at = Math.round((cards?.getBoundingClientRect().bottom ?? NaN) + (document.querySelector('[data-testid=stMain]')?.scrollTop ?? 0)); "
+              "if (at !== was && tries++ < 15) { was = at; setTimeout(go, 120); return } "
+              "document.querySelector('.st-key-CARDS')?.scrollIntoView({block: 'nearest', "
+              "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}) }; setTimeout(go, 150) })()</script>")
 RETELL_INTRO = ("The thief writes from the supplier's own mailbox, for an account opened in the supplier's own name. Three "
                 "teams get the same email; only the engine that searches their memory changes.")
 RETELL_HOW = ("16 invented bank-change emails in English, 8 scams and 8 legitimate changes, stand for cases an analyst "
