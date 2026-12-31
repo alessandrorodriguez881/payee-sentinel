@@ -1355,7 +1355,7 @@ with story_tab:
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
-# With the demo's own Meko key (`live.available`), under the scene: the visitor's own email, which real Meko answers live
+# With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
 OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in any language, that gets a supplier's "
              "payments sent to your account. Meko looks for the closest of 16 bank-change emails that a person already "
              "judged, eight scams and eight honest changes. If it is a scam, the payment is held.")
@@ -1376,7 +1376,7 @@ OWN_PRIVATE = ("Made-up names only, please. Any account, phone, address or link 
                "before your email goes to Meko Cloud, which logs each search. This page does not keep your text.")
 OWN_MARKS = ("pushes for speed", "gives a new phone number", "asks for the open invoices")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
-             "the agents' signals: that is the second part, below, where a plain vector table comes close (54 of 56, "
+             "the agents' signals: that is «One scam, seven languages», where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
 AGAIN = ("You used the same account again, so a shared list of confirmed accounts that blocks outright would stop you "
          "too.")
@@ -1419,8 +1419,7 @@ def play_summary() -> dict:
 
 
 def play_how() -> str:
-    """What the first part («Plan an attack») runs, and the choices it leaves out because they changed no team's
-    result."""
+    """What «Plan an attack» runs, and the choices it leaves out because they changed no team's result."""
     s = play_summary()
     out, trap = s["left_out"], s["left_out"]["trap_after_phone"]
     return (f"- **Where your attempt runs.** It takes the place of one attack in the scoreboard's second period "
@@ -1772,7 +1771,7 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
             with cols[2], st.container(border=True, height="stretch", key="own_no_answer"):
                 st.markdown("**Meko, live**")
                 st.markdown(f"No answer this time: {answer.note}.")
-                st.markdown("The scams below have the answers real Meko gave on 18 Dec.")
+                st.markdown("«One scam, seven languages» has the answers real Meko gave on 18 Dec.")
         else:
             st.markdown(own_verdict(mine, answer.verdict, lanes[2], earlier, lanes[1]))
             if lanes[2].loss_eur:
@@ -1802,7 +1801,7 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
     st.caption(f"Meko Cloud answered at {answer.at:%H:%M} UTC on {answer.at.day} {answer.at:%b}, with one "
                f"`context_search`. Next closest: {others or 'none'}. A fixed rule decides: the closest case; our "
                "simulator then plays out the payment. A vector table does not run here, since its model is not on this "
-               "server; on the 56 retold scams below it flags 54, and Meko 56. Live searches left today: "
+               "server; in «One scam, seven languages» it flags 54 of the 56, and Meko 56. Live searches left today: "
                f"{answer.left}.")
 
 
@@ -1821,7 +1820,7 @@ def own_part() -> None:
     with st.container(key="thief_own"):
         thief_says("Write your own scam: real Meko answers", OWN_INTRO)
         if closed:
-            st.warning(f"Not now: {closed}. The scams below have the answers real Meko gave on 18 Dec.",
+            st.warning(f"Not now: {closed}. «One scam, seven languages» has the answers real Meko gave on 18 Dec.",
                        icon=":material/hourglass_top:")
         if ss.get("own_learned") and live.yours(visit):
             with st.container(key="own_again"):
@@ -1893,7 +1892,7 @@ def run_again() -> None:
 
 
 def try_cards(name: str, lanes: dict, titles: dict) -> None:
-    """How one try ends in each team, as large as the cards of the second part: red when the thief is paid."""
+    """How one try ends in each team, as large as the cards of «Who pays the thief?»: red when the thief is paid."""
     for col, (key, title) in zip(st.columns(len(titles)), titles.items()):
         lane = lanes[key]
         color, (what, steps) = "green" if lane["stopped"] else "red", play.ending(lane)
@@ -1996,7 +1995,7 @@ def thief_says(title: str, line: str) -> None:
 
 
 def plan_attack() -> None:
-    """The tab's first part: the visitor's attack in round 4's second period, silos against Meko, and the same attack
+    """«Plan an attack»: the visitor's attack in round 4's second period, silos against Meko, and the same attack
     again at the next company. The answers come at once, from the runs made beforehand; each step, what each agent
     noticed and the two tables, which end as Meko does in every attack the page offers, run when they are asked for."""
     first, again, _ = tries()

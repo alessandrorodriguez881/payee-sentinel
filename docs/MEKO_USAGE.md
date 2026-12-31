@@ -211,6 +211,8 @@ with every change on file, the bank-change requests and the payments.
   (psycopg, `ledger.py`). The calls of 9 and 11 Dec, and a look at the cluster of 9 Nov, are in
   `recordings/ledger/amp_calls.json`, with every id, address and credential removed (the writer endpoint is on
   `db.mekodata.ai`).
+- **Not on a free account for now:** on 31 Dec Yugabyte said in its Discord that it had temporarily disabled AMP access
+  on Meko's Free and Standard tiers. The queries recorded there are in `recordings/ledger/`, and the replay shows them.
 
 Its history, with Alessandro's yes to every creation and deletion:
 - **9 Nov 2026:** created (`payee-ledger`, PostgreSQL 18.2, one writer endpoint of 0.5 vCPU and 4 GiB, the Free tier's
