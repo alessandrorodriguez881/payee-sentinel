@@ -91,6 +91,7 @@ COUNTRY = {"DE": "Germany", "AT": "Austria", "NL": "the Netherlands", "FR": "Fra
 
 # What each signal means, in a few words (the weights are `agents.WEIGHTS`).
 PLAIN = {
+    "portal.failed_login_burst": "many failed portal logins in an hour",
     "portal.new_device": "portal login from a new device",
     "portal.new_device_foreign": "portal login from a new device abroad",
     "portal.reset_new_device": "password reset from a new device",

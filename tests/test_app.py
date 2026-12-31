@@ -127,8 +127,17 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         _button(at, "Next:").click()
         at.run()
         assert not at.exception
+        # each step's board (31 Dec): on Monday, who can read the notes; on Tuesday, what the agent that decides found
+        boards = [h.proto.body for h in at.get("html") if 'class="mb real' in h.proto.body]
+        if step == 0:
+            assert "only the agent that wrote a note can read it" in boards[0] and "any agent can find them" in boards[1]
         if step == 1:                                    # Tuesday: the vendor-master agent blocks the change
             assert any("Bank change blocked" in m.value for m in at.markdown)
+            silos, shared = boards[:2]
+            assert all(x in silos for x in ("1 found", "Portal agent, 6 notes · Inbox agent, 3 notes",
+                                            "Risk 2: it blocks from 6.", "Bank change applied"))
+            assert all(x in shared for x in ("11 found", "Risk 19: it blocks from 6.", "Bank change blocked"))
+            assert "Out of its reach" not in shared
     assert any("bank change blocked." in m.value for m in at.markdown)   # the auditor's explanation
     assert any("**mid → high**" in m.value for m in at.markdown)       # Meko's self-learning loop fixed a search
     assert any("**Found at Bertoli Imballaggi S.r.l.:**" in m.value for m in at.markdown)   # looking back, week 1
@@ -158,7 +167,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         at.run()
         assert not at.exception and len(real_case()) == shown
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
-    assert any("after Brenner's confirmed case" in m.value for m in at.markdown)     # and in Weller's own account
+    assert any("after Brenner's confirmed case" in e.label for e in at.expander)     # and in Weller's own account
     curve = next(d.value for d in at.dataframe if "best_after" in d.value.columns)  # one row per confirmed case
     assert list(curve["company"]) == ["Hallberg", "Hallberg", "Weller"] and set(curve["after"]) == {"high"}
     assert _button(at, "End of the story").disabled

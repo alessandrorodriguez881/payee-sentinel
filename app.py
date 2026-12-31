@@ -6,7 +6,8 @@ memory through Meko. Run it from this folder (so the theme in .streamlit/ loads)
 from __future__ import annotations
 
 import copy
-from datetime import datetime
+from collections import Counter
+from datetime import date, datetime
 import html
 import json
 import itertools
@@ -73,19 +74,24 @@ st.html("<style>"
         '.mb-end { padding: 12px 16px 14px; border-radius: 12px; border: 1px solid #D5DEEF; background: #fff; }'
         '.mb-g { position: relative; height: 12px; margin: 9px 0 8px; border-radius: 99px; background: #E8ECF3; } '
         '.mb-g i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: #2458B8; } .mb-g u { position: absolute; top: -4px; width: 3px; height: 20px; background: #14213D; }'
-        '.mb-end strong { display: block; font-size: 19px; line-height: 1.25; color: #2458B8; } .mb-end.paid strong { color: #BC4A19; } .mb-end.paid i { background: #BC4A19; }'
+        '.mb-end strong { display: block; font-size: 19px; line-height: 1.25; color: #2458B8; } .mb-end.paid strong { color: #BC4A19; } .mb-end.paid .mb-g i { background: #BC4A19; }'
         '.mb-end small { display: block; margin-top: 5px; font-size: 14px; color: #4A5568; }'
         '@media (prefers-reduced-motion: no-preference) { .mb li, .mb-hub, .mb-end { animation: mb-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms); } '
         '@keyframes mb-in { from { opacity: 0; transform: translateY(8px); } } }'
-        '@container (max-width: 860px) { .mb-in { grid-template-columns: minmax(0, 1fr); padding: 14px; } .mb-hub { margin: 22px 0; } '
-        '.mb-hub::before, .mb-hub::after { left: calc(50% - 1px); right: auto; width: 2px; height: 22px; top: 100%; } .mb-hub::before { top: -22px; } }'
-        '@container (max-width: 560px) { .mb li { grid-template-columns: 3.6em minmax(0, 1fr) 1.8em; } .mb li b { grid-column: 1 / -1; } .mb li b:empty { display: none; } }'
+        '@container (max-width: 860px) { .mb-in { grid-template-columns: minmax(0, 1fr); padding: 14px; } '
+        '.mb-hub { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 2px 10px; margin: 18px 0; padding: 8px 14px; } '
+        '.mb-hub::before, .mb-hub::after { left: calc(50% - 1px); right: auto; width: 2px; height: 18px; top: 100%; } .mb-hub::before { top: -18px; } }'
+        '@container (max-width: 640px) { .mb li { grid-template-columns: 3.6em minmax(0, 1fr) 1.8em; } .mb li b { grid-column: 1 / -1; } .mb li b:empty { display: none; } }'
         # The first screen's scene (scenes.py) starts near the top, whole on a laptop's screen (31 Dec)
         '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
         # The same board with a decision of the recorded run (`decision_board`): the memories as Meko holds them, and their ids
         '.mb.real li { grid-template-columns: 10.6em 5.4em minmax(0, 1fr) 1.8em; } .mb li i { font: 12.5px ui-monospace, Consolas, monospace; color: #6B7688; white-space: nowrap; }'
+        '.mb.own .mb-hub { background: #4A5568; } .mb.own .mb-hub::before, .mb.own .mb-hub::after { background: #B7C0CE; } '
+        '.mb.notes .mb-hub { margin-bottom: 2px; } .mb.notes .mb-hub::after { display: none; } '
+        '.mb .shut { margin-top: 12px; padding: 9px 12px; border: 1.5px dashed #B7C0CE; border-radius: 10px; color: #4A5568; } '
+        '.mb .shut b { display: block; color: #14213D; font-weight: 600; } '
         '.mb-end.calm strong { color: #14213D; } .mb-end i.id { font: 13px ui-monospace, Consolas, monospace; } .mb .none { margin-top: 8px; color: #4A5568; }'
-        '@container (max-width: 560px) { .mb.real li { grid-template-columns: 5.4em minmax(0, 1fr) 1.8em; } }'
+        '@container (max-width: 640px) { .mb.real li { grid-template-columns: 5.4em minmax(0, 1fr) 1.8em; } }'
         # «Measured results», one card per comparison with a bar for each way of remembering: Meko's always in its blue
         '.rs { container-type: inline-size; } .rs-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; color: #14213D; font-size: 15px; line-height: 1.4; }'
         '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w { grid-column: span 3; }'
@@ -451,6 +457,67 @@ def who_is_who(story: Story) -> str:
             f"{hallberg.vendors['V001'].name} and {hallberg.vendors['V002'].name} supply {BUYER.split()[0]}, and "
             f"{joined.vendors['V101'].name} supplies {BUYER2.split()[0]}: the same crew took over the three suppliers' "
             "accounts.")
+
+
+def decided_in(lane, day: date) -> dict | None:
+    """What one team decided about the supplier in one step of the story: the first time it stopped something or, when
+    nothing was stopped, the last bank change it let through."""
+    log = [x for x in lane.log if x["at"].date() == day and x["agent"] != "auditor"]      # it looks back, not at this one
+    return next((x for x in log if x["outcome"] != "allow"), None) or next(
+        (x for x in reversed(log) if x["agent"] == "vendor_master"), None)
+
+
+def note_lines(notes: list, ids: bool = True) -> list[str]:
+    """The agents' notes for a board, in the order they were written: who, when, what it says and its weight."""
+    lines, last = [], None
+    for i, m in enumerate(sorted(notes, key=lambda m: m.at)):
+        lines.append(f'<li style="--i:{i}"><b>{AGENT_NAMES[m.agent] if m.agent != last else ""}</b>'
+                     f'<time>{m.at:%a %H:%M}</time><span title="{html.escape(m.type)}">{html.escape(m.detail)}'
+                     + (f" <i>{html.escape(m.memory_id[:8])}</i>" if ids else "") + f"</span><em>+{m.weight}</em></li>")
+        last = m.agent
+    return lines
+
+
+def notes_board(notes: list, shared: bool) -> None:
+    """A step in which nobody had to decide anything yet: what the agents wrote, and who can read it."""
+    lines = note_lines(notes, ids=False)
+    st.html(f'<div class="mb real notes{"" if shared else " own"}" role="group" aria-label="What the agents wrote"><div class="mb-in">'
+            f'<div><p class="mb-t">What the agents wrote</p><ol>{"".join(lines)}</ol></div>'
+            f'<div class="mb-hub" style="--i:{len(lines)}">'
+            + ("<b>Meko</b>any agent can find them" if shared else "<b>In silos</b>only the agent that wrote a note can read it")
+            + "</div></div></div>")
+
+
+def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, ids: bool = True) -> None:
+    """One decision of a run, drawn like the opening scene: the memories its search found, as Meko holds them (who wrote
+    each, when, its weight and its id), the search, and what the agent did, with the id of its trace. `unseen` is for
+    the agents in silos: how many notes the other agents had by then, out of this one's reach."""
+    lines = note_lines(d["signals"], ids)
+    found, risk, did = len(d["memory_ids"]), d["risk"], d["outcome"]
+    limit, verb = {"block": (BLOCK_BANK_CHANGE_AT, "blocks from"), "hold": (HOLD_AT, "holds a payment from"),
+                   "step_up": (STEP_UP_AT, "calls the old number from"),
+                   "freeze": (BLOCK_BANK_CHANGE_AT, "blocks from")}.get(did, (None, ""))
+    if did == "allow" and d["agent"] == "vendor_master":     # a bank change it let through: how far it was from blocking
+        limit, verb = BLOCK_BANK_CHANGE_AT, "blocks from"
+    gauge = (f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
+             f"<p>Risk {risk}: it {verb} {limit}.</p>" if limit and (risk >= limit or did == "allow")
+             else f"<p>Risk {risk}.</p>")
+    others = " · ".join(f"{AGENT_NAMES[a]}, {n} note" + "s" * (n != 1) for a, n in (unseen or {}).items())
+    hub = ("<b>On its own</b>it reads only what it wrote" if unseen is not None else "<b>Meko</b>one shared memory")
+    st.html(f'<div class="mb real{" own" if unseen is not None else ""}" role="group" '
+            'aria-label="The memories behind the decision"><div class="mb-in"><div>'
+            f'<p class="mb-t">What the search found</p>'
+            + (f'<ol>{"".join(lines)}</ol>' if lines else
+               '<p class="none">Nothing still open on this supplier.</p>' if not found else
+               f'<p class="none">{found} memories, none of them a clue.</p>')
+            + (f'<p class="shut"><b>Out of its reach</b>{others}</p>' if others else "")
+            + f'</div><div class="mb-hub" style="--i:{len(lines)}">{hub}<code>memory_search</code>'
+            f"{found} found</div>"
+            f'<div class="mb-end{" paid" if paid else " calm" if did == "allow" else ""}" style="--i:{len(lines) + 2}">'
+            f'<p><b>{AGENT_NAMES[d["agent"]]}</b>, {d["at"]:%a} {d["at"].day} {d["at"]:%b %H:%M}</p>{gauge}'
+            f'<strong>{html.escape(d["what"][0].upper() + d["what"][1:])}</strong>'
+            + (f'<small>Its trace in Meko: <i class="id">{html.escape(str(d["trace_id"])[:8])}</i></small>'
+               if d.get("trace_id") and unseen is None else "") + "</div></div></div>")
 
 
 def replay_to(key: str) -> None:
@@ -891,10 +958,14 @@ with story_tab:
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
                 with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller
                     st.markdown(f"**{BUYER2} looks back with what the consortium shares**")
-                    for line in outcomes["consortium"].lookback:
-                        st.markdown(f"- {line}")
+                    lines = outcomes["consortium"].lookback
+                    found = next((x for x in lines if x.startswith("**Found")), lines[-1])
+                    st.markdown(found)
                     st.caption("The consortium's fingerprints point Weller to what its own logs already hold. On its "
                                "own, Weller has nothing to compare them with.")
+                    if len(lines) > 1:
+                        with st.expander("How it looked back, and what it did about it", icon=":material/info:"):
+                            st.markdown("\n".join(f"- {x}" for x in lines if x is not found))
             if ch.key == "second_run":           # what this case does not show, next to where it ends
                 st.caption("One invented thief and one form. A shared list of confirmed accounts would stop him too, and "
                            "so would a call to a number from the company register. With an account nobody has confirmed "
@@ -903,28 +974,46 @@ with story_tab:
                 st.info("Today both teams accept the change: the bank matches the name, and the clerk called the thief. "
                         "Sharing already puts it at risk 5 of the 6 that block it; the silos, at 3. Thursday's payment "
                         "run is where they part.", icon=":material/info:")
-            if "learning2" in outcomes and any(" reads it: " in line for step in outcomes["learning2"].steps
-                                               for line in step.lines):
-                st.caption("The AI model's notes on the email are on Meko's side only, for the person who looks into it. They "
-                           "add no risk: both teams score the email with the same rules.")
+            teams = story.act if ch.act else story.lanes
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
                     # nobody approves a pattern in the careful thief's week: only the confirmed case is shared (round 28)
                     st.markdown(f"**{LANE_LABEL[mode].replace(' and approved', '') if story.second_company else LANE_LABEL[mode]}**")
                     ALERT[o.tone](o.headline, icon=ICON[o.tone])
-                    for step in o.steps:
-                        with st.status(f"{AGENT_NAMES[step.agent]} · {step.title}", type="step", expanded=True,
-                                       state="error" if step.tone == "bad" else "complete"):
-                            for line in step.lines:
-                                st.markdown(f"- {line}")
+                    # what the agent that decided had in memory, drawn; how each agent got there, folded under it
+                    decided = decided_in(teams[mode], ch.when.date()) if ch.kind == "events" else None
+                    if decided:
+                        decision_board(decided, ids=False, paid=o.tone == "bad", unseen=Counter(
+                            x.agent for x in teams[mode].mem.written if x.vendor_id == decided["vendor_id"]
+                            and x.agent != decided["agent"] and x.at <= decided["at"]) if mode == "siloed" else None)
+                    wrote = [x for x in teams[mode].mem.written if x.at.date() == ch.when.date()] if (
+                        ch.kind == "events" and not decided) else []
+                    if wrote:
+                        notes_board(wrote, shared=mode != "siloed")
+                    with (st.expander("Step by step: what each agent did", icon=":material/list_alt:") if decided or wrote
+                          else st.container()):
+                        for step in o.steps:
+                            with st.status(f"{AGENT_NAMES[step.agent]} · {step.title}", type="step", expanded=True,
+                                           state="error" if step.tone == "bad" else "complete"):
+                                for line in step.lines:
+                                    st.markdown(f"- {line}")
+                        if any(" reads it: " in line for step in o.steps for line in step.lines):
+                            st.caption("The AI model's notes on the email are on Meko's side only, for the person who looks "
+                                       "into it. They add no risk: both teams score the email with the same rules.")
         elif ch.kind == "audit":
             left, right = st.columns(2, gap="large")
             with left:
                 st.markdown(f"**{LANES['siloed']}**")
                 st.error("Nordwind chases its €48,300 on 30 November. That is when the loss is found.",
                          icon=ICON["bad"])
-                for line in outcomes["siloed"].notes:
+                notes = outcomes["siloed"].notes
+                cut = next((i for i, x in enumerate(notes) if x.startswith("Each agent saw only its own part")), len(notes))
+                for line in notes[:cut]:
                     st.markdown(f"- {line}")
+                if notes[cut:]:
+                    with st.expander("Each agent saw only its own part", icon=":material/info:"):
+                        for line in notes[cut + 1:]:
+                            st.markdown(f"- {line}")
             with right:
                 st.markdown(f"**{LANES['learning2']}**")
                 # what a person has to decide first, where it is seen without scrolling (Next becomes «Promote and
@@ -933,7 +1022,7 @@ with story_tab:
                 if cand:
                     with st.container(border=True):
                         st.markdown("**Pattern candidate written by the auditor agent**")
-                        st.markdown(" ".join(f"`{t}`" for t in cand["types"]))
+                        st.markdown(" · ".join(play.PLAIN.get(t, t) for t in cand["types"]))
                         if cand["promoted"]:
                             st.success("Promoted to Meko's collective memory: every agent will check new vendors "
                                        "against it.", icon=":material/hub:")
@@ -947,56 +1036,63 @@ with story_tab:
                                                  "lose its 21 hours (on our simulator)." if promote_first else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
                                       on_click=promote_pattern)
-                if outcomes["learning2"].learning:
-                    with st.container(border=True):
-                        st.markdown("**Meko's self-learning loop, run by the auditor agent**")
-                        for line in outcomes["learning2"].learning:
-                            st.markdown(f"- {line}")
-                        details("How Meko's self-learning loop works",
-                                "Meko grades every open question an agent asks it and lists the weak ones. The "
-                                   "fix is new context; the replay checks it. Next week's request will be asked the "
-                                   "same way.")
-                if outcomes["learning2"].lookback:
-                    with st.container(border=True):
-                        st.markdown("**Looking back with what was just confirmed**")
-                        for line in outcomes["learning2"].lookback:
-                            st.markdown(f"- {line}")
-                        details("Why looking back matters",
-                                "Searching forward catches the attackers' next try; looking back finds what they "
-                                   "already did. In silos nobody can: the portal's log and the confirmed case sit in "
-                                   "different systems.")
-                if outcomes["learning2"].claude:
-                    with st.container(border=True):
-                        st.markdown(f"**{story.reader.label} explains it in plain words**")
-                        for line in outcomes["learning2"].claude:
-                            st.markdown(f"- {short_ids(line)}")
-                        st.caption(f"{story.reader.label} reads the decision's trace in Meko. A sentence that "
-                                   "cites a memory or a number the trace does not hold is dropped before it is "
-                                   "shown.")
-                if outcomes["learning2"].pattern:
-                    with st.container(border=True):
-                        st.markdown(f"**{story.reader.label} writes the attack pattern for the other agents**")
-                        for line in outcomes["learning2"].pattern:
-                            st.markdown(f"- {short_ids(line)}")
-                        st.caption("Checked against the case's trace, then saved in Meko next to the case files, "
-                                   "so the next agent and the analyst read it. The rules still decide.")
-                if outcomes["learning2"].warning:
-                    with st.container(border=True):
-                        st.markdown(f"**{story.reader.label} drafts a warning to the real supplier**")
-                        if outcomes["learning2"].warn_to:
-                            st.caption(f":material/mail: To {outcomes['learning2'].warn_to}")
-                        for line in outcomes["learning2"].warning:
-                            st.markdown(f"- {line}")
-                        details("Why warn the supplier, and who sends it",
-                                "The supplier may not know its account is in a thief's hands. A bank cannot "
-                                   "warn it; the company that pays can. The address comes from the vendor master's "
-                                   "history (the contact on file 60 days earlier, since the thief changed it), never "
-                                   "from the model, and a sentence with any email, phone or bank account is dropped. "
-                                   "A person sends it.")
-                with st.container(border=True):
-                    st.markdown("**The decision's trace, rebuilt from what the agents saved in Meko**")
-                    for line in outcomes["learning2"].notes:
-                        st.markdown(f"- {line}")
+            # what the confirmed case gives them, each finding in one line with its steps folded (31 Dec: the whole of it,
+            # in the right column alone, was five screens of text), then the decision drawn, with its trace folded
+            out, findings = outcomes["learning2"], []
+            if out.learning:
+                findings.append(("Meko's self-learning loop, run by the auditor agent", out.learning[-1],
+                                 "How the weak search was fixed", out.learning[:-1],
+                                 "Meko grades every open question an agent asks it and lists the weak ones. The fix is new "
+                                 "context; the replay checks it. Next week's request will be asked the same way."))
+            if out.lookback:
+                findings.append(("Looking back with what was just confirmed",
+                                 next((x for x in out.lookback if x.startswith("**Found at")), out.lookback[-1]),
+                                 "What it searched, and why it matters",
+                                 [x for x in out.lookback if not x.startswith("**Found at")],
+                                 "Searching forward catches the attackers' next try; looking back finds what they already "
+                                 "did. In silos nobody can: the portal's log and the confirmed case sit in different "
+                                 "systems."))
+            texts = [(f"{story.reader.label} explains it in plain words", [short_ids(x) for x in out.claude or []],
+                      f"{story.reader.label} reads the decision's trace in Meko. A sentence that cites a memory or a number "
+                      "the trace does not hold is dropped before it is shown."),
+                     (f"{story.reader.label} writes the attack pattern for the other agents",
+                      [short_ids(x) for x in out.pattern or []],
+                      "Checked against the case's trace, then saved in Meko next to the case files, so the next agent and "
+                      "the analyst read it. The rules still decide."),
+                     (f"{story.reader.label} drafts a warning to the real supplier", out.warning or [],
+                      (f":material/mail: To {out.warn_to}. " if out.warn_to else "") + "The supplier may not know its "
+                      "account is in a thief's hands. A bank cannot warn it; the company that pays can. The address comes "
+                      "from the vendor master's history (the contact on file 60 days earlier, since the thief changed it), "
+                      "never from the model, and a sentence with any email, phone or bank account is dropped. A person "
+                      "sends it.")] if story.reader else []
+            texts = [t for t in texts if t[1]]
+            boxes = st.columns(len(findings) + bool(texts)) if findings or texts else []
+            for box, (title, line, label, lines, why) in zip(boxes, findings):
+                with box.container(border=True, height="stretch"):
+                    st.markdown(f"**{title}**")
+                    st.markdown(line)
+                    with st.expander(label, icon=":material/info:"):
+                        st.markdown("\n".join(f"- {x}" for x in lines))
+                        st.caption(why)
+            if texts:
+                with boxes[-1].container(border=True, height="stretch"):
+                    st.markdown(f"**{story.reader.label} writes it up for people**")
+                    st.markdown("It explains the block, puts the thief's steps into words for the other agents and drafts "
+                                "a warning to the real supplier." if len(texts) == 3 else
+                                "What it read in the decision's trace, in plain words.")
+                    with st.expander("Read what it wrote", icon=":material/info:"):
+                        for title, lines, why in texts:
+                            st.markdown(f"**{title}**")
+                            st.markdown("\n".join(f"- {x}" for x in lines))
+                            st.caption(why)
+            st.markdown("**The decision's trace, rebuilt from what the agents saved in Meko**")
+            blocked = next((x for x in meko_lane.log if x["vendor_id"] == "V001" and x["outcome"] != "allow"), None)
+            if blocked:
+                decision_board(blocked)
+            with st.expander("The whole trace, line by line: the policy it followed, the ledger and the case report",
+                             icon=":material/list_alt:", expanded=blocked is None):
+                for line in out.notes:
+                    st.markdown(f"- {line}")
         elif ch.kind == "network":
             net = story.network()
             chain = trace_chain(story, net)
@@ -1009,14 +1105,6 @@ with story_tab:
                     st.graphviz_chart(chain, width="stretch",
                                       alt="The chain of traces: the block at Hallberg, the pattern a person approved, "
                                           "the freeze at Hallberg in week 2 and the freeze at Weller in week 3")
-            if outcomes.get("consortium") is not None and outcomes["consortium"].learning:
-                with st.container(border=True):
-                    st.markdown(f"**Meko's self-learning loop at {BUYER2}, after Brenner's confirmed case**")
-                    for line in outcomes["consortium"].learning:
-                        st.markdown(f"- {line}")
-                    st.caption("Weller's auditor agent runs the loop in Weller's own datapacks: its question about the "
-                               "mule account, weak before Weller confirmed the case, is replayed with the case file "
-                               "added.")
             left, right = st.columns(2, gap="large")
             with left:
                 st.markdown(f"**{BUYER2}: the same attack, twice**")
@@ -1024,17 +1112,6 @@ with story_tab:
                 verb = "frozen" if net.get("consortium_froze") else "stopped"   # stopped: no pattern was promoted
                 st.markdown(f"- In the consortium: {stopped(net['consortium'], net['asked'], verb)} for new bank "
                             f"details")
-                st.markdown("- Attack patterns a person approved, in every member's collective memory: "
-                            + ("; ".join(f"the pattern {p}" for p in net["patterns"]) or
-                               "none in use"))
-                st.markdown(("- Confirmed case files, in the consortium's datapack: " if
-                             story.act["consortium"].consortium_dp else
-                             "- Confirmed case files, in every member's knowledge base: ")
-                            + "the order of the attacker's steps, with the account, the device and the phone as "
-                              "fingerprints")
-                if story.recall and story.act["consortium"].consortium_dp:
-                    st.markdown("- The words of each confirmed scam email, masked the same way: Weller's inbox agent "
-                                "recalls them by meaning, next to the changes its own analyst judged legitimate")
             with right:
                 st.markdown("**Measured over 160 attacks in the next companies:** attacks stopped before "
                             "the attacker asks for new bank details")
@@ -1047,20 +1124,41 @@ with story_tab:
                         "More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
                         "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. "
                         "Details in docs/RESULTS.md.")
-            st.markdown("**The consortium's datapack after week 3**")
-            st.dataframe([{"what": r["what"], "fingerprint": r["fingerprint"],
-                           "in use": "yes" if r["active"] else "no",
-                           "confirmed by": "; ".join(r["by"])} for r in net["rows"]], hide_index=True,
-                         column_config={"confirmed by": st.column_config.TextColumn(width="large")},
-                         alt="Fingerprints of the attacker infrastructure the member companies confirmed")
-            st.caption("Only what an analyst confirmed and a person approved goes in, each entry with the decision "
-                       "trace it came from, and never an account, phone or device in clear.")
-            details("How the fingerprints are made, and what stays inside each company",
-                    "A fingerprint is HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. "
-                    "Weller's agents fingerprint what their own systems log and look it up here: the account in "
-                    "Brenner's request matched the one from Hallberg's Nordwind case. The signal memories, payments and "
-                    "vendor records stay inside each company; a shared case file names the case and summarises its "
-                    "signals, with fingerprints in place of every account, phone, device and email address.")
+            with st.expander(f"The consortium's datapack after week 3: {len(net['rows'])} fingerprints, and never an "
+                             "account, phone or device in clear", icon=":material/fingerprint:"):
+                st.dataframe([{"what": r["what"], "fingerprint": r["fingerprint"],
+                               "in use": "yes" if r["active"] else "no",
+                               "confirmed by": "; ".join(r["by"])} for r in net["rows"]], hide_index=True,
+                             column_config={"confirmed by": st.column_config.TextColumn(width="large")},
+                             alt="Fingerprints of the attacker infrastructure the member companies confirmed")
+                st.caption("Only what an analyst confirmed and a person approved goes in, each entry with the decision "
+                           "trace it came from, and never an account, phone or device in clear.")
+                st.markdown("**What else the members share**")
+                st.markdown("- Attack patterns a person approved, in every member's collective memory: "
+                            + ("; ".join(f"the pattern {p}" for p in net["patterns"]) or
+                               "none in use"))
+                st.markdown(("- Confirmed case files, in the consortium's datapack: " if
+                             story.act["consortium"].consortium_dp else
+                             "- Confirmed case files, in every member's knowledge base: ")
+                            + "the order of the attacker's steps, with the account, the device and the phone as "
+                              "fingerprints")
+                if story.recall and story.act["consortium"].consortium_dp:
+                    st.markdown("- The words of each confirmed scam email, masked the same way: Weller's inbox agent "
+                                "recalls them by meaning, next to the changes its own analyst judged legitimate")
+                st.markdown("**How the fingerprints are made, and what stays inside each company.** "
+                        "A fingerprint is HMAC-SHA256 of the value with a key the members agree on and keep out of Meko. "
+                        "Weller's agents fingerprint what their own systems log and look it up here: the account in "
+                        "Brenner's request matched the one from Hallberg's Nordwind case. The signal memories, payments and "
+                        "vendor records stay inside each company; a shared case file names the case and summarises its "
+                        "signals, with fingerprints in place of every account, phone, device and email address.")
+            if outcomes.get("consortium") is not None and outcomes["consortium"].learning:
+                with st.expander(f"Meko's self-learning loop at {BUYER2}, after Brenner's confirmed case",
+                                 icon=":material/model_training:"):
+                    for line in outcomes["consortium"].learning:
+                        st.markdown(f"- {line}")
+                    st.caption("Weller's auditor agent runs the loop in Weller's own datapacks: its question about the "
+                               "mule account, weak before Weller confirmed the case, is replayed with the case file "
+                               "added.")
             if net["signed"]:
                 dropped = "; ".join(f"a {kind} in {company}'s name for the {case} case, not signed by it"
                                     for kind, company, case in net["rejected"])
@@ -1071,8 +1169,9 @@ with story_tab:
                         "The entries, patterns, scam emails and revocations each member shares are signed, and every "
                         "reader checks each one against the public key of the member it names (Ed25519).")
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
+            back, forged = st.columns(2) if open_cases and story.signed else (st.container(), None)
             if open_cases:
-                with st.form("revoke"):
+                with back, st.form("revoke", height="stretch"):
                     st.markdown("**Take a case back**: if a member finds its analyst was wrong, it withdraws what it "
                                 "shared about that case.")
                     pick = st.selectbox("Case", open_cases, format_func=lambda c: f"{c[0]}: the {c[1]} case")
@@ -1089,7 +1188,7 @@ with story_tab:
                         "case stops counting in every member's checks (Meko keeps a promoted memory; the agents skip "
                         "it).", icon=":material/undo:")
             if story.signed and open_cases:
-                with st.form("forge"):
+                with forged, st.form("forge", height="stretch"):
                     st.markdown("**Forge a revocation with a stolen key**: a crew that stole Weller's Meko key can "
                                 "write into the consortium's datapack in any member's name, and would take back the "
                                 "case whose accounts it means to reuse. It cannot sign as that member.")
@@ -1771,34 +1870,6 @@ with play_tab:
     play_thief()
 
 # ---------- what Meko recorded ----------
-def decision_board(d: dict) -> None:
-    """One decision of a run, drawn like the opening scene: the memories its search found, as Meko holds them (who wrote
-    each, when, its weight and its id), the search, and what the agent did, with the id of its trace."""
-    lines, last = [], None
-    for i, m in enumerate(sorted(d["signals"], key=lambda m: m.at)):
-        lines.append(f'<li style="--i:{i}"><b>{AGENT_NAMES[m.agent] if m.agent != last else ""}</b>'
-                     f'<time>{m.at:%a %H:%M}</time><span title="{html.escape(m.type)}">{html.escape(m.detail)} '
-                     f"<i>{html.escape(m.memory_id[:8])}</i></span><em>+{m.weight}</em></li>")
-        last = m.agent
-    found, risk, did = len(d["memory_ids"]), d["risk"], d["outcome"]
-    limit, verb = {"block": (BLOCK_BANK_CHANGE_AT, "blocks from"), "hold": (HOLD_AT, "holds a payment from"),
-                   "step_up": (STEP_UP_AT, "calls the old number from")}.get(did, (None, ""))
-    gauge = (f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
-             f"<p>Risk {risk}: it {verb} {limit}.</p>" if limit and risk >= limit else f"<p>Risk {risk}.</p>")
-    st.html(f'<div class="mb real" role="group" aria-label="The memories behind the decision"><div class="mb-in"><div>'
-            f'<p class="mb-t">What the search found</p>'
-            + (f'<ol>{"".join(lines)}</ol>' if lines else
-               '<p class="none">Nothing still open on this supplier.</p>' if not found else
-               f'<p class="none">{found} memories, none of them a clue.</p>')
-            + f'</div><div class="mb-hub" style="--i:{len(lines)}"><b>Meko</b>one shared memory<code>memory_search</code>'
-            f"{found} found</div>"
-            f'<div class="mb-end{" calm" if did == "allow" else ""}" style="--i:{len(lines) + 2}">'
-            f'<p><b>{AGENT_NAMES[d["agent"]]}</b>, {d["at"]:%a} {d["at"].day} {d["at"]:%b %H:%M}</p>{gauge}'
-            f'<strong>{html.escape(d["what"][0].upper() + d["what"][1:])}</strong>'
-            + (f'<small>Its trace in Meko: <i class="id">{html.escape(str(d["trace_id"])[:8])}</i></small>'
-               if d.get("trace_id") else "") + "</div></div></div>")
-
-
 def result_cards(steps: tuple, price: tuple) -> None:
     """«Measured results» at a glance: five comparisons, each with a bar for every way of remembering. The money comes
     from the rounds' own files; `steps` and `price` are round 4's, the ones of the scoreboard under them."""
