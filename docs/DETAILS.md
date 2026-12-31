@@ -294,40 +294,42 @@ the currency, company, approver and time (`payee_sentinel/approvals.py`). At «T
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
 back to a person.
 
-**Try to fool it.** A tab of its own opens on a scene with round 20's emails: eight known scams, each told again in seven
-languages. Send one, or all 56, and see which engine recognises each (keyword search with both its settings), then the
-same with the 56 honest bank changes. «Who pays the thief?» sends the scam on: a careful thief writes it from the
-supplier's own mailbox, in round 16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's
-on real Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
-call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54
-and Meko's 56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](../data/play/retold.json)).
-The page opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets past both
-keyword search's lane and the vector table (without one-letter words, keyword search flags it too). It answers at once,
-and so does S6 in Spanish: both were run beforehand
+**Try to fool it.** A tab of its own. First, plan an attack of your own (how the thief gets in, where the money goes,
+the trap for the call-back and the email) and say what the buyer's clerk does with the call-back, which the scoreboard
+draws. The answer comes at once, in two large cards, because every attack the page can set up was run beforehand: the
+attempt takes the place of one attack in round 4's second period, on our simulator, with round 4's best practices, in
+silos and with shared memory in Meko (the simulator's offline Meko: nothing here calls Meko). Under the cards, a board
+shows what each agent had written in the shared memory, the search that reads it all and what the agent that reads it
+does ([`data/play/notes.json`](../data/play/notes.json)). «Step by step» runs it again and shows what each team's
+agents noticed and where it stops the attempt or pays. Then the thief tries the same on the next company, six weeks
+later, with the same account: at the next company the agents on their own pay 20 of the 180, the ones sharing memory
+3, and with the first company's cases too, none ([`data/play/again.json`](../data/play/again.json)); on average they
+stop him 1.29, 1.99 and 2.4 steps before the money. He uses the same account again by design, so a shared list of
+confirmed accounts that blocks outright would stop him as well. Of the 180 attacks the page can set up, both stop 160,
+only silos pay for 17, and both pay for 3, each with an account in the supplier's own name and a clerk who skips the
+call-back ([`data/play/all.json`](../data/play/all.json)). Three of the thief's choices are left out because they
+changed no team's result in any of the 792 attacks they make: the pace, a call in the supplier's cloned voice and an
+email in the supplier's language. What Meko adds over a shared table is recall by meaning, in the same service that
+holds the agents' signals: the second part, where a plain vector table comes close (54 of 56, with 1 false alarm). In
+these attacks a shared table and a table that learns (round 19), one click away under «Compare with a shared table»,
+end as Meko does, the shared table in 111 of the 180 with a different first action.
+
+Under it, a scene with round 20's emails: eight known scams, each told again in seven languages. Send one, or all 56,
+and see which engine recognises each (keyword search with both its settings), then the same with the 56 honest bank
+changes. «Who pays the thief?» sends the scam on: a careful thief writes it from the supplier's own mailbox, in round
+16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real Meko; Meko local,
+round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the call-back, the
+three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's
+56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](../data/play/retold.json)). «Who pays
+the thief?» opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets past both
+keyword search's lane and the vector table (without one-letter words, keyword search flags it too). It answers at
+once, and so does S6 in Spanish: both were run beforehand
 ([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs them again; any other choice runs
 while the page says which team the email has reached. Three cards come first, one for each engine: the money the thief
-gets in its lane, or €0, and the confirmed case it finds nearest. The page shows the email as the thief sends it in this
-attempt, with that supplier's name and the account's digits hidden; the engines read the same text on 18 Dec with other
-invented names in it.
-Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as registered before the run,
-this lane's: 41 with 9; without one-letter words: 52 with 13). Then, plan an attack of your own (how the thief gets
-in, where the money goes, the trap for the call-back and the email) and say what the buyer's clerk does with the
-call-back, which the scoreboard draws. The answer comes at once, in two large cards, because every attack the page can
-set up was run beforehand: the attempt takes the place of one attack in round 4's second
-period, on our simulator, with round 4's best practices, in silos and with shared
-memory in Meko (the simulator's offline Meko: nothing here calls Meko). Under the cards, a board shows what each
-agent had written in the shared memory, the search that reads it all and what the agent that reads it does ([`data/play/notes.json`](../data/play/notes.json)). «Step by step» runs it again and shows what each
-team's agents noticed and where it stops the attempt or pays. Then the thief tries the same on the next company, six
-weeks later, with the same account: at the next company the agents on their own pay 20 of the 180, the ones sharing memory 3, and with the first company's cases too, none
-([`data/play/again.json`](../data/play/again.json)); on average they stop him 1.29, 1.99 and 2.4 steps before the money.
-He uses the same account again by design, so a shared list of confirmed accounts that blocks outright would stop him as well. Of the 180 attacks the page can set up, both stop 160, only silos pay for 17, and
-both pay for 3, each with an account in the supplier's own name and a clerk who skips the call-back
-([`data/play/all.json`](../data/play/all.json)). Three of the thief's choices are left out because they changed no
-team's result in any of the 792 attacks they make: the pace, a call in the supplier's cloned voice and an email in the
-supplier's language. What Meko adds over a shared table is recall by meaning, in the same service that holds the
-agents' signals: the second part, where a plain vector table comes close (54 of 56, with 1 false alarm). In these
-attacks a shared table and a table that learns (round 19), one click away under «Compare with a shared table», end as
-Meko does, the shared table in 111 of the 180 with a different first action.
+gets in its lane, or €0, and the confirmed case it finds nearest. The page shows the email as the thief sends it in
+this attempt, with that supplier's name and the account's digits hidden; the engines read the same text on 18 Dec with
+other invented names in it. Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as
+registered before the run, this lane's: 41 with 9; without one-letter words: 52 with 13).
 
 ## The scoreboard, row by row
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |

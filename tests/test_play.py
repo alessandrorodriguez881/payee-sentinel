@@ -284,9 +284,9 @@ def test_every_retelling_is_counted_as_the_page_says():
     nearest = [r6.keyword_lane(cases, min_len=n)(polish)[0][0] for n in (1, 2)]
     assert [next(c["label"] for c in cases if c["case"] == i) for i in nearest] == ["legitimate", "scam"]
     readme = pages()
-    assert ("The page opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets "
-            "past both keyword search's lane and the vector table (without one-letter words, keyword search flags it "
-            "too).") in readme
+    assert ("«Who pays the thief?» opens on S1 in Polish, with the clerk skipping the call-back: the only one of the "
+            "56 that gets past both keyword search's lane and the vector table (without one-letter words, keyword "
+            "search flags it too).") in readme
     assert ("Of the 56 retold scams, with the clerk skipping the call-back, the three lanes without the confirmed "
             "cases stop none, keyword search's lane stops 41, the vector table's 54 and Meko's 56; with the "
             "call-back made, every lane stops all 56") in readme

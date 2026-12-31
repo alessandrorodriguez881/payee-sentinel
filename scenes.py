@@ -65,7 +65,7 @@ SCENE = {
         "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side ran again "
                   "on Meko's own engine: the same 319. A shared table stops as many of these: it finds what is written the "
                   "same. The price: about one honest bank change in five is blocked until someone calls.",
-        # what Meko adds to a shared table, on a screen of its own (31 Dec, after a judge got lost in four amounts)
+        # what Meko adds to a shared table, on a screen of its own (31 Dec: four amounts on one screen were too many)
         "retold": {"attacks": 600, "when": "600 known scams, told again in German and Spanish",
                    "say": ["New words.", "The same thief."], "title": "Money that reached the thieves",
                    "table": {"euros": 370107, "stopped": 584}, "meko": {"euros": 0, "stopped": 599}, "vectors": 0,

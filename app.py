@@ -110,7 +110,7 @@ st.html("<style>"
         # The parts of Meko a run used, four to a row, two on a phone
         '.st-key-meko_parts [data-testid="stCaptionContainer"] p { font-size: 0.875rem; line-height: 1.4; }'
         '@media (max-width: 640px) { .st-key-meko_parts [data-testid="stColumn"] { min-width: calc(50% - 0.5rem) !important; flex: 1 1 calc(50% - 0.5rem) !important; } }'
-        # The visitor's turn as the thief, in the opening scene's look (31 Dec: a judge called the plain form a template)
+        # The visitor's turn as the thief, in the opening scene's look (31 Dec: the plain form looked like any other page)
         'div[class*="st-key-thief_"] { padding: 1.5rem 2rem 1.75rem; border-radius: 18px; '
         'background: radial-gradient(120% 140% at 88% 8%, #24365F 0%, #14213D 58%); }'
         'div[class*="st-key-thief_"] h3 { padding: 0 0 10px; color: #F6F4EE; font-size: 30px; font-weight: 700; line-height: 1.15; } div[class*="st-key-thief_"] p { color: #F6F4EE; font-size: 15px; } '
@@ -1651,8 +1651,8 @@ def follow_email() -> None:
 @st.fragment
 def play_thief() -> None:
     """The tab's body: first the visitor's own attack, then a confirmed scam told again in other words (recall by
-    meaning, what Meko adds). The game went first on 31 Dec: a judge liked it best and found it last. A fragment: a
-    choice here draws this tab again, not the whole page."""
+    meaning, what Meko adds). The visitor's own attack goes first since 31 Dec: it was the last thing one found here. A
+    fragment: a choice here draws this tab again, not the whole page."""
     plan_attack()
     st.divider()
     retell(follow_email)
@@ -2227,8 +2227,8 @@ with results_tab:
     st.subheader("What sharing one memory changes, measured")
     st.markdown("The attacks are invented, and every team has the same agents, rules and checks. Each hypothesis was "
                 "written before its run, and the ones that failed are reported too. **Real Meko** is its cloud service; "
-                "**Meko's own engine**, its open-source version on a laptop; **our simulator**, our offline copy, for the runs "
-                "of hundreds of attacks.")
+                "**Meko's own engine**, its open-source version on a laptop; **our simulator**, an offline stand-in we "
+                "wrote, for the runs of hundreds of attacks.")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
     result_cards(steps, price)
     adds, ties = st.columns(2, border=True)
