@@ -592,6 +592,7 @@ def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
     assert "Weller on its own, the comparison, ran there too, in its own Meko conversation" in said
     assert "a person approved is shared" not in said                    # nobody approves a pattern in this week
     assert "The agents in silos made calls of their own on the same engine on 2026-12-31" in said
+    assert "**Weller in the consortium (plus what Hallberg confirmed)**" in [m.value for m in at.markdown]
     assert "A new supplier is on file, with the attacker's account" in [e.value for e in at.error]
     assert "Vendor-master agent: new supplier blocked (Mon 09:40)" in [s.value for s in at.success]
     lines = " ".join(m.value for m in at.markdown)
@@ -604,6 +605,18 @@ def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
     said = " ".join(c.value for c in at.caption)
     assert "A shared list of confirmed accounts would stop him too" in said
     assert "With an account nobody has confirmed yet, both teams pay him" in said
+    # «What Meko recorded»: both companies ran in Meko local's one account, so its counts, searches and decisions name
+    # the second company's own, and the trace it opens is the one that stopped the thief there
+    assert "one account for both companies" in said and "Here the agents of Hallberg and Weller searched 5 times" in said
+    trace = next(s for s in at.selectbox if s.label == "Open a decision's trace")
+    assert len(trace.options) == 10 == int(next(m.value for m in at.metric if m.label == "Decision traces"))
+    assert trace.options[trace.index].endswith("Dupont Emballages SAS: new supplier blocked")
+    assert "Earlier confirmed case Meko found for this request: Dupont Emballages SAS (the same bank account)" in " ".join(
+        m.value for m in at.markdown)
+    searches, decisions = (next(d.value for d in at.dataframe if set(cols) <= set(d.value.columns))
+                           for cols in (("weighed", "sent_back"), ("decision", "related_case")))
+    assert list(searches["company"]) == ["Hallberg"] * 4 + ["Weller"] and "match" not in searches    # it grades none
+    assert list(decisions["company"]) == ["Hallberg"] * 6 + ["Weller"] * 4
     assert _button(at, "End of the story").disabled
     _button(at, "Back to the three weeks").click().run()
     assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"

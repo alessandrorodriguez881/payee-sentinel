@@ -237,6 +237,12 @@ def sent_back(t: dict) -> int:
     return sum((t.get(b) or {}).get("tokens_sent") or 0 for b in ("memory", "knowledge_base"))
 
 
+def one_account(story: Story) -> bool:
+    """Whether both companies' agents called Meko from one account, on one tape: the run on Meko local (31 Dec)."""
+    weller = story.act.get("consortium")
+    return weller is not None and story.week3_on_meko and weller.store is story.lanes["learning2"].store
+
+
 def tally(story: Story) -> dict:
     """What the tab «What Meko recorded» counts in the steps played so far: Meko's calls in the buyer's account, the
     tokens Meko estimated in every context search (both companies' accounts), and every model call at the price Groq
@@ -245,7 +251,10 @@ def tally(story: Story) -> dict:
     calls = lane.store.calls
     accounts = [(BUYER, lane.store)] + ([(BUYER2, weller.store)] if weller is not None and story.week3_on_meko
                                         and weller.store is not lane.store else [])
-    counted = [(who, s) for who, src in accounts for s in getattr(src, "context_searches", []) if s["token_savings"]]
+    # in one account the second company's searches are on the first one's list: the datapack of its cases tells them apart
+    theirs = weller.mem.patterns_dp if one_account(story) else None
+    counted = [(BUYER2 if theirs and s["datapack"] == theirs else who, s) for who, src in accounts
+               for s in getattr(src, "context_searches", []) if s["token_savings"]]
     model_calls = [c for c in (story.reader.calls if story.reader else []) if c.get("input_tokens")]
     inv = getattr(lane, "investigator", None)
     asked = [x for x in (inv.log if inv is not None else []) if x.get("input_tokens")]
@@ -807,7 +816,8 @@ with story_tab:
                         "run is where they part.", icon=":material/info:")
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
-                    st.markdown(f"**{LANE_LABEL[mode]}**")
+                    # nobody approves a pattern in the careful thief's week: only the confirmed case is shared (round 28)
+                    st.markdown(f"**{LANE_LABEL[mode].replace(' and approved', '') if story.second_company else LANE_LABEL[mode]}**")
                     ALERT[o.tone](o.headline, icon=ICON[o.tone])
                     for step in o.steps:
                         with st.status(f"{AGENT_NAMES[step.agent]} · {step.title}", type="step", expanded=True,
@@ -1075,7 +1085,7 @@ with story_tab:
                     key, label, _ = TOUR[stop_no + 1]
                     st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
                               icon=":material/arrow_forward:")
-                if on_to_second:                   # the same thief, two days later (round 28)
+                if on_to_second:                   # the same thief, four days later (round 28)
                     st.button("Next: he tries a second company", key="second_main", type="primary",
                               icon=":material/play_arrow:", on_click=open_second)
                 if story.careful_week:             # the way out of this week, at every step
@@ -1547,6 +1557,9 @@ with meko_tab:
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
                    "in week 3, in its own datapacks and in the consortium's.")
+    elif one_account(story):
+        st.caption("Meko's own engine ran with one account for both companies, so the counts, decisions and calls here are "
+                   "those of Hallberg's agents sharing memory and of Weller's in the consortium.")
     portal = Path(__file__).resolve().parent / "docs" / "media"      # screenshots of Meko's portal, 16 Dec
     if (portal / "meko_portal_trace.png").exists() and (portal / "meko_portal_consortium.png").exists():
         with st.expander("In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)",
@@ -1591,8 +1604,10 @@ with meko_tab:
                + (f", the investigator's {len(asked)} included," if asked else "")
                + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
                if now["priced"] else ""))
+        grades = any(s["quality"] for _, s in counted)     # Meko local, Meko's own engine, grades no match: no column
         st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
-                           agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]), match=s["quality"],
+                           agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]),
+                           **(dict(match=s["quality"]) if grades else {}),
                            weighed=s["token_savings"].get("total_tokens"), sent_back=sent_back(s["token_savings"]),
                            results=s["found"], measured_here=s["tokens_sent"]) for who, s in counted],
                      hide_index=True, alt="Meko's token count for every context search",
@@ -1644,19 +1659,22 @@ with meko_tab:
                         "mid → high), and Meko compares a replay with the latest earlier one, so its own reading is "
                         "high → high. Both are reported as they came.")
             st.markdown(series.to_markdown())
-    log = meko_lane.log
+    both = one_account(story)                              # then the second company's decisions are on the same tape
+    log = meko_lane.log + (weller_lane.log if both else [])
+    named = VENDORS | story.vendors2                       # Weller's suppliers too
     if log:
         st.markdown("**Every decision, with the search behind it**")
         st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
                    "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
                    "all of them.")
-        # the investigator's decision first, where the run has one, since it is that run's point; otherwise the first
-        # decision that is not an allow
+        # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
+        # block of the thief's form (round 28); otherwise the first decision that is not an allow
         asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
+        asked = asked or [i for i, d in enumerate(log) if d["what"] == "new supplier blocked"]
         first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
         pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
                             format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
-                                                  f"{VENDORS[log[i]['vendor_id']].name}: {log[i]['what']}")
+                                                  f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
         d = log[pick]
         with st.container(border=True):
             st.markdown(f"**{AGENT_NAMES[d['agent']]}, {d['at']:%A %d %B %H:%M}: {d['what']}** ({d['outcome']})")
@@ -1684,10 +1702,12 @@ with meko_tab:
                                    weight=s.weight, detail=s.detail, memory=s.memory_id[:8])
                               for s in sorted(d["signals"], key=lambda s: s.at)],
                              hide_index=True, alt="The memories behind the decision")
-        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}", agent=AGENT_NAMES[d["agent"]],
-                           vendor=VENDORS[d["vendor_id"]].name, decision=d["what"], outcome=d["outcome"],
-                           risk=d["risk"], memories=len(d["memory_ids"]), related_case=d.get("related_case", ""))
-                      for d in log], hide_index=True, alt="Every decision the Meko lane made")
+        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
+                           **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
+                           agent=AGENT_NAMES[d["agent"]], vendor=named[d["vendor_id"]].name, decision=d["what"],
+                           outcome=d["outcome"], risk=d["risk"], memories=len(d["memory_ids"]),
+                           related_case=d.get("related_case", ""))
+                      for i, d in enumerate(log)], hide_index=True, alt="Every decision the Meko lane made")
     if story.ledger.kind.startswith("Postgres"):
         st.markdown("**The ledger: Postgres inside the context**")
     else:                                           # the public demo has no account: say what runs here
