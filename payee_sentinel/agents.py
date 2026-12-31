@@ -772,12 +772,15 @@ class VendorMasterAgent(Agent):
 
     def on_event(self, e: Event) -> None:
         v = self.mem.vendors[e.vendor_id]
-        if e.kind == "bank_change_request":
-            self.pending[e.vendor_id] = e
+        if e.kind in ("bank_change_request", "new_supplier"):
             if not e.data["new_iban"].startswith(v.country):
                 self.emit(e, "bank.foreign_iban", f"New IBAN is in {e.data['new_iban'][:2]}, vendor is in {v.country}.")
             if e.data["holder"] != v.name:
                 self.emit(e, "bank.holder_mismatch", f"Account holder '{e.data['holder']}' is not '{v.name}'.")
+            if e.kind == "bank_change_request":
+                self.pending[e.vendor_id] = e
+            else:
+                self._new_supplier(e, v)
             return
         req = self.pending.pop(e.vendor_id, None)   # a callback
         if req is None or req.id in self.rejected:
@@ -804,6 +807,16 @@ class VendorMasterAgent(Agent):
             self.actions.append(Action(e.ts, self.name, "block_bank_change", v.id, risk, reasons, req.id))
             return
         self.applied[v.id] = (req.data["new_iban"], e.ts)
+
+    def _new_supplier(self, e: Event, v: Vendor) -> None:
+        """Round 28 (docs/HYPOTHESES.md): a new supplier's form. No number was on file 60 days earlier, so there is no
+        call-back to wait for: the signals in memory decide, with the block of a confirmed bank change. A blocked form
+        puts no account on file."""
+        risk, reasons = risk_of(self.mem.signals(self.name, v.id, e.ts))
+        if risk >= BLOCK_BANK_CHANGE_AT:
+            self.actions.append(Action(e.ts, self.name, "block_new_supplier", v.id, risk, reasons, e.id))
+        else:
+            self.applied[v.id] = (e.data["new_iban"], e.ts)
 
     def announced(self, vendor_id: str, at: datetime) -> Signal | None:
         """Round 18 (docs/HYPOTHESES.md): the support line's note that a call announced this supplier's bank change,

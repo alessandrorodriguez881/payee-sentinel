@@ -203,9 +203,10 @@ class Lane:
     def case_question(self, e: Event) -> str:
         iban = e.data["new_iban"]
         if e.data.get("device") is None:    # mailbox_week2: a request the clerk entered from an email has no device
+            asks = ("New-supplier form in the name of {}." if e.kind == "new_supplier" else       # round 28: nor a form
+                    "Bank-change request for {}, entered from an email.")
             question = (f"Has the bank account {iban} ({COUNTRIES.get(iban[:2], iban[:2])}) appeared in an earlier "
-                        f"confirmed fraud case? Bank-change request for {self.vendors[e.vendor_id].name}, entered from "
-                        f"an email.")
+                        f"confirmed fraud case? {asks.format(self.vendors[e.vendor_id].name)}")
             if self.in_consortium:
                 question += f" Its fingerprint in the consortium: {fingerprint('bank account', iban)}."
             return question
@@ -252,8 +253,8 @@ class Lane:
         """Round 21 (`careful_week`): Verification of Payee on a bank-change request, whose answer travels in the
         request's data (`vop`). As round 4 applies it (`evaluate.run`), a holder name that does not match, or only
         nearly matches, is the vendor master's signal; a match adds nothing. A request without the answer (every story
-        week before round 21) is not checked."""
-        outcome = e.data.get("vop") if e.kind == "bank_change_request" else None
+        week before round 21) is not checked. Round 28's new-supplier form is checked the same way."""
+        outcome = e.data.get("vop") if e.kind in ("bank_change_request", "new_supplier") else None
         if outcome == "no_match":
             self.vm.emit(e, "bank.vop_no_match", "Verification of Payee: the account holder does not match the "
                                                  "vendor's name.")
@@ -327,6 +328,10 @@ class Lane:
             if e.channel in self.agents:                 # round 5's order: channel agents check after reading,
                 self.agents[e.channel].on_event(e)       # the vendor master before it decides
                 self._check_known(e, self.agents[e.channel])
+            elif e.kind == "new_supplier":               # round 28: decided at once, so the name check comes first
+                self._check_known(e, self.vm)
+                self._verify_payee(e)
+                self.vm.on_event(e)
             else:
                 self._check_known(e, self.vm)
                 self.vm.on_event(e)
@@ -342,13 +347,13 @@ class Lane:
                 self.emails.setdefault(e.vendor_id, []).append(e)
             if e.kind == "email" and self.reader is not None:
                 step.lines += self._claude_reads(e)
-            if e.kind == "bank_change_request":
+            if e.kind in ("bank_change_request", "new_supplier"):
                 self.requests[e.vendor_id] = e
                 if "vop" in e.data:                    # careful_week: what the bank answered about the holder's name
                     step.lines.append(VOP_SAYS.get(e.data["vop"], "Verification of Payee: {vop}").format(**e.data))
                 if self.mode != "siloed":              # in silos there is no shared case history to ask
                     step.lines.append(self._ask_about_request(e))
-                if self.ledger:
+                if self.ledger and e.kind == "bank_change_request":
                     self.ledger.bank_change_requested(e.id, e.vendor_id, e.data["new_iban"], e.ts, e.data["via"])
             if e.kind == "contact_change" and self.ledger:
                 self.ledger.contact_changed(e.vendor_id, e.data["field"], e.data["new"], e.ts,
@@ -359,6 +364,9 @@ class Lane:
                 said = written_by(sigs, agent)          # the same words as the chain of traces
                 step.lines.append(f"Searched memory for {self.vendors[vid].name}: {_n(len(sigs), 'signal')} in 30 days"
                                   + (f" ({said})" if said else ", none from other agents"))
+            if e.kind == "new_supplier" and own_reads and not own_reads[-1][1]:
+                step.lines.append(f"Searched memory for {self.vendors[e.vendor_id].name}: nothing, a supplier it has "
+                                  f"never dealt with")
             for f in self.mem.freezes[f0:]:
                 step.tone = "good"
                 step.lines.append(f"**Matches an attack pattern a person approved: bank details frozen** "
@@ -370,6 +378,13 @@ class Lane:
                     self.ledger.frozen(f.vendor_id, f.at, trace_id)
             for act in self.vm.actions[a0:]:
                 step.tone = "good"
+                if act.kind == "block_new_supplier":         # round 28: the form stops here, with no account on file
+                    step.lines.append(f"**New supplier blocked** — risk {act.risk} ≥ {BLOCK_BANK_CHANGE_AT}: no account "
+                                      f"goes on file")
+                    self._decision("vendor_master", act.vendor_id, act.at, "new supplier blocked", act.risk,
+                                   act.reasons, f"block a new supplier's form at risk {BLOCK_BANK_CHANGE_AT} or more",
+                                   "block", r0)
+                    continue
                 if act.kind == "reject_bank_change":
                     step.lines.append("**Bank change rejected** — the vendor denied asking for it when called back")
                     trace_id = self._decision("vendor_master", act.vendor_id, act.at, "bank change rejected",
@@ -388,6 +403,13 @@ class Lane:
                 if self.ledger:
                     self.ledger.bank_change_decided(act.vendor_id, "blocked", act.at, trace_id)
             applied = self.vm.applied.get(e.vendor_id)
+            if e.kind == "new_supplier" and applied and applied[1] == e.ts:
+                self.current[e.vendor_id] = applied[0]       # a first account: no change of bank details (`changed_at`)
+                risk, reasons = risk_of(own_reads[-1][1]) if own_reads else (0, [])
+                step.tone = "bad" if applied[0] in ATTACKER_IBANS else "good"
+                step.lines.append(f"Risk {risk} < {BLOCK_BANK_CHANGE_AT}: **new supplier on file** ({_iban(applied[0])})")
+                self._decision("vendor_master", e.vendor_id, e.ts, "new supplier on file", risk, reasons,
+                               f"put a new supplier on file below risk {BLOCK_BANK_CHANGE_AT}", "allow", r0)
             if e.kind == "callback" and applied and applied[1] == e.ts:
                 self.current[e.vendor_id], self.changed_at[e.vendor_id] = applied
                 risk, reasons = risk_of(own_reads[-1][1]) if own_reads else (0, [])
@@ -433,6 +455,16 @@ class Lane:
             when = max(at, at_chapter) + timedelta(minutes=50)
             self.confirmed[vid] = when
             v = self.vendors[vid]
+            if vid in self.requests and self.requests[vid].kind == "new_supplier":
+                # round 28: no number on file to call and nothing the supplier showed here to learn a pattern from
+                self.mem.resolve(vid, when, "attack confirmed by calling the supplier on the number in the company "
+                                            "register; no account goes on file.")
+                self.mem.freezes.append(Action(when, "analyst", "freeze_vendor", vid, 0, ["confirmed incident"], vid))
+                steps.append(Step("analyst", f"{when:%a %H:%M} · calls {v.name} on the number in the company register, "
+                                             f"not one from the form",
+                                  [f"{v.name}: \"We never sent you that form.\" **Attack confirmed**; no account goes "
+                                   f"on file."], "good"))
+                continue
             said = ("We never asked to change our bank details." if vid in self.requests else
                     "We never changed our contact details.")
             types = sorted(observable(s.type for s in self.mem.signals("auditor", vid, when)))
@@ -472,6 +504,8 @@ class Lane:
         if not steps and not flagged:
             steps.append(Step("analyst", "No alert to review",
                               ["No agent saw enough on its own to raise an alert." if self.mode == "siloed" else
+                               "No agent had anything against the new supplier." if any(       # round 28
+                                   r.kind == "new_supplier" for r in self.requests.values()) else
                                "No agent has stopped anything yet: there is no request to block and no payment to "
                                "hold."], "neutral"))
         return steps
@@ -486,6 +520,9 @@ class Lane:
             v = self.vendors[inv.vendor_id]
             iban = self.current[v.id]
             r0 = len(self.mem.reads)
+            if not iban:                              # round 28: a blocked form left the supplier with no account
+                self._not_paid(chapter, v, inv, step, r0)
+                continue
             act = self.pay.decide(run, v, inv, iban, self.changed_at[v.id], self.paid_ibans)
             amount = inv.data["amount"]
             to_attacker = iban in ATTACKER_IBANS
@@ -508,8 +545,11 @@ class Lane:
                                           amount=amount, iban=iban, to_attacker=to_attacker, decision="paid"))
                 if to_attacker:
                     step.tone = "bad"
-                    step.lines.append(f"**Paid {_money(amount)} to {_iban(iban)}** — {v.name}'s new account, "
-                                      f"changed {self.changed_at[v.id]:%a %d %b} (it belongs to the attacker)")
+                    since = self.changed_at[v.id]             # None for a new supplier's first account (round 28)
+                    step.lines.append(f"**Paid {_money(amount)} to {_iban(iban)}** — "
+                                      + (f"{v.name}'s new account, changed {since:%a %d %b}" if since else
+                                         f"the account on {v.name}'s form")
+                                      + " (it belongs to the attacker)")
                 else:
                     step.lines.append(f"Paid {_money(amount)} to {v.name}"
                                       + (f" ({_iban(iban)}, its new account)" if asked else ""))
@@ -547,6 +587,19 @@ class Lane:
                     stopped.append(act)
         steps = [step] + (self.review(run, stopped) if stopped else [])
         return Outcome(chapter.key, steps, self._headline(chapter), self._tone(chapter))
+
+    def _not_paid(self, chapter: Chapter, v: Vendor, inv: Event, step: Step, since: int) -> None:
+        """Round 28: an invoice from a new supplier whose form was blocked. There is no account on file to pay it to."""
+        amount = inv.data["amount"]
+        self._decision("payments", v.id, chapter.when, f"payment of {_money(amount)} not made", 0, ["no account on file"],
+                       "pay a supplier only to an account on file", "hold", since)
+        self.payments.append(dict(run=chapter.key, vendor=v.name, invoice=inv.data["invoice_no"], amount=amount, iban="",
+                                  to_attacker=False, decision="hold"))
+        step.tone = "good"
+        if v.id in self.requests and self.requests[v.id].data["new_iban"] in ATTACKER_IBANS:
+            self.kept[chapter.key] = self.kept.get(chapter.key, 0.0) + amount
+        step.lines.append(f"**Not paid: {_money(amount)} to {v.name}** — its form was blocked, so there is no account on "
+                          f"file to pay")
 
     def _investigate(self, run: datetime, v: Vendor, inv: Event, iban: str) -> dict:
         """A payment the rules would release one point under the call-back, to bank details changed within 30 days
@@ -609,6 +662,9 @@ class Lane:
         if vid in self.decisions:
             d = self.decisions[vid]
             return f"{AGENT_NAMES[d['agent']]}: {d['what']} ({d['at']:%a %H:%M})"
+        if vid in self.requests and self.requests[vid].kind == "new_supplier":           # round 28
+            return ("A new supplier is on file, with the attacker's account" if self.current[vid] in ATTACKER_IBANS else
+                    f"{self.vendors[vid].name} is on file as a new supplier")
         if self.current[vid] != self.vendors[vid].iban and self.current[vid] not in ATTACKER_IBANS:
             return f"{self.vendors[vid].name}'s new bank details applied"     # careful_week: Kessler's real change
         if self.current[vid] != self.vendors[vid].iban:
@@ -635,6 +691,8 @@ def _event_title(e: Event) -> str:
         return f"{t} · contact {d['field']} changed to {d['new']}"
     if e.kind == "email":
         return f"{t} · email from {d['sender']}: \"{d['subject']}\""
+    if e.kind == "new_supplier":                                    # round 28
+        return f"{t} · a new-supplier form: {d['holder']}, account {_iban(d['new_iban'])}"
     if e.kind == "bank_change_request" and d["via"] == "email":     # mailbox_week2: week 2 from the mailbox
         return f"{t} · the clerk enters the new bank details from the email: {_iban(d['new_iban'])}"
     if e.kind == "bank_change_request":

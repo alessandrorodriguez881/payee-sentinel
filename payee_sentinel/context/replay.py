@@ -146,6 +146,7 @@ class Replayer:
         self.investigator = bool(data.get("investigator"))             # the investigator in week 2's payment run (14-dec)
         self.mailbox_week2 = bool(data.get("mailbox_week2"))           # week 2 from Bergmann's own mailbox (16-dec)
         self.careful_week = bool(data.get("careful_week"))             # round 21's week of its own (18-dec)
+        self.second_company = bool(data.get("second_company"))         # round 28: then the same thief at Weller (31-dec)
         self.doubt_rule = bool(data.get("doubt_rule"))                 # round 22's doubt near a confirmed scam (18-dec)
         self.silos_on_meko = bool(data.get("silos_on_meko"))           # the silos on real Meko too (26-dec)
         self.weller_alone_on_meko = bool(data.get("weller_alone_on_meko"))   # and Weller on its own (26-dec)

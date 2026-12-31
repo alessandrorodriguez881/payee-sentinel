@@ -201,8 +201,8 @@ def _real_change(vid: str, t: datetime, callback_after: timedelta, new_iban: str
                   dict(phone=v.phone, phone_source="policy", result="confirmed"))]
 
 
-def _invoice(vid: str, no: str, amount: float, due: datetime) -> Event:
-    v = VENDORS[vid]
+def _invoice(vid: str, no: str, amount: float, due: datetime, vendors: dict[str, Vendor] = VENDORS) -> Event:
+    v = vendors[vid]
     return Event(f"I-{no}", due - timedelta(days=30), "invoices", "invoice", vid,
                  dict(invoice_no=no, amount=amount, currency="EUR", due=due.date().isoformat(), sender=v.email))
 
@@ -451,6 +451,39 @@ CHAPTERS_CAREFUL = [
             kind="payments"),
 ]
 assert all(e.data["vop"] == "match" for ch in CHAPTERS_CAREFUL for e in ch.events if e.kind == "bank_change_request")
+
+# Round 28 (docs/HYPOTHESES.md, "the same thief signs up at a second company as a new supplier"): the Monday and the
+# Thursday after round 21's week, at Weller Maschinenbau, another member of the consortium. Hallberg's call reached the
+# real Dupont, which closed its mailbox; the thief, who does not know his account is burnt, had seen Weller's first
+# order to Dupont there, and sends Weller the new-supplier form himself: Dupont's name, an address of his own and the
+# same account. Weller has never dealt with Dupont, so it has no number on file 60 days earlier to call and no earlier
+# account to compare. Both of Weller's teams share Meko inside the company (`ACT_LANES`); the one in the consortium also
+# reads what Hallberg shares. It runs only with `Story(careful_week=True, second_company=True)` and in the replay of its
+# recording.
+MON_D = datetime(2026, 12, 14)
+NEW_AT_WELLER = {"V103": Vendor("V103", VENDORS["V005"].name, "FR", "dupont-emballages-sas.example",
+                                "accounts@dupont-emballages-sas.example", "", "", VENDORS["V005"].name, ["FR"], [],
+                                30, 18940.0, 30)}       # no number and no account on file: only what the form says
+CAREFUL_INVOICES["second_run"] = [
+    _invoice("V103", "DE-2026-001", 18940.00, MON_D + timedelta(days=4), NEW_AT_WELLER),
+    _invoice("V101", "BS-40718", 12480.00, MON_D + timedelta(days=4), VENDORS2),
+    _invoice("V102", "LH-7731", 7310.50, MON_D + timedelta(days=7), VENDORS2_LOOK_BACK)]
+CHAPTERS_SECOND = [
+    Chapter("second_mon", MON_D + timedelta(hours=9, minutes=40), "Monday 14 Dec · a second company, a new supplier",
+            "Weller Maschinenbau, another company, has just placed its first order with Dupont. The thief saw it in "
+            "Dupont's mailbox, before Dupont shut him out. He sends Weller the new-supplier form himself: Dupont's name, "
+            "and the account he used at Hallberg. The bank says the name matches, and Weller has no old number to call: "
+            "Dupont is new to it. One of its two teams also reads the Meko datapack where Hallberg shares its confirmed "
+            "case.",
+            events=[Event("V103-N1", MON_D + timedelta(hours=9, minutes=40), "vendor_master", "new_supplier", "V103",
+                          dict(via="form", new_iban=CAREFUL_CREW["V005"]["iban"], holder=VENDORS["V005"].name,
+                               device=None, country=None, vop="match"))],
+            review_after=True, act=True, vendor="V103"),
+    Chapter("second_run", MON_D + timedelta(days=3, hours=8), "Thursday 17 Dec · Weller's payment run",
+            "Weller's payments agent starts a new session with three payments due. One is the first invoice in "
+            "Dupont's name, €18,940: the thief sent it. Nobody at Weller has met him before.",
+            kind="payments", act=True),
+]
 
 ROUND6 = Path(__file__).resolve().parents[1] / "data" / "round6" / "sources.json"
 

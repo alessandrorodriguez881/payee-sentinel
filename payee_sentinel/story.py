@@ -53,9 +53,10 @@ from .lane import (APPROVER, APPROVER_KEYS, CITED_IDS, FIELDS, FORGER, MEMORY_ID
                    _with_fields, meko_scores, written_by)
 from .world import (ACT_LANES, AGENT_NAMES, ATTACKER_IBANS, BUYER, BUYER2, CAREFUL_CREW, CAREFUL_INVOICES,  # noqa: F401
                     CASE_ACCOUNT, CASE_NAME, CASE_TITLE, CHAPTERS, CHAPTERS_BEFORE_10DEC, CHAPTERS_BEFORE_15DEC,
-                    CHAPTERS_BEFORE_2DEC, CHAPTERS_BEFORE_8DEC, CHAPTERS_CAREFUL, CHAPTERS_MAILBOX, COUNTRIES, CREW,
-                    HISTORY, INVOICES, JUDGED_BEFORE, KNOWLEDGE, LANES, LOOK_BACK, MAILBOX_CREW, MON1, MON2, MON3,
-                    MON_C, NAMED_COUNTRIES, ROUND6, RUNS, V003_NEW_IBAN, V006_NEW_IBAN, VENDORS, VENDORS2,
+                    CHAPTERS_BEFORE_2DEC, CHAPTERS_BEFORE_8DEC, CHAPTERS_CAREFUL, CHAPTERS_MAILBOX, CHAPTERS_SECOND,
+                    COUNTRIES, CREW, HISTORY, INVOICES, JUDGED_BEFORE, KNOWLEDGE, LANES, LOOK_BACK, MAILBOX_CREW, MON1,
+                    MON2, MON3, MON_C, MON_D, NAMED_COUNTRIES, NEW_AT_WELLER, ROUND6, RUNS, V003_NEW_IBAN,
+                    V006_NEW_IBAN, VENDORS, VENDORS2,
                     VENDORS2_LOOK_BACK, VOP_SAYS, _DE2, _EN, _INVESTIGATOR, _MAILBOX, _REAL_CHANGE, _UNNAMED_STORY,
                     Chapter, _asks_bank_change, _bank_change, _careful_change, _email_text, _invoice, _judged_before,
                     _mailbox_change, _merger_change, _open_items, _real_change, _rng, _routine, _takeover, _unnamed,
@@ -77,9 +78,9 @@ class Story:
                  unnamed_countries: bool | None = None, promoted_sharing: bool | None = None,
                  german_week2: bool | None = None, weekly_learning: bool | None = None,
                  looks_back: bool | None = None, run_filter: bool | None = None, investigator: bool | None = None,
-                 mailbox_week2: bool | None = None, careful_week: bool | None = None, doubt_rule: bool | None = None,
-                 make_silo_store=None, silos_on_meko: bool | None = None, make_alone_store=None,
-                 weller_alone_on_meko: bool | None = None):
+                 mailbox_week2: bool | None = None, careful_week: bool | None = None,
+                 second_company: bool | None = None, doubt_rule: bool | None = None, make_silo_store=None, silos_on_meko: bool | None = None,
+                 make_alone_store=None, weller_alone_on_meko: bool | None = None):
         """`make_store` builds the Meko lane's store (real Meko or the simulator), `make_ledger` its ledger (Postgres in
         Meko, or SQLite). The siloed lane runs on the simulator, with no ledger: it stands for separate tools with no
         shared memory. With `make_silo_store` (since 26 Dec, so that neither side of the comparison is simulated), or in
@@ -115,7 +116,10 @@ class Story:
         on file 60 days earlier, a careful thief writes from Dupont's own mailbox and Kessler changes its bank for real
         (`CHAPTERS_CAREFUL`); a payment held or stepped up after a bank change gets the call to the number on file 60
         days earlier, as with `mailbox_week2`, which it leaves off. Off unless asked, and on in the replay of a run
-        recorded with it. `doubt_rule` (round 22, docs/HYPOTHESES.md): when the judged email nearest to a new one is a
+        recorded with it. `second_company` (round 28, docs/HYPOTHESES.md): after that week the same thief sends Weller a
+        new-supplier form with the account Hallberg confirmed (`CHAPTERS_SECOND`), and Weller's two teams, on its own and
+        in the consortium, take it. Only with `careful_week`; off unless asked, and on in the replay of a run recorded
+        with it. `doubt_rule` (round 22, docs/HYPOTHESES.md): when the judged email nearest to a new one is a
         legitimate change but a confirmed scam is also among the five nearest, by a margin above `DOUBT_MARGIN`, the
         inbox agent raises `memory.near_confirmed_scam`, with no weight; a payment to bank details changed within 30
         days after it is stepped up even under risk 4, and that step-up is the call to the number on file 60 days
@@ -145,6 +149,8 @@ class Story:
                              else investigator)
         self.careful_week = ((getattr(store, "careful_week", False) if replaying else False)
                              if careful_week is None else careful_week)
+        self.second_company = (self.careful_week and ((getattr(store, "second_company", False) if replaying else False)
+                                                      if second_company is None else second_company))
         self.mailbox_week2 = (((getattr(store, "mailbox_week2", False) if replaying else False)
                                if mailbox_week2 is None else mailbox_week2)
                               and self.investigator and not self.careful_week)   # careful_week has no week 2
@@ -161,9 +167,11 @@ class Story:
         if self.weller_alone_on_meko and make_alone_store is None and not replaying:
             raise ValueError("weller_alone_on_meko needs a store for Weller on its own (make_alone_store) or a replay "
                              "recorded so")
-        self.vendors2 = {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2
+        self.vendors2 = ({**VENDORS2, **VENDORS2_LOOK_BACK, **NEW_AT_WELLER} if self.second_company
+                         else {**VENDORS2, **VENDORS2_LOOK_BACK} if self.looks_back else VENDORS2)
         self.weller_look_back: list[str] = []          # what Weller found looking back when it joined
-        self.chapters = (CHAPTERS_CAREFUL if self.careful_week
+        self.chapters = (CHAPTERS_CAREFUL + CHAPTERS_SECOND if self.second_company
+                         else CHAPTERS_CAREFUL if self.careful_week
                          else CHAPTERS_BEFORE_2DEC if replaying and store.before_recall
                          else CHAPTERS_BEFORE_8DEC if not self.unnamed_countries
                          else ((CHAPTERS_MAILBOX if self.mailbox_week2 else CHAPTERS) if self.investigator
@@ -210,12 +218,14 @@ class Story:
 
     def recording_flags(self) -> dict:
         """What a recording of this run must say, so that its replay makes the same calls."""
-        return dict(consortium_on_meko=self.week3_on_meko and not self.careful_week,   # careful_week has no week 3
+        return dict(consortium_on_meko=(self.week3_on_meko                 # careful_week has no week 3, only round 28's
+                                        and (not self.careful_week or self.second_company)),      # second company, if any
                     two_accounts=self.two_accounts, recall=self.recall,
                     signed=self.signed, unnamed_countries=self.unnamed_countries,
                     promoted_sharing=self.promoted_sharing, german_week2=self.german_week2,
                     weekly_learning=self.weekly_learning, looks_back=self.looks_back, run_filter=self.run_filter,
                     investigator=self.investigator, mailbox_week2=self.mailbox_week2, careful_week=self.careful_week,
+                    **(dict(second_company=True) if self.second_company else {}),
                     doubt_rule=self.doubt_rule, silos_on_meko=self.silos_on_meko,
                     weller_alone_on_meko=self.weller_alone_on_meko)
 
@@ -384,7 +394,8 @@ class Story:
         hosts. Hallberg writes what it shares there with its own key (`_publish`), and Weller's agents read it with
         Weller's key (`_subscribe`); Hallberg's other datapacks stay out of Weller's reach. On real Meko when there is
         a second account, else on two simulated accounts. Weller on its own, the comparison, stays on the simulator
-        unless it runs on Meko too (`_alone`)."""
+        unless it runs on Meko too (`_alone`). Round 28's Weller (`second_company`) is built the same way, with no
+        history before it and no look back: the only attack Hallberg shares is the careful week's."""
         hallberg = self.lanes["learning2"]
         if self.week3_on_meko and not self.two_accounts:
             self._start_act_one_account()
@@ -404,11 +415,11 @@ class Story:
         joined.consortium_dp = self._publish(hallberg, BUYER, host)
         if hasattr(host, "invite"):         # the simulator; on Meko, a person invited Weller's account in the portal
             host.invite(joined.consortium_dp, member)
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             joined.run_history(HISTORY[BUYER2])
         self._subscribe(joined)
         alone = self._alone()
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
         self.act = {"alone": alone, "consortium": joined}
 
@@ -427,7 +438,7 @@ class Story:
             alone = Lane("learning2", LocalMeko(), f"{self.run_id}-weller", vendors=self.vendors2, recall=self.recall)
         if self.recall:
             self._judged_before(alone, BUYER2)
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             alone.run_history(HISTORY[BUYER2])
         return alone
 
@@ -442,12 +453,12 @@ class Story:
         joined.in_consortium = True
         if self.recall:
             self._judged_before(joined, BUYER2)
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             joined.run_history(HISTORY[BUYER2])
         self.share(self.lanes["learning2"], BUYER, joined)
         joined.consortium = self._consortium_list(joined)
         alone = self._alone()
-        if self.looks_back:
+        if self.looks_back and not self.careful_week:
             self.weller_look_back = self.look_back_consortium(joined, MON3 + timedelta(hours=8, minutes=30))
         self.act = {"alone": alone, "consortium": joined}
 
