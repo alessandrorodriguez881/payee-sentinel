@@ -24,11 +24,13 @@ company and the next. Built for ContextCon: Remember Everything, theme 03, "Reme
 | **Week 3.** They move on to another company | That company, alone, stops it once the request arrives | Frozen 21 hours before the request, by what the first company shared |
 | **Money sent to the thieves** | **€85,250** | **€0** |
 | **A week with every check in place.** Both teams check the payee's name and are told to call the old number. A careful thief writes from the supplier's own mailbox | **€24,615** sent to the thief | **€0**: the payment is held |
+| **Then he tries another company,** as a new supplier with the same account. It has nothing there to compare him with | That company, alone, sends him **€18,940** | **€0**: his form is blocked, by what the first company confirmed |
 
-Weeks 1 to 3 ran on real Meko on both sides (sharing on 10 Dec, silos on 27 Dec). The last row is a separate test:
-sharing ran on real Meko (18 Dec), the silos on our simulator. Its clerk calls the number in the thief's email, not the
-old one, and a change log would not help, because this thief changes no contact data. The demo replays every run, with
-no sign-in and no key; if it sleeps, press **Yes, get this app back up!** and wait about a minute.
+Weeks 1 to 3 ran on real Meko on both sides (sharing on 10 Dec, silos on 27 Dec). The last two rows are a separate test, of
+one invented thief. First, sharing ran on real Meko (18 Dec) and the silos on our simulator; the clerk calls the number in his
+email, not the old one, and a change log would not help, because he changes no contact data. Then every team ran on Meko's own
+open-source engine (31 Dec); a shared list of accounts would stop him there too. The demo replays every run, with no sign-in
+and no key; if it sleeps, press **Yes, get this app back up!** and wait about a minute.
 ## Why Meko, and not a shared table?
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight invented scams and eight honest
 bank changes, each rewritten by another model in seven languages (round 20, a small test):
@@ -77,8 +79,7 @@ Meko's column ran on Meko itself.** On its own open-source engine, each of the 3
 calls, round 13). **On Meko Cloud**, three of the forty periods did too: 24 of 24 stopped, €0 lost. With a change log
 too, the silos stop 308 and lose €550,525 (round 24).
 ## Run it
-Python 3.12 and no API key: the demo replays the runs on real Meko, and the measurement runs on our offline simulator.
-In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`, or `venv\Scripts\activate` on Windows):
+Python 3.12 and no API key: the demo replays recorded runs, and the measurement runs on our offline simulator. In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`, or `venv\Scripts\activate` on Windows):
 ```bash
 pip install -r requirements.txt
 streamlit run app.py               # the demo: agents in silos, then sharing memory in Meko
@@ -99,7 +100,7 @@ The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DE
 
 **Next:** a shadow run with an accounts-payable team ([the plan](docs/PILOT.md)); the demo's tab "Try your own files"
 already screens a company's own ERP exports. Every number, where each judging criterion is answered and all the honest
-notes: [docs/DETAILS.md](docs/DETAILS.md). The twenty-seven rounds, failures included: [docs/RESULTS.md](docs/RESULTS.md).
+notes: [docs/DETAILS.md](docs/DETAILS.md). The twenty-eight rounds, failures included: [docs/RESULTS.md](docs/RESULTS.md).
 
 Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and
 made the product decisions. Claude Code wrote most of the code under his direction.

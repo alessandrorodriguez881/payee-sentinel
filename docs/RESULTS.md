@@ -1,6 +1,6 @@
 # Results
 
-Twenty-seven rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24, 25 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 25 adds to round 26's rule a consortium witness, with the other members drawn rather than simulated; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20, 22 and 27 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones; round 27 on English emails that share no four-word sequence with their case, where neither arm had enough valid versions to be measured); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and three periods of round 4 on Meko Cloud, the first of them twice, with silos and a shared table in the same three worlds on the simulator; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
+Twenty-eight rounds. Rounds 1-5, 8-12, 14, 17, 18, 19, 24, 25 and 26 were each run once with the offline simulator of Meko (round 4 adds best practices to every lane; round 5 joins companies; round 8 attacks the consortium itself, with and without signatures; round 9 takes its suppliers from a real payer's book; round 10 takes its portal logins from a real login dataset; round 11 gives the attackers a crew that learns from what stopped it; round 12 adds an investigator, gpt-oss-120b on Groq, for the doubtful payments; round 14 lets the ledger choose the number the call-back dials, on SQLite and on Postgres in Meko; round 17 plays round 11's crew on the same attempts in every lane, and adds a crew that has read our code; round 18 switches on one rule, that a bank change announced by a call to the support line waits for the policy's call-back; round 24 lets each siloed vendor master read its own change log, and moves the rules' numbers one at a time; round 25 adds to round 26's rule a consortium witness, with the other members drawn rather than simulated; round 26 asks for a call-back instead of a freeze when an approved pattern matches on signal types alone, and was run a second time to check that a change to its code moved no number). Rounds 6, 7, 20, 22 and 27 were run once on real Meko and ask what Meko's recall by meaning adds over a table (round 20 in seven languages, on a second account; round 22 on emails told without their channel, with a rule for the doubtful ones; round 27 on English emails that share no four-word sequence with their case, where neither arm had enough valid versions to be measured); round 21 records one week of the story on real Meko, with both best practices in both teams, against a careful thief; round 28 runs that week again on Meko local and follows the same thief to a second company; round 13 runs Meko's lane of rounds 4 and 9 again on real Meko (Meko local), and three periods of round 4 on Meko Cloud, the first of them twice, with silos and a shared table in the same three worlds on the simulator; round 15 adds a plain vector table to round 7; round 16 counts in euros what recognising a known scam in another language is worth, against a careful crew on the simulator, with each engine's verdicts (hosted Meko's from round 7). Round 23 asks round 12's investigator (gpt-oss-120b on Groq, no Meko) again about the 29 payments it held, without and with one line in the requester's email that claims a call. Rounds 1 and 2 ran on 20 synthetic six-week periods
 (`python -m payee_sentinel.evaluate --seeds <seeds> --out runs/<file>.json`; `runs/` is not committed), round 3 on ten
 chains of four periods that carry their collective memory over (`--chains 301-304,311-314,...`). Each period
 has 60 vendors, 8 planted attacks, 20 legitimate look-alike cases and about 155 payments. The hypotheses were written
@@ -1725,6 +1725,49 @@ sequence of their case, Meko, keywords and the vector table all told the scams f
 found in English: Meko put the source case nearest for all 29, the other two lanes for 27. The question that mattered,
 a thief who avoids the keyword table's words, could not be asked, because the model wrote no such version of a
 bank-change email. The README's scoreboard and figures do not change.
+
+## Round 28: the same thief signs up at a second company as a new supplier (run on Meko local on 2026-12-31, 01:42 CET)
+
+Written in `docs/HYPOTHESES.md` before any code (01:32) and amended before any run (01:42: every team runs on Meko, the
+silos and Weller on its own included). One run on Meko local 1.20261210.0, Meko's own open-source engine
+(github.com/yugabyte/meko), in Ubuntu on WSL 2 on the author's laptop, with both companies in its one account, the run
+filter on and no language model (`python scripts/record_run.py --second-company --local`, 01:42:45-01:42:54), recorded
+call by call in [`recordings/second/meko-local-2026-12-31-4b9bca3e.json`](../recordings/second/meko-local-2026-12-31-4b9bca3e.json)
+(run `4b9bca3e`). It made **31 memory searches of the 60 allowed** (25 `memory_search`, 6 `context_search`), with no
+retry, and did not stop. The same run on Meko Cloud, on the two accounts, waits for their new keys (Meko retired on 28
+Dec the ones made before 17 Dec) and will be added here, whatever it gives.
+
+First comes round 21's week at Hallberg, again: silos send the careful thief €24,615, and the agents sharing memory hold
+the payment; the call to the old number reaches the real Dupont, and Hallberg's analyst confirms the attack. The thief
+does not know his account is burnt. Four days later he sends it to Weller Maschinenbau, which has just placed its first
+order with Dupont and has nothing to compare the form with:
+
+| Weller Maschinenbau | Monday 14 Dec, 09:40: the new-supplier form | Thursday 17 Dec, 08:00: the payment run | Sent to the thief |
+|---|---|---|---|
+| **On its own** (its agents share Meko inside the company) | the bank says the name matches; no signal; on file at risk 0 | his first invoice paid at risk 1 | **€18,940** |
+| **In the consortium** (plus what Hallberg confirmed) | **blocked** at risk 6: the account is the one Hallberg confirmed | no account on file, so nothing to pay | **€0** |
+
+Both teams also pay Weller's two routine invoices (€12,480 and €7,310.50) at risk 0.
+
+- **H128 holds:** on its own, the second company puts the supplier on file at risk 0 and pays him €18,940 at risk 1. The
+  doubtful band starts at 3, so round 12's investigator would not have been asked.
+- **H129 holds:** in the consortium the form is blocked at risk 6 with one signal, `consortium.known_infrastructure`, from
+  the entry Hallberg wrote and signed on 10 Dec. Meko's `context_search` in the consortium's datapack returned Hallberg's
+  case file, which names the same account, and on Thursday nothing goes to the thief.
+- **H130 holds:** Hallberg's three days give every decision of round 21's tape of 18 Dec, in both teams, with the same
+  risks and signals. The silos ran on Meko too this time.
+- **E37.** 156 Meko calls in nine seconds, on a laptop with nothing else in the way: `memory_add` 48, `memory_search` 25,
+  `conversation_create` 21, `conversation_add_message` 20, `memory_get_all` 14, `context_search` 6 and 22 on datapacks and
+  documents. Median times: `memory_search` 65 ms (max 211 ms), `context_search` 115 ms (max 183 ms). Meko local grades no
+  match, so this run cannot say how Meko rates the one with the case file.
+
+**What it means.** Against a supplier it has never dealt with, a company has no history, no number on file and no earlier
+account: the only thing that stopped this one was what another company had confirmed. In week 3 of the story sharing
+between companies saves time; here it saves the money. It does not say how often that happens: it is one invented thief
+and one form, chosen so that a company on its own has nothing to go by. A shared list of confirmed accounts would stop
+him too, and so would a call to a number from the company register. With an account nobody has confirmed, both teams pay
+him, and the real Dupont's own form goes through both (`tests/test_second_company.py`). Round 5 measured what the shared
+patterns do when no account is used twice.
 
 ## The MCP tool's check on real Meko, one run at a time (run on 2026-12-18, 22:23-22:29 CET)
 Not a round: no hypothesis was registered for it. `check_bank_change`, the MCP tool, was asked on real Meko (first

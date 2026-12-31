@@ -719,10 +719,29 @@ def careful_week(c: Checks) -> None:
               f"**€{lost['learning2']['lost']:,.0f}**: the payment is held |", f"{path.relative_to(ROOT).as_posix()}")
     c.says_in("app.py", f"**€{lost['siloed']['lost']:,.0f}**; sharing memory in Meko, "
               f"**€{lost['learning2']['lost']:,.0f}**", f"{path.relative_to(ROOT).as_posix()} (the first screen)")
+    second_company(c)
     log = json.loads((ROOT / "data" / "round24" / "results.json").read_text(encoding="utf-8"))["part_a"]["round4"][
         "silos_change_log"]
     c.says_in("README.md", f"With a change log too, the silos stop {log['stopped']} and lose €{log['money']:,.0f} (round 24)",
               "data/round24/results.json, part A")
+
+
+def second_company(c: Checks) -> None:
+    """Round 28's run on Meko local, replayed call by call with no key: what the second company sends the same thief."""
+    from .context.replay import Replayer
+    from .ledger import SqliteLedger
+    from .story import Story
+    path = ROOT / "recordings" / "second" / "meko-local-2026-12-31-4b9bca3e.json"
+    replay = Replayer(path)
+    story = Story(lambda: replay, run_id=replay.run_id, make_ledger=SqliteLedger)
+    while story.next_chapter is not None:
+        story.advance()
+    alone, sharing = (f"€{story.act[team].lost():,.0f}" for team in ("alone", "consortium"))
+    source = f"{path.relative_to(ROOT).as_posix()}, round 28's run on Meko local, replayed call by call"
+    c.says_in("README.md", f"| That company, alone, sends him **{alone}** | **{sharing}**: his form is blocked", source)
+    c.says_in("docs/DETAILS.md", f"nothing to compare him with and sends him **{alone}**; sharing Meko with the first, "
+              f"which confirmed his account, it blocks the form and sends **{sharing}**", source)
+    c.says_in("app.py", f'("The next company", "{alone} → {sharing}"', source + " (the careful week's first screen)")
 
 
 def tokens(c: Checks) -> None:
