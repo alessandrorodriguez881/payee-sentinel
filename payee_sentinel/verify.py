@@ -738,7 +738,7 @@ def second_company(c: Checks) -> None:
         story.advance()
     alone, sharing = (f"€{story.act[team].lost():,.0f}" for team in ("alone", "consortium"))
     source = f"{path.relative_to(ROOT).as_posix()}, round 28's run on Meko local, replayed call by call"
-    c.says_in("README.md", f"| That company, alone, sends him **{alone}** | **{sharing}**: his form is blocked", source)
+    c.says_in("README.md", f"| That company, alone, sends him **{alone}** | **{sharing}**: his new-supplier form is blocked", source)
     c.says_in("docs/DETAILS.md", f"nothing to compare him with and sends him **{alone}**; sharing Meko with the first, "
               f"which confirmed his account, it blocks the form and sends **{sharing}**", source)
     c.says_in("app.py", f'("The next company", "{alone} → {sharing}"', source + " (the careful week's first screen)")

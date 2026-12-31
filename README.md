@@ -24,13 +24,13 @@ company and the next. Built for ContextCon: Remember Everything, theme 03, "Reme
 | **Week 3.** They move on to another company | That company, alone, stops it once the request arrives | Frozen 21 hours before the request, by what the first company shared |
 | **Money sent to the thieves** | **€85,250** | **€0** |
 | **A week with every check in place.** Both teams check the payee's name and are told to call the old number. A careful thief writes from the supplier's own mailbox | **€24,615** sent to the thief | **€0**: the payment is held |
-| **Then he tries another company,** as a new supplier with the same account. It has no history with him to check | That company, alone, sends him **€18,940** | **€0**: his form is blocked, by what the first company confirmed |
+| **Then he tries another company,** as a new supplier with the same account. It has no history with him to check | That company, alone, sends him **€18,940** | **€0**: his new-supplier form is blocked, by what the first company confirmed |
 
 Weeks 1 to 3 ran on real Meko on both sides (sharing on 10 Dec, silos on 27 Dec). The last two rows are a separate test, of
-one invented thief. First, sharing ran on real Meko (18 Dec) and the silos on our simulator; the clerk calls the number in his
-email, not the old one, and a change log would not help, because he changes no contact data. Then every team ran on Meko's own
-open-source engine (31 Dec); a shared list of accounts would stop him there too. The demo replays every run, with no sign-in
-and no key; if it sleeps, press **Yes, get this app back up!** and wait about a minute.
+one invented thief. In the first, sharing ran on real Meko (18 Dec) and the silos on our simulator; the clerk calls the number
+in his email, not the old one, and a change log would not help, because he changes no contact data. In the second, every team
+ran on Meko's own open-source engine (31 Dec), and a shared list of accounts would stop him too. The demo replays every run,
+with no sign-in and no key; if it sleeps, press **Yes, get this app back up!** and wait about a minute.
 ## Why Meko, and not a shared table?
 **What Meko adds: it recognises a confirmed scam told again in other words.** Eight invented scams and eight honest
 bank changes, each rewritten by another model in seven languages (round 20, a small test):
