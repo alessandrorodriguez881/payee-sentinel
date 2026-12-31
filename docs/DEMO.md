@@ -35,7 +35,7 @@ would, and the case stays on the list. The run recorded on 10 Dec is signed: on 
 shared verified, and its replay builds and checks the forged revocation in the app, with no new call to Meko.
 
 ## Three engines
-Three engines answer the agents, and the sidebar switches between them:
+Three engines answer the agents, and the sidebar, folded at the top left, switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
   on 10 Dec 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss-120b on Groq;
   `payee_sentinel/context/replay.py`). A visitor sees what real Meko and the model answered without a key and without

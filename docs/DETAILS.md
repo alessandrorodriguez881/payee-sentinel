@@ -219,7 +219,7 @@ Alone, Weller stops the attack only once the thief asks for new bank details; in
 company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
 signed fingerprint, while the account itself never leaves the company that confirmed it.
 
-**A second recording, with an investigator:** pick «Replay with the investigator (14 Dec)» in the sidebar. In week 2 an
+**A second recording, with an investigator:** pick «Replay with the investigator (14 Dec)» in the sidebar, folded at the top left. In week 2 an
 investigator model reads a doubtful payment, and the payment's decision trace keeps its verdict, the memories it read in
 Meko and the ledger's SQL ([More in the demo](#more-in-the-demo)).
 
