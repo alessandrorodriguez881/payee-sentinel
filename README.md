@@ -24,7 +24,7 @@ company and the next. Built for ContextCon: Remember Everything, theme 03, "Reme
 | **Week 3.** They move on to another company | That company, alone, stops it once the request arrives | Frozen 21 hours before the request, by what the first company shared |
 | **Money sent to the thieves** | **€85,250** | **€0** |
 | **A week with every check in place.** Both teams check the payee's name and are told to call the old number. A careful thief writes from the supplier's own mailbox | **€24,615** sent to the thief | **€0**: the payment is held |
-| **Then he tries another company,** as a new supplier with the same account. It has nothing there to compare him with | That company, alone, sends him **€18,940** | **€0**: his form is blocked, by what the first company confirmed |
+| **Then he tries another company,** as a new supplier with the same account. It has no history with him to check | That company, alone, sends him **€18,940** | **€0**: his form is blocked, by what the first company confirmed |
 
 Weeks 1 to 3 ran on real Meko on both sides (sharing on 10 Dec, silos on 27 Dec). The last two rows are a separate test, of
 one invented thief. First, sharing ran on real Meko (18 Dec) and the silos on our simulator; the clerk calls the number in his
@@ -41,10 +41,10 @@ bank changes, each rewritten by another model in seven languages (round 20, a sm
 | A plain vector table | 54 | 1 |
 | Keyword search | 41 to 52 | 9 to 13 |
 
-A vector table comes close; Meko does it in the same service that keeps every agent's signals, what a person approved,
-each decision's trace and a datapack two companies share. Against a crew that keeps retelling known scams, a shared
-table let €370,107 through in 75 periods and Meko €0, at the same friction (round 16, on our simulator with real Meko's
-verdicts; a vector table €0 too).
+A vector table comes close; Meko does it in the same service that keeps every agent's signals, what a person approved, each
+decision's trace and a datapack two companies share. Against a crew that keeps retelling known scams, a shared table let
+€370,107 through in 75 periods and Meko €0, at the same friction (round 16, on our simulator with real Meko's verdicts; a
+vector table €0 too).
 ## How Meko is used
 | Part of Meko | What it does here |
 |---|---|
@@ -73,11 +73,11 @@ on Groq) reads the emails and explains; it can ask a person to look, never relea
 | The same, with the City of Madrid's real suppliers and amounts | €645,904 | €12,030 | **€12,030** |
 | False positives per six-week period of about 160 payments: honest payments held, changes blocked, suppliers frozen | **0** | 3.8 | 4.2 |
 
-Every column has the same agents, name checks and call-backs, and the agents in silos remember their own clues for the
-same 30 days: all that changes is what they share. The table was measured on our simulator (rounds 4 and 9). **Then
-Meko's column ran on Meko itself.** On its own open-source engine, each of the 320 attacks ended the same way (31,606
-calls, round 13). **On Meko Cloud**, three of the forty periods did too: 24 of 24 stopped, €0 lost. With a change log
-too, the silos stop 308 and lose €550,525 (round 24).
+Every column has the same agents, name checks and call-backs, and the agents in silos remember their own clues for the same 30
+days: all that changes is what they share. The table was measured on our simulator (rounds 4 and 9). **Then Meko's column ran on
+Meko itself.** On its own open-source engine, each of the 320 attacks ended the same way (31,606 calls, round 13). **On Meko
+Cloud**, three of the forty periods did too: 24 of 24 stopped, €0 lost. With a change log too, the silos stop 308 and lose
+€550,525 (round 24).
 ## Run it
 Python 3.12 and no API key: the demo replays recorded runs, and the measurement runs on our offline simulator. In a virtual environment inside the clone (`python -m venv venv`, then `source venv/bin/activate`, or `venv\Scripts\activate` on Windows):
 ```bash
@@ -87,8 +87,7 @@ python -m payee_sentinel.verify    # every headline number, recomputed (about tw
 ```
 The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DETAILS.md](docs/DETAILS.md#run-it).
 ## The limits
-- Anna, the attacks and the companies are invented, except Madrid's suppliers. Our simulator ranks memories by shared
-  words, not meaning.
+- Anna, the attacks and the companies are invented, except Madrid's suppliers. Our simulator matches words, not meaning.
 - In weeks 1 to 3 nobody checks the payee's name with the bank or calls the old number, and the silos keep no change
   log; with one, they block both weeks too. Week 3's 21 hours need the odd email of that Monday.
 - A shared table also stops 319 of the 320 and the careful thief's week and, once it learns what a person approves,
