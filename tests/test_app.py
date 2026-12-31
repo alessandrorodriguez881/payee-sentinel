@@ -847,7 +847,7 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     # under each try's cards, what the shared memory held about it and who acted (the board, `data/play/notes.json`)
     board = [h.proto.body for h in at.get("html") if 'class="mb"' in h.proto.body]
     assert len(board) == 2 and "What you left in their shared memory" in board[0] and "Risk 8: it blocks from 6." in board[0]
-    assert "With only its own notes: nothing, risk 0." in board[0] and "Bank details frozen" in board[1]
+    assert "Without the others' notes: nothing, risk 0." in board[0] and "Bank details frozen" in board[1]
     assert "your account or phone, from the first company&#x27;s case" in board[1] and "memory_search" in board[1]
     # the attack no team stops, and the next company does
     next(r for r in tab.radio if r.label == "The call-back trap").set_value("none").run()

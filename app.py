@@ -1559,6 +1559,7 @@ def memory_board(title: str, held: dict, alone_pays: bool) -> None:
         last = agent
     n, did, risk, (own, own_risk) = len(held["notes"]), held["did"], held["risk"], held["alone"]
     limit = {"block_bank_change": BLOCK_BANK_CHANGE_AT, "hold": HOLD_AT}.get(did, STEP_UP_AT)
+    without = f"risk {own_risk}" if own else "nothing, risk 0"
     why = ("<p>It called back, and the real supplier denied it.</p>" if did == "reject_bank_change" else
            "<p>Your steps match a pattern a person approved.</p>" if risk is None else
            f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
@@ -1570,7 +1571,7 @@ def memory_board(title: str, held: dict, alone_pays: bool) -> None:
             f'<div class="mb-end{"" if did else " paid"}" style="--i:{n + 2}">'
             f'<p><b>{AGENT_NAMES[held["who"]]}</b> reads all of it</p>{why}'
             f'<strong>{play.OUTCOME[did].capitalize() if did else "Payment released"}</strong>'
-            + (f'<small>With only its own notes: {f"risk {own_risk}" if own else "nothing, risk 0"}.</small>'
+            + (f"<small>Without the others' notes: {without}.</small>"
                if did and alone_pays else "") + "</div></div></div>")
 
 
