@@ -1,0 +1,95 @@
+"""The demo's two scenes, drawn and answering at once, with no page run at each click: Streamlit components whose markup,
+style and script are in `scenes/`.
+
+`opening` is the first screen: the visitor pays the invoices, and the thief answers the call. What it says is the first
+week of the run the demo opens on, recorded on real Meko (`payee_sentinel.context.replay.demo_recording`).
+`retell` opens «Try to fool it»: a scam the agents know, told again in other words, and which engine still recognises it.
+What it shows are round 20's emails and verdicts (`payee_sentinel.play.round20`, 18 Dec, Meko's on real Meko).
+`tests/test_scenes.py` holds every figure, time and sentence below to those files.
+"""
+from __future__ import annotations
+
+import json
+from collections.abc import Callable
+from pathlib import Path
+
+import streamlit as st
+
+from payee_sentinel import play
+
+HERE = Path(__file__).parent / "scenes"
+
+SCENE = {
+    "buyer": "Hallberg Components",
+    "amount": "€48,300",
+    "replay": "A 30-second story from a run recorded on real Meko. You, the supplier and the thief are invented.",
+    "email": {
+        "when": "Tuesday, 16:05", "from": "Nordwind Logistik GmbH", "address": "finance.nordwind@mail.test",
+        "subject": "Updated bank details",
+        "body": ["Dear Accounts Payable team,\n\nwe have updated our bank details in your supplier portal. ",
+                 "From now on, please pay all open invoices to:",
+                 "\nAccount holder: Nordwind Logistik GmbH\nIBAN: LT32 0000 0815 9083 0166\n"
+                 "Please update this before Friday's payment run."],
+        "due": "Open invoice: €48,300, due on Thursday"},
+    "call": {"number": "+49 152 28817386", "says": "Yes, that's right."},
+    "portal": [["09:02", "six failed sign-ins, new device"], ["09:12", "password reset"],
+               ["09:31", "new email address on file"], ["09:33", "new phone number on file"]],
+    "inbox": [["16:05", "new bank details, from a free-mail address, in a hurry"]],
+    "portal_signals": 6, "inbox_signals": 3,
+    "decided": "Tuesday, 16:40", "blocks_at": 6,
+    "silos": {"signals": 1, "risk": 2},
+    "meko": {"signals": 11, "own": 2, "risk": 19},
+    "caveat": "In this week neither team checks the payee's name with the bank or calls the phone number on file 60 days "
+              "before. A week with both is below."}
+
+ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
+           {"key": "vectors", "name": "Vector table", "the": "the vector table"},
+           {"key": "meko", "name": "Meko", "the": "Meko"}]
+RETELL_NOTE = ("A small test, recorded on 18 Dec, Meko's answers on real Meko. A plain vector table comes close. The first "
+               "email is the only scam that both others miss as set before the test.")
+
+
+@st.cache_data
+def retold_emails() -> dict:
+    """Round 20 as the scene shows it: the 16 confirmed cases, the 112 emails with their gaps filled and their accounts
+    hidden, and what each engine made of each one: `flagged` as set before the test and, for keyword search, with its
+    other setting too (`data/round20/scene.json`: no one-letter words)."""
+    cases, emails, verdicts = play.round20()
+    more = json.loads((play.DATA / "round20" / "scene.json").read_text(encoding="utf-8"))
+    other = set(more["keywords_two_letters"])
+
+    def hide(values: dict) -> dict:
+        return {**values, "IBAN": play.hidden(values["IBAN"])}
+
+    def verdict(i: str, engine: str) -> dict:
+        v = verdicts[i][engine]
+        return {"closest": v["top"], "flagged": [v["flagged"], i in other if engine == "keywords" else v["flagged"]]}
+
+    return {"languages": play.LANGUAGE, "engines": ENGINES, "first": "S1-pl", "first_honest": "L2-es", "note": RETELL_NOTE,
+            "cases": [{"id": c, "label": x["label"], "kind": x["kind"], "subject": x["subject"],
+                       "body": play.fill(x["body"], more["confirmed"][c])} for c, x in cases.items()],
+            "emails": [{"id": i, "case": e["source"], "lang": e["style"], "subject": play.fill(e["subject"], hide(e["fill"])),
+                        "body": play.fill(e["body"], hide(e["fill"])), **{x["key"]: verdict(i, x["key"]) for x in ENGINES}}
+                       for i, e in emails.items()]}
+
+
+def _component(name: str):
+    """One scene: its own markup, style and script, with the style both share before its own."""
+    read = lambda file: (HERE / file).read_text(encoding="utf-8")  # noqa: E731
+    return st.components.v2.component(f"payee_sentinel_{name}", html=read(f"{name}.html"),
+                                      css=read("shared.css") + read(f"{name}.css"), js=read(f"{name}.js"))
+
+
+_opening, _retell = _component("opening"), _component("retell")
+
+
+def opening(on_go: Callable[[], None], key: str = "opening") -> None:
+    """Shows the first screen's scene. `on_go` runs when the visitor leaves it by one of its last two buttons;
+    `ss[key].go` then says which: "watch" (the recorded run) or "fool" (the game)."""
+    _opening(data=SCENE, key=key, on_go_change=on_go)
+
+
+def retell(on_money: Callable[[], None], key: str = "retell") -> None:
+    """Shows the game's scene. `on_money` runs when the visitor asks who pays the thief; `ss[key].money` is then the
+    retold scam they were on, "S1-pl" (what the part under the scene plays out in each team of agents)."""
+    _retell(data=retold_emails(), key=key, on_money_change=on_money)

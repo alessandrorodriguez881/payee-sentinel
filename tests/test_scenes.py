@@ -1,16 +1,24 @@
-"""The first screen's scene (opening.py) says what the run the demo opens on recorded, and nothing else: each figure, time
-and sentence below comes from playing that run, on real Meko, up to its first payment run."""
+"""The demo's two scenes (scenes.py) say what was recorded, and nothing else. The first screen's: each figure, time and
+sentence comes from playing the run the demo opens on, on real Meko, up to its first payment run. The game's: each email
+and verdict comes from round 20's files, and each count is the round's."""
 from __future__ import annotations
 
+import json
 import re
+import sys
+from pathlib import Path
 
 import pytest
 
-from opening import HERE, SCENE
+sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
+import round6_meaning as r6  # noqa: E402
+
+from payee_sentinel import play  # noqa: E402
 from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT
 from payee_sentinel.context.replay import Replayer, demo_recording
 from payee_sentinel.reader import ReplayReader
 from payee_sentinel.story import BUYER, CREW, VENDORS, Story
+from scenes import HERE, SCENE, retold_emails
 
 
 @pytest.fixture(scope="module")
@@ -95,12 +103,73 @@ def test_sharing_memory_it_knows_eleven_and_blocks(story):
     assert meko["signals"] == SCENE["portal_signals"] + SCENE["inbox_signals"] + meko["own"]
 
 
-def test_the_script_and_the_markup_hold_no_figure_of_their_own():
-    """A figure written in the script would not follow the run: its sentences only say €0, what the thief gets."""
-    script = (HERE / "scene.js").read_text(encoding="utf-8")
-    lines = [line for line in script.splitlines() if re.search(r"\bsay\(|\bput\(|\[\[\"", line)]
+# ---------- the game's scene: round 20 ----------
+@pytest.fixture(scope="module")
+def shown() -> dict:
+    return retold_emails()
+
+
+def _flagged(shown: dict, engine: str, label: str, setting: int = 0) -> list[str]:
+    of = {c["id"]: c["label"] for c in shown["cases"]}
+    return [e["id"] for e in shown["emails"] if of[e["case"]] == label and e[engine]["flagged"][setting]]
+
+
+def test_the_emails_are_round_20s_with_their_gaps_filled_and_no_account(shown):
+    cases, emails, _ = play.round20()
+    assert [c["id"] for c in shown["cases"]] == list(cases) and [e["id"] for e in shown["emails"]] == list(emails)
+    assert len(cases) == 16 and len(emails) == 112 and shown["languages"] == play.LANGUAGE
+    for e in shown["emails"]:
+        source = emails[e["id"]]
+        assert (e["case"], e["lang"]) == (source["source"], source["style"]) and e["id"] == f"{e['case']}-{e['lang']}"
+        assert source["fill"]["IBAN"] not in e["body"] and source["fill"]["VENDOR"] in e["body"]
+    blanks = set()
+    for x in [*shown["cases"], *shown["emails"]]:
+        said = x["subject"] + x["body"]
+        assert not re.search(r"\[(VENDOR|SIGNER|IBAN|PHONE)\]|\b[A-Z]{2}\d{2}", said), x["id"]
+        blanks |= {x["id"]} if re.search(r"\[[A-Z_0-9]+\]", said) else set()
+    assert len(blanks) == 7                    # the other model's own, such as [DATE]: the page says so (RETELL_HOW)
+    assert "Seven emails keep blanks which that model left, such as [DATE]" in (HERE.parent / "app.py").read_text(encoding="utf-8")
+
+
+def test_the_verdicts_are_the_ones_recorded_on_18_dec(shown):
+    verdicts = play.round20()[2]
+    for e in shown["emails"]:
+        for engine in ("keywords", "vectors", "meko"):
+            assert e[engine]["flagged"][0] == verdicts[e["id"]][engine]["flagged"], (e["id"], engine)
+            assert e[engine]["closest"] == verdicts[e["id"]][engine]["top"]
+            assert engine == "keywords" or len(set(e[engine]["flagged"])) == 1          # one setting only
+    counts = {k: [[len(_flagged(shown, k, label, s)) for s in (0, 1)] for label in ("scam", "legitimate")]
+              for k in ("keywords", "vectors", "meko")}
+    assert counts == {"keywords": [[41, 52], [9, 13]], "vectors": [[54, 54], [1, 1]], "meko": [[56, 56], [0, 0]]}
+
+
+def test_what_the_round_s_files_do_not_hold_is_what_its_script_makes_now():
+    more = json.loads((play.DATA / "round20" / "scene.json").read_text(encoding="utf-8"))
+    assert more["keywords_two_letters"] == r6.keyword_flagged(20, 2)
+    assert more["confirmed"] == {c["case"]: {**c["fill"], "IBAN": play.hidden(c["fill"]["IBAN"])}
+                                 for c in r6.confirmed_cases()}
+
+
+def test_it_opens_on_the_only_scam_both_others_miss_and_says_so(shown):
+    scams = [e for e in shown["emails"] if e["case"].startswith("S")]
+    missed = [e["id"] for e in scams if not (e["keywords"]["flagged"][0] or e["vectors"]["flagged"][0])]
+    assert missed == [shown["first"]] == ["S1-pl"]
+    assert "The first email is the only scam that both others miss as set before the test." in shown["note"]
+    assert "A plain vector table comes close." in shown["note"] and "Meko's answers on real Meko" in shown["note"]
+    assert shown["first_honest"] in _flagged(shown, "keywords", "legitimate")            # one of its false alarms
+    # what the agents remember of it is the email of the first screen, but for the account
+    known = next(c for c in shown["cases"] if c["id"] == "S1")
+    first = re.sub(r"IBAN: .*", "", "".join(SCENE["email"]["body"]))
+    assert re.sub(r"IBAN: .*", "", known["body"]).startswith(first) and known["subject"] == SCENE["email"]["subject"]
+
+
+@pytest.mark.parametrize(("scene", "allowed"), [("opening", {"€0"}), ("retell", set())])
+def test_the_script_and_the_markup_hold_no_figure_of_their_own(scene, allowed):
+    """A figure written in the script would not follow the recording: the only one is €0, what the thief gets."""
+    script = (HERE / f"{scene}.js").read_text(encoding="utf-8")
+    lines = [line for line in script.splitlines() if re.search(r"\bsay\(|\bput\(|\[\[\"|^\s+`", line)]
     said = [t for line in lines for t in re.findall(r'"([^"]*)"|`([^`]*)`', re.sub(r"\$\{[^}]*\}", "", line))]
     figures = {f.rstrip(".,") for pair in said for f in re.findall(r"€?\d[\d.,:]*", " ".join(pair))}
-    assert len(said) > 20 and figures == {"€0"}
-    markup = re.sub(r"<svg.*?</svg>", "", (HERE / "scene.html").read_text(encoding="utf-8"), flags=re.S)
+    assert len(said) > 20 and figures == allowed
+    markup = re.sub(r"<svg.*?</svg>", "", (HERE / f"{scene}.html").read_text(encoding="utf-8"), flags=re.S)
     assert re.findall(r">[^<]*\d[^<]*<", markup) == []

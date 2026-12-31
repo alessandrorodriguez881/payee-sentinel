@@ -132,13 +132,19 @@ def keyword_flags(round_: int = 20, min_len: int = 1) -> dict:
     """The keyword lane on a round's new emails, offline: how many of each label it flags (its nearest case is a
     confirmed scam). On round 20's, 41 scams and 9 false alarms as pre-registered, as data/round20/results.json has
     them, and 52 and 13 without one-letter words (`min_len=2`): the README, the demo and DETAILS give both."""
+    ids = keyword_flagged(round_, min_len)
+    flagged = {"scam": 0, "legitimate": 0}
+    for e in new_emails(round_):
+        flagged[e["label"]] += e["id"] in ids
+    return flagged
+
+
+def keyword_flagged(round_: int = 20, min_len: int = 1) -> list[str]:
+    """Which of those emails the keyword lane flags, by id: with `min_len=2`, data/round20/scene.json."""
     cases = confirmed_cases()
     label = {c["case"]: c["label"] for c in cases}
-    search, flagged = keyword_lane(cases, min_len=min_len), {"scam": 0, "legitimate": 0}
-    for e in new_emails(round_):
-        ranked = search(e["text"])
-        flagged[e["label"]] += bool(ranked and label[ranked[0][0]] == "scam")
-    return flagged
+    search = keyword_lane(cases, min_len=min_len)
+    return [e["id"] for e in new_emails(round_) if (r := search(e["text"])) and label[r[0][0]] == "scam"]
 
 
 # ---------- lane: vectors (round 15) ----------

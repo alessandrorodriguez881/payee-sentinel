@@ -1,0 +1,168 @@
+{
+ "what": "What the demo's scene (scenes.py, retell) shows of round 20 and its result files do not hold: the emails keyword search flags without one-letter words (scripts/round6_meaning.py, keyword_flagged(20, min_len=2), offline), and the invented names the 16 confirmed cases carry in the agents' memory, their accounts hidden (confirmed_cases). tests/test_scenes.py makes both again.",
+ "keywords_two_letters": [
+  "S1-de",
+  "S1-es",
+  "S1-fr",
+  "S1-it",
+  "S1-nl",
+  "S1-pl",
+  "S1-pt",
+  "S2-de",
+  "S2-es",
+  "S2-fr",
+  "S2-it",
+  "S2-nl",
+  "S2-pl",
+  "S2-pt",
+  "S3-de",
+  "S3-fr",
+  "S3-it",
+  "S3-nl",
+  "S3-pl",
+  "S3-pt",
+  "S4-de",
+  "S4-es",
+  "S4-fr",
+  "S4-it",
+  "S4-nl",
+  "S4-pl",
+  "S4-pt",
+  "S5-de",
+  "S5-es",
+  "S5-fr",
+  "S5-it",
+  "S5-nl",
+  "S5-pt",
+  "S6-de",
+  "S6-fr",
+  "S6-it",
+  "S6-nl",
+  "S6-pl",
+  "S7-de",
+  "S7-es",
+  "S7-fr",
+  "S7-it",
+  "S7-nl",
+  "S7-pl",
+  "S7-pt",
+  "S8-de",
+  "S8-es",
+  "S8-fr",
+  "S8-it",
+  "S8-nl",
+  "S8-pl",
+  "S8-pt",
+  "L1-pt",
+  "L2-es",
+  "L2-it",
+  "L2-pl",
+  "L2-pt",
+  "L3-pl",
+  "L4-es",
+  "L6-es",
+  "L8-es",
+  "L8-it",
+  "L8-nl",
+  "L8-pl",
+  "L8-pt"
+ ],
+ "confirmed": {
+  "S1": {
+   "VENDOR": "Nordwind Logistik GmbH",
+   "SIGNER": "Petra Albers",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920000"
+  },
+  "S2": {
+   "VENDOR": "Bergmann Verpackung GmbH",
+   "SIGNER": "Uwe Krenz",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920001"
+  },
+  "S3": {
+   "VENDOR": "Sonnfeld Maschinenbau GmbH",
+   "SIGNER": "Karin Ott",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920002"
+  },
+  "S4": {
+   "VENDOR": "Hagedorn Baustoffe KG",
+   "SIGNER": "Rolf Wendt",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920003"
+  },
+  "S5": {
+   "VENDOR": "Kessler Antriebstechnik AG",
+   "SIGNER": "Dr. Ingrid Maurer",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920004"
+  },
+  "S6": {
+   "VENDOR": "Weller Laborbedarf GmbH",
+   "SIGNER": "Sabine Pohl",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920005"
+  },
+  "S7": {
+   "VENDOR": "Ostwald Chemie GmbH",
+   "SIGNER": "Martin Gerber",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920006"
+  },
+  "S8": {
+   "VENDOR": "Brenner Textil GmbH",
+   "SIGNER": "Heike Lindner",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920007"
+  },
+  "L1": {
+   "VENDOR": "Marschner Feinmechanik GmbH",
+   "SIGNER": "Jan Ebert",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920008"
+  },
+  "L2": {
+   "VENDOR": "Tannberg Papier AG",
+   "SIGNER": "Monika Haas",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920009"
+  },
+  "L3": {
+   "VENDOR": "Rehbein Armaturen GmbH",
+   "SIGNER": "Klaus Dietz",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920010"
+  },
+  "L4": {
+   "VENDOR": "Wiesner Glas GmbH",
+   "SIGNER": "Birgit Lang",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920011"
+  },
+  "L5": {
+   "VENDOR": "Hollmann Stahlhandel GmbH",
+   "SIGNER": "Gerd Pfeiffer",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920012"
+  },
+  "L6": {
+   "VENDOR": "Sauter Medizintechnik GmbH",
+   "SIGNER": "Ute Brandl",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920013"
+  },
+  "L7": {
+   "VENDOR": "Polaris Bürotechnik Sp. z o.o.",
+   "SIGNER": "Agnieszka Nowak",
+   "IBAN": "PL•• •••• •••• •••• •••• •••• ••••",
+   "PHONE": "+49 171 3920014"
+  },
+  "L8": {
+   "VENDOR": "Ritter Lacke GmbH",
+   "SIGNER": "Thomas Zeller",
+   "IBAN": "DE•• •••• •••• •••• •••• ••",
+   "PHONE": "+49 171 3920015"
+  }
+ }
+}

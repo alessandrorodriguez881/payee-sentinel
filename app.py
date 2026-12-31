@@ -15,7 +15,6 @@ import threading
 
 import streamlit as st
 
-from opening import opening
 from payee_sentinel import pilot, play
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
@@ -25,6 +24,7 @@ from payee_sentinel.reader import Reader, ReplayReader
 from payee_sentinel.verify import FAMILIES, FAMILY_LANES, euros
 from payee_sentinel.story import (ACT_LANES, AGENT_NAMES, BUYER, BUYER2, CHAPTERS, HISTORY, LANES, RUNS, VENDORS, Story,
                                   learning_series_report, written_by)
+from scenes import opening, retell
 
 st.set_page_config(page_title="Payee Sentinel", page_icon=":material/shield_lock:", layout="wide")
 # At phone width (375 px) a wide markdown table scrolls in its own box instead of sliding the whole page
@@ -52,7 +52,7 @@ st.html("<style>"
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
         'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
         '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
-        # The first screen's scene (opening.py) starts near the top, whole on a laptop's screen (31 Dec)
+        # The first screen's scene (scenes.py) starts near the top, whole on a laptop's screen (31 Dec)
         '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
         '[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * '
@@ -428,7 +428,7 @@ if "tour_goto" in ss:              # a tour button: the replay runs here, with a
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
-# The first screen's scene (opening.py) tells the run of 10 Dec, before its first step; the sidebar waits folded away
+# The first screen's scene (scenes.py) tells the run of 10 Dec, before its first step; the sidebar waits folded away
 on_opening = ss.engine == REPLAY and not story.done
 st.set_page_config(initial_sidebar_state="collapsed" if on_opening else "auto")
 AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
@@ -458,7 +458,7 @@ def open_run(engine: str) -> None:
 
 
 def leave_opening() -> None:
-    """The scene's last two buttons (opening.py): the recorded run at the moment the scene told, Tuesday at 16:40 in both
+    """The scene's last two buttons (scenes.py): the recorded run at the moment the scene told, Tuesday at 16:40 in both
     teams, or the game in its tab."""
     if ss.opening.go == "fool":
         ss.open_tab, ss.tabs_opened = "Try to fool it", ss.get("tabs_opened", 0) + 1    # new tabs, open on that one
@@ -1132,13 +1132,9 @@ with story_tab:
 
 # ---------- try to fool it («Play the thief» until 25 Dec): first a confirmed scam told again in other words, which
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
-FOOL_INTRO = ("Two ways to try to fool the agents: tell a scam they already know in other words, or plan an attack of "
-              "your own.")
 PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see whether the agents notice before the money "
-              "leaves: each agent in its own system, or the same agents sharing memory in Meko.")
-PLAY_WHERE = ("**The first part replays real Meko's answers,** recorded on 18 Dec (round 20), and our simulator plays out "
-              "what each team of agents does with them. **The second part runs on our simulator,** offline and in a few "
-              "seconds, Meko's team included.")
+              "leaves: each agent in its own system, or the same agents sharing memory in Meko. This part runs on our "
+              "simulator, offline and in a few seconds, Meko's team included.")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is the first part, above, where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
@@ -1146,10 +1142,9 @@ PLAY_END = ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko
             "on our simulator, the scoreboard's engine.")
 SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-CARDS')?.scrollIntoView({block: 'nearest', "
               "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 150)</script>")
-RETELL_INTRO = ("Pick one of eight known scams, told again by another model in one of seven languages: a careful thief "
-                "sends it from the supplier's own mailbox, for an account in the supplier's own name, in the same "
-                "place as the attack you can plan below. Which teams recognise a scam they already know, told in "
-                "other words?")
+RETELL_INTRO = ("A careful thief sends the email from the supplier's own mailbox, for an account in the supplier's own "
+                "name. The teams are the same but for the engine that searches their memory: our simulator plays out what "
+                "each one does with the verdict recorded on 18 Dec, Meko's on real Meko.")
 RETELL_HOW = ("16 invented bank-change emails in English, 8 scams and 8 legitimate changes, stand for cases an analyst "
               "confirmed (round 6). In round 20 another model (gpt-oss-120b) told each one again for a new supplier, "
               "once in each of seven languages, and three engines looked among the 16 for the case nearest to each "
@@ -1158,7 +1153,9 @@ RETELL_HOW = ("16 invented bank-change emails in English, 8 scams and 8 legitima
               "confirmed cases, and one lane for each engine (the same learning as Meko's lane, plus the verdict that "
               "engine recorded for this retelling). Only your email takes its verdict from the recording, and the "
               "period's other emails get none: nothing is searched here. Round 16's seventh lane, Meko local, has no "
-              "verdict for these emails and is left out.")
+              "verdict for these emails and is left out. As registered before the run, keyword search keeps one-letter "
+              "words and finds 41 of the 56 scams, with 9 false alarms; without them, its other setting, 52 with 13. "
+              "Seven emails keep blanks which that model left, such as [DATE], as the three engines read them.")
 
 
 @st.cache_data(show_spinner="Running your attack in four teams of agents…", max_entries=64)
@@ -1271,18 +1268,6 @@ def retold_summary() -> dict:
     return json.loads(path.read_text(encoding="utf-8"))["summary"]
 
 
-def retold_scoreboard() -> None:
-    """Round 20's verdicts on all its retellings, engine by engine: the score before any choice."""
-    f = retold_summary()["flagged"]
-    st.table([{"Engine": engine, "Retold scams it recognises (of 56)": f[key]["scam"],
-               "False alarms on the 56 retold legitimate changes": f[key]["legitimate"]}
-              for key, engine in play.ENGINES.items()])
-    st.caption("A plain vector table comes close. Keyword search finds 41 to 52 of the 56, with 9 to 13 false alarms, "
-               f"depending on its settings (as registered before the run, this lane's: {f['keywords']['scam']} with "
-               f"{f['keywords']['legitimate']}; without one-letter words: 52 with 13). Recorded on 18 Dec (round 20), "
-               "Meko's on real Meko.")
-
-
 def retold_counts() -> str:
     s = retold_summary()
     n, skip = s["retellings"], s["stops"]["skip"]
@@ -1301,13 +1286,6 @@ def email_box(subject: str, body: str) -> None:
     with st.container(border=True, height=220):
         st.markdown(f"**{subject}**")
         st.text(body)
-
-
-def recorded_email(mail: dict) -> None:
-    """A retelling as the engines read it in round 20, with round 20's invented values in its gaps."""
-    filled = lambda text: re.sub(r"\[([A-Z]+)\]",  # noqa: E731
-                                 lambda m: mail["fill"].get(m.group(1), m.group(0)), text)
-    email_box(filled(mail["subject"]), filled(mail["body"]))
 
 
 def verdict_table(verdicts: dict, own: str) -> None:
@@ -1404,11 +1382,17 @@ def lanes_together(lanes: list) -> None:
                 st.markdown(noticed_lines(r.noticed))
 
 
+def follow_email() -> None:
+    """The scene's «Who pays the thief?» (scenes.py): the scam on its table goes into the form below, and is sent."""
+    if ss.retell.money:
+        ss.retell_case, ss.retell_language = ss.retell.money.split("-")
+        ss.retell_go = True
+
+
 def play_thief() -> None:
     """The tab's body, in a function so that its names stay out of the page's other sections: first a confirmed scam
     told again in other words (recall by meaning, what Meko adds), then the visitor's own attack."""
-    st.markdown(FOOL_INTRO)
-    st.info(PLAY_WHERE, icon=":material/replay:")
+    retell(follow_email)
     retell_part()
     st.divider()
     plan_attack()
@@ -1478,23 +1462,24 @@ def plan_attack() -> None:
 
 
 def retell_part() -> None:
-    """The tab's first part: one of round 20's retold scams as a careful thief's email, in round 16's lanes."""
-    st.subheader("Retell a confirmed scam: who recalls it?")
+    """Under the scene: one of round 20's retold scams as a careful thief's email, in round 16's lanes, and who pays."""
+    st.subheader("Who pays the thief?")
     st.markdown(RETELL_INTRO)
-    retold_scoreboard()
-    cases, emails, verdicts = play.round20()
-    scams = [c for c in cases if cases[c]["label"] == "scam"]
+    cases = play.round20()[0]
+    ss.setdefault("retell_case", "S1")
+    ss.setdefault("retell_language", "pl")
     left, right = st.columns(2)
     with left:
-        case = st.selectbox("The confirmed scam", scams, index=scams.index("S1"),
+        case = st.selectbox("The confirmed scam", [c for c in cases if cases[c]["label"] == "scam"],
                             format_func=lambda c: f"{c} · {cases[c]['kind']}", key="retell_case")
-        language = st.radio("Told again in", list(play.LANGUAGE), index=list(play.LANGUAGE).index("pl"),
-                            format_func=play.LANGUAGE.get, horizontal=True, key="retell_language")
+        language = st.radio("Told again in", list(play.LANGUAGE), format_func=play.LANGUAGE.get, horizontal=True,
+                            key="retell_language")
     with right:
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
                          format_func=play.CLERK.get, key="retell_clerk")
     choice = (f"{case}-{language}", clerk)
-    sent = st.button("Send this email", type="primary", icon=":material/send:", key="retell_run")
+    sent = st.button("Send this email", type="primary", icon=":material/send:", key="retell_run") or ss.get("retell_go")
+    ss.retell_go = False
     if sent:
         ss.retell_choice = choice
     ran = ss.get("retell_choice")
@@ -1523,19 +1508,6 @@ def retell_part() -> None:
         st.caption("It opens on S1 in Polish, the only one of the 56 retold scams that gets past both keyword search's "
                    "lane and the vector table; Meko recognises it. Without one-letter words, keyword search flags it "
                    "too. " + retold_counts())
-    with st.expander("A retold legitimate change: does any engine raise a false alarm?",
-                     icon=":material/notifications_off:"):
-        legit = sorted((i for i in emails if emails[i]["label"] == "legitimate"),
-                       key=lambda i: (emails[i]["source"], list(play.LANGUAGE).index(emails[i]["style"])))
-        pick = st.selectbox("A legitimate change, told again", legit, index=legit.index("L2-es"), key="retell_legit",
-                            format_func=lambda i: (f"{emails[i]['source']} · {cases[emails[i]['source']]['kind']} · "
-                                                   f"{play.LANGUAGE[emails[i]['style']]}"))
-        recorded_email(emails[pick])
-        verdict_table(verdicts[pick], emails[pick]["source"])
-        st.caption("No attack here: this is a real supplier's change, so a flag is a false alarm and the change waits "
-                   "for a check. It opens on one of keyword search's false alarms; over the 56 retold legitimate "
-                   "changes, keyword search raises 9 to 13, depending on its settings (as registered, this lane's: 9; "
-                   "without one-letter words: 13), the vector table 1 and Meko none (round 20).")
     with st.expander("How this part works", icon=":material/help:"):       # below, so that the button is in sight
         st.markdown(RETELL_HOW)
 

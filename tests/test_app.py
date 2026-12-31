@@ -784,8 +784,8 @@ def test_the_sidebar_labels_each_replay_short_and_explains_the_one_chosen(monkey
 
 def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
     """«Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until 25 Dec), the tab after «Measured
-    results»: it says up top that its first part replays real Meko's recorded answers and its second runs offline on our
-    simulator, and that second part, «Plan an attack», runs nothing until the visitor presses «Run my attack». Its first
+    results»: each part says what runs it, real Meko's recorded answers in the first and our simulator offline in the
+    second, and that second part, «Plan an attack», runs nothing until the visitor presses «Run my attack». Its first
     attempt (the supplier's own mailbox, an account in its own name, its phone changed first, the clerk calls the number
     in front of them) is paid in silos and stopped early with Meko; the two tables, which stop it too, sit under
     «Compare with a shared table», with what Meko adds first. With no trap for the call-back and the clerk skipping it,
@@ -797,10 +797,10 @@ def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
                                           "Try your own files"]
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert not tab.error and not tab.success
-    where, end = tab.info[0].value, tab.caption[-1].value
-    assert where.startswith("**The first part replays real Meko's answers,** recorded on 18 Dec (round 20), and our "
-                            "simulator plays out what each team of agents does with them.")
-    assert "**The second part runs on our simulator,** offline and in a few seconds, Meko's team included." in where
+    said, end = " ".join(m.value for m in tab.markdown), tab.caption[-1].value
+    assert ("The teams are the same but for the engine that searches their memory: our simulator plays out what each one "
+            "does with the verdict recorded on 18 Dec, Meko's on real Meko.") in said
+    assert "This part runs on our simulator, offline and in a few seconds, Meko's team included." in said
     assert end == ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko's on real Meko; your attack runs "
                    "offline on our simulator, the scoreboard's engine.")
     assert not any("nothing here calls" in x.value.lower() for x in [*tab.info, *tab.caption, *tab.markdown])
@@ -897,29 +897,18 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
 
 
 def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
-    """The game's second part (`play.retell`): the score comes first (round 20's verdicts on every retelling, a plain
-    vector table close to Meko), and nothing runs until «Send this email». Its first email (28 Dec: the video's), S1 told
-    again in Polish with the clerk skipping the call-back, is paid in the three lanes without the confirmed cases, shown
+    """The game's first part (`play.retell`), under the scene with round 20's verdicts on every retelling (scenes.py):
+    nothing runs until «Send this email». Its first email (28 Dec: the video's), S1 told again in Polish with the clerk
+    skipping the call-back, is paid in the three lanes without the confirmed cases, shown
     in one card since they end the same, in keyword search's and in the vector table's (the nearest case of both is L7,
     a legitimate change); Meko's lane holds the payment. Three large cards say so before anything else (28 Dec). The
-    email shown is the attempt's own: the supplier that signs it is the one the decision is about. The retold legitimate
-    change below opens on one of keyword search's false alarms."""
+    email shown is the attempt's own: the supplier that signs it is the one the decision is about."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert not tab.error and not tab.success
-    tables = [t.value for t in tab.table]
-    board = next(t for t in tables if "Retold scams it recognises (of 56)" in t.columns)
-    assert list(board["Engine"]) == ["Keyword search", "Vector table", "Meko"]
-    assert list(board["Retold scams it recognises (of 56)"]) == [41, 54, 56]
-    assert list(board["False alarms on the 56 retold legitimate changes"]) == [9, 1, 0]
-    said = " ".join(c.value for c in tab.caption)
-    assert ("A plain vector table comes close. Keyword search finds 41 to 52 of the 56, with 9 to 13 false alarms, "
-            "depending on its settings (as registered before the run, this lane's: 41 with 9; without one-letter "
-            "words: 52 with 13)") in said
-    assert "Recorded on 18 Dec (round 20), Meko's on real Meko." in said
-    legit = next(t for t in tables if "Verdict" in t.columns)      # the expander's: the only verdicts before the run
-    assert list(legit["Engine"]) == ["Keyword search", "Vector table", "Meko"]
-    assert list(legit["Verdict"]) == ["flagged as like a confirmed scam", "not flagged", "not flagged"]
+    assert not [x for x in tab.table if "Verdict" in x.value.columns]                 # no verdicts before the run
+    assert any("As registered before the run, keyword search keeps one-letter words and finds 41 of the 56 scams, with 9 "
+               "false alarms; without them, its other setting, 52 with 13." in m.value for m in tab.markdown)
     assert next(s for s in tab.selectbox if s.label == "The confirmed scam").value == "S1"
     assert next(r for r in tab.radio if r.label == "Told again in").value == "pl"
     assert next(r for r in tab.radio if r.key == "retell_clerk").value == "skip"
@@ -962,6 +951,23 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     tab = next(t for t in at.tabs if t.label == "Try to fool it")
     assert any(c.value == "You changed the email or the clerk: press «Send this email» to run it." for c in tab.caption)
     assert not tab.error and not tab.success
+
+
+def test_who_pays_the_thief_sends_the_scenes_email_through_the_form():
+    """The scene's «Who pays the thief?» (scenes.py, retell): its email goes into the form below and is sent, as if the
+    visitor had chosen it there. A page test cannot press a button inside the scene, so it answers as the scene does."""
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    at.session_state["retell_case"], at.session_state["retell_language"] = "S6", "es"
+    at.session_state["retell_go"] = True
+    at.run()
+    assert not at.exception
+    tab = next(t for t in at.tabs if t.label == "Try to fool it")
+    assert next(s for s in tab.selectbox if s.label == "The confirmed scam").value == "S6"
+    assert next(r for r in tab.radio if r.label == "Told again in").value == "es"
+    assert [s.value for s in tab.success] == ["Payment held at the run"] * 2          # the vector table's and Meko's
+    assert [m.value for m in tab.markdown if "told again in Spanish, as the thief sends it" in m.value]
+    at.run()                                                                        # once: the answer does not stay on
+    assert not at.session_state["retell_go"] and not at.exception
 
 
 def test_send_this_email_answers_the_opening_choice_at_once(monkeypatch):
