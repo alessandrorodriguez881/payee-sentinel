@@ -423,12 +423,21 @@ def test_meko_client_refuses_a_missing_key(monkeypatch):
 
 def test_without_a_promotion_week_three_reports_a_stop_not_a_freeze():
     """Night review, 28-nov: in the simulator a judge may skip Promote. Weller's consortium team then stops the attack
-    at the callback, after the ask, and the network chapter must not call that a freeze."""
+    at the callback, after the ask, and the network chapter must not call that a freeze. Week 2's bank change is still
+    blocked, six hours later than with the pattern approved: what the app says next to the approval (31 Dec)."""
     s = Story(LocalMeko)
     while s.next_chapter:
         s.advance()                                                  # nobody promotes the pattern
     net = s.network()
     assert not net["consortium_froze"] and net["consortium"] > net["asked"]
+    approved = Story(LocalMeko)
+    while approved.next_chapter:
+        approved.advance()
+        if approved.done[-1][0].kind == "audit":
+            approved.promote("V001")
+    late, early = (x.lanes["learning2"].decisions["V002"]["at"] for x in (s, approved))
+    assert (early, late) == (datetime(2026, 11, 24, 9, 5), datetime(2026, 11, 24, 15, 20))
+    assert s.lanes["learning2"].lost() == approved.lanes["learning2"].lost() == 0
 
 
 def test_week_three_runs_on_the_same_meko_when_recorded_and_replays_exactly(tmp_path):

@@ -16,7 +16,7 @@ def _button(at, starts):
 
 def _engine(at):
     """The sidebar's choice of context engine (the page has other radios, e.g. the round in «Measured results»)."""
-    return next(r for r in at.radio if r.label == "Context engine")
+    return next(r for r in at.radio if r.label == "Which run to watch")
 
 
 def _groq_cost(rec) -> float:
@@ -93,8 +93,9 @@ def test_the_scoreboard_opens_with_the_rows_where_meko_is_ahead():
     top = said["README.md"]
     assert (top.index("| **Meko**, the live service | **56** | **0** |") < top.index("a shared table let €370,107 through")
             < top.index("| What theme 03 asks for |"))
-    assert ("On our simulator of Meko, with the same agents, name checks and call-backs in every column (rounds 4 and "
-            "9).") in top
+    assert ("Every column has the same agents, name checks and call-backs, and the agents in silos remember their own "
+            "clues for the same 30 days: all that changes is what they share. The table was measured on our simulator "
+            "(rounds 4 and 9).") in top
     assert "once it learns what a person approves, acts as early as Meko (round 19)" in top
     assert ("**Notes.** Row 1 (round 20) ran on real Meko, rows 2 (round 16) and 3-6 (round 4) on our offline simulator "
             "of Meko.") in said["docs/DETAILS.md"]
@@ -119,7 +120,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
     ends = {"Agents in silos (today)": "€85,250", "Sharing memory in Meko": "€0",
-            "Week 3 (simulated)": "21 h early"}   # the first screen tells where the story ends: checked below
+            "Week 3: another company": "21 h early"}   # the first screen tells where the story ends: checked below
     assert {m.label: m.value for m in at.metric if m.label in ends} == ends
     for step in range(4):                                # Monday, Tuesday, payment run, audit
         _button(at, "Next:").click()
@@ -430,6 +431,10 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
     assert at.subheader[0].value == "What the consortium shares"
     assert any("Confirmed case files, in the consortium's datapack" in m.value for m in at.markdown)
     assert any("Weller's own account made" in c.value for c in at.caption)
+    # the story's end is not the visit's: from there, one button to the week with every check in place (31 Dec)
+    assert any(m.value.startswith("**That was the whole story.**") and "«Try to fool it»" in m.value for m in at.markdown)
+    _button(at, "Watch the week with every check in place").click().run()
+    assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
 
 
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
@@ -546,10 +551,20 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
         _button(at, "Next:").click()
         at.run()
         assert not at.exception and at.subheader[0].value == title
+        assert _button(at, "Back to the three weeks").key == "back_main"       # the way out, at every step (31 Dec)
+        if title.startswith("Wednesday"):       # both columns are red that day: the page says why, with each lane's risk
+            assert any(i.value.startswith("Today both teams accept the change") and "at risk 5 of the 6" in i.value
+                       and "the silos, at 3" in i.value for i in at.info)
+            lines = " ".join(m.value for m in at.markdown)
+            assert "Callback confirmed, risk 5 < 6" in lines and "Callback confirmed, risk 3 < 6" in lines
+    assert "€24,615 held: nothing sent to the attacker" in [s.value for s in at.success]          # Meko's column, green
+    assert "€24,615 sent to the attacker" in [e.value for e in at.error]
     said = " ".join(m.value for m in at.markdown)
     assert "**Paid €24,615 to FR81 0000 0793 3746 1823 6043 950**" in said
     assert "**Hold €24,615 to Dupont Emballages SAS** — risk 7" in said and "Paid €9,180 to Kessler Antriebe GmbH" in said
     assert _button(at, "End of the story").disabled
+    _button(at, "Back to the three weeks").click().run()
+    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
 
 
 def _in_sight(at) -> list[str]:
@@ -664,9 +679,9 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     assert len(story) == 1 and len(story[0].replace("**", "").split()) <= 35
     shown = _in_sight(at)
     notes = {"sent to the attackers in two weeks", "the bank change is blocked on Tuesday",
-             "another company, before the thief asks"}
+             "frozen before the thief asks there"}
     assert notes <= set(shown) and all(len(n) <= 52 for n in notes)
-    caveat = [c for c in shown if c.startswith("Here neither team checks the payee's name with the bank")]
+    caveat = [c for c in shown if c.startswith("In these weeks neither team checks the payee's name with the bank")]
     replay = [c for c in shown if c.startswith("You are watching a replay")]
     assert len(caveat) == len(replay) == 1 and len(caveat[0]) <= 160 and len(replay[0]) <= 160
     game = [c for c in shown if c.startswith("Or play the thief:")]     # the line that leads to the game
@@ -685,6 +700,8 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     _button(at, "Back to the three weeks").click().run()
     assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
     assert _engine(at).value == "Replay of a recorded run"
+    # both buttons open the other run at its title: on a phone the page had stayed halfway down (31 Dec)
+    assert [h for h in at.get("html") if "scrollTo({top: 0})" in h.proto.body]
     three = next(e for e in at.expander if e.label.startswith("The three days"))
     assert any("the siloed vendor master keeps no change log" in c.value and "Verification of Payee" in c.value
                for c in three.caption)
@@ -751,6 +768,8 @@ def test_try_to_fool_it_plans_the_visitors_attack_silos_against_meko():
     assert "a plain vector table comes close (54 of 56, with 1 false alarm)" in line and "try it" not in line
     assert line.endswith("In these attacks, both tables end as Meko does.")
     said = " ".join(c.value for c in tab.caption)
+    # on a laptop the two cards start below the fold: pressing the button brings them into view (31 Dec)
+    assert any("st-key-play_cards" in h.proto.body for h in at.get("html"))
     assert ("Of the 180 attacks this page can set up, the agents in silos and the same agents sharing memory in Meko "
             "both stop 160; only the agents in silos pay for 17; both pay for 3") in said
     assert ("In all 180, the table that learns does what Meko does, and the shared table, which does not learn, ends "

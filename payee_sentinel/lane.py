@@ -123,6 +123,7 @@ class Lane:
         self.changed_at: dict[str, datetime | None] = {vid: None for vid in self.vendors}
         self.paid_ibans = set(self.current.values())
         self.payments: list[dict] = []
+        self.kept: dict[str, float] = {}           # payment run -> what it held of the money going to the attacker
         self.confirmed: dict[str, datetime] = {}
         self.first_action: dict[str, datetime] = {}
         self.candidates: dict[str, dict] = {}      # vendor -> pattern candidate waiting for a person
@@ -529,6 +530,8 @@ class Lane:
                 self.payments.append(dict(run=chapter.key, vendor=v.name, invoice=inv.data["invoice_no"],
                                           amount=amount, iban=iban, to_attacker=False, decision=act.kind))
                 step.tone = "good" if to_attacker else "warn"
+                if to_attacker:
+                    self.kept[chapter.key] = self.kept.get(chapter.key, 0.0) + amount
                 if asked:
                     step.lines.append(f"**Hold {_money(amount)} to {v.name} for a person** — "
                                       f"{asked['line'][0].lower()}{asked['line'][1:]}")
@@ -591,12 +594,17 @@ class Lane:
         return sum(p["amount"] for p in self.payments if p["to_attacker"])
 
     def _tone(self, chapter: Chapter) -> str:
-        return "bad" if any(p["to_attacker"] and p["run"] == chapter.key for p in self.payments) else "neutral"
+        """A payment run is bad if it paid the attacker, and good if the attack had been stopped by its end."""
+        if any(p["to_attacker"] and p["run"] == chapter.key for p in self.payments):
+            return "bad"
+        return "good" if self.decisions or self.kept.get(chapter.key) else "neutral"
 
     def _headline(self, chapter: Chapter) -> str:
         if chapter.kind == "payments":
             lost = sum(p["amount"] for p in self.payments if p["to_attacker"] and p["run"] == chapter.key)
-            return f"{_money(lost)} sent to the attacker" if lost else "Nothing sent to the attacker"
+            kept = self.kept.get(chapter.key, 0.0)
+            return (f"{_money(lost)} sent to the attacker" if lost else
+                    f"{_money(kept)} held: nothing sent to the attacker" if kept else "Nothing sent to the attacker")
         vid = chapter.vendor or ("V001" if chapter.key.endswith("1") else "V002")
         if vid in self.decisions:
             d = self.decisions[vid]

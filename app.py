@@ -42,7 +42,8 @@ st.html("<style>"
         '{ white-space: normal; overflow: visible; text-overflow: clip; }'
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
-        'div.st-key-money_cards { scroll-margin: 1rem; }'
+        # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
+        'div.st-key-money_cards, div.st-key-play_cards { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -50,6 +51,9 @@ st.html("<style>"
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
         'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
         '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
+        # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
+        '[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * '
+        '{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }'
         "</style>")
 
 load_env()
@@ -421,6 +425,11 @@ def open_run(engine: str) -> None:
     for k in ("revoked_note", "forged_note", "approval_check", "promoted_now"):
         ss.pop(k, None)
     ss.engine, ss.story = engine, new_story(engine)
+    ss.to_top = True
+
+
+TO_TOP = ("<script>setTimeout(() => document.querySelector('[data-testid=\"stMain\"]')?.scrollTo({top: 0}), 100)"
+          "</script>")
 
 
 def go_to(key: str) -> None:
@@ -472,7 +481,7 @@ with st.sidebar:
     restart = st.button("Start again", width="stretch", icon=":material/restart_alt:")
     engine = ss.engine
     if len(ENGINES) > 1:
-        engine = st.radio("Context engine", ENGINES, index=ENGINES.index(ss.engine),
+        engine = st.radio("Which run to watch", ENGINES, index=ENGINES.index(ss.engine),
                           captions=[CAPTIONS.get(e, "") for e in ENGINES],
                           help="Offline simulator: the same rules, no key. Replay: the answers real Meko gave in one "
                                "recorded run, in the same order and with their timings. Real Meko, live (with a key): "
@@ -545,9 +554,10 @@ with story_tab:
             col.caption(note)
         st.caption("One week and one attack, chosen before the run. A change log would not help the silos: this thief "
                    "changes no contact data. A shared table holds the same payment.")
-        go, back = st.columns([1, 3])
-        go.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
-        back.button("Back to the three weeks", icon=":material/arrow_back:", on_click=open_run, args=(DEFAULT_ENGINE,))
+        with st.container(horizontal=True):                # each button as wide as its words, at any width
+            st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+            st.button("Back to the three weeks", icon=":material/arrow_back:", on_click=open_run,
+                      args=(DEFAULT_ENGINE,))
         st.caption(("You are watching a replay of a run recorded on real Meko on "
                     f"{meko_lane.store.recorded_at[:10]}, with the rules alone (the siloed team on our simulator). "
                     if replaying else "") + f"{len(story.chapters)} steps; all data is invented.")
@@ -591,12 +601,13 @@ with story_tab:
         for col, (label, value, note) in zip(ends, (
                 ("Agents in silos (today)", "€85,250", "sent to the attackers in two weeks"),
                 ("Sharing memory in Meko", "€0", "the bank change is blocked on Tuesday"),
-                ("Week 3 (real Meko)" if story.week3_on_meko else "Week 3 (simulated)", "21 h early",
-                 "another company, before the thief asks"))):   # short labels: st.metric cuts long ones
+                ("Week 3: another company", "21 h early", "frozen before the thief asks there"
+                 + ("" if story.week3_on_meko or not replaying else " (simulated)")))):
             col.metric(label, value, border=True)
             col.caption(note)
-        st.caption("Here neither team checks the payee's name with the bank or calls the number on file 60 days earlier"
-                   + (": the week with both is below." if CAREFUL_RUN else "; with both: «Measured results»."))
+        st.caption("In these weeks neither team checks the payee's name with the bank or calls the phone number on file "
+                   "60 days before. " + ("The box below opens a week with both." if CAREFUL_RUN else
+                                         "With both: «Measured results»."))
         st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
         st.caption("Or play the thief: the «Try to fool it» tab, above.")   # the game, one line under Start (26 Dec)
         st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
@@ -611,8 +622,8 @@ with story_tab:
         adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
         with adds:
             st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
-                        "On real Meko, 56 of 56, no false alarm; keyword search 41-52, with 9-13 false alarms; "
-                        "a vector table 54, with 1 (a small test). Meko Cloud matched our simulator on 3 periods.")
+                        "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. Keyword search: 41 to 52, "
+                        "with 9 to 13 (a small test). On Meko Cloud itself, 24 of 24 attacks were stopped.")
         if checks:
             with checks:
                 st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "
@@ -733,6 +744,10 @@ with story_tab:
                         st.markdown(f"- {line}")
                     st.caption("The consortium's fingerprints point Weller to what its own logs already hold. On its "
                                "own, Weller has nothing to compare them with.")
+            if ch.key == "careful_wed":          # red in both columns today: what differs is the risk each one carries on
+                st.info("Today both teams accept the change: the bank matches the name, and the clerk called the thief. "
+                        "Sharing already puts it at risk 5 of the 6 that block it; the silos, at 3. Thursday's payment "
+                        "run is where they part.", icon=":material/info:")
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
                     st.markdown(f"**{LANE_LABEL[mode]}**")
@@ -767,7 +782,9 @@ with story_tab:
                                 "A person decides. Promoting moves it into Meko's collective memory, where every agent "
                                 "finds it." + ((" In the recorded run a person promoted it here:" if replaying else "")
                                                + " **Promote and continue**, in the sidebar and at the end of this "
-                                                 "step, does that and goes on." if promote_first else ""))
+                                                 "step, does that and goes on. If nobody approved it, week 2's bank "
+                                                 "change would still be blocked, six hours later, and week 3 would "
+                                                 "lose its 21 hours (on our simulator)." if promote_first else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
                                       on_click=promote_pattern)
                 if outcomes["learning2"].learning:
@@ -980,15 +997,29 @@ with story_tab:
                                   if check["as_approved_in_file"] else "")
                                + "The signature binds what the person approved: a bank change made before the "
                                  "approval is still the agents' job.")
-        if nxt:                                    # phones keep the sidebar folded away: Next at the end of the step too
-            with st.container(horizontal=True):
-                st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
-                          type="secondary" if waiting and not promote_first else "primary", on_click=start,
-                          icon=":material/hub:" if promote_first else ":material/play_arrow:")
+        if not nxt:                                # a story's end is not the visit's end (31 Dec)
+            st.markdown("**That was the whole week.** Go back to the three weeks, or play the thief yourself: the «Try to "
+                        "fool it» tab, above." if story.careful_week else
+                        "**That was the whole story.** " + ("Next, a week in which both teams have every check in place, "
+                                                            "or play the thief yourself: " if CAREFUL_RUN else
+                                                            "Now play the thief yourself: ")
+                        + "the «Try to fool it» tab, above.")
+        if nxt or story.careful_week or CAREFUL_RUN:
+            with st.container(horizontal=True):    # phones keep the sidebar folded away: Next at the end of the step too
+                if nxt:
+                    st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
+                              type="secondary" if waiting and not promote_first else "primary", on_click=start,
+                              icon=":material/hub:" if promote_first else ":material/play_arrow:")
                 if stop_no is not None and stop_no + 1 < len(TOUR):      # the tour goes on from its own stops
                     key, label, _ = TOUR[stop_no + 1]
                     st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
                               icon=":material/arrow_forward:")
+                if story.careful_week:             # the way out of this week, at every step
+                    st.button("Back to the three weeks", key="back_main", icon=":material/arrow_back:",
+                              type="secondary" if nxt else "primary", on_click=open_run, args=(DEFAULT_ENGINE,))
+                elif not nxt:
+                    st.button("Watch the week with every check in place", key="careful_main", type="primary",
+                              icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
             if promote_first:
                 person = "as a person did in the recorded run" if replaying else "as a person does here"
                 st.caption(f"Promotes the pattern, {person}, then goes on to {nxt.title}. :material/arrow_upward: "
@@ -1000,6 +1031,8 @@ with story_tab:
                         (a, a_name), (b, b_name) = ((("alone", "on its own"), ("consortium", "in the consortium"))
                                                     if c.act else (("siloed", "silos"), ("learning2", "Meko")))
                         st.markdown(f"**{c.title}** — {a_name}: {out[a].headline} · {b_name}: {out[b].headline}")
+    if ss.pop("to_top", False):                    # another run, opened with a button: from its title, on a phone too
+        st.html(TO_TOP, unsafe_allow_javascript=True)
 
 # ---------- try to fool it («Play the thief» until 25 Dec): first a confirmed scam told again in other words, which
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
@@ -1015,7 +1048,7 @@ PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its me
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
 PLAY_END = ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko's on real Meko; your attack runs offline "
             "on our simulator, the scoreboard's engine.")
-SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-money_cards')?.scrollIntoView({block: 'nearest', "
+SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-CARDS')?.scrollIntoView({block: 'nearest', "
               "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 150)</script>")
 RETELL_INTRO = ("Pick one of eight known scams, told again by another model in one of seven languages: a careful thief "
                 "sends it from the supplier's own mailbox, for an account in the supplier's own name, in the same "
@@ -1216,7 +1249,7 @@ def money_cards(game: play.Retold, sent: bool) -> None:
                                               else "bank change rejected") + "**]")
                 st.markdown(f"Closest case it finds: **{nearest}**")
         if sent:
-            st.html(SHOW_CARDS, unsafe_allow_javascript=True)
+            st.html(SHOW_CARDS.replace("CARDS", "money_cards"), unsafe_allow_javascript=True)
 
 
 def lane_outcome(r: play.LaneResult) -> None:
@@ -1319,7 +1352,8 @@ def plan_attack() -> None:
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
                          format_func=play.CLERK.get, key="play_clerk")
     choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
-    if st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run"):
+    pressed = st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run")
+    if pressed:
         ss.play_choice = choice
     ran = ss.get("play_choice")
     if ran is not None and ran != choice:
@@ -1331,9 +1365,12 @@ def plan_attack() -> None:
                     f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
         st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
         lanes = {r.key: r for r in game.lanes}
-        for col, key in zip(st.columns(2), ("silos", "meko")):
-            with col:
-                play_lane(lanes[key])
+        with st.container(key="play_cards"):
+            for col, key in zip(st.columns(2), ("silos", "meko")):
+                with col:
+                    play_lane(lanes[key])
+            if pressed:                            # the two cards into view: on a laptop they start below the fold
+                st.html(SHOW_CARDS.replace("CARDS", "play_cards"), unsafe_allow_javascript=True)
         st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
         st.caption(play_counts())
         with st.expander("Compare with a shared table", icon=":material/table_chart:"):
@@ -1349,8 +1386,6 @@ def retell_part() -> None:
     st.subheader("Retell a confirmed scam: who recalls it?")
     st.markdown(RETELL_INTRO)
     retold_scoreboard()
-    with st.expander("How this part works", icon=":material/help:"):
-        st.markdown(RETELL_HOW)
     cases, emails, verdicts = play.round20()
     scams = [c for c in cases if cases[c]["label"] == "scam"]
     left, right = st.columns(2)
@@ -1405,6 +1440,8 @@ def retell_part() -> None:
                    "for a check. It opens on one of keyword search's false alarms; over the 56 retold legitimate "
                    "changes, keyword search raises 9 to 13, depending on its settings (as registered, this lane's: 9; "
                    "without one-letter words: 13), the vector table 1 and Meko none (round 20).")
+    with st.expander("How this part works", icon=":material/help:"):       # below, so that the button is in sight
+        st.markdown(RETELL_HOW)
 
 
 with play_tab:

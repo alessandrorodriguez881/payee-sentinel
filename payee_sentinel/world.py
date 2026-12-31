@@ -446,8 +446,8 @@ CHAPTERS_CAREFUL = [
     Chapter("careful_run", MON_C + timedelta(days=3, hours=8), "Thursday · the payment run",
             "The payments agent starts a new session with no conversation history and prepares four payments, "
             "including Dupont's real invoice of €24,615, sent from its usual address, and Kessler's first to its new "
-            "account. A payment the rules hold or step up after a bank change waits for a call to the number on file "
-            "60 days earlier; one they would release one point under the call-back goes to the investigator first.",
+            "account. A payment the rules hold after a bank change waits for a call to the number on file 60 days "
+            "earlier.",
             kind="payments"),
 ]
 assert all(e.data["vop"] == "match" for ch in CHAPTERS_CAREFUL for e in ch.events if e.kind == "bank_change_request")
