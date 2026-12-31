@@ -727,7 +727,7 @@ def _from_the_scene(at) -> None:
 
 def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
     """The scene tells weeks 1 and 3; under it, only the way into the recorded run: one sentence and two buttons (31
-    Dec: a judge who had seen the scene got lost among six that told the same story again). Where the run ends, its
+    Dec: whoever came from the scene got lost among six that told the same story again). Where the run ends, its
     one-line caveat, what Meko adds and the other week's figures fold into the first box; the long caveat and week 3,
     into «The three days…»."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)

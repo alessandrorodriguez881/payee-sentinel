@@ -701,7 +701,7 @@ with story_tab:
     elif not story.done:
         # since 31 Dec the first screen is a scene: the visitor pays the invoices, and the thief answers the call. The
         # scene tells weeks 1 and 3, so under it there is only the way into the recorded run, two buttons; where that
-        # run ends, what Meko adds and every caveat are folded (a judge who had seen the scene got lost here among six
+        # run ends, what Meko adds and every caveat are folded (whoever comes from the scene got lost here among six
         # buttons that told the same story again). Without the scene, on the other engines, the same content is open,
         # down to Start on one screen
         if on_opening:
