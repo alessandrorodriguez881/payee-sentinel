@@ -1405,8 +1405,8 @@ the payments agent reads the five signals the inbox and the vendor master wrote,
 how often: it is one week and one attack, chosen before the run by the rule in `docs/HYPOTHESES.md` (round 4's most
 common way past both practices, at its median loss), the clerk's lapse included; round 4 measures the rate (9 of its
 52 careful thieves get through silos, 1 gets through sharing). Nor does it compare Meko with a shared table, which reads
-the same signals and holds the same payment (round 4). The demo replays the week with no key (sidebar, «Replay of a
-careful thief's week (18 Dec)»; since 30 Dec, also from its first screen, under the scene: «A week with every check in place»).
+the same signals and holds the same payment (round 4). The demo replays the week with no key (side panel, `?runs=1`, «Replay of a
+careful thief's week (18 Dec)»; since 30 Dec, also from its first screen, under the scene: «The careful thief's week»).
 
 **Checked after, on 30 Dec 2026, with no hypothesis registered before it:** the same week on the simulator, with round
 24's change log in silos. Nothing changes: this thief changes no contact data, so the log has nothing to show, and silos

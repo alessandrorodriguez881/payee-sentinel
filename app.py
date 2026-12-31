@@ -125,6 +125,8 @@ st.html("<style>"
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) { background: #F6F4EE; border-color: #F6F4EE; }'
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) p { color: #14213D; font-weight: 600; }'
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #8FB4F5; outline-offset: 2px; }'
+        'div[class*="st-key-thief_"] details { border-color: rgba(185, 197, 218, .38); background: transparent; } div[class*="st-key-thief_"] summary, div[class*="st-key-thief_"] summary * { color: #F6F4EE; } '
+        'div[class*="st-key-thief_"] summary:hover { background: rgba(246, 244, 238, .08); }'
         'div[class*="st-key-thief_"] button[kind="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
         'div[class*="st-key-thief_"] button[kind="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
@@ -508,7 +510,8 @@ def notes_board(notes: list, shared: bool) -> None:
     st.html(f'<div class="mb real notes{"" if shared else " own"}" role="group" aria-label="What the agents wrote"><div class="mb-in">'
             f'<div><p class="mb-t">What the agents wrote</p><ol>{"".join(lines)}</ol></div>'
             f'<div class="mb-hub" style="--i:{len(lines)}">'
-            + ("<b>Meko</b>any agent can find them" if shared else "<b>In silos</b>only the agent that wrote a note can read it")
+            + ("<b>Meko</b>any agent can find them" if shared else "<b>In silos</b>only the agent that wrote a note can read it"
+               + (". The portal agent has no payment to stop" if {m.agent for m in notes} == {"portal"} else ""))
             + "</div></div></div>")
 
 
@@ -584,7 +587,12 @@ replaying = isinstance(meko_lane.store, Replayer)
 # The first screen's scene (scenes.py) tells the run of 10 Dec, before its first step. The sidebar starts folded: each
 # step ends in its own Next, and the page is one path (31 Dec: with the panel open, it read as a dense page)
 on_opening = ss.engine == REPLAY and not story.done
-st.set_page_config(initial_sidebar_state="collapsed")
+# since 31 Dec its button shows only with ?runs=1: every step has its own Next, and the panel (step 0 of 11, five recorded
+# runs) sat behind an icon over the first screen
+RUNS = "runs" in st.query_params
+st.set_page_config(initial_sidebar_state="expanded" if RUNS else "collapsed")
+if not RUNS:
+    st.html('<style>[data-testid="stExpandSidebarButton"] { display: none; }</style>')
 AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
 
 
@@ -809,7 +817,7 @@ with story_tab:
                             f"Meko's memory with {BUYER.split()[0]}, which confirmed that account, it blocks the form on Monday and pays "
                             "him nothing.")
             st.caption("What this week does not show: it is one week and one attack, chosen before the run by a rule "
-                       "fixed in `docs/HYPOTHESES.md` (the most common way past both practices on our scoreboard, at its median "
+                       "fixed in writing (the most common way past both practices on our scoreboard, at its median "
                        "loss), and the clerk's lapse, calling the number in the email, is part of it. It compares "
                        "sharing with silos, not Meko with a shared table, which reads the same signals and holds the "
                        "same payment. How often a careful thief gets through is in «Measured results», not in this week."
@@ -831,7 +839,7 @@ with story_tab:
             with st.container(horizontal=True):
                 st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
                 if CAREFUL_RUN:
-                    st.button("A week with every check in place", icon=":material/visibility:", on_click=open_run,
+                    st.button("The careful thief's week", icon=":material/visibility:", on_click=open_run,
                               args=(REPLAY_21,))
             box = st.expander("Where it ends, and what it does not show", icon=":material/flag:")
         else:
@@ -909,7 +917,7 @@ with story_tab:
             st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                        "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor "
                        "master keeps no change log; with the first two in every team, see «Measured results»"
-                       + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief."
+                       + (", or the careful thief's week, recorded with both."
                           if CAREFUL_RUN else "."))
             st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
                        "posing as Quanta, one "
@@ -927,8 +935,8 @@ with story_tab:
             cast[2].markdown("**Auditor agent** — explains each decision from its trace\n\n"
                              "**Analyst** — a person who confirms cases and approves what becomes shared knowledge")
         st.caption("Why it matters: business email compromise losses reported to the FBI reached $3.05 billion in 2025 "
-                   "(FBI IC3, 2025 Internet Crime Report), and 74 % of the US organisations in the AFP's 2026 Payments "
-                   "Fraud and Control Survey met it that year. Sources: docs/DETAILS.md, «Why it matters».")
+                   "([FBI IC3, 2025 report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf)), and 74 % of the US organisations in the AFP's 2026 Payments "
+                   "Fraud and Control Survey met it that year.")
     else:
         ch, outcomes = story.done[-1]
         st.subheader(ch.title)
@@ -1063,8 +1071,8 @@ with story_tab:
                             (st.info if promote_first else st.caption)(
                                 "A person decides. Promoting moves it into Meko's collective memory, where every agent "
                                 "finds it." + ((" In the recorded run a person promoted it here:" if replaying else "")
-                                               + " **Promote and continue**, in the sidebar and at the end of this "
-                                                 "step, does that and goes on. If nobody approved it, week 2's bank "
+                                               + " **Promote and continue**, at the end of this step, does that "
+                                                 "and goes on. If nobody approved it, week 2's bank "
                                                  "change would still be blocked, six hours later, and week 3 would "
                                                  "lose its 21 hours (on our simulator)." if promote_first else ""))
                             st.button("Promote to collective memory", type="primary", icon=":material/hub:",
@@ -1132,8 +1140,7 @@ with story_tab:
             if chain:
                 with st.container(border=True):
                     st.markdown("**The chain of traces in this run**: who learned from whom, each box a decision "
-                                "trace or a memory in Meko " + ("(as in docs/TRACES.md)" if ss.engine == REPLAY else
-                                                                "(docs/TRACES.md draws it for the replay of 10 Dec)"))
+                                "trace or a memory in Meko.")
                     st.caption(who_is_who(story))
                     st.graphviz_chart(chain, width="stretch",
                                       alt="The chain of traces: the block at Hallberg, the pattern a person approved, "
@@ -1155,8 +1162,7 @@ with story_tab:
                 st.caption("Every lane with Verification of Payee and policy callbacks.")
                 details("More of that measurement: a day early, and the frictions",
                         "More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
-                        "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. "
-                        "Details in docs/RESULTS.md.")
+                        "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own.")
             with st.expander(f"The consortium's datapack after week 3: {len(net['rows'])} fingerprints, and never an "
                              "account, phone or device in clear", icon=":material/fingerprint:"):
                 st.dataframe([{"what": r["what"], "fingerprint": r["fingerprint"],
@@ -1296,8 +1302,8 @@ with story_tab:
                         f"**That was {'the whole story of this thief' if story.second_company else 'the whole week'}.** "
                         "Go back to the three weeks, or play the thief yourself: the «Try to fool it» tab, above."
                         if story.careful_week else
-                        "**That was the whole story.** " + ("Next, a week in which both teams have every check in place, "
-                                                            "or play the thief yourself: " if CAREFUL_RUN else
+                        "**That was the whole story.** " + ("Next, a careful thief, against two teams that check the "
+                                                            "name and must call back; or play the thief yourself: " if CAREFUL_RUN else
                                                             "Now play the thief yourself: ")
                         + "the «Try to fool it» tab, above.")
         if nxt or story.careful_week or CAREFUL_RUN:
@@ -1318,7 +1324,7 @@ with story_tab:
                               type="secondary" if nxt or on_to_second else "primary", on_click=open_run,
                               args=(DEFAULT_ENGINE,))
                 elif not nxt:
-                    st.button("Watch the week with every check in place", key="careful_main", type="primary",
+                    st.button("Watch the careful thief's week", key="careful_main", type="primary",
                               icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
             if promote_first:
                 person = "as a person did in the recorded run" if replaying else "as a person does here"
@@ -1656,7 +1662,9 @@ def play_thief() -> None:
     plan_attack()
     st.divider()
     retell(follow_email)
-    retell_part()
+    with st.expander("Who pays the thief? Send one of these emails to three teams", icon=":material/payments:",
+                     expanded=bool(ss.get("retell_go") or ss.get("retell_choice"))):
+        retell_part()
     st.caption(PLAY_END)
     # room under the tab's last line, so that at 1,024 px Streamlit Cloud's floating button, in the bottom right
     # corner, does not sit on it
@@ -1786,25 +1794,26 @@ def plan_attack() -> None:
         left, right = st.columns(2)
         with left:
             entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
+        with right:
             account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
                                key="play_account")
-        with right:
-            if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
-                st.radio("The call-back trap", [play.AFTER_PHONE], disabled=True, key="play_callback_phone",
-                         help="A clerk who calls the number on file today reaches you; the number on file 60 days "
-                              "earlier is still the supplier's.")
-                callback = "none"
-            else:
-                # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
-                # apart, and the radio starts from it when it comes back
-                traps = list(play.PAGE_CALLBACK)
-                callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
-                                    format_func=play.CALLBACK.get, key="play_callback")
-                ss.play_trap = callback
-            style = st.radio("The email", list(play.PAGE_STYLE), index=1, format_func=play.STYLE.get, key="play_style",
-                             horizontal=True, disabled=entry in play.LOGIN, help="A portal attack sends no email.")
-            clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
-                             format_func=play.CLERK.get, key="play_clerk")
+            with st.expander("Three more tricks are already set: open to change them", icon=":material/tune:"):
+                if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
+                    st.radio("The call-back trap", [play.AFTER_PHONE], disabled=True, key="play_callback_phone",
+                             help="A clerk who calls the number on file today reaches you; the number on file 60 days "
+                                  "earlier is still the supplier's.")
+                    callback = "none"
+                else:
+                    # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
+                    # apart, and the radio starts from it when it comes back
+                    traps = list(play.PAGE_CALLBACK)
+                    callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
+                                        format_func=play.CALLBACK.get, key="play_callback")
+                    ss.play_trap = callback
+                style = st.radio("The email", list(play.PAGE_STYLE), index=1, format_func=play.STYLE.get, key="play_style",
+                                 horizontal=True, disabled=entry in play.LOGIN, help="A portal attack sends no email.")
+                clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
+                                 format_func=play.CLERK.get, key="play_clerk")
         choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
         st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
                   args=(choice,))
@@ -1827,7 +1836,7 @@ def plan_attack() -> None:
                 st.subheader(f"The next company, six weeks later. {head}", anchor=False)
                 try_cards("again", again[ran], {"silos": "Each agent on its own", "alone": "Sharing memory in Meko",
                                                 "meko": "Sharing it with the first company too"})
-                memory_board("What the third team read about you", boards()[ran]["again"],
+                memory_board("What they already knew about you", boards()[ran]["again"],
                              not again[ran]["silos"]["stopped"])
                 st.markdown(f"{line} {AGAIN}")
             st.caption(tries_count())
@@ -2021,7 +2030,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                     st.caption(what)
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"The first row counts Hallberg's account. Weller's own account made {len(weller_lane.store.calls)} "
-                   "calls in week 3, in its own datapacks and in the consortium's.")
+                   "calls in week 3.")
     elif one_account(story):
         st.caption("Meko's own engine ran with one account for both companies, so the counts, decisions and calls here are "
                    "those of Hallberg's agents sharing memory and of Weller's in the consortium.")
@@ -2144,7 +2153,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                        f"vendor-master agent had asked there that Meko graded low or mid when asked: {len(series_rows)} "
                        f"questions, one per bank-change request. {up} went up to high, the two on the crew's accounts, "
                        f"once their case files were in; the one on a supplier's real new account stayed mid. Rules and "
-                       f"hypotheses written before the run: docs/HYPOTHESES.md.")
+                       f"hypotheses were written before the run.")
             st.dataframe(series_rows, hide_index=True, alt="Meko's grade of each weak question of the 15 Dec run, when "
                          "asked and when replayed at the end of the run",
                          column_config={"best_asked": st.column_config.ProgressColumn(
@@ -2385,8 +2394,7 @@ with results_tab:
         st.caption("Recognising the scam across languages is worth money here: the shared table lets €370,107 through and "
                    "Meko none, at the same friction. Meko, hosted, uses the verdicts real Meko gave on these emails in "
                    "round 7. The vector table also lets nothing through (on the same emails, round 15, it is one email "
-                   "from Meko each way), and Meko local as it ships has an English embedding model "
-                   "(docs/RESULTS.md, round 16).")
+                   "from Meko each way), and Meko local as it ships has an English embedding model.")
     with experiment("Against a crew that learns (round 11)"):
         r11 = round11()
         lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
@@ -2406,7 +2414,7 @@ with results_tab:
                    f"over the table grew in steps ({h36['lead_static']:.2f} to {h36['lead_adaptive']:.2f}) and shrank in "
                    f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
                    "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
-                   "docs/RESULTS.md.")
+                   "the repository.")
     with experiment("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
         r17 = round17()
         ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
@@ -2424,15 +2432,15 @@ with results_tab:
                    f"On all {h55['attempts_compared']:,} attempts of the round, each played in both lanes (round 11's crew "
                    "included), Meko and the table let out exactly the same, and on the learning crew's attempts Meko acted "
                    f"{h58['lead_steps']:.1f} steps earlier than a table that does not learn; one that learns what a "
-                   "person approves was not run against this crew (docs/RESULTS.md, round 17).")
+                   "person approves was not run against this crew.")
         r18 = round18()
         st.caption("Round 18 switches on the fix this points to: when a call to the support line announces a bank change, "
                    "the vendor-master agent asks for the policy's call-back instead of applying that supplier's change "
                    "with its call-back skipped. With the real suppliers calling first before half of their legitimate "
                    f"changes, the table and Meko let this crew out {money(r18['H59']['table']['loss'])} and "
                    f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
-                   "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
-                   "round 18; the demo runs without this rule).")
+                   "most, and silos lose as much as before: the note works only when it is shared "
+                   "(the demo runs without this rule).")
     with experiment("An AI investigator for the doubtful payments (round 12)"):
         r12 = round12()
         t12 = r12["summary"]["totals"]
@@ -2450,7 +2458,7 @@ with results_tab:
         st.caption(f"It read {t12['asked']} doubtful payments and held {t12['held_attacker'] + t12['held_legit']}: the one "
                    f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
                    f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
-                   "so the round replays with no key. Details in docs/RESULTS.md.")
+                   "so the round replays with no key.")
     with experiment("A consortium of companies (round 5)"):
         st.markdown("What one company confirms (accounts, phones, devices) and the "
                     "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
@@ -2490,7 +2498,7 @@ with results_tab:
         st.caption("All three hypotheses of round 3 held. Both learning versions act earlier because they carry the attack "
                    "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                    "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
-                   "docs/RESULTS.md.")
+                   "the repository.")
     with experiment("Recall by meaning, in one paragraph"):
         st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "

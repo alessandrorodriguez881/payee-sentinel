@@ -219,7 +219,7 @@ Alone, Weller stops the attack only once the thief asks for new bank details; in
 company confirmed, it freezes that supplier **21 hours before** and recognises the thief's bank account from a
 signed fingerprint, while the account itself never leaves the company that confirmed it.
 
-**A second recording, with an investigator:** pick «Replay with the investigator (14 Dec)» in the sidebar, folded at the top left. In week 2 an
+**A second recording, with an investigator:** pick «Replay with the investigator (14 Dec)» in the side panel, which https://payee-sentinel.streamlit.app/?runs=1 shows. In week 2 an
 investigator model reads a doubtful payment, and the payment's decision trace keeps its verdict, the memories it read in
 Meko and the ledger's SQL ([More in the demo](#more-in-the-demo)).
 
@@ -263,13 +263,13 @@ decision in plain words; code drops any quote not in the email and any number no
 carry no weight. All of it, as it was here until 5 Dec and edited since: `docs/DEMO.md`.
 
 ## More in the demo
-A second recording, of 14 Dec, sits next to the first in the sidebar: in week 2 an investigator model reads a doubtful
+A second recording, of 14 Dec, sits next to the first in the side panel (`?runs=1`): in week 2 an investigator model reads a doubtful
 payment, and the payment's decision trace keeps its verdict, the memories it read in Meko and the SQL the ledger ran on
 Postgres in Meko ([that trace in Meko's portal](media/meko_portal_ledger_trace.png): read the ledger with 3 SQL
 queries, then ask the investigator). The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
-**With both best practices, against a careful thief (round 21).** The sidebar also replays a week of its own,
+**With both best practices, against a careful thief (round 21).** The demo also replays a week of its own,
 recorded once on 18 Dec (the team sharing memory on real Meko, the siloed team on our simulator), in which both teams check the payee's name with the bank and call back on the
 number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
 the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief

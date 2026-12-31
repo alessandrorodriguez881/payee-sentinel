@@ -472,7 +472,7 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
     assert any("Weller's own account made" in c.value for c in at.caption)
     # the story's end is not the visit's: from there, one button to the week with every check in place (31 Dec)
     assert any(m.value.startswith("**That was the whole story.**") and "«Try to fool it»" in m.value for m in at.markdown)
-    _button(at, "Watch the week with every check in place").click().run()
+    _button(at, "Watch the careful thief's week").click().run()
     assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
 
 
@@ -755,7 +755,7 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     assert [b.key for b in at.button if (b.key or "").startswith("tour_")] == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
     at.button(key="tour_network").click().run()
     assert not at.exception and len(at.get("graphviz_chart")) == 1
-    assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
+    assert any(m.value.startswith("**The chain of traces in this run**") for m in at.markdown)
 
 
 def _from_the_scene(at) -> None:
@@ -776,7 +776,7 @@ def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
     inside = [x.value for e in story.expander for x in [*e.markdown, *e.caption]]
     sight = [m.value for m in story.markdown if m.value not in inside]
     assert len(sight) == 1 and len(sight[0].replace("**", "").split()) <= 40 and "recorded on real Meko" in sight[0]
-    assert [b.label for b in story.button] == ["Start on Monday morning", "A week with every check in place"]
+    assert [b.label for b in story.button] == ["Start on Monday morning", "The careful thief's week"]
     ends = next(e for e in story.expander if e.label == "Where it ends, and what it does not show")
     assert [(m.label, m.value) for m in ends.metric] == [
         ("Agents in silos (today)", "€85,250"), ("Sharing memory in Meko", "€0"), ("Week 3: another company", "21 h early")]
@@ -787,7 +787,7 @@ def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
     assert "56 of 56" in adds and "a small test" in adds and not re.search(r"\bround \d", " ".join([*said, adds]))
     checks = next(m.value for m in ends.markdown if m.value.startswith("**And with every check in place?**"))
     assert "€24,615" in checks and "€0" in checks
-    _button(at, "A week with every check in place").click().run()    # one click to the week with every check in place
+    _button(at, "The careful thief's week").click().run()    # one click to the week with every check in place
     assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
     assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
     _button(at, "Back to the three weeks").click().run()

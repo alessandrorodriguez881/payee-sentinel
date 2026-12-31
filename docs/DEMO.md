@@ -35,7 +35,7 @@ would, and the case stays on the list. The run recorded on 10 Dec is signed: on 
 shared verified, and its replay builds and checks the forged revocation in the app, with no new call to Meko.
 
 ## Three engines
-Three engines answer the agents, and the sidebar, folded at the top left, switches between them:
+Three engines answer the agents, and the side panel, which `?runs=1` at the end of the address shows, switches between them:
 - **Replay of a recorded run** (the default when a recording exists): the answers real Meko gave in one run recorded
   on 10 Dec 2026 on emptied datapacks, call by call, with the model's answers too (gpt-oss-120b on Groq;
   `payee_sentinel/context/replay.py`). A visitor sees what real Meko and the model answered without a key and without
@@ -44,7 +44,7 @@ Three engines answer the agents, and the sidebar, folded at the top left, switch
   self-learning loop replayed the agent's weak question: Nordwind's went low → high (best match 0.82), Bergmann's
   mid → high (0.71 → 0.82) and, in Weller's account, Brenner's low → high (0.48 → 0.84). The runs of 9 Nov and 3 Dec,
   with the case file as one long section, went low → mid; on 30 Nov, with an older case file still in the knowledge
-  base, mid → mid. The sidebar also offers the run recorded on 14 Dec, where an investigator model reads a doubtful
+  base, mid → mid. The side panel also offers the run recorded on 14 Dec, where an investigator model reads a doubtful
   payment, and two that follow a careful thief: his week against two teams that check the payee's name and call back,
   recorded on 18 Dec with the sharing team on real Meko and the siloed one on the simulator (round 21), and that week
   again followed by his try at a second company, as a new supplier, recorded on 31 Dec with every team on Meko local,
