@@ -67,7 +67,7 @@ export default function (component) {
           [["Could anyone have known?", "main", clues]])
     }
     if (!calls || still()) { reveal(); return }
-    say(["You call the number on file."], "That is what most companies do.", [])
+    say(["You call the number on file."], "The one in your own records, not one from the email.", [])
     call.classList.add("rings")
     later(1500, () => { call.classList.remove("rings"); call.classList.add("speaks"); put(".c-who", data.email.from) })
     later(3500, reveal)

@@ -862,7 +862,7 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
 
 
 def test_a_payment_released_with_no_memories_says_why():
-    """«What Meko recorded» (31 Dec: a judge read «€48,300 released», 0 memories, two days after the attack): the trace
+    """«What Meko recorded»: «€48,300 released», with 0 memories, two days after the attack, needs its reason: the trace
     says that nothing was open on the supplier and that the money went to its usual account. It is so in every payment
     the page says it of: risk 0, so no change of its details in 30 days and an account paid before."""
     at = AppTest.from_file(APP, default_timeout=120).run()

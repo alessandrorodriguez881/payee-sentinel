@@ -429,7 +429,7 @@ story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
 # The first screen's scene (scenes.py) tells the run of 10 Dec, before its first step. The sidebar starts folded: each
-# step ends in its own Next, and the page is one path (31 Dec: a judge met «a dense panel» behind the first screen)
+# step ends in its own Next, and the page is one path (31 Dec: with the panel open, it read as a dense page)
 on_opening = ss.engine == REPLAY and not story.done
 st.set_page_config(initial_sidebar_state="collapsed")
 AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
@@ -1362,7 +1362,7 @@ def money_cards(game: play.Retold, sent: bool) -> None:
 
 def money_note(game: play.Retold) -> str:
     """Right under the three cards, in plain words: whether this email is the exception, and where the sum comes from
-    (31 Dec: a judge took the €201,424 for the usual result)."""
+    (31 Dec: alone, the €201,424 could pass for the usual result)."""
     s = retold_summary()
     n, skip = s["retellings"], s["stops"]["skip"]
     owed = f"The {to_the_cent(max(r.loss_eur for r in game.lanes))} is what the buyer owes {game.supplier['name']}."
