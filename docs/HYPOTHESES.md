@@ -2267,3 +2267,12 @@ one run on Meko's own open-source engine (Meko local, as in round 13), with both
 Meko Cloud, on the two accounts, Hallberg's hosting the consortium's datapack, once the accounts have new keys (Meko
 retired the ones made before 17 Dec). Each is run once and recorded call by call, with round 21's brakes, and both are
 published, whatever they give.
+
+**Amended the same night at about 01:42, before any run on Meko: every team runs on Meko.** The recorder is written
+(`scripts/record_run.py --second-company`), and it puts the silos and Weller on its own on Meko too, as the demo's
+three weeks have had them since 27 Dec, so that neither side of the comparison is simulated: each agent in silos in a
+conversation of its own, Weller on its own under its own run, both in the silos' four datapacks, which the shared teams
+never read. On Meko Cloud those two run on the first account, next to Hallberg's agents. The rehearsal on the simulator
+gives the decisions above and makes 31 memory searches: 13 for Hallberg's agents sharing memory, 5 for Weller in the
+consortium, 8 for the silos and 5 for Weller on its own. The brake is 60 for the whole run, on both accounts together,
+and a run it stops is kept and published with where it stopped.
