@@ -9,6 +9,7 @@ import copy
 from datetime import datetime
 import html
 import json
+import itertools
 import os
 from pathlib import Path
 import re
@@ -81,6 +82,24 @@ st.html("<style>"
         '@container (max-width: 560px) { .mb li { grid-template-columns: 3.6em minmax(0, 1fr) 1.8em; } .mb li b { grid-column: 1 / -1; } .mb li b:empty { display: none; } }'
         # The first screen's scene (scenes.py) starts near the top, whole on a laptop's screen (31 Dec)
         '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
+        # The same board with a decision of the recorded run (`decision_board`): the memories as Meko holds them, and their ids
+        '.mb.real li { grid-template-columns: 10.6em 5.4em minmax(0, 1fr) 1.8em; } .mb li i { font: 12.5px ui-monospace, Consolas, monospace; color: #6B7688; white-space: nowrap; }'
+        '.mb-end.calm strong { color: #14213D; } .mb-end i.id { font: 13px ui-monospace, Consolas, monospace; } .mb .none { margin-top: 8px; color: #4A5568; }'
+        '@container (max-width: 560px) { .mb.real li { grid-template-columns: 5.4em minmax(0, 1fr) 1.8em; } }'
+        # «Measured results», one card per comparison with a bar for each way of remembering: Meko's always in its blue
+        '.rs { container-type: inline-size; } .rs-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; color: #14213D; font-size: 15px; line-height: 1.4; }'
+        '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w { grid-column: span 3; }'
+        '.rs h4 { margin: 0; padding: 0; font-size: 17px; font-weight: 600; line-height: 1.3; } .rs p { margin: 2px 0 12px; font-size: 14px; color: #4A5568; }'
+        '.rs dl { flex: 1; display: grid; grid-template-columns: max-content minmax(40px, 1fr) fit-content(50%); gap: 9px 10px; align-items: center; align-content: space-evenly; } '
+        '.rs dl, .rs dt, .rs dd { margin: 0 !important; padding: 0 !important; font-weight: 400; } '
+        '.rs dt.meko, .rs dt.meko + dd + dd { font-weight: 600; color: #2458B8; } .rs .lost dt.own + dd + dd { font-weight: 600; color: #BC4A19; }'
+        '.rs i { display: block; height: 14px; min-width: 3px; border-radius: 4px; background: #8A95A8; } .rs i.meko { background: #2458B8; } .rs i.own { background: #BC4A19; }'
+        '.rs small { margin-top: auto; padding-top: 12px; font-size: 14px; color: #4A5568; }'
+        '@container (max-width: 940px) { .rs section, .rs section.w { grid-column: span 3; } .rs section:last-child { grid-column: span 6; } }'
+        '@container (max-width: 640px) { .rs section, .rs section.w { grid-column: span 6; } }'
+        # The parts of Meko a run used, four to a row, two on a phone
+        '.st-key-meko_parts [data-testid="stCaptionContainer"] p { font-size: 0.875rem; line-height: 1.4; }'
+        '@media (max-width: 640px) { .st-key-meko_parts [data-testid="stColumn"] { min-width: calc(50% - 0.5rem) !important; flex: 1 1 calc(50% - 0.5rem) !important; } }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
         '[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * '
         '{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }'
@@ -1752,9 +1771,77 @@ with play_tab:
     play_thief()
 
 # ---------- what Meko recorded ----------
+def decision_board(d: dict) -> None:
+    """One decision of a run, drawn like the opening scene: the memories its search found, as Meko holds them (who wrote
+    each, when, its weight and its id), the search, and what the agent did, with the id of its trace."""
+    lines, last = [], None
+    for i, m in enumerate(sorted(d["signals"], key=lambda m: m.at)):
+        lines.append(f'<li style="--i:{i}"><b>{AGENT_NAMES[m.agent] if m.agent != last else ""}</b>'
+                     f'<time>{m.at:%a %H:%M}</time><span title="{html.escape(m.type)}">{html.escape(m.detail)} '
+                     f"<i>{html.escape(m.memory_id[:8])}</i></span><em>+{m.weight}</em></li>")
+        last = m.agent
+    found, risk, did = len(d["memory_ids"]), d["risk"], d["outcome"]
+    limit, verb = {"block": (BLOCK_BANK_CHANGE_AT, "blocks from"), "hold": (HOLD_AT, "holds a payment from"),
+                   "step_up": (STEP_UP_AT, "calls the old number from")}.get(did, (None, ""))
+    gauge = (f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
+             f"<p>Risk {risk}: it {verb} {limit}.</p>" if limit and risk >= limit else f"<p>Risk {risk}.</p>")
+    st.html(f'<div class="mb real" role="group" aria-label="The memories behind the decision"><div class="mb-in"><div>'
+            f'<p class="mb-t">What the search found</p>'
+            + (f'<ol>{"".join(lines)}</ol>' if lines else
+               '<p class="none">Nothing still open on this supplier.</p>' if not found else
+               f'<p class="none">{found} memories, none of them a clue.</p>')
+            + f'</div><div class="mb-hub" style="--i:{len(lines)}"><b>Meko</b>one shared memory<code>memory_search</code>'
+            f"{found} found</div>"
+            f'<div class="mb-end{" calm" if did == "allow" else ""}" style="--i:{len(lines) + 2}">'
+            f'<p><b>{AGENT_NAMES[d["agent"]]}</b>, {d["at"]:%a} {d["at"].day} {d["at"]:%b %H:%M}</p>{gauge}'
+            f'<strong>{html.escape(d["what"][0].upper() + d["what"][1:])}</strong>'
+            + (f'<small>Its trace in Meko: <i class="id">{html.escape(str(d["trace_id"])[:8])}</i></small>'
+               if d.get("trace_id") else "") + "</div></div></div>")
+
+
+def result_cards(steps: tuple, price: tuple) -> None:
+    """«Measured results» at a glance: five comparisons, each with a bar for every way of remembering. The money comes
+    from the rounds' own files; `steps` and `price` are round 4's, the ones of the scoreboard under them."""
+    r4, r16 = round4_families(), round16()
+    three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
+    lost = lambda k: (r16[k]["money"], f"€{r16[k]['money']:,.0f}")  # noqa: E731
+    cards = []
+    for wide, title, what, rows, note in (
+            (False, "Money that reached the thieves", "320 attacks, on our simulator",
+             [(*lane, r4[k]["money"], euros(r4[k]["money"])) for lane, k in zip(three, ("silos", "shared_table", "meko"))],
+             f"Sharing stops {r4['meko']['stopped']} of the 320, and the agents on their own {r4['silos']['stopped']}. Meko's own "
+             "engine ran them again: the same 319."),
+            (False, "Steps before the money leaves", "The same 320 attacks, on average",
+             [(*lane, float(x), x) for lane, x in zip(three, steps)],
+             "Meko acts earlier, from what a person approved. A table taught the same acts as early."),
+            (False, "Money lost to retold scams", "600 attacks, simulated with real Meko's answers",
+             [("own", "Each agent on its own", *lost("silos")), ("", "A shared table", *lost("shared_table")),
+              ("", "Keyword search", *lost("keywords")), ("", "A vector table", *lost("vectors")),
+              ("meko", "Meko", *lost("meko_hosted"))], "A plain vector table loses nothing either."),
+            (True, "Scam emails recognised, of 56", "8 known scams, each told again in seven languages, on real Meko",
+             [("", "An exact table", 0, "0"), ("", "Keyword search", 52, "41 to 52, with 9 to 13 false alarms"),
+              ("", "A vector table", 54, "54, with 1 false alarm"), ("meko", "Meko", 56, "56, with none")],
+             "A small test, with invented emails."),
+            (True, "The price: honest payments, changes and suppliers stopped",
+             "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
+             "About one honest bank change in five is blocked until someone calls: 81 of 420, and 95 with a table.")):
+        most = max(value for _, _, value, _ in rows)
+        bars = "".join(
+            f'<dt class="{kind}">{name}</dt><dd><i class="{kind}" style="width:{value / most:.1%}'
+            # keyword search finds 41 or 52, depending on its setting: solid up to the first
+            + ("; background: linear-gradient(90deg, #8A95A8 79%, #C9D0DB 0)" if name == "Keyword search" and most == 56 else "")
+            + f'"></i></dd><dd>{said}</dd>' for kind, name, value, said in rows)
+        kind = " ".join(["w"] * wide + ["lost"] * title.startswith("Money"))
+        cards.append(f'<section class="{kind}"><h4>{title}</h4><p>{what}</p><dl>{bars}</dl>'
+                     f"<small>{note}</small></section>")
+    st.html(f'<div class="rs"><div class="rs-in">{"".join(cards)}</div></div>')
+
+
 def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
-    """The tab: how much the agents wrote and searched, each decision with the search behind it, then Meko's own counts,
-    the ledger and every call. `unplayed`: the whole recorded run, shown before the visitor plays its first step."""
+    """The tab: each part of Meko the run used, with its count; one decision drawn with the memories behind it, and any
+    other to pick; then, folded, every decision, Meko's own counts of tokens and of what it learned, the ledger, every
+    call and Meko's portal (31 Dec: open, they were four screens of tables). `unplayed`: the whole recorded run, shown
+    before the visitor plays its first step."""
     store = meko_lane.store
     names = getattr(store, "datapacks", None) or getattr(store, "_datapacks", {})
     dp_name = {v: k for k, v in names.items()}
@@ -1776,41 +1863,51 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                 if unplayed else f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
                 + (" The counts below grow with each step" + (f"; the whole recorded run: {in_one_line(whole)}."
                                                               if whole else ".") if so_far else ""))
-    counts = st.columns(4)
-    counts[0].metric("Memories written", now["written"], border=True)
-    counts[1].metric("Searches", now["searches"], border=True)
-    # short labels: at 1,024 px st.metric cuts anything longer than "Memories written", or than "Decision traces"
-    # with a help icon (measured on the public demo, 18 Dec: "Promoted by hand" was cut)
-    counts[2].metric("Decision traces", now["traces"], border=True,
-                     help="Every decision saved in Meko with its reasoning, the allows included")
-    counts[3].metric("Promoted", now["promoted"], border=True,
-                     help="Patterns a person promoted by hand to Meko's collective memory")
     weller_lane = story.act.get("consortium")
+    counted, model_calls, asked = now["counted"], now["model_calls"], now["asked"]
+    weighed, sent, read, wrote, cost = (now[k] for k in ("weighed", "sent", "read", "wrote", "cost"))
+    # Meko's self-learning, one row per confirmed case: its grade of the agent's weak question, before and after
+    curve = [(who, lane.vendors[vid].name, l) for who, lane in ((BUYER, meko_lane), (BUYER2, weller_lane))
+             if lane is not None for vid, l in lane.learning.items() if l.get("after")]
+    better = sum(l["after"].get("band") == "high" for _, _, l in curve)
+    amp = AMP_LEDGER if replaying and not isinstance(story.ledger, PgLedger) else None
+    # each part of Meko the run used: its count, its call and what it is for. Short labels: at 1,024 px st.metric cuts
+    # anything longer than "Memories written" (measured on the public demo, 18 Dec)
+    parts = [("Memories written", now["written"], "`memory_add` · each clue, saved by the agent that saw it"),
+             ("Searches", now["searches"], "`memory_search` · every decision reads before it acts"),
+             ("Decision traces", now["traces"], "`conversation_add_message` · the reasoning behind each one, the allows included"),
+             ("Promoted", now["promoted"], "`promote-memories` · a person approves a pattern, and the next company reads it")]
+    if counted and weighed:
+        parts.append(("Fewer tokens", f"{1 - sent / weighed:.0%}",
+                      f"`context_search` · {weighed:,} estimated by Meko, {sent:,} sent back"))
+    if curve and any(l["after"].get("band") for _, _, l in curve):
+        parts.append(("Questions fixed", f"{better} of {len(curve)}",
+                      "`selflearning_verify` · weak searches Meko now grades high, once the auditor adds what was missing"))
+    if now["priced"]:
+        parts.append(("Model calls", f"${cost:.4f}", f"`track_token_usage` · {len(model_calls)} calls of the AI model that "
+                      "reads the emails, tracked in Meko"))
+    if amp or isinstance(story.ledger, PgLedger):
+        ran = len(amp["queries"]) if amp else len(story.ledger.queries)
+        parts.append(("SQL queries", ran, "Postgres in Meko · the ledger of suppliers, bank changes and payments"))
+    with st.container(key="meko_parts"):
+        for row in range(0, len(parts), 4):
+            for col, (label, value, what) in zip(st.columns(4), parts[row:row + 4]):
+                with col.container(border=True, height="stretch"):
+                    st.metric(label, value)
+                    st.caption(what)
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
-        st.caption(f"These are Hallberg's account's calls. Weller's own account made {len(weller_lane.store.calls)} "
-                   "in week 3, in its own datapacks and in the consortium's.")
+        st.caption(f"The first row counts Hallberg's account. Weller's own account made {len(weller_lane.store.calls)} "
+                   "calls in week 3, in its own datapacks and in the consortium's.")
     elif one_account(story):
         st.caption("Meko's own engine ran with one account for both companies, so the counts, decisions and calls here are "
                    "those of Hallberg's agents sharing memory and of Weller's in the consortium.")
-    portal = Path(__file__).resolve().parent / "docs" / "media"      # screenshots of Meko's portal, 16 Dec
-    if (portal / "meko_portal_trace.png").exists() and (portal / "meko_portal_consortium.png").exists():
-        with st.expander("In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)",
-                         icon=":material/visibility:"):
-            left, right = st.columns(2)
-            left.image(str(portal / "meko_portal_trace.png"),
-                       caption="Week 1's block, a decision trace with the vendor-master agent's reasoning and plan "
-                               "(decision bd17ce0b; the portal labels it with its conversation's id)")
-            right.image(str(portal / "meko_portal_consortium.png"),
-                        caption="The consortium's datapack: what its members promoted, in a collective memory every "
-                                "member reads")
     both = one_account(story)                              # then the second company's decisions are on the same tape
     log = meko_lane.log + (weller_lane.log if both else [])
     named = VENDORS | story.vendors2                       # Weller's suppliers too
     if log:
         st.markdown("**Every decision, with the search behind it**")
-        st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
-                   "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
-                   f"all of them. Where a payment is released with 0 memories, {NOTHING_OPEN}")
+        st.caption("Each one is a conversation turn in Meko: its reasoning, the query the agent ran and the memories it "
+                   "found. Pick any of them.")
         # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
         # block of the thief's form (round 28); otherwise the first decision that is not an allow
         asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
@@ -1820,8 +1917,8 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                             format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
                                                   f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
         d = log[pick]
-        with st.container(border=True):
-            st.markdown(f"**{AGENT_NAMES[d['agent']]}, {d['at']:%A %d %B %H:%M}: {d['what']}** ({d['outcome']})")
+        with st.container():
+            decision_board(d)
             st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
             st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
                         f"{len(d['memory_ids'])} memories found")
@@ -1843,138 +1940,134 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                                and not d["ledger_db"].startswith("Postgres") else ""))
                 st.dataframe([dict(sql=q["sql"], rows=q["rows"]) for q in d["ledger"]], hide_index=True,
                              alt="The SQL the investigator's reading ran on the ledger")
-            if d["signals"]:
-                st.dataframe([dict(seen=f"{s.at:%a %d %b %H:%M}", agent=AGENT_NAMES[s.agent], signal=s.type,
-                                   weight=s.weight, detail=s.detail, memory=s.memory_id[:8])
-                              for s in sorted(d["signals"], key=lambda s: s.at)],
-                             hide_index=True, alt="The memories behind the decision")
-        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
-                           **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
-                           agent=AGENT_NAMES[d["agent"]], vendor=named[d["vendor_id"]].name, decision=d["what"],
-                           outcome=d["outcome"], risk=d["risk"], memories=len(d["memory_ids"]),
-                           related_case=d.get("related_case", ""))
-                      for i, d in enumerate(log)], hide_index=True, alt="Every decision the Meko lane made")
+        with st.expander(f"All {len(log)} decisions, one row each", icon=":material/list:"):
+            st.caption(f"Where a payment is released with 0 memories, {NOTHING_OPEN}")
+            st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
+                               **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
+                               agent=AGENT_NAMES[d["agent"]], vendor=named[d["vendor_id"]].name, decision=d["what"],
+                               outcome=d["outcome"], risk=d["risk"], memories=len(d["memory_ids"]),
+                               related_case=d.get("related_case", ""))
+                          for i, d in enumerate(log)], hide_index=True, alt="Every decision the Meko lane made")
     # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked;
     # the money: every model call at Groq's list price, the investigator's too (tally)
-    counted, model_calls, asked = now["counted"], now["model_calls"], now["asked"]
     if counted or model_calls:
-        st.markdown("**Tokens, by Meko's own count**")
-        weighed, sent, read, wrote, cost = (now[k] for k in ("weighed", "sent", "read", "wrote", "cost"))
-        later, whose = (" so far", "the") if so_far else ("", "the run's")
-        tiles = st.columns(3)
-        if counted:
-            tiles[0].metric("Context Meko estimated", f"{weighed:,}", border=True,
-                            help="The sum of `total_tokens` in the `token_savings` of every context_search")
-            tiles[1].metric("Sent back to the agents", f"{sent:,}", border=True,
-                            help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
-        if model_calls:
-            tiles[2].metric("Model tokens in Meko", f"{read + wrote:,}", border=True,
-                            help="Read plus written, each call sent to Meko with `track_token_usage`")
-        st.caption(
-            (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it estimated for "
-             f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
-             f"context efficiency, against an unfiltered baseline. Here the agents of "
-             f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} "
-             f"times{later}: Meko estimated {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
-             f"for the agents to read. " if counted and weighed else "")
-            + (f"The model's {len(model_calls)} calls{later} went to Meko too (`track_token_usage`), against the "
-               f"conversation of the agent that asked: {read:,} tokens read and {wrote:,} written by "
-               f"{model_calls[0].get('model', 'the model')}." if model_calls else "")
-            # "\$": a literal dollar in Streamlit's markdown, where a pair of $ would start LaTeX
-            + (f" At the price Groq lists for it (read on 14 Dec 2026: \\${GROQ_PRICE['read']} per million tokens "
-               f"read, \\${GROQ_PRICE['written']} per million written), {whose} "
-               f"{len(model_calls) + len(asked)} model calls{later}"
-               + (f", the investigator's {len(asked)} included," if asked else "")
-               + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
-               if now["priced"] else ""))
-        grades = any(s["quality"] for _, s in counted)     # Meko local, Meko's own engine, grades no match: no column
-        st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
-                           agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]),
-                           **(dict(match=s["quality"]) if grades else {}),
-                           weighed=s["token_savings"].get("total_tokens"), sent_back=sent_back(s["token_savings"]),
-                           results=s["found"], measured_here=s["tokens_sent"]) for who, s in counted],
-                     hide_index=True, alt="Meko's token count for every context search",
-                     column_config={"weighed": st.column_config.NumberColumn("counted (total_tokens)"),
-                                    "sent_back": st.column_config.NumberColumn("sent back (tokens_sent)"),
-                                    "measured_here": st.column_config.NumberColumn(
-                                        "what came back here", help="Characters ÷ 4 of the results the agent got")})
+        box = st.expander("Tokens, by Meko's own count", icon=":material/data_usage:")
+        with box:
+            later, whose = (" so far", "the") if so_far else ("", "the run's")
+            tiles = st.columns(3)
+            if counted:
+                tiles[0].metric("Context Meko estimated", f"{weighed:,}", border=True,
+                                help="The sum of `total_tokens` in the `token_savings` of every context_search")
+                tiles[1].metric("Sent back to the agents", f"{sent:,}", border=True,
+                                help="The sum of `tokens_sent` for memories and knowledge-base files in the same field")
+            if model_calls:
+                tiles[2].metric("Model tokens in Meko", f"{read + wrote:,}", border=True,
+                                help="Read plus written, each call sent to Meko with `track_token_usage`")
+            st.caption(
+                (f"Every `context_search` answers with Meko's own `token_savings`: the tokens of context it estimated for "
+                 f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
+                 f"context efficiency, against an unfiltered baseline. Here the agents of "
+                 f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} "
+                 f"times{later}: Meko estimated {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
+                 f"for the agents to read. " if counted and weighed else "")
+                + (f"The model's {len(model_calls)} calls{later} went to Meko too (`track_token_usage`), against the "
+                   f"conversation of the agent that asked: {read:,} tokens read and {wrote:,} written by "
+                   f"{model_calls[0].get('model', 'the model')}." if model_calls else "")
+                # "\$": a literal dollar in Streamlit's markdown, where a pair of $ would start LaTeX
+                + (f" At the price Groq lists for it (read on 14 Dec 2026: \\${GROQ_PRICE['read']} per million tokens "
+                   f"read, \\${GROQ_PRICE['written']} per million written), {whose} "
+                   f"{len(model_calls) + len(asked)} model calls{later}"
+                   + (f", the investigator's {len(asked)} included," if asked else "")
+                   + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
+                   if now["priced"] else ""))
+            grades = any(s["quality"] for _, s in counted)     # Meko local, Meko's own engine, grades no match: no column
+            st.dataframe([dict(when=f"{datetime.fromisoformat(s['at']).astimezone():%H:%M:%S}", company=who.split()[0],
+                               agent=AGENT_NAMES.get(s["agent_id"], s["agent_id"]),
+                               **(dict(match=s["quality"]) if grades else {}),
+                               weighed=s["token_savings"].get("total_tokens"), sent_back=sent_back(s["token_savings"]),
+                               results=s["found"], measured_here=s["tokens_sent"]) for who, s in counted],
+                         hide_index=True, alt="Meko's token count for every context search",
+                         column_config={"weighed": st.column_config.NumberColumn("counted (total_tokens)"),
+                                        "sent_back": st.column_config.NumberColumn("sent back (tokens_sent)"),
+                                        "measured_here": st.column_config.NumberColumn(
+                                            "what came back here", help="Characters ÷ 4 of the results the agent got")})
     elif ss.engine == SIMULATOR:
         st.caption("Meko's own count of tokens (`token_savings`, `track_token_usage`) comes with real Meko: pick "
                    "«Replay of a recorded run» in the sidebar to see the one it gave.")
-    curve = [(who, lane.vendors[vid].name, l) for who, lane in ((BUYER, meko_lane), (BUYER2, weller_lane))
-             if lane is not None for vid, l in lane.learning.items() if l.get("after")]
+    learned = st.expander("Meko's self-learning, question by question", icon=":material/school:") if curve or SERIES_RUN else None
     if curve:
-        st.markdown("**Meko's self-learning, case by case**")
-        st.caption("After each confirmed case the auditor agent adds the context the agent's weak question lacked, "
-                   "and Meko replays the question (`selflearning_verify`): its grade and best match, before and after."
-                   + ("" if replaying else " The offline simulator scores by shared words, so its best match can pass "
-                      "1; Meko's is between 0 and 1."))
-        top = max([1.0] + [l[k].get("best_score") or 0 for _, _, l in curve for k in ("before", "after")])
-        st.dataframe([dict(company=who.split()[0], case=name, asked=f"{l['asked']:%a %d %b %H:%M}",
-                           before=l["before"].get("band"), after=l["after"].get("band"),
-                           best_before=l["before"].get("best_score"), best_after=l["after"].get("best_score"))
-                      for who, name, l in curve], hide_index=True, alt="Meko's grade of each weak question, before "
-                     "and after the auditor added the missing context",
-                     column_config={k: st.column_config.ProgressColumn(k.replace("_", " "), min_value=0.0,
-                                                                       max_value=top, format="%.2f")
-                                    for k in ("best_before", "best_after")})
+        with learned:
+            st.caption("After each confirmed case the auditor agent adds the context the agent's weak question lacked, "
+                       "and Meko replays the question (`selflearning_verify`): its grade and best match, before and after."
+                       + ("" if replaying else " The offline simulator scores by shared words, so its best match can pass "
+                          "1; Meko's is between 0 and 1."))
+            top = max([1.0] + [l[k].get("best_score") or 0 for _, _, l in curve for k in ("before", "after")])
+            st.dataframe([dict(company=who.split()[0], case=name, asked=f"{l['asked']:%a %d %b %H:%M}",
+                               before=l["before"].get("band"), after=l["after"].get("band"),
+                               best_before=l["before"].get("best_score"), best_after=l["after"].get("best_score"))
+                          for who, name, l in curve], hide_index=True, alt="Meko's grade of each weak question, before "
+                         "and after the auditor added the missing context",
+                         column_config={k: st.column_config.ProgressColumn(k.replace("_", " "), min_value=0.0,
+                                                                           max_value=top, format="%.2f")
+                                        for k in ("best_before", "best_after")})
     if SERIES_RUN:
-        series_rows, series = learning_series_report(SERIES_RUN)
-        up = sum(r["at_the_end"] == "high" and r["asked"] in ("low", "mid") for r in series_rows)
-        st.markdown("**Meko's self-learning on every weak question of a run (real Meko, 15 Dec)**")
-        st.caption(f"Another run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge "
-                   f"base of the patterns datapack. At its end, `learning_series` replayed once each question the "
-                   f"vendor-master agent had asked there that Meko graded low or mid when asked: {len(series_rows)} "
-                   f"questions, one per bank-change request. {up} went up to high, the two on the crew's accounts, "
-                   f"once their case files were in; the one on a supplier's real new account stayed mid. Rules and "
-                   f"hypotheses written before the run: docs/HYPOTHESES.md.")
-        st.dataframe(series_rows, hide_index=True, alt="Meko's grade of each weak question of the 15 Dec run, when "
-                     "asked and when replayed at the end of the run",
-                     column_config={"best_asked": st.column_config.ProgressColumn(
-                                        "best match when asked", min_value=0.0, max_value=1.0, format="%.2f"),
-                                    "best_at_the_end": st.column_config.ProgressColumn(
-                                        "best match at the end", min_value=0.0, max_value=1.0, format="%.2f"),
-                                    "asked": "grade when asked", "at_the_end": "grade at the end"})
-        with st.expander("The series module's own report: from when each question was asked, and as Meko compares"):
-            st.markdown("The module counts each replay from the grade the question had when it was asked, and keeps "
-                        "Meko's own «before» next to it. For the crew's two accounts they differ: the story had "
-                        "already replayed each question once, right after its case file went in (low → high and "
-                        "mid → high), and Meko compares a replay with the latest earlier one, so its own reading is "
-                        "high → high. Both are reported as they came.")
-            st.markdown(series.to_markdown())
-    if story.ledger.kind.startswith("Postgres"):
-        st.markdown("**The ledger: Postgres inside the context**")
-    else:                                           # the public demo has no account: say what runs here
-        st.markdown("**The ledger** · with the Meko account it is Postgres inside the context; without it, as in "
-                    "this public demo, a local copy with the same tables" +
-                    (": the recorded run's queries on Postgres in Meko are under «SQL queries»"
-                     if replaying and AMP_LEDGER else ""))
-    st.caption(f"{story.ledger.kind}. The vendor master with its history, the bank-change requests and the payments of "
-               f"the Meko lane; every record a decision made carries the id of that decision's trace in Meko.")
-    pick_table = st.segmented_control("Ledger table", ["Payments", "Bank-change requests", "Vendor master",
-                                                       "Changes on file", "SQL queries"], default="Payments",
-                                      label_visibility="collapsed")
-    amp = AMP_LEDGER if replaying and not isinstance(story.ledger, PgLedger) else None
-    if pick_table == "SQL queries" and amp:
-        st.caption(f"The same queries, in the same order, recorded on {amp['server']} in Meko (AMP), cluster "
-                   f"{amp['cluster']} in the datapack sentinel-audit, {amp['recorded_at'][:10]}: the recorded run "
-                   f"replayed with its ledger there ({len(amp['queries'])} queries, median "
-                   f"{amp['median_ms']:.0f} ms from the laptop that ran them). Here they run again on the local copy.")
-        st.dataframe([dict(sql=q.sql, rows=q.rows, rows_in_meko=a["rows"], ms_in_meko=a["ms"], ms_here=q.ms)
-                      for q, a in reversed(list(zip(story.ledger.queries, amp["queries"])))], hide_index=True,
-                     alt="Every query the ledger ran, with the same query as recorded on Postgres in Meko")
-    elif pick_table == "SQL queries":
-        st.dataframe([dict(sql=q.sql, rows=q.rows, ms=q.ms) for q in reversed(story.ledger.queries)], hide_index=True,
-                     alt="Every query the ledger ran")
-    elif pick_table:
-        name = {"Payments": "payments", "Bank-change requests": "bank_changes", "Vendor master": "vendors",
-                "Changes on file": "vendor_history"}[pick_table]
-        rows = story.ledger.table(name)
-        if name == "vendor_history":
-            rows = [r for r in rows if r["source"] != "onboarding"]
-        st.dataframe(rows, hide_index=True, alt=f"Ledger table {name}")
-    st.markdown("**Every call to Meko**")
-    st.caption("Newest first. Each decision is saved twice: as a conversation turn with its reasoning, and as a "
+        with learned:
+            series_rows, series = learning_series_report(SERIES_RUN)
+            up = sum(r["at_the_end"] == "high" and r["asked"] in ("low", "mid") for r in series_rows)
+            st.markdown("**Meko's self-learning on every weak question of a run (real Meko, 15 Dec)**")
+            st.caption(f"Another run, recorded on 15 Dec after the earlier runs' case files were deleted from the knowledge "
+                       f"base of the patterns datapack. At its end, `learning_series` replayed once each question the "
+                       f"vendor-master agent had asked there that Meko graded low or mid when asked: {len(series_rows)} "
+                       f"questions, one per bank-change request. {up} went up to high, the two on the crew's accounts, "
+                       f"once their case files were in; the one on a supplier's real new account stayed mid. Rules and "
+                       f"hypotheses written before the run: docs/HYPOTHESES.md.")
+            st.dataframe(series_rows, hide_index=True, alt="Meko's grade of each weak question of the 15 Dec run, when "
+                         "asked and when replayed at the end of the run",
+                         column_config={"best_asked": st.column_config.ProgressColumn(
+                                            "best match when asked", min_value=0.0, max_value=1.0, format="%.2f"),
+                                        "best_at_the_end": st.column_config.ProgressColumn(
+                                            "best match at the end", min_value=0.0, max_value=1.0, format="%.2f"),
+                                        "asked": "grade when asked", "at_the_end": "grade at the end"})
+            with st.container():
+                st.markdown("**The series module's own report.** The module counts each replay from the grade the question had when it was asked, and keeps "
+                            "Meko's own «before» next to it. For the crew's two accounts they differ: the story had "
+                            "already replayed each question once, right after its case file went in (low → high and "
+                            "mid → high), and Meko compares a replay with the latest earlier one, so its own reading is "
+                            "high → high. Both are reported as they came.")
+                st.markdown(series.to_markdown())
+    with st.expander("The ledger, in SQL: payments, bank changes and suppliers", icon=":material/table:"):
+        if story.ledger.kind.startswith("Postgres"):
+            st.markdown("**The ledger: Postgres inside the context**")
+        else:                                           # the public demo has no account: say what runs here
+            st.markdown("**The ledger** · with the Meko account it is Postgres inside the context; without it, as in "
+                        "this public demo, a local copy with the same tables" +
+                        (": the recorded run's queries on Postgres in Meko are under «SQL queries»"
+                         if replaying and AMP_LEDGER else ""))
+        st.caption(f"{story.ledger.kind}. The vendor master with its history, the bank-change requests and the payments of "
+                   f"the Meko lane; every record a decision made carries the id of that decision's trace in Meko.")
+        pick_table = st.segmented_control("Ledger table", ["Payments", "Bank-change requests", "Vendor master",
+                                                           "Changes on file", "SQL queries"], default="Payments",
+                                          label_visibility="collapsed")
+        if pick_table == "SQL queries" and amp:
+            st.caption(f"The same queries, in the same order, recorded on {amp['server']} in Meko (AMP), cluster "
+                       f"{amp['cluster']} in the datapack sentinel-audit, {amp['recorded_at'][:10]}: the recorded run "
+                       f"replayed with its ledger there ({len(amp['queries'])} queries, median "
+                       f"{amp['median_ms']:.0f} ms from the laptop that ran them). Here they run again on the local copy.")
+            st.dataframe([dict(sql=q.sql, rows=q.rows, rows_in_meko=a["rows"], ms_in_meko=a["ms"], ms_here=q.ms)
+                          for q, a in reversed(list(zip(story.ledger.queries, amp["queries"])))], hide_index=True,
+                         alt="Every query the ledger ran, with the same query as recorded on Postgres in Meko")
+        elif pick_table == "SQL queries":
+            st.dataframe([dict(sql=q.sql, rows=q.rows, ms=q.ms) for q in reversed(story.ledger.queries)], hide_index=True,
+                         alt="Every query the ledger ran")
+        elif pick_table:
+            name = {"Payments": "payments", "Bank-change requests": "bank_changes", "Vendor master": "vendors",
+                    "Changes on file": "vendor_history"}[pick_table]
+            rows = story.ledger.table(name)
+            if name == "vendor_history":
+                rows = [r for r in rows if r["source"] != "onboarding"]
+            st.dataframe(rows, hide_index=True, alt=f"Ledger table {name}")
+    box = st.expander(f"Every call to Meko: {len(calls)}", icon=":material/terminal:")
+    box.caption("Newest first. Each decision is saved twice: as a conversation turn with its reasoning, and as a "
                "decision record the auditor agent searches when it explains a case."
                + (f" Replayed from the {meko_lane.store.engine} run recorded on "
                   f"{meko_lane.store.meko_lane_recorded_at[:10]}: times and latencies are the recorded ones."
@@ -1983,11 +2076,22 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                   f"on {meko_lane.store.recorded_at[:10]}, "
                   "each in its own conversation; this table lists the Meko lane's." if replaying and story.silos_on_meko
                   else ""))
-    st.dataframe([dict(time=datetime.fromisoformat(c.at).astimezone().strftime("%H:%M:%S"),
+    box.dataframe([dict(time=datetime.fromisoformat(c.at).astimezone().strftime("%H:%M:%S"),
                        agent=AGENT_NAMES.get(c.agent_id, c.agent_id), call=c.tool,
                        datapack=dp_name.get(c.datapack, c.datapack), what=c.summary,
                        results=c.found or None, ms=c.latency_ms) for c in reversed(calls)],
-                 hide_index=True, alt="Calls the Meko lane made to Meko")
+                  hide_index=True, alt="Calls the Meko lane made to Meko")
+    portal = Path(__file__).resolve().parent / "docs" / "media"      # screenshots of Meko's portal, 16 Dec
+    if (portal / "meko_portal_trace.png").exists() and (portal / "meko_portal_consortium.png").exists():
+        with st.expander("In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)",
+                         icon=":material/visibility:"):
+            left, right = st.columns(2)
+            left.image(str(portal / "meko_portal_trace.png"),
+                       caption="Week 1's block, a decision trace with the vendor-master agent's reasoning and plan "
+                               "(decision bd17ce0b; the portal labels it with its conversation's id)")
+            right.image(str(portal / "meko_portal_consortium.png"),
+                        caption="The consortium's datapack: what its members promoted, in a collective memory every "
+                                "member reads")
 
 
 with meko_tab:                       # before the first step, the run whole: at «step 0 of 11» the tab looked empty
@@ -1996,55 +2100,68 @@ with meko_tab:                       # before the first step, the run whole: at 
 
 # ---------- measured results ----------
 with results_tab:
-    st.markdown("**The scoreboard, row by row.** Every hypothesis was written before its run, and the ones "
-                "that failed are reported too. A «round», below, is one of those experiments: its number is its order.")
-    board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
-    st.table([{"": label, **dict(zip(board, values))} for label, values in (
-        ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
-         ("—", "keyword search 41-52 (9-13 false alarms), an exact table none",
-          "56 [93.6-100 %; by scam, 63.1-100 %], no false alarm")),
-        ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")),
-        ("Steps before the theft, on average", ("1.34", "1.51", "2.88")),
-        ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
-        ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
-        ("False positives per period: honest payments held, changes blocked, suppliers frozen", ("0", "3.83", "4.20")))])
-    st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
-                "table finds 54, with 1 false alarm), in the same service that holds every agent's signals, approvals "
-                "and traces. It also acts "
-                "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
-                "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
-                "as early (round 19). The cost: 4.2 false positives per six-week period, "
-                "against 3.8 for a table and 0 in silos. "
-                "About one honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table, 6.6); in silos, none.")
-    st.caption("Row 1: round 20, on real Meko (just below). Row 2: round 16, on our simulator with real Meko's verdicts, "
-               "at the same friction. Rows 3-6: round 4, on our offline simulator of Meko, with the same agents and best "
-               "practices in every column (Verification of Payee, and a callback that follows the payment policy); "
-               "steps and false positives count periods 2-4 of each chain, about 160 payments a period, and round 13 "
-               "ran Meko's column again on Meko local, Meko's own open-source engine: "
-               "the same 319 and €12,535, and 4.23 false positives a period instead of 4.20 (steps not counted there). "
-               "A shared table that also learns what a person approves acts as early as Meko (round 19), and a plain "
-               "vector table came close on round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
-    st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 invented bank-change emails standing "
-                "for ones an analyst confirmed, 8 scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
-                "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
-                "20: once in each of seven languages). "
-                "The nearest confirmed case decides; one search per email.")
-    st.table([{"": label, "Exact table (account, phone, name)": "0", "Keyword search (full text)": kw,
-               "Meko (by meaning)": meko}
-              for label, kw, meko in (("In English: scams recognised (of 40)", "40", "40"),
-                                      ("In English: legitimate changes flagged (of 40)", "0", "0"),
-                                      ("In seven other languages: scams recognised (of 56)", "41", "56"),
-                                      ("In seven other languages: legitimate changes flagged (of 56)", "9", "0"))])
-    st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
-               "hypothesis, that Meko would be ahead, failed. In seven other languages (round 20: German, Spanish, "
-               "French, Italian, Dutch, Polish and Portuguese) keyword search finds 41 to 52, with 9 to 13 "
-               "false alarms, and Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as "
-               "pre-registered (the table above: 41, with 9): it keeps one-letter words, which match the company "
-               "form \"Sp. z o.o.\" in one legitimate case; run again offline without them, it finds 52, with 13 "
-               "false alarms. A plain vector table (multilingual-e5-small) comes close: on round 20's "
-               "emails it flags 54 of 56, with 1 false alarm, and on round 7's German and Spanish emails it came "
-               "within one of Meko (round 15). Rounds 1-5 below use synthetic six-week periods with 60 vendors each "
-               "and the offline simulator of Meko.")
+    st.subheader("What sharing one memory changes, measured")
+    st.markdown("The attacks are invented, and every team has the same agents, rules and checks. Each hypothesis was "
+                "written before its run, and the ones that failed are reported too.")
+    steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
+    result_cards(steps, price)
+    adds, ties = st.columns(2, border=True)
+    adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
+                  "earlier, from the patterns a person approved.\n- One service holds every agent's clues, approvals "
+                  "and traces.")
+    ties.markdown("**Where it does not win**\n\n- A shared table stops as many of the 320 and, taught the approved "
+                  "patterns, acts as early (round 19).\n- A plain vector table misses only two of the 56, and also loses "
+                  "€0 in the 600.\n- In English alone, keyword search finds as many: our first hypothesis failed (round 6).")
+    st.markdown("**Behind each figure.** A «round» is one experiment: its number is its order.")
+    with st.expander("The scoreboard, row by row (rounds 4, 16 and 20)", icon=":material/table:"):
+        board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
+        st.table([{"": label, **dict(zip(board, values))} for label, values in (
+            ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
+             ("—", "keyword search 41-52 (9-13 false alarms), an exact table none",
+              "56 [93.6-100 %; by scam, 63.1-100 %], no false alarm")),
+            ("Money let through in 75 periods by a crew that keeps telling scams again", ("—", "€370,107", "€0")),
+            ("Steps before the theft, on average", steps),
+            ("Attacks stopped before the theft (of 320)", ("305", "319", "319")),
+            ("Money that reached the thieves", ("€710,176", "€12,535", "€12,535")),
+            ("False positives per period: honest payments held, changes blocked, suppliers frozen", price))])
+        st.markdown("**What Meko adds over a shared table:** it recognises a scam retold by meaning (56 of 56; a vector "
+                    "table finds 54, with 1 false alarm), in the same service that holds every agent's signals, approvals "
+                    "and traces. It also acts "
+                    "earlier, from what a person approved: 2.88 steps before the theft on average, against 1.51 (in hours: "
+                    "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
+                    "as early (round 19). The cost: 4.2 false positives per six-week period, "
+                    "against 3.8 for a table and 0 in silos. "
+                    "About one honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table, 6.6); in silos, none.")
+        st.caption("Row 1: round 20, on real Meko (the next section). Row 2: round 16, on our simulator with real Meko's verdicts, "
+                   "at the same friction. Rows 3-6: round 4, on our offline simulator of Meko, with the same agents and best "
+                   "practices in every column (Verification of Payee, and a callback that follows the payment policy); "
+                   "steps and false positives count periods 2-4 of each chain, about 160 payments a period, and round 13 "
+                   "ran Meko's column again on Meko local, Meko's own open-source engine: "
+                   "the same 319 and €12,535, and 4.23 false positives a period instead of 4.20 (steps not counted there). "
+                   "A shared table that also learns what a person approves acts as early as Meko (round 19), and a plain "
+                   "vector table came close on round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
+    with st.expander("Recall by meaning, on real Meko (rounds 6, 7 and 20)", icon=":material/manage_search:"):
+        st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 invented bank-change emails standing "
+                    "for ones an analyst confirmed, 8 scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
+                    "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
+                    "20: once in each of seven languages). "
+                    "The nearest confirmed case decides; one search per email.")
+        st.table([{"": label, "Exact table (account, phone, name)": "0", "Keyword search (full text)": kw,
+                   "Meko (by meaning)": meko}
+                  for label, kw, meko in (("In English: scams recognised (of 40)", "40", "40"),
+                                          ("In English: legitimate changes flagged (of 40)", "0", "0"),
+                                          ("In seven other languages: scams recognised (of 56)", "41", "56"),
+                                          ("In seven other languages: legitimate changes flagged (of 56)", "9", "0"))])
+        st.caption("Within one language a full-text table finds a rewritten scam as surely as Meko: round 6's first "
+                   "hypothesis, that Meko would be ahead, failed. In seven other languages (round 20: German, Spanish, "
+                   "French, Italian, Dutch, Polish and Portuguese) keyword search finds 41 to 52, with 9 to 13 "
+                   "false alarms, and Meko recognises all 56 [93.6-100 %], with none. Keyword search ran as "
+                   "pre-registered (the table above: 41, with 9): it keeps one-letter words, which match the company "
+                   "form \"Sp. z o.o.\" in one legitimate case; run again offline without them, it finds 52, with 13 "
+                   "false alarms. A plain vector table (multilingual-e5-small) comes close: on round 20's "
+                   "emails it flags 54 of 56, with 1 false alarm, and on round 7's German and Spanish emails it came "
+                   "within one of Meko (round 15). Rounds 1-5 below use synthetic six-week periods with 60 vendors each "
+                   "and the offline simulator of Meko.")
     with st.expander("Look inside rounds 20 and 7: a new email, and the nearest confirmed cases by keywords and by "
                      "meaning", icon=":material/translate:"):
         r20 = "Round 20 · seven languages (18 Dec)"
@@ -2083,8 +2200,8 @@ with results_tab:
                     "the 96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. ")
                    + "Scores do not compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 "
                      "to 1.")
-    st.markdown("**More rounds**, one per section:")
-    with st.expander("A fair comparison (round 4): best practices in every lane"):
+    halves = itertools.cycle(st.columns(2))
+    with next(halves).expander("A fair comparison (round 4): best practices in every lane"):
         st.markdown("Every lane gets Verification of Payee and a callback that follows the "
                     "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
         st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
@@ -2100,7 +2217,7 @@ with results_tab:
                    "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                    "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                    "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
-    with st.expander("The attack bank, by family (round 4)"):
+    with next(halves).expander("The attack bank, by family (round 4)"):
         fam = round4_families()
         cols = dict(zip(FAMILY_LANES, ("Each system alone, no best practices", "Each system alone, with them",
                                        "A shared table", "Payee Sentinel (Meko)")))
@@ -2125,7 +2242,7 @@ with results_tab:
                    "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
                    "that a table does not. The payments that waited for a call were released after it, and the "
                    "scoreboard's false positives leave them out (scripts/round4_families.py, data/round4/families.json).")
-    with st.expander("Known scams told again, in German and Spanish (round 16)"):
+    with next(halves).expander("Known scams told again, in German and Spanish (round 16)"):
         r16 = round16()
         lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
                    ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
@@ -2140,7 +2257,7 @@ with results_tab:
                    "round 7. The vector table also lets nothing through (on the same emails, round 15, it is one email "
                    "from Meko each way), and Meko local as it ships has an English embedding model "
                    "(docs/RESULTS.md, round 16).")
-    with st.expander("Against a crew that learns (round 11)"):
+    with next(halves).expander("Against a crew that learns (round 11)"):
         r11 = round11()
         lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
         both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731
@@ -2160,7 +2277,7 @@ with results_tab:
                    f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
                    "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
                    "docs/RESULTS.md.")
-    with st.expander("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
+    with next(halves).expander("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
         r17 = round17()
         ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
         st.markdown("Round 17: round 10's world, and a crew that holds a supplier's "
@@ -2186,7 +2303,7 @@ with results_tab:
                    f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
                    "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
                    "round 18; the demo runs without this rule).")
-    with st.expander("An investigator for the doubtful payments (round 12)"):
+    with next(halves).expander("An investigator for the doubtful payments (round 12)"):
         r12 = round12()
         t12 = r12["summary"]["totals"]
         st.markdown("gpt-oss-120b on Groq reads the payments the "
@@ -2204,7 +2321,7 @@ with results_tab:
                    f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
                    f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
                    "so the round replays with no key. Details in docs/RESULTS.md.")
-    with st.expander("A consortium of companies (round 5)"):
+    with next(halves).expander("A consortium of companies (round 5)"):
         st.markdown("What one company confirms (accounts, phones, devices) and the "
                     "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
                     "a bank change, in the next companies (160 attacks):")
@@ -2213,7 +2330,7 @@ with results_tab:
                   for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
         st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
                     "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
-    with st.expander("The first rounds (1 and 2)"):
+    with next(halves).expander("The first rounds (1 and 2)"):
         st.markdown("Twenty six-week periods per round, 160 planted attacks and 400 "
                     "legitimate look-alikes, with no best practices in any lane.")
         cols =["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
@@ -2228,7 +2345,7 @@ with results_tab:
         st.caption("Learning from people (version 2) cut wrong freezes by more than half and acted about 6 hours earlier, "
                    "and it nearly pays for itself, but not quite over six weeks (6.15 frictions per period against "
                    "5.60).")
-    with st.expander("With experience (round 3)"):
+    with next(halves).expander("With experience (round 3)"):
         st.markdown("Ten chains of four six-week periods, each a new world, carrying only "
                     "Meko's collective memory from one period to the next.")
         periods = ["Period 1", "Period 2", "Period 3", "Period 4"]
@@ -2244,7 +2361,7 @@ with results_tab:
                    "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                    "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
                    "docs/RESULTS.md.")
-    with st.expander("Recall by meaning, in one paragraph (as in docs/DETAILS.md)"):
+    with next(halves).expander("Recall by meaning, in one paragraph (as in docs/DETAILS.md)"):
         st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "
@@ -2262,15 +2379,11 @@ with results_tab:
 
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
 with pilot_tab:
-    st.subheader("Before the payment run: the agents' rules on your own exports")
-    st.markdown(
-        "Three exports from an ERP (the vendor master, its change log and the payments) are enough to see what the "
-        "payment agents would have done: which payments they hold for a person, which wait for a call-back to the "
-        "phone the supplier had on file 60 days earlier, and the bank file of a payment run without them. The rules "
-        "and weights are the agents' own (`payee_sentinel/agents.py`); this page runs them offline, with no Meko and no "
-        "model, and stores nothing. Please use invented or anonymised data: on your own machine, `python -m "
-        "payee_sentinel.anonymize` makes an anonymised copy of your exports that gets the same decisions. The columns, "
-        "and the pilot this is the first step of: `docs/PILOT.md`.")
+    st.subheader("Which of your payments would the agents hold?")
+    st.markdown("Three exports from your ERP (the vendor master, its change log and the payments) show which payments they "
+                "hold for a person, which wait for a call to the supplier's old number, and the bank file without them.")
+    st.caption("The agents' rules alone, run offline: no Meko, no AI model, and nothing is stored. Please use invented or "
+               "anonymised data.")
     if st.toggle("Upload my own files", value=False, key="pilot_own"):
         cols = st.columns(4)
         vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")
@@ -2300,8 +2413,11 @@ with pilot_tab:
             if not pilot_runs:
                 st.info("These files hold no payments to decide.")
             else:
-                st.table([{"Decision": d, "Payments": pilot_rep.count(d), "Amount": pilot.eur(pilot_rep.amount(d))}
-                          for d in pilot.DECISIONS])
+                said = {"hold": "Held for a person", "call back first": "Call back first", "release": "Released"}
+                for col, d in zip(st.columns(len(pilot.DECISIONS)), pilot.DECISIONS):
+                    with col.container(border=True, height="stretch"):
+                        st.metric(said.get(d, d), pilot_rep.count(d))
+                        st.caption(pilot.eur(pilot_rep.amount(d)))
                 flagged = [r for r in pilot_runs if pilot.held_back(pilot_rep, r)]
                 run_at = st.selectbox(
                     "Payment run", pilot_runs, index=pilot_runs.index(flagged[0] if flagged else pilot_runs[-1]),
@@ -2314,7 +2430,7 @@ with pilot_tab:
                             f"{'stays' if len(held) == 1 else 'stay'} out of it.**")
                 for d in held:
                     line = (f"- **{d.decision}**: invoice {d.invoice_no}, {d.vendor}, {pilot.eur(d.amount)} to "
-                            f"`{d.iban}`. Risk {d.risk}: {', '.join(d.reasons)}.")
+                            f"`{d.iban}`. Risk {d.risk}: {'; '.join(play.PLAIN.get(r, r) for r in d.reasons)}.")
                     if d.callback_number:
                         line += (f" Call back {d.callback_number}, the number on file 60 days before the run"
                                  + (f" ({d.callback_note})." if d.callback_note else "."))
@@ -2334,3 +2450,7 @@ with pilot_tab:
                                      hide_index=True)
                 st.caption("What an ERP export cannot show (portal logins, emails, other companies' cases) is what "
                            "the agents add through Meko's shared memory: this run is a floor, not a measurement.")
+    with st.expander("How to prepare your files", icon=":material/help:"):
+        st.markdown("On your own machine, `python -m payee_sentinel.anonymize` makes an anonymised copy of your exports that "
+                    "gets the same decisions. The columns, and the pilot this is the first step of, are in `docs/PILOT.md`; "
+                    "the rules and weights are the agents' own (`payee_sentinel/agents.py`).")

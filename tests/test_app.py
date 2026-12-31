@@ -267,7 +267,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # ... theme 03's scoreboard on top, round 4 as docs/RESULTS.md reports it
     board = next(t.value for t in at.table if "Shared memory in Meko" in t.value.columns).set_index("")
     assert _rows(board.index) == list(ROWS)
-    assert any(c.value.startswith("Row 1: round 20, on real Meko (just below). Row 2: round 16, on our simulator with "
+    assert any(c.value.startswith("Row 1: round 20, on real Meko (the next section). Row 2: round 16, on our simulator with "
                                   "real Meko's verdicts, at the same friction. Rows 3-6: round 4,") for c in at.caption)
     for lane, col in (("silos", "Each agent in its own system"), ("table", "A shared table"),
                       ("meko", "Shared memory in Meko")):
@@ -318,7 +318,23 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     whole = {m.label: m.value for m in at.tabs[2].metric}
     said = [m.value for m in at.tabs[2].markdown]
     assert said[0] == "**The whole recorded run, all 11 steps.** Play it in «Story», and this tab grows with each step."
-    assert said.index("**Every decision, with the search behind it**") < said.index("**Tokens, by Meko's own count**")
+    assert "**Every decision, with the search behind it**" in said
+    # each part of Meko the run used, in sight; the tables that prove them, folded (31 Dec: they were four screens)
+    assert list(whole)[:8] == ["Memories written", "Searches", "Decision traces", "Promoted", "Fewer tokens",
+                               "Questions fixed", "Model calls", "SQL queries"]
+    assert (whole["Fewer tokens"], whole["Questions fixed"]) == ("79%", "3 of 3")
+    folded = [e.label for e in at.tabs[2].expander]
+    assert folded == ["All 13 decisions, one row each", "Tokens, by Meko's own count",
+                      "Meko's self-learning, question by question",
+                      "The ledger, in SQL: payments, bank changes and suppliers", "Every call to Meko: 172",
+                      "In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)"]
+    # ... and the decision that stopped the thief, drawn with the eleven memories behind it and the id of its trace
+    drawn = next(h.proto.body for h in at.tabs[2].get("html") if 'class="mb real"' in h.proto.body)
+    assert drawn.count("<li ") == 11 and "Risk 19: it blocks from 6." in drawn and "bd17ce0b" in drawn
+    # «Measured results» opens with five comparisons, their figures from the rounds' own files
+    bars = next(h.proto.body for h in at.tabs[3].get("html") if 'class="rs"' in h.proto.body)
+    assert bars.count("<section") == 5 and all(x in bars for x in (
+        "€710,176", "€12,535", "1.34", "1.51", "2.88", "€3,531,262", "€370,107", "€261,681", "4.20"))
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception
