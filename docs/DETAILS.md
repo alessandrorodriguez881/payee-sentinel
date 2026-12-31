@@ -294,7 +294,7 @@ the currency, company, approver and time (`payee_sentinel/approvals.py`). At «T
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
 back to a person.
 
-**Try to fool it.** A tab of its own. First, plan an attack of your own (how the thief gets in, where the money goes,
+**Try to fool it.** A tab that shows one part at a time. In «Plan an attack» you plan your own (how the thief gets in, where the money goes,
 the trap for the call-back and the email) and say what the buyer's clerk does with the call-back, which the scoreboard
 draws. The answer comes at once, in two large cards, because every attack the page can set up was run beforehand: the
 attempt takes the place of one attack in round 4's second period, on our simulator, with round 4's best practices, in
@@ -310,11 +310,11 @@ only silos pay for 17, and both pay for 3, each with an account in the supplier'
 call-back ([`data/play/all.json`](../data/play/all.json)). Three of the thief's choices are left out because they
 changed no team's result in any of the 792 attacks they make: the pace, a call in the supplier's cloned voice and an
 email in the supplier's language. What Meko adds over a shared table is recall by meaning, in the same service that
-holds the agents' signals: the second part, where a plain vector table comes close (54 of 56, with 1 false alarm). In
+holds the agents' signals: «One scam, seven languages», where a plain vector table comes close (54 of 56, with 1 false alarm). In
 these attacks a shared table and a table that learns (round 19), one click away under «Compare with a shared table»,
 end as Meko does, the shared table in 111 of the 180 with a different first action.
 
-Under it, a scene with round 20's emails: eight known scams, each told again in seven languages. Send one, or all 56,
+«One scam, seven languages» is a scene with round 20's emails: eight known scams, each told again in seven languages. Send one, or all 56,
 and see which engine recognises each (keyword search with both its settings), then the same with the 56 honest bank
 changes. «Who pays the thief?» sends the scam on: a careful thief writes it from the supplier's own mailbox, in round
 16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real Meko; Meko local,
@@ -331,8 +331,8 @@ this attempt, with that supplier's name and the account's digits hidden; the eng
 other invented names in it. Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as
 registered before the run, this lane's: 41 with 9; without one-letter words: 52 with 13).
 
-When the demo has a Meko key of its own (`MEKO_PLAY_KEY`, [docs/DEPLOY.md](DEPLOY.md)), the tab has a live part
-between the game and that scene: write an email, in any language, and Meko Cloud looks there
+When the demo has a Meko key of its own (`MEKO_PLAY_KEY`, [docs/DEPLOY.md](DEPLOY.md)), the tab opens on a
+live part, «Write your own scam»: write an email, in any language, and Meko Cloud looks there
 and then for the closest of the 16 confirmed cases (one `context_search`; the closest case decides, as in rounds 6, 7
 and 20). The page shows what the thief gets with that email from silos, from basic keyword search and from Meko, with
 the case Meko found next to the email. It says so when the visitor wins, when the payment is held for something else

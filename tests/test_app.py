@@ -43,6 +43,11 @@ def _round4() -> dict:
     return out
 
 
+def _tab(at, label: str):
+    return next(t for t in at.tabs if t.label == label)
+
+
+
 def test_the_theme_03_scoreboard_in_the_readme_is_round_4_as_reported():
     r4 = _round4()
     readme = (ROOT / "README.md").read_text(encoding="utf-8")
@@ -338,24 +343,24 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
     # before the first step, «What Meko recorded» shows the whole run, not a tab that looks empty (31 Dec), and its
     # first table is a decision with the memories behind it
-    whole = {m.label: m.value for m in at.tabs[2].metric}
-    said = [m.value for m in at.tabs[2].markdown]
+    whole = {m.label: m.value for m in _tab(at, "What Meko recorded").metric}
+    said = [m.value for m in _tab(at, "What Meko recorded").markdown]
     assert said[0] == "**The whole recorded run, all 11 steps.** Play it in «Story», and this tab grows with each step."
     assert "**Every decision, with the search behind it**" in said
     # each part of Meko the run used, in sight; the tables that prove them, folded (31 Dec: they were four screens)
     assert list(whole)[:8] == ["Memories written", "Searches", "Decision traces", "Promoted", "Fewer tokens",
                                "Questions fixed", "Model calls", "SQL queries"]
     assert (whole["Fewer tokens"], whole["Questions fixed"]) == ("79%", "3 of 3")
-    folded = [e.label for e in at.tabs[2].expander]
+    folded = [e.label for e in _tab(at, "What Meko recorded").expander]
     assert folded == ["All 13 decisions, one row each", "Tokens, by Meko's own count",
                       "Meko's self-learning, question by question",
                       "The ledger, in SQL: payments, bank changes and suppliers", "Every call to Meko: 172",
                       "In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)"]
     # ... and the decision that stopped the thief, drawn with the eleven memories behind it and the id of its trace
-    drawn = next(h.proto.body for h in at.tabs[2].get("html") if 'class="mb real"' in h.proto.body)
+    drawn = next(h.proto.body for h in _tab(at, "What Meko recorded").get("html") if 'class="mb real"' in h.proto.body)
     assert drawn.count("<li ") == 11 and "Risk 19: it blocks from 6." in drawn and "bd17ce0b" in drawn
     # «Measured results» opens with five comparisons, their figures from the rounds' own files
-    bars = next(h.proto.body for h in at.tabs[3].get("html") if 'class="rs"' in h.proto.body)
+    bars = next(h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
     assert bars.count("<section") == 5 and all(x in bars for x in (
         "€710,176", "€12,535", "1.34", "1.51", "2.88", "€3,531,262", "€370,107", "€261,681", "4.20"))
     _button(at, "Start on Monday morning").click()
@@ -845,8 +850,8 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     page says it is a simulation, and that a list of confirmed accounts would stop this too. The page offers no pace,
     no cloned voice and no email in the supplier's language."""
     at = AppTest.from_file(APP, default_timeout=120).run()
-    assert [t.label for t in at.tabs] == ["Story", "Try to fool it", "What Meko recorded", "Measured results",
-                                          "Try your own files"]
+    assert [t.label for t in at.tabs if t.label not in ("Plan an attack", "One scam, seven languages")] == [
+        "Story", "Try to fool it", "What Meko recorded", "Measured results", "Try your own files"]
     tab = game(at)
     assert not tab.error and not tab.success and not cards(tab, ALONE, SHARING, FIRST)
     said = " ".join(m.value for m in tab.markdown)
@@ -854,7 +859,8 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     assert "You are the thief. Falkenrot Kunststoff GmbH (Germany) is owed €201,424.02: choose how you steal it" in said
     assert tab.caption[-1].value == (
         "What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team does "
-        "with it, and your attack, run on our simulator, Meko's team included.")
+        "with it runs on our simulator, Meko's team included.")
+    assert "Your attack runs on our simulator, Meko's team included." in [c.value for c in tab.caption]
     assert not any("nothing here calls" in x.value.lower() for x in [*tab.info, *tab.caption, *tab.markdown])
     assert not any(r.label == "Your pace" for r in tab.radio)
     assert next(r for r in tab.radio if r.label == "The email").options == ["Urgent, in English", "Calm, in English"]

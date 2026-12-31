@@ -1,4 +1,4 @@
-"""The demo's page for the visitor's own email («Try to fool it», second part, only with the demo's own Meko key):
+"""The demo's page for the visitor's own email («Try to fool it», first part, only with the demo's own Meko key):
 nothing here reaches Meko (`tests/test_live.py`'s made-up account)."""
 from pathlib import Path
 

@@ -103,8 +103,11 @@ export default function (component) {
     now.timers.push(setTimeout(done, rest.length * 28 + 300))
   }
 
-  // the visitor's own email, above the scene when the demo has its own Meko key
-  const write = () => document.querySelector(".st-key-own_part")?.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" })
+  // the visitor's own email, in the tab's first part when the demo has its own Meko key
+  const write = () => {
+    document.querySelector('.st-key-play_parts [role="tab"]')?.click()
+    setTimeout(() => document.querySelector(".st-key-play_parts")?.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" }), 80)
+  }
 
   function done() {
     const ids = all(now.label), n = ids.length, got = Object.fromEntries(data.engines.map(({ key }) => [key, flags(key, ids)]))

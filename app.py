@@ -52,7 +52,7 @@ st.html("<style>"
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
-        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div.st-key-own_part { scroll-margin: 4.75rem 0 1rem; }'
+        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div.st-key-play_parts { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -132,6 +132,13 @@ st.html("<style>"
         'div[class*="st-key-thief_"] button[kind^="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
         'div[class*="st-key-thief_"] button[kind^="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind^="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
+        # «Try to fool it», one thing at a time: its own tabs look like buttons, not like the page's
+        '.st-key-play_parts [role="tablist"] { flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; border: 0; box-shadow: none; } '
+        '.st-key-play_parts [data-testid="stTab"] { height: auto; padding: 8px 18px; border: 1px solid #B9C5DA; border-radius: 999px; cursor: pointer; } '
+        '.st-key-play_parts [data-testid="stTab"] p { font-size: 15px; font-weight: 600; } .st-key-play_parts .react-aria-SelectionIndicator, .st-key-play_parts [role="tablist"]::after { display: none; } '
+        '.st-key-play_parts [data-testid="stTab"]:hover { border-color: #2458B8; } '
+        '.st-key-play_parts [data-testid="stTab"][aria-selected="true"] { background: #2458B8; border-color: #2458B8; } '
+        '.st-key-play_parts [data-testid="stTab"][aria-selected="true"] p { color: #FFFFFF; }'
         '@media (max-width: 640px) { div[class*="st-key-thief_"] { padding: 1.25rem 1.1rem 1.4rem; } div[class*="st-key-thief_"] h3 { font-size: 26px; } '
         '[data-testid="stElementContainer"]:has(.thief-pic) { display: none; } }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
@@ -1373,8 +1380,10 @@ PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its me
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
 AGAIN = ("You used the same account again, so a shared list of confirmed accounts that blocks outright would stop you "
          "too.")
-PLAY_END = ("What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team "
-            "does with it, and your attack, run on our simulator, Meko's team included.")
+PLAY_PARTS = ("Write your own scam", "Plan an attack", "One scam, seven languages")
+PLAY_ENDS = ("Your attack runs on our simulator, Meko's team included.",
+             "What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team does "
+             "with it runs on our simulator, Meko's team included.")
 # brings the cards into view once their place on the page holds still: the fold they are in may still be opening, and on a
 # phone the last card then ended below the screen
 SHOW_CARDS = ("<script>(() => { let was, tries = 0; const go = () => { const cards = document.querySelector('.st-key-CARDS'), "
@@ -1848,22 +1857,28 @@ def own_part() -> None:
 
 @st.fragment
 def play_thief() -> None:
-    """The tab's body: first the visitor's own attack, then a confirmed scam told again in other words (recall by
-    meaning, what Meko adds). The visitor's own attack goes first since 31 Dec: it was the last thing one found here.
-    With the demo's own Meko key, the visitor's own email comes between the two, live. A fragment: a choice here draws
-    this tab again, not the whole page."""
-    plan_attack()
-    st.divider()
+    """The tab's body, one thing at a time (since 31 Dec: one under another, they were too many). With the demo's
+    own Meko key, the visitor's own email first, live; then the visitor's attack in the simulator, and a confirmed scam
+    told again in other words (recall by meaning, what Meko adds). A fragment: a choice here draws this tab again, not
+    the whole page."""
     on = live.available()
+    names = PLAY_PARTS if on else PLAY_PARTS[1:]
+    # chosen once a visit: it opens on the live part unless today's searches are used up
+    ss.setdefault("play_opens", PLAY_PARTS[1] if not on or live.closed() else PLAY_PARTS[0])
+    with st.container(key="play_parts"):
+        parts = dict(zip(names, st.tabs(names, default=ss.play_opens, key="play_part")))
     if on:
-        with st.container(key="own_part"):
+        with parts[PLAY_PARTS[0]], st.container(key="own_part"):
             own_part()
-        st.divider()
-    retell(follow_email, own=on)
-    with st.expander("Who pays the thief? Send one of these emails to three teams", icon=":material/payments:",
-                     expanded=bool(ss.get("retell_go") or ss.get("retell_choice"))):
-        retell_part()
-    st.caption(PLAY_END)
+    with parts[PLAY_PARTS[1]]:
+        plan_attack()
+        st.caption(PLAY_ENDS[0])
+    with parts[PLAY_PARTS[2]]:
+        retell(follow_email, own=on)
+        with st.expander("Who pays the thief? Send one of these emails to three teams", icon=":material/payments:",
+                         expanded=bool(ss.get("retell_go") or ss.get("retell_choice"))):
+            retell_part()
+        st.caption(PLAY_ENDS[1])
     # room under the tab's last line, so that at 1,024 px Streamlit Cloud's floating button, in the bottom right
     # corner, does not sit on it
     st.space(80)

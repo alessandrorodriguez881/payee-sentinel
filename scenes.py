@@ -132,5 +132,5 @@ def opening(on_go: Callable[[], None], key: str = "opening", own: bool = False) 
 def retell(on_money: Callable[[], None], key: str = "retell", own: bool = False) -> None:
     """Shows the game's scene. `on_money` runs when the visitor asks who pays the thief; `ss[key].money` is then the
     retold scam they were on, "S1-pl" (what the part under the scene plays out in each team of agents). With `own`, the
-    page has the visitor's own email above the scene (`app.own_part`), and the scene leads to it."""
+    page has the visitor's own email in another part of the tab (`app.own_part`), and the scene leads to it."""
     _retell(data={**retold_emails(), "own": own}, key=key, on_money_change=on_money)
