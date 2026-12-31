@@ -1,8 +1,9 @@
 """The demo's two scenes, drawn and answering at once, with no page run at each click: Streamlit components whose markup,
 style and script are in `scenes/`.
 
-`opening` is the first screen: the visitor pays the invoices, and the thief answers the call. What it says is the first
-week of the run the demo opens on, recorded on real Meko (`payee_sentinel.context.replay.demo_recording`).
+`opening` is the first screen: the visitor pays the invoices, the thief answers the call, and then he tries another
+company. What it says are weeks 1 and 3 of the run the demo opens on, recorded on real Meko
+(`payee_sentinel.context.replay.demo_recording`), and the totals of round 4 (`data/round4/families.json`).
 `retell` opens «Try to fool it»: a scam the agents know, told again in other words, and which engine still recognises it.
 What it shows are round 20's emails and verdicts (`payee_sentinel.play.round20`, 18 Dec, Meko's on real Meko).
 `tests/test_scenes.py` holds every figure, time and sentence below to those files.
@@ -22,7 +23,7 @@ HERE = Path(__file__).parent / "scenes"
 SCENE = {
     "buyer": "Hallberg Components",
     "amount": "€48,300",
-    "replay": "A 30-second story from a run recorded on real Meko. You, the supplier and the thief are invented.",
+    "replay": "A one-minute story from a run recorded on real Meko. You, the supplier and the thief are invented.",
     "email": {
         "when": "Tuesday, 16:05", "from": "Nordwind Logistik GmbH", "address": "finance.nordwind@mail.test",
         "subject": "Updated bank details",
@@ -38,9 +39,30 @@ SCENE = {
     "portal_signals": 6, "inbox_signals": 3,
     "decided": "Tuesday, 16:40", "blocks_at": 6,
     "silos": {"signals": 1, "risk": 2},
-    "meko": {"signals": 11, "own": 2, "risk": 19},
-    "caveat": "In this week neither team checks the payee's name with the bank or calls the phone number on file 60 days "
-              "before. A week with both is below."}
+    "meko": {"signals": 11, "own": 2, "risk": 19, "trace": "bd17ce0b",
+             "sees": "the account is abroad, and the phone number on file is a day old"},
+    "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
+    "caveat": "In this week nobody asks the bank whose account it is, and nobody calls the supplier's old number before "
+              "the change. A week with both is below.",
+    "next": {
+        "when": "Monday 30 November, two weeks later", "buyer": "Weller Maschinenbau",
+        "about": "its supplier Brenner Stahlbau", "hours": 21,
+        "monday": [["09:02", "seven failed sign-ins, new device"], ["09:12", "password reset"],
+                   ["09:33", "new email address and phone on file"], ["13:20", "asks for the list of open invoices"]],
+        "frozen": "13:20, bank details frozen", "why": "His steps match the pattern you approved.",
+        "tuesday": [["10:05", "asks to be paid to a new account: too late"],
+                    ["15:40", "on its own, this company stops him only now"]],
+        "caveat": "On its own, this company stops him too, but on Tuesday, after he asks. Without Monday's email, sharing "
+                  "stops him on Tuesday as well, at his own email."},
+    "total": {
+        "attacks": 320, "when": "40 periods of six weeks, on our simulator",
+        "title": "Money that reached the thieves",
+        "silos": {"euros": 710176, "stopped": 305}, "meko": {"euros": 12535, "stopped": 319},
+        "text": "A shared table would stop as many. What Meko adds: it still knows the scam when the thief tells it in "
+                "other words.",
+        "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side ran again "
+                  "on Meko's own engine: the same 319. The price: about one honest bank change in five is blocked until "
+                  "someone calls."}}
 
 ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
            {"key": "vectors", "name": "Vector table", "the": "the vector table"},

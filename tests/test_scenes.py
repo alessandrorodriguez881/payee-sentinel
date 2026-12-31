@@ -1,6 +1,6 @@
 """The demo's two scenes (scenes.py) say what was recorded, and nothing else. The first screen's: each figure, time and
-sentence comes from playing the run the demo opens on, on real Meko, up to its first payment run. The game's: each email
-and verdict comes from round 20's files, and each count is the round's."""
+sentence comes from playing the run the demo opens on, on real Meko, and its last figures from round 4. The game's: each
+email and verdict comes from round 20's files, and each count is the round's."""
 from __future__ import annotations
 
 import json
@@ -17,18 +17,30 @@ from payee_sentinel import play  # noqa: E402
 from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT
 from payee_sentinel.context.replay import Replayer, demo_recording
 from payee_sentinel.reader import ReplayReader
-from payee_sentinel.story import BUYER, CREW, VENDORS, Story
+from payee_sentinel.story import BUYER, BUYER2, CREW, VENDORS, Story
+from payee_sentinel.world import VENDORS2
 from scenes import HERE, SCENE, retold_emails
+
+
+def _play(until: str | None) -> Story:
+    path = demo_recording()
+    replay = Replayer(path)
+    s = Story(lambda: replay, run_id=replay.run_id, reader=ReplayReader.from_recording(path))
+    while s.next_chapter and s.next_chapter.key != until:
+        s.advance()
+        if s.done[-1][0].key == "audit":
+            s.promote("V001")                  # «the pattern you approved»: a person did, in the recorded run
+    return s
 
 
 @pytest.fixture(scope="module")
 def story() -> Story:
-    path = demo_recording()
-    replay = Replayer(path)
-    s = Story(lambda: replay, run_id=replay.run_id, reader=ReplayReader.from_recording(path))
-    while s.next_chapter.key != "audit":
-        s.advance()
-    return s
+    return _play(until="audit")
+
+
+@pytest.fixture(scope="module")
+def whole() -> Story:
+    return _play(until=None)
 
 
 def _events(story: Story, vendor: str = "V001") -> list:
@@ -101,6 +113,71 @@ def test_sharing_memory_it_knows_eleven_and_blocks(story):
             f"{SCENE['inbox_signals']} from the inbox agent and {meko['own']} of its own)") in said
     assert f"**Bank change blocked** — risk {meko['risk']} ≥ {BLOCK_BANK_CHANGE_AT}" in said
     assert meko["signals"] == SCENE["portal_signals"] + SCENE["inbox_signals"] + meko["own"]
+    # its own two: the account abroad, and a call-back that went to a number put on file the day before
+    own = [s for s in _tuesday(story, "learning2").steps if s.agent == "vendor_master"]
+    assert re.findall(r"`(bank\.[a-z_]+)`", "\n".join(line for s in own for line in s.lines)) == [
+        "bank.foreign_iban", "bank.callback_to_recently_changed_phone"]
+    changed = next(e for e in _events(story) if e.kind == "contact_change" and e.data["field"] == "phone")
+    call = next(e for e in _events(story) if e.kind == "callback")
+    assert (call.ts.date() - changed.ts.date()).days == 1 and meko["sees"].endswith("the phone number on file is a day old")
+
+
+def test_the_calls_to_meko_are_the_ones_on_the_tape(story):
+    """What the scene writes on each arrow: the tool, and how many times that agent called it about this supplier."""
+    calls = [c for c in story.lanes["learning2"].store.calls if "V001" in c.summary]
+    until = next(i for i, c in enumerate(calls) if c.agent_id == "vendor_master" and c.summary.startswith("Decision on"))
+    made = [(c.agent_id, c.tool) for c in calls[:until]]
+    write, read, save = SCENE["calls"]["write"], SCENE["calls"]["read"], SCENE["calls"]["save"]
+    assert made.count(("portal", write)) == SCENE["portal_signals"] and made.count(("inbox", write)) == SCENE["inbox_signals"]
+    assert made.count(("vendor_master", write)) == SCENE["meko"]["own"] and ("vendor_master", read) in made
+    tape = json.loads(demo_recording().read_text(encoding="utf-8"))["entries"]
+    block = next(e for e in tape if e["method"] == "add_message" and str(e["result"]).startswith(SCENE["meko"]["trace"]))
+    assert [(c["agent_id"], c["tool"], c["summary"]) for c in block["calls"]] == [("vendor_master", save, "bank change blocked")]
+
+
+def test_the_next_company_is_ready_before_he_asks(whole):
+    """Week 3 of the same recording: his steps on Monday, the freeze, and when he asks on Tuesday."""
+    said, net = SCENE["next"], whole.network()
+    assert BUYER2.startswith(said["buyer"]) and said["when"] == f"{net['consortium']:%A} {net['consortium'].day} November, two weeks later"
+    first = next(e for e in _events(whole) if e.channel == "portal" and e.data.get("success") is False)
+    assert (net["consortium"].date() - first.ts.date()).days == 14
+    events = [e for ch, _ in whole.done if ch.key in ("mon3", "tue3") for e in ch.events if e.vendor_id == "V101"]
+    assert said["about"] == "its supplier " + VENDORS2["V101"].name.removesuffix(" GmbH")
+    fails = [e for e in events if e.kind == "login" and not e.data["success"]]
+    reset = next(e for e in events if e.kind == "password_reset")
+    new = {e.data["field"]: e for e in events if e.kind == "contact_change"}
+    odd, asks = [e for e in events if e.kind == "email"]
+    assert len(fails) == 7 and new["email"].ts < new["phone"].ts and "Liste aller offenen Rechnungen" in odd.data["body"]
+    assert said["monday"] == [[_clock(fails[0]), "seven failed sign-ins, new device"], [_clock(reset), "password reset"],
+                              [_clock(new["phone"]), "new email address and phone on file"],
+                              [_clock(odd), "asks for the list of open invoices"]]
+    assert f"{net['consortium']:%H:%M}, bank details frozen" == said["frozen"] and net["consortium"] == odd.ts
+    frozen = whole.act["consortium"].decisions["V101"]
+    assert frozen["what"] == "bank details frozen by an approved pattern" and "pattern.match" in frozen["reasons"]
+    assert asks.ts == net["asked"] and round((net["asked"] - net["consortium"]).total_seconds() / 3600) == said["hours"]
+    assert said["tuesday"] == [[f"{net['asked']:%H:%M}", "asks to be paid to a new account: too late"],
+                               [f"{net['alone']:%H:%M}", "on its own, this company stops him only now"]]
+    assert net["asked"] < net["alone"] and net["asked"].date() == net["alone"].date()
+    # what the caveat owes: without Monday's email, the freeze comes on Tuesday, at the thief's own email
+    details = " ".join((HERE.parent / "docs" / "DETAILS.md").read_text(encoding="utf-8").split())
+    assert "without it, the consortium would freeze the vendor on Tuesday, at the attacker's own email" in details
+
+
+def test_the_last_figures_are_round_4s():
+    said, data = SCENE["total"], play.DATA
+    round4 = json.loads((data / "round4" / "families.json").read_text(encoding="utf-8"))
+    add = lambda lane, k: sum(f[k] for f in round4["lanes"][lane]["by_family"].values())  # noqa: E731
+    for name, lane in (("silos", "silos"), ("meko", "meko")):
+        assert said[name] == {"euros": round(add(lane, "money")), "stopped": add(lane, "stopped")}
+        assert add(lane, "attacks") == said["attacks"]
+    assert said["when"].startswith(f"{sum(len(c) for c in round4['chains'])} periods of six weeks")
+    assert (add("shared_table", "stopped"), round(add("shared_table", "money"))) == (said["meko"]["stopped"], said["meko"]["euros"])
+    engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
+    assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["caveat"]
+    # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
+    readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
+    price = "about one honest bank change in five is blocked until someone calls"
+    assert price in said["caveat"] and price in readme
 
 
 # ---------- the game's scene: round 20 ----------

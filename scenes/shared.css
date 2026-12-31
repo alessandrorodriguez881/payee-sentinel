@@ -11,8 +11,9 @@
 .ps p, .ps h1, .ps h2, .ps h3, .ps ul, .ps dl, .ps dd, .ps blockquote { margin: 0; padding: 0; }
 .ps svg { display: block; }
 
-.brand { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 18px; letter-spacing: -.01em; } .brand svg { width: 24px; height: 24px; fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
-.brand span { padding-left: 12px; margin-left: 2px; border-left: 1px solid rgba(185, 197, 218, .35); color: var(--soft); font-size: 15px; letter-spacing: 0; }
+.brand { grid-column: 1 / -1; display: flex; align-items: center; gap: 10px; font-size: 21px; letter-spacing: -.01em; } .brand b { white-space: nowrap; } .brand svg { width: 24px; height: 24px; flex: none; fill: none; stroke: var(--orange); stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; }
+.brand span { padding-left: 12px; margin-left: 2px; border-left: 1px solid rgba(185, 197, 218, .35); color: var(--soft); font-size: 16px; line-height: 1.35; letter-spacing: 0; }
+.beats { display: flex; gap: 7px; margin-left: auto; padding-left: 12px; } .beats i { width: 9px; height: 9px; border-radius: 9px; background: rgba(185, 197, 218, .32); transition: width .35s var(--ease), background .35s; } .beats .past { background: var(--soft); } .beats .here { width: 28px; background: var(--orange); }
 .who { display: flex; align-items: center; gap: 12px; color: var(--soft); font-size: 16px; font-weight: 500; }
 .who svg { width: 44px; height: 44px; flex: none; }
 .h span { display: block; }
@@ -32,6 +33,7 @@
 
 @keyframes ps-up { from { opacity: 0; transform: translateY(12px); } }
 
+@container (max-width: 1000px) { .ps { grid-template-columns: minmax(0, .9fr) minmax(0, 1.1fr); column-gap: 30px; padding: 22px 30px 28px; } .brand span { font-size: 15px; } }
 /* a phone, or a narrow window: one column, the words first */
 @container (max-width: 860px) {
   .ps { grid-template-columns: minmax(0, 1fr); grid-template-rows: none; gap: 24px; padding: 20px 22px 28px; min-height: 0; align-items: start; }

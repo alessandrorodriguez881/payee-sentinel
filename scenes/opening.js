@@ -1,5 +1,6 @@
-// The first screen's scene: the visitor pays the invoices, and the thief answers the call. Every figure and every time
-// comes from `data` (opening.py), which a test holds to the recorded run. Nothing here decides anything.
+// The first screen's scene: the visitor pays the invoices, the thief answers the call, and then he tries another
+// company. Every figure and every time comes from `data` (scenes.py), which a test holds to what was recorded and
+// measured. Nothing here decides anything.
 const live = new WeakMap()
 
 export default function (component) {
@@ -13,8 +14,10 @@ export default function (component) {
   live.set(parentElement, now)
 
   const put = (s, text) => { $(s).textContent = text }
-  const later = (ms, f) => now.timers.push(setTimeout(f, ms))
+  const later = (ms, f) => now.timers.push(setTimeout(f, still() ? 0 : ms))
   const still = () => matchMedia("(prefers-reduced-motion: reduce)").matches
+  const euros = (n) => `€${Math.round(n).toLocaleString("en")}`
+  const next = data.next, total = data.total
 
   function say(title, text, buttons, note = "") {
     $(".h").replaceChildren(...title.map((line) => { const s = document.createElement("span"); s.textContent = line; return s }))
@@ -30,9 +33,19 @@ export default function (component) {
   function show(step) {
     now.step = step; now.timers.forEach(clearTimeout); now.timers = []
     root.dataset.step = step; $(".wires").replaceChildren(); root.querySelectorAll(".dot").forEach((d) => d.remove())
+    const beats = [...$(".beats").children]
+    beats.forEach((b, i) => { b.className = i < step ? "past" : i === step ? "here" : "" })
+    $(".beats").setAttribute("aria-label", `Step ${step + 1} of ${beats.length}`)
   }
 
-  // 0: the email
+  // a figure that runs from one value to another; `write` gets how far it is, from nothing to all of it
+  function run(ms, after, write) {
+    if (still()) { write(1); return }
+    const steps = Math.round(ms / 40)
+    for (let i = 0; i <= steps; i++) later(after + i * 40, () => write(1 - (1 - i / steps) ** 2))
+  }
+
+  // the email
   function email() {
     show(0); $(".call").className = "call"
     put(".when", `You pay the invoices at ${data.buyer}`)
@@ -40,9 +53,9 @@ export default function (component) {
         [["Yes, to the new account", "", () => answer(false)], ["First, I call to check", "main", () => answer(true)]], data.replay)
   }
 
-  // 1: the call the thief answers, whether the visitor makes it or not
+  // the call the thief answers, whether the visitor makes it or not
   function answer(calls) {
-    show(1); const call = $(".call"); call.className = "call"
+    show(1); const call = $(".call"); call.className = calls ? "call" : "call not-made"
     put(".when", calls ? `${data.decided}, your call` : data.decided)
     put(".c-who", "Calling…"); put(".c-number", `${data.call.number}, the number on file`); put(".c-says", `“${data.call.says}”`)
     const reveal = () => {
@@ -61,37 +74,31 @@ export default function (component) {
   }
 
   function rows(where, lines) {
-    const list = $(where); list.replaceChildren()
-    for (const [at, text] of lines) {
+    $(where).replaceChildren(...lines.map(([at, text]) => {
       const li = document.createElement("li"), t = document.createElement("time"), s = document.createElement("span")
-      t.textContent = at; s.textContent = text; li.append(t, s); list.append(li)
-    }
+      t.textContent = at; s.textContent = text; li.append(t, s); return li
+    }))
   }
 
-  // 2: each agent with a memory of its own
+  // each agent with a memory of its own
   function clues() {
     show(2); put(".when", `${data.decided}, the bank change`)
     put(".d-saw", `Knows ${data.silos.signals} signal: risk ${data.silos.risk}`); put(".d-end", `Bank change applied. ${data.amount} to the thief.`)
+    put(".d-why", ""); put(".d-trace", "")
     say(["The clues were there.", "Nobody saw them together."],
-        `An agent watches each system, but each one keeps its own memory. The one that changes the bank accounts knows only that the new account is abroad.`,
+        "An agent watches each system, but each one keeps its own memory. The one that changes the bank accounts knows only that the new account is abroad.",
         [["Let them share one memory", "main", share]])
   }
 
-  // 3: the same agents, one memory in Meko
+  // the same agents, one memory in Meko
   function share() {
     show(3); put(".when", `${data.decided}, the same bank change`)
-    say(["Blocked.", "The thief gets €0."], `Same agents, same rules, one shared memory in Meko. Now it knows all ${data.meko.signals} signals, and it stops the change before the money leaves.`,
-        [["See it in the recorded run", "main", () => now.send("watch")], ["Now try to fool it", "", () => now.send("fool")], ["Play again", "text", email]], data.caveat)
-    count(data.silos.signals, data.meko.signals, data.silos.risk, data.meko.risk)
+    say(["Blocked.", "The thief gets €0."], "Same agents, same rules, one shared memory in Meko. Now the last one reads what the others saw, and it stops the change before the money leaves.",
+        [["Share his pattern", "main", another]], data.caveat)
+    run(1000, 700, (f) => put(".d-saw", `Knows ${Math.round(data.silos.signals + (data.meko.signals - data.silos.signals) * f)} signals: risk ${Math.round(data.silos.risk + (data.meko.risk - data.silos.risk) * f)}`))
     put(".d-end", "Bank change blocked. €0 to the thief.")
-    later(still() ? 0 : 250, wires)
-  }
-
-  function count(a, b, c, d) {
-    const steps = still() ? 1 : 24, t0 = 500
-    for (let i = 1; i <= steps; i++) later(still() ? 0 : t0 + i * 45, () => {
-      const f = i / steps; put(".d-saw", `Knows ${Math.round(a + (b - a) * f)} signals${i < steps ? "" : `, ${data.meko.own} of its own`}: risk ${Math.round(c + (d - c) * f)}`)
-    })
+    put(".d-why", `${data.meko.own} are its own: ${data.meko.sees}.`); put(".d-trace", `${data.calls.save}: trace ${data.meko.trace}`)
+    later(250, wires)
   }
 
   // the clues' way: from each agent into Meko, and from Meko to the agent that decides
@@ -120,8 +127,42 @@ export default function (component) {
   }
   const watcher = new ResizeObserver(() => { if (now.step === 3) wires() }); watcher.observe($(".board"))
 
-  // what never changes: the email, what the two agents noted, and the risk scale, 0 to 20
+  // the next company he tries: frozen before he asks for anything
+  function another() {
+    show(4); put(".when", next.when)
+    say(["The next company", "was ready."],
+        `He tries ${next.buyer}. Your pattern is already there, through Meko: it freezes the bank details ${next.hours} hours before he asks to change them.`,
+        [[`And after ${total.attacks} attacks?`, "main", all]], next.caveat)
+    const card = $(".next"), steps = [...card.querySelectorAll(".n-monday li")], freeze = $(".n-frozen"), gap = $(".n-gap")
+    const middle = (el) => el.offsetTop + el.offsetHeight / 2
+    card.classList.remove("frozen", "asked"); card.querySelector(".him")?.remove()
+    card.querySelectorAll("li").forEach((li) => li.classList.remove("done"))
+    const him = $(".faces .thief").cloneNode(true); him.setAttribute("class", "him"); him.querySelector("g").removeAttribute("clip-path"); card.append(him)
+    him.style.top = `${middle(steps[0])}px`
+    steps.forEach((li, i) => later(500 + i * 480, () => { him.style.top = `${middle(li)}px`; li.classList.add("done") }))
+    const end = 500 + steps.length * 480
+    later(end, () => { card.classList.add("frozen") })
+    run(1100, end + 500, (f) => put(".n-gap b", `${Math.round(next.hours * f)} hours`))
+    later(end + 1500, () => { card.classList.add("asked") })
+  }
+
+  // every attack we measured
+  function all() {
+    show(5); put(".when", total.when)
+    say([`After ${total.attacks} attacks.`], total.text,
+        [["Now try to fool it", "main", () => now.send("fool")], ["See the recorded run", "", () => now.send("watch")], ["Play again", "text", email]], total.caveat)
+    const card = $(".sum"); card.classList.remove("grown"); void card.offsetWidth
+    later(200, () => card.classList.add("grown"))
+    put(".alone em", euros(0)); put(".one em", euros(0))
+    run(1300, 200, (f) => put(".alone em", euros(total.silos.euros * f)))
+    run(500, 1500, (f) => put(".one em", euros(total.meko.euros * f)))
+  }
+
+  // what never changes: the email, what the two agents noted, the risk scale (0 to 20), the calls to Meko, the next
+  // company's two days and the two totals
   for (const [name, risk] of [["--alone", data.silos.risk], ["--shared", data.meko.risk], ["--limit", data.blocks_at]]) root.style.setProperty(name, `${risk * 5}%`)
+  root.style.setProperty("--part", `${100 * total.meko.euros / total.silos.euros}%`)
+  $(".beats").append(...[email, answer, clues, share, another, all].map(() => document.createElement("i")))
   put(".gauge em", `blocks at ${data.blocks_at}`)
   put(".m-when", data.email.when); put(".m-subject", data.email.subject); put(".m-due", data.email.due)
   $(".m-from").textContent = data.email.from
@@ -129,7 +170,12 @@ export default function (component) {
   const [before, asks, after] = data.email.body, mark = document.createElement("mark"); mark.textContent = asks
   $(".m-body").replaceChildren(before, mark, after)
   rows(".portal ul", data.portal); rows(".inbox ul", data.inbox)
-  put(".portal .tag", `${data.portal_signals} signals`); put(".inbox .tag", `${data.inbox_signals} signals`)
+  put(".portal .tag", `${data.calls.write} × ${data.portal_signals}`); put(".inbox .tag", `${data.calls.write} × ${data.inbox_signals}`)
+  put(".hub .tag", `${data.calls.read}: ${data.meko.signals} signals`)
+  put(".n-buyer", next.buyer); put(".n-about", next.about); rows(".n-monday", next.monday); rows(".n-tuesday", next.tuesday)
+  put(".n-frozen b", next.frozen); put(".n-frozen span", next.why); put(".n-gap b", `${next.hours} hours`)
+  put(".s-title", total.title)
+  put(".alone span", `${total.silos.stopped} stopped`); put(".one span", `${total.meko.stopped} stopped`)
   email()
   return () => { now.timers.forEach(clearTimeout); watcher.disconnect(); live.delete(parentElement) }
 }
