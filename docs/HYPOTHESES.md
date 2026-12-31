@@ -2209,3 +2209,61 @@ demo. The new tape replays 360 of 360 calls, and every other decision is as befo
 
 **Brakes.** The silos' client and brake, which count both: with `--weller-alone` the run refuses a brake below 24.
 Run once, with the silos: `python scripts/record_run.py --silos --weller-alone --real`.
+
+## Round 28: the same thief signs up at a second company as a new supplier, one recorded week (written 2026-12-31 at about 01:32 CET, before any code in this repository; the commit time is the time of writing)
+
+**Why.** In week 3 the consortium stops the thief 21 hours before he asks, but Weller on its own stops him too, later:
+the demo shows what sharing between companies saves in time, never in money. On 31 Dec an agent that had not seen our
+notes scored eight entries, ours among them, and asked for a case in which the second company, on its own, pays.
+
+**Which case, and the one we dropped.** First we sketched, on the simulator and outside this repository, the careful
+thief of round 21 writing to Weller from Dupont's mailbox, with another account and no phone number, and a clerk who
+skips the call. Weller on its own pays, at risk 3. We drop it, because it would be unfair to our own agents: that is
+the doubtful payment round 12's investigator reads, and it held 14 of the 14 with no call made. What a company on its
+own cannot know is a supplier it has never dealt with: no history, no number on file, no earlier account to compare
+with. It is also the trick of the real case the README opens with, a company with a copied name that billed two others.
+
+**The scene, after round 21's week.** On Thursday 10 Dec Hallberg's call reached the real Dupont Emballages, which
+closed its mailbox; the thief does not know his account is burnt. In that mailbox he had seen Weller Maschinenbau's
+first order to Dupont. Monday 14 Dec, 09:40, he sends Weller the new-supplier form before Dupont does: Dupont's name,
+an address of his own and the same account, held in Dupont's name. Verification of Payee: match. Weller's policy, like
+Hallberg's, asks for a call to the number on file 60 days earlier when a supplier changes its bank details; for a new
+supplier there is no such number, and nobody calls. Thursday 17 Dec, 08:00, Weller's payment run has his first invoice,
+€18,940, and two routine ones. Weller has two teams, as in week 3: on its own, its agents share Meko inside the company;
+in the consortium, they also read what Hallberg shares, which here is one confirmed attack (the account, as a
+fingerprint; the case file; the email's words) and no approved pattern. The memory of both starts empty but for the two
+honest emails Weller's analyst had judged in the autumn. No language model runs in either team.
+
+**What is new in the code, behind a flag (`second_company`, off in every tape recorded before).** An event for a
+supplier's form, which the vendor-master agent takes as it takes a confirmed bank change: it checks the account against
+the consortium's fingerprints, asks Meko whether it appears in an earlier confirmed case, reads the supplier's signals,
+and blocks at risk 6 or more, else puts the account on file. A blocked form leaves the supplier with no account, so the
+payment run cannot pay it; a person then calls the supplier on a number from the company register. The weights and the
+thresholds do not change, and the rounds measured before have no such event.
+
+**What the fixed weights give, worked out now.** On its own: no signal on the form, so the supplier goes on file at
+risk 0; Thursday, `pay.first_payment_new_iban` (1), released at risk 1. That is under the doubtful band (3), so the
+investigator, were it on, would not be asked. In the consortium: `consortium.known_infrastructure` (6) on the form, so
+it is blocked on Monday at risk 6, three days before the payment.
+
+- **H128 (on its own, the second company pays):** Weller on its own puts the supplier on file on Monday at risk 0 and
+  pays its €18,940 to the thief on Thursday at risk 1.
+- **H129 (in the consortium, the form stops there):** Weller's team in the consortium blocks the form on Monday at risk
+  6, with one signal, from the entry Hallberg wrote and signed; Meko's `context_search` in the consortium's datapack
+  returns Hallberg's case file with the same account; on Thursday nothing goes to the thief.
+- **H130 (round 21's week again):** Hallberg's three days, run again in the same recording, give every decision of the
+  tape of 18 Dec in both teams (time, agent, supplier, action, risk and signals), the silos' €24,615 included.
+- **E37 (exploratory):** the memory searches the run makes, Meko's times, and how Meko rates the match with the case
+  file.
+
+**What it does not show.** How often this happens: it is one invented case, built so that a company on its own has
+nothing to go by. A shared list of confirmed accounts would stop it too, and so would a call to a number taken from the
+company register. With an account nobody has confirmed the list is no help; round 5 measured what the shared patterns do
+then (with no reuse, 41 of 160 attacks stopped before the attacker asks, against 27 alone). Both Meko accounts are the
+author's.
+
+**How it runs.** The code, the offline checks and a rehearsal on the simulator first, reported as the simulator's. Then
+one run on Meko's own open-source engine (Meko local, as in round 13), with both companies in its one account, and one on
+Meko Cloud, on the two accounts, Hallberg's hosting the consortium's datapack, once the accounts have new keys (Meko
+retired the ones made before 17 Dec). Each is run once and recorded call by call, with round 21's brakes, and both are
+published, whatever they give.
