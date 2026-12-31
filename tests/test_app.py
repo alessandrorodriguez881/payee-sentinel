@@ -114,6 +114,16 @@ def test_the_scoreboard_counts_the_events_of_round_4s_forty_periods():
     assert f"about {round(sum(sizes) / len(sizes), -2):,.0f} events ({min(sizes):,} to {max(sizes):,})" in readme
 
 
+def _boards(at) -> list[str]:
+    """The boards on the page, the story's first, each checked: its weights add up to its risk, or it says why not."""
+    boards = [h.proto.body for h in at.get("html") if 'class="mb real' in h.proto.body]
+    for b in boards:
+        risk = re.search(r"Risk (\d+)", b)
+        adds_up = not risk or sum(map(int, re.findall(r"<em>\+(\d+)</em>", b))) == int(risk[1])
+        assert adds_up != ("counts once" in b or "The match adds" in b), b
+    return boards
+
+
 def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
@@ -128,7 +138,7 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         at.run()
         assert not at.exception
         # each step's board (31 Dec): on Monday, who can read the notes; on Tuesday, what the agent that decides found
-        boards = [h.proto.body for h in at.get("html") if 'class="mb real' in h.proto.body]
+        boards = _boards(at)
         if step == 0:
             assert "only the agent that wrote a note can read it" in boards[0] and "any agent can find them" in boards[1]
         if step == 1:                                    # Tuesday: the vendor-master agent blocks the change
@@ -136,7 +146,8 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
             silos, shared = boards[:2]
             assert all(x in silos for x in ("1 found", "Portal agent, 6 notes · Inbox agent, 3 notes",
                                             "Risk 2: it blocks from 6.", "Bank change applied"))
-            assert all(x in shared for x in ("11 found", "Risk 19: it blocks from 6.", "Bank change blocked"))
+            assert all(x in shared for x in ("11 found", "Risk 19: it blocks from 6. Each kind of note counts once.",
+                                             "Bank change blocked"))
             assert "Out of its reach" not in shared
     assert any("bank change blocked." in m.value for m in at.markdown)   # the auditor's explanation
     assert any("**mid → high**" in m.value for m in at.markdown)       # Meko's self-learning loop fixed a search
@@ -161,11 +172,14 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
     assert len(real_case()) == 1 and "justice.gov/usao-sdny" in real_case()[0] and "theregister.com" in real_case()[0]
     assert real_case()[0].count("$") == 1                # a pair of them would be drawn as a formula
     assert any("bank details frozen by an approved pattern (Mon 13:20)" in s.value for s in at.success)
+    frozen = _boards(at)[1]                              # by the pattern a person approved, not by a limit of its own
+    assert "Risk 15. Each kind of note counts once. The match adds 4." in frozen and "it blocks from" not in frozen
     assert any("**Found at Lerche Hydraulik GmbH:**" in m.value for m in at.markdown)  # Weller looks back by fingerprint
     for shown in (1, 0):                                 # Tuesday, then what the consortium shares
         _button(at, "Next:").click()
         at.run()
         assert not at.exception and len(real_case()) == shown
+        assert not shown or "already frozen, and that blocks every change." in _boards(at)[1]     # since Monday
     assert any("frozen Mon 30 Nov 13:20, 21 hours before the attacker asked" in m.value for m in at.markdown)
     assert any("after Brenner's confirmed case" in e.label for e in at.expander)     # and in Weller's own account
     curve = next(d.value for d in at.dataframe if "best_after" in d.value.columns)  # one row per confirmed case

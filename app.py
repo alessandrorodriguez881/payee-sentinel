@@ -19,7 +19,7 @@ import threading
 import streamlit as st
 
 from payee_sentinel import pilot, play
-from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT
+from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, risk_of
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, demo_recording, meko_lane_tape
@@ -44,6 +44,10 @@ st.html("<style>"
         'div.st-key-tour_bar button { padding-left: 0.5rem; padding-right: 0.5rem; }'
         'div.st-key-tour_bar button [data-testid="stMarkdownContainer"], '
         'div.st-key-tour_bar button [data-testid="stMarkdownContainer"] p '
+        '{ white-space: normal; overflow: visible; text-overflow: clip; }'
+        # The next step's whole title on a phone, on two lines ("another company in the con…")
+        'div.st-key-next_main button [data-testid="stMarkdownContainer"], '
+        'div.st-key-next_main button [data-testid="stMarkdownContainer"] p '
         '{ white-space: normal; overflow: visible; text-overflow: clip; }'
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
@@ -468,9 +472,9 @@ def decided_in(lane, day: date) -> dict | None:
 
 
 def note_lines(notes: list, ids: bool = True) -> list[str]:
-    """The agents' notes for a board, in the order they were written: who, when, what it says and its weight."""
+    """The agents' notes for a board, by the time they were written: who, when, what it says and its weight."""
     lines, last = [], None
-    for i, m in enumerate(sorted(notes, key=lambda m: m.at)):
+    for i, m in enumerate(sorted(notes, key=lambda m: (m.at, m.agent, m.type))):
         lines.append(f'<li style="--i:{i}"><b>{AGENT_NAMES[m.agent] if m.agent != last else ""}</b>'
                      f'<time>{m.at:%a %H:%M}</time><span title="{html.escape(m.type)}">{html.escape(m.detail)}'
                      + (f" <i>{html.escape(m.memory_id[:8])}</i>" if ids else "") + f"</span><em>+{m.weight}</em></li>")
@@ -495,13 +499,21 @@ def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, i
     lines = note_lines(d["signals"], ids)
     found, risk, did = len(d["memory_ids"]), d["risk"], d["outcome"]
     limit, verb = {"block": (BLOCK_BANK_CHANGE_AT, "blocks from"), "hold": (HOLD_AT, "holds a payment from"),
-                   "step_up": (STEP_UP_AT, "calls the old number from"),
-                   "freeze": (BLOCK_BANK_CHANGE_AT, "blocks from")}.get(did, (None, ""))
+                   "step_up": (STEP_UP_AT, "calls the old number from")}.get(did, (None, ""))
     if did == "allow" and d["agent"] == "vendor_master":     # a bank change it let through: how far it was from blocking
         limit, verb = BLOCK_BANK_CHANGE_AT, "blocks from"
-    gauge = (f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
-             f"<p>Risk {risk}: it {verb} {limit}.</p>" if limit and (risk >= limit or did == "allow")
-             else f"<p>Risk {risk}.</p>")
+    # two rules have no limit to reach: a match with an approved pattern freezes, and a frozen supplier's changes wait
+    rule = ("These notes match a pattern a person approved, and the match freezes the bank details."
+            if "approved attack pattern" in d["rule"] else
+            "The bank details are already frozen, and that blocks every change."
+            if "details are frozen" in d["rule"] else "")
+    why = (f"<p>{rule}</p><p>Risk {risk}." if rule else
+           f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
+           f"<p>Risk {risk}: it {verb} {limit}." if limit and (risk >= limit or did == "allow") else f"<p>Risk {risk}.")
+    # what the weights in sight do not say: a kind of note counts once (`risk_of`), and a match adds its own
+    once = risk_of(d["signals"])[0]
+    why += ((" Each kind of note counts once." if once < sum(m.weight for m in d["signals"]) else "")
+            + (f" The match adds {risk - once}." if "for matching an approved" in d["reasoning"] else "") + "</p>")
     others = " · ".join(f"{AGENT_NAMES[a]}, {n} note" + "s" * (n != 1) for a, n in (unseen or {}).items())
     hub = ("<b>On its own</b>it reads only what it wrote" if unseen is not None else "<b>Meko</b>one shared memory")
     st.html(f'<div class="mb real{" own" if unseen is not None else ""}" role="group" '
@@ -514,7 +526,7 @@ def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, i
             + f'</div><div class="mb-hub" style="--i:{len(lines)}">{hub}<code>memory_search</code>'
             f"{found} found</div>"
             f'<div class="mb-end{" paid" if paid else " calm" if did == "allow" else ""}" style="--i:{len(lines) + 2}">'
-            f'<p><b>{AGENT_NAMES[d["agent"]]}</b>, {d["at"]:%a} {d["at"].day} {d["at"]:%b %H:%M}</p>{gauge}'
+            f'<p><b>{AGENT_NAMES[d["agent"]]}</b>, {d["at"]:%a} {d["at"].day} {d["at"]:%b %H:%M}</p>{why}'
             f'<strong>{html.escape(d["what"][0].upper() + d["what"][1:])}</strong>'
             + (f'<small>Its trace in Meko: <i class="id">{html.escape(str(d["trace_id"])[:8])}</i></small>'
                if d.get("trace_id") and unseen is None else "") + "</div></div></div>")
