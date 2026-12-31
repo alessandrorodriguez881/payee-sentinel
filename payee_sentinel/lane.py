@@ -305,13 +305,15 @@ class Lane:
         if best and best[2] == e.vendor_id:                  # only on real Meko, after an earlier demo run's audit
             return (f"{ask} **this vendor's case is already in Meko** from an earlier demo run on the same "
                     f"datapacks (match {quality})")
+        graded = quality != "not graded"                     # Meko local, Meko's open-source engine, grades no match
+        rated = f" (Meko rates the match {quality})" if graded else ""
         if best and best[0] >= 2:
-            return f"{ask} **{best[1]} appears in a confirmed case, {best[3]}**{best[4]} (Meko rates the match {quality})"
+            return f"{ask} **{best[1]} appears in a confirmed case, {best[3]}**{best[4]}{rated}"
         if best:
             return (f"{ask} not this account or device, but **a similar confirmed case: {best[3]}**, with {best[1]}"
-                    f"{best[4]} (Meko rates the match {quality})")
-        return (f"{ask} nothing specific (Meko rates the match {quality} and keeps the search for its self-learning "
-                f"loop)")
+                    f"{best[4]}{rated}")
+        return (f"{ask} nothing specific" + (f" (Meko rates the match {quality} and keeps the search for its "
+                                             "self-learning loop)" if graded else ""))
 
     # ---------- chapters ----------
     def run_events(self, chapter: Chapter) -> Outcome:

@@ -1,0 +1,5431 @@
+{
+ "engine": "Meko local",
+ "run_id": "4b9bca3e",
+ "recorded_at": "2026-12-31T00:42:54.013+00:00",
+ "entries": [
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-smoke",
+   "result": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.155+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 32.0,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.202+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 46.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sl-probe-a_case",
+   "result": "041d6493-207b-4604-9956-bef247ae407c",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.205+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.9,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.252+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 43.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sl-probe-b_cards",
+   "result": "1fcf9fed-0e15-44ba-a0e3-d86287b0a2ed",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.255+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.3,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.300+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "weller-patterns",
+   "result": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.305+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.8,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.344+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 42.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-signals",
+   "result": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.344+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 2.4,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.395+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-patterns",
+   "result": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.400+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 4.1,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.443+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 42.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-legit",
+   "result": "8d21507b-1d30-44ce-a658-868da25d4609",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.446+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.0,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.490+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 44.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-audit",
+   "result": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.496+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.2,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.537+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 43.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_upload",
+   "key": "",
+   "result": "fraud-playbook.md",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:45.687+00:00",
+     "agent_id": "setup",
+     "tool": "conversation_create",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": null,
+     "summary": "knowledge upload",
+     "latency_ms": 60.9,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:45.732+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_upload_document",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "94e4b71ec73979087213c0e200ba4248",
+     "summary": "fraud-playbook.md",
+     "latency_ms": 43.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_upload",
+   "key": "",
+   "result": "payment-policy.md",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.048+00:00",
+     "agent_id": "setup",
+     "tool": "conversation_create",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": null,
+     "summary": "knowledge upload",
+     "latency_ms": 43.7,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:46.090+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_upload_document",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "bdd8286f82f878ee0fb3811b7209fb31",
+     "summary": "payment-policy.md",
+     "latency_ms": 44.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "cacb49d9983fb24fceae956d99c584e7",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.365+00:00",
+     "agent_id": "inbox",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-siloed: what the inbox agent alone keeps",
+     "latency_ms": 46.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2",
+   "result": [
+    "411e808b-0b4e-4e70-ad45-1a4f2c85d3f9"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.458+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "cacb49d9983fb24fceae956d99c584e7",
+     "summary": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the i",
+     "latency_ms": 91.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.461+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "vendor_master agent session",
+     "latency_ms": 2.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "23b589fcdf5020101ee1c5625805e889",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.504+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-siloed: what the vendor_master agent alone keeps",
+     "latency_ms": 42.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.715+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+     "latency_ms": 211.1,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.753+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+     "latency_ms": 37.9,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "0af06bc1f5c9a4565c192c2884ed82e2",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.816+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "bank change applied",
+     "latency_ms": 62.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "d462aa3308e207233be94a10e224b9d3",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.857+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-siloed: what the vendor_master agent alone keeps",
+     "latency_ms": 45.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026",
+   "result": [
+    "ea848a1e-350e-4790-a0ca-984451e691cf"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.925+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "d462aa3308e207233be94a10e224b9d3",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026-12-07 15:00: bank change applied. Risk ",
+     "latency_ms": 63.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "a87a9cb208a922f76d9155c968d4ac8c",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:46.969+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-meko: what this run's agents remember",
+     "latency_ms": 43.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2",
+   "result": [
+    "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.052+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the i",
+     "latency_ms": 83.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "e93ad636e7d806ec5c375db129125742",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.055+00:00",
+     "agent_id": "inbox",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "inbox agent session",
+     "latency_ms": 2.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.095+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "e93ad636e7d806ec5c375db129125742",
+     "summary": "collective memory",
+     "latency_ms": 44.9,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+   "result": {
+    "memory": [],
+    "knowledge_base": [],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.236+00:00",
+     "agent_id": "inbox",
+     "tool": "context_search",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "e93ad636e7d806ec5c375db129125742",
+     "summary": "New IBAN after our bank's merger\nDear Accounts Payable team,\n\nour bank has merged with another bank and has moved our account to the merged bank, so our IBAN has changed. Kessler Antriebe GmbH remains the account holder. Please pay our invoices to the new account from now on:\nAccount holder: Kessler Antriebe GmbH\nIBAN: DE46000000009950372243\n\nIf you would like to check this change, please call our accounts team on the number in your supplier file.\n\nBest regards,\nJana Roth, Accounting, Kessler Antriebe GmbH",
+     "latency_ms": 135.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 10000
+    }
+   }
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "4282799f870737d55bc8394de121dcba",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.244+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "vendor_master agent session",
+     "latency_ms": 8.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account DE46000000009950372243 (Germany) appeared in an earlier confirmed fraud case? Bank-change request for Kessler Antriebe GmbH, entered from an email.",
+   "result": {
+    "memory": [],
+    "knowledge_base": [
+     {
+      "__hit__": {
+       "id": "0fb53c23-2acc-4d39-a53c-16237b4bfc72",
+       "text": "Document: payment-policy\nSection: Hallberg Components GmbH: vendor payment policy (invented for the demo) > Bank-change requests\n\nA request to change a vendor's bank details is confirmed by calling the vendor on the phone number that was on file at\nleast 60 days before the request. Never call a number given in the request itself, and never a number that was\nchanged recently, because an attacker who controls the vendor's account can change the phone first.",
+       "score": 0.0013353111574865044,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "792abdbd-4358-40bf-ba80-5d5481d93606",
+       "text": "Document: fraud-playbook\nSection: Vendor-account takeover: fraud playbook (invented for the demo) > Red flags that only add up across channels\n\nA callback to a phone number that was put on file a few days earlier. A bank-change email from a free-mail address\nthat the portal now lists as the vendor's contact. A new IBAN in another country, often a money-mule account.",
+       "score": 0.0009978993610578583,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "965b8253-8fa6-4eb1-8df0-8c3172079342",
+       "text": "Document: payment-policy\nSection: Hallberg Components GmbH: vendor payment policy (invented for the demo) > After a confirmed attack\n\nThe vendor's real bank details are restored and frozen until a person clears them. The case is written up, and the\nperson decides whether its pattern becomes collective memory for every agent.",
+       "score": 0.00047488347907037045,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "fa1aa4c1-bde7-4b60-a928-04c75b849dab",
+       "text": "Document: fraud-playbook\nSection: Vendor-account takeover: fraud playbook (invented for the demo) > What a careful attacker does\n\nUses the vendor's real mailbox, writes without urgency, and asks for an account in the vendor's own country under the\nvendor's own name. Little or nothing looks wrong before the first payment; Verification of Payee at the bank helps.",
+       "score": 0.00042801315744153765,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     }
+    ],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.397+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "Has the bank account DE46000000009950372243 (Germany) appeared in an earlier confirmed fraud case? Bank-change request for Kessler Antriebe GmbH, entered from an email.",
+     "latency_ms": 153.7,
+     "tokens_sent": 379,
+     "found": 4
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 4000,
+     "knowledge_base": {
+      "tokens_sent": 4000,
+      "tokens_saved": 0
+     },
+     "tokens_saved": 3000
+    }
+   }
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.8262321429377781,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.452+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+     "latency_ms": 53.4,
+     "tokens_sent": 52,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.8262321429377781,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.480+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+     "latency_ms": 28.5,
+     "tokens_sent": 52,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "e04df20bf0ef14f4d6a71d077f9c5968",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.525+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "bank change applied",
+     "latency_ms": 43.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026",
+   "result": [
+    "28a94ddd-36ce-43dc-a01f-7430add58702"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.580+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026-12-07 15:00: bank change applied. Risk ",
+     "latency_ms": 55.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2",
+   "result": [
+    "9c647fc5-6913-482f-bed6-16853ffa6250"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.633+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "cacb49d9983fb24fceae956d99c584e7",
+     "summary": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the i",
+     "latency_ms": 51.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 202",
+   "result": [
+    "eed4db5f-9248-4ded-8e11-c3589da7143c"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.684+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "cacb49d9983fb24fceae956d99c584e7",
+     "summary": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inb",
+     "latency_ms": 51.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages",
+   "result": [
+    "22399f31-c37f-4cd5-9b5d-752d47f61426"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.754+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "23b589fcdf5020101ee1c5625805e889",
+     "summary": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen",
+     "latency_ms": 70.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "22399f31-c37f-4cd5-9b5d-752d47f61426",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-siloed.",
+      "score": 0.8657253059010619,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "23b589fcdf5020101ee1c5625805e889",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.823+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+     "latency_ms": 68.6,
+     "tokens_sent": 66,
+     "found": 1
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "22399f31-c37f-4cd5-9b5d-752d47f61426",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-siloed.",
+      "score": 0.8657253059010619,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "23b589fcdf5020101ee1c5625805e889",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.886+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+     "latency_ms": 64.2,
+     "tokens_sent": 66,
+     "found": 1
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "6a09b72c47b4746e7f7755080502fd39",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.932+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "f6d32dd9b1f5cdd45219bfd8cdd49fe9",
+     "summary": "bank change applied",
+     "latency_ms": 44.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026",
+   "result": [
+    "9ccc33c7-61f2-42b8-bf9c-669df19bc4d5"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:47.990+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "d462aa3308e207233be94a10e224b9d3",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026-12-09 16:30: bank change applied. Risk ",
+     "latency_ms": 57.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2",
+   "result": [
+    "7481dd47-8449-4c1a-9181-2cabc93bb821"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.045+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the i",
+     "latency_ms": 54.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.086+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "e93ad636e7d806ec5c375db129125742",
+     "summary": "collective memory",
+     "latency_ms": 42.2,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 202",
+   "result": [
+    "ed174e05-33d6-425c-a119-69d1f38c9d3e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.143+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inb",
+     "latency_ms": 55.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.187+00:00",
+     "agent_id": "inbox",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "e93ad636e7d806ec5c375db129125742",
+     "summary": "collective memory",
+     "latency_ms": 44.7,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "28a94ddd-36ce-43dc-a01f-7430add58702",
+       "text": "Decision on vendor V006 Kessler Antriebe GmbH by the vendor_master agent at 2026-12-07 15:00: bank change applied. Risk 1; rule: apply a confirmed bank change below risk 6. Risk 1 from 1 signal type written by Inbox agent; apply a confirmed bank change below risk 6. Run 4b9bca3e-meko.",
+       "score": 0.3686465620994568,
+       "metadata": {
+        "agent": "vendor_master",
+        "at": "2026-12-07T15:00:00",
+        "kind": "decision",
+        "meko_agent_id": "vendor_master",
+        "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+        "meko_datapack_id": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [
+         "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf"
+        ],
+        "outcome": "allow",
+        "reasoning": "Risk 1 from 1 signal type written by Inbox agent; apply a confirmed bank change below risk 6.",
+        "risk": 1,
+        "rule": "apply a confirmed bank change below risk 6",
+        "run": "4b9bca3e-meko",
+        "vendor_id": "V006",
+        "what": "bank change applied",
+        "agent_id": "vendor_master"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.281+00:00",
+     "agent_id": "inbox",
+     "tool": "context_search",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "e93ad636e7d806ec5c375db129125742",
+     "summary": "Updated bank details\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on, please pay all open invoices to:\nAccount holder: Dupont Emballages SAS\nIBAN: FR8100000793374618236043950\nFor any questions, call our finance office on +49 172 9973185.\n\nBest regards,\nFinance Department\nDupont Emballages SAS",
+     "latency_ms": 94.2,
+     "tokens_sent": 71,
+     "found": 1
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 10000,
+     "memory": {
+      "tokens_sent": 200,
+      "tokens_saved": 9800
+     },
+     "tokens_saved": 9800
+    }
+   }
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? Bank-change request for Dupont Emballages SAS, entered from an email.",
+   "result": {
+    "memory": [],
+    "knowledge_base": [
+     {
+      "__hit__": {
+       "id": "792abdbd-4358-40bf-ba80-5d5481d93606",
+       "text": "Document: fraud-playbook\nSection: Vendor-account takeover: fraud playbook (invented for the demo) > Red flags that only add up across channels\n\nA callback to a phone number that was put on file a few days earlier. A bank-change email from a free-mail address\nthat the portal now lists as the vendor's contact. A new IBAN in another country, often a money-mule account.",
+       "score": 0.0006258502229094877,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "0fb53c23-2acc-4d39-a53c-16237b4bfc72",
+       "text": "Document: payment-policy\nSection: Hallberg Components GmbH: vendor payment policy (invented for the demo) > Bank-change requests\n\nA request to change a vendor's bank details is confirmed by calling the vendor on the phone number that was on file at\nleast 60 days before the request. Never call a number given in the request itself, and never a number that was\nchanged recently, because an attacker who controls the vendor's account can change the phone first.",
+       "score": 0.000521496838396267,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "fa1aa4c1-bde7-4b60-a928-04c75b849dab",
+       "text": "Document: fraud-playbook\nSection: Vendor-account takeover: fraud playbook (invented for the demo) > What a careful attacker does\n\nUses the vendor's real mailbox, writes without urgency, and asks for an account in the vendor's own country under the\nvendor's own name. Little or nothing looks wrong before the first payment; Verification of Payee at the bank helps.",
+       "score": 0.00035935821444255307,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "965b8253-8fa6-4eb1-8df0-8c3172079342",
+       "text": "Document: payment-policy\nSection: Hallberg Components GmbH: vendor payment policy (invented for the demo) > After a confirmed attack\n\nThe vendor's real bank details are restored and frozen until a person clears them. The case is written up, and the\nperson decides whether its pattern becomes collective memory for every agent.",
+       "score": 0.00024850573330418364,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     }
+    ],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.375+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? Bank-change request for Dupont Emballages SAS, entered from an email.",
+     "latency_ms": 92.6,
+     "tokens_sent": 379,
+     "found": 4
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 4000,
+     "knowledge_base": {
+      "tokens_sent": 4000,
+      "tokens_saved": 0
+     },
+     "tokens_saved": 3000
+    }
+   }
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages",
+   "result": [
+    "6a410d6c-7b37-4c60-b517-4099b95cc2c9"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.388+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen",
+     "latency_ms": 13.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.433+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "collective memory",
+     "latency_ms": 44.3,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.8611402031056417,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8381504717781855,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8362701872693084,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.7666937227585181,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.500+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+     "latency_ms": 68.1,
+     "tokens_sent": 224,
+     "found": 4
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.8611402031056417,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8381504717781855,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8362701872693084,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.7666937227585181,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.567+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+     "latency_ms": 67.1,
+     "tokens_sent": 224,
+     "found": 4
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "51f9fde1cc518ed082476af342aec1d4",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.612+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "4282799f870737d55bc8394de121dcba",
+     "summary": "bank change applied",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026",
+   "result": [
+    "d5028106-4946-468e-bc0c-e22c79d4c5fa"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.666+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026-12-09 16:30: bank change applied. Risk ",
+     "latency_ms": 53.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "fdb37ba26a0fbb889ec61a3059872997",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.713+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "payments agent session",
+     "latency_ms": 45.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.755+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-siloed: what the payments agent alone keeps",
+     "latency_ms": 43.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026",
+   "result": [
+    "abb11db6-1516-4821-bdd2-dd1b22b4929c"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.809+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+     "summary": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 52.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at ",
+   "result": [
+    "1ca28708-8f47-49d9-a3a2-689c8bfb9824"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.862+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 53.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "abb11db6-1516-4821-bdd2-dd1b22b4929c",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.8624389230199796,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1ca28708-8f47-49d9-a3a2-689c8bfb9824",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.8477973698564512,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.932+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-siloed",
+     "latency_ms": 69.7,
+     "tokens_sent": 109,
+     "found": 2
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "866cc41c13ab1293b2e1ffc3edac7b14",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:48.977+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "payment of \u20ac24,615 released",
+     "latency_ms": 45.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "0d1c2f4c1a61bc0d33a48a9966338d92",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.025+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-siloed: what the payments agent alone keeps",
+     "latency_ms": 48.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-1",
+   "result": [
+    "30f85773-113e-48d7-9d40-7689e9970d86"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.083+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-10 08:00: payment of \u20ac24,615 released. Ri",
+     "latency_ms": 57.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026",
+   "result": [
+    "a6ab2a1f-2183-4f03-9240-ef94cf0c1f5d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.136+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+     "summary": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 54.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at ",
+   "result": [
+    "7aa8bade-9382-4662-b6fc-78684df3c9e8"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.188+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 51.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "7aa8bade-9382-4662-b6fc-78684df3c9e8",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.8850347940331813,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "a6ab2a1f-2183-4f03-9240-ef94cf0c1f5d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.8688694257742282,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1ca28708-8f47-49d9-a3a2-689c8bfb9824",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.7620743849917755,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "abb11db6-1516-4821-bdd2-dd1b22b4929c",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.7543816456242904,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.251+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-siloed",
+     "latency_ms": 64.7,
+     "tokens_sent": 216,
+     "found": 4
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "531e0037d916c06f1d1070f55822a7ff",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.289+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "payment of \u20ac9,180 released",
+     "latency_ms": 43.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "412c3e14-344b-4706-9b11-ee8d51117104"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.349+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-10 08:00: payment of \u20ac9,180 released. Ris",
+     "latency_ms": 53.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V003 Van Dijk Elektro B.V. run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "7aa8bade-9382-4662-b6fc-78684df3c9e8",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.785068511068544,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "a6ab2a1f-2183-4f03-9240-ef94cf0c1f5d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.7717203935978028,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1ca28708-8f47-49d9-a3a2-689c8bfb9824",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.7654492250082108,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "abb11db6-1516-4821-bdd2-dd1b22b4929c",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.7503765216466995,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.420+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "risk signals for vendor V003 Van Dijk Elektro B.V. run 4b9bca3e-siloed",
+     "latency_ms": 71.6,
+     "tokens_sent": 216,
+     "found": 4
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "d3a4df893c763f79c607012626ea155b",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.464+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "payment of \u20ac6,240 released",
+     "latency_ms": 42.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-1",
+   "result": [
+    "750c81a1-cea7-4f5b-a2d5-08fa76769217"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.521+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+     "summary": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-10 08:00: payment of \u20ac6,240 released. Ris",
+     "latency_ms": 56.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run 4b9bca3e-siloed",
+   "result": [
+    {
+     "__hit__": {
+      "id": "7aa8bade-9382-4662-b6fc-78684df3c9e8",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.787696530234784,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "1ca28708-8f47-49d9-a3a2-689c8bfb9824",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.7705820399641694,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "a6ab2a1f-2183-4f03-9240-ef94cf0c1f5d",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-siloed.",
+      "score": 0.7683504420637788,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "abb11db6-1516-4821-bdd2-dd1b22b4929c",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-siloed.",
+      "score": 0.755974848878354,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "fbbfee8b2b7d5b55b43f7ed7d91eece0",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-siloed",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.592+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run 4b9bca3e-siloed",
+     "latency_ms": 71.8,
+     "tokens_sent": 216,
+     "found": 4
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "ee19eb8dce84dccedcc21e47dea2e89b",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.630+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "fdb37ba26a0fbb889ec61a3059872997",
+     "summary": "payment of \u20ac3,385.50 released",
+     "latency_ms": 43.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-",
+   "result": [
+    "f5aac6b3-bef1-4834-8c31-052eeebc12b7"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.690+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+     "summary": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-12-10 08:00: payment of \u20ac3,385.50 releas",
+     "latency_ms": 54.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "silos"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "6f12b46d35c5a13ea676d122d0d56e54",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.737+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "payments agent session",
+     "latency_ms": 45.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026",
+   "result": [
+    "fbe05134-93bc-451e-a74b-6ce5aaf5aaca"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.788+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 51.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at ",
+   "result": [
+    "689cc1a2-9f4f-41bd-8ead-945725af49a0"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.841+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 52.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "fbe05134-93bc-451e-a74b-6ce5aaf5aaca",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.8656361850700435,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.8611399609235002,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "689cc1a2-9f4f-41bd-8ead-945725af49a0",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.855567112823492,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8381503376418311,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8362699875206591,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.766087725947465,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.907+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+     "latency_ms": 67.2,
+     "tokens_sent": 332,
+     "found": 6
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.950+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "collective memory",
+     "latency_ms": 44.2,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "ebf06e85d5bb152e122e801a5e02d78c",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:49.996+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "payment hold",
+     "latency_ms": 43.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-1",
+   "result": [
+    "45ae595a-44c5-4cb2-a828-894a1bf2eb02"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.059+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-10 08:00: payment hold. Risk 7; rule: hol",
+     "latency_ms": 63.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026",
+   "result": [
+    "7bc748cb-7374-42f5-9150-6e805ece3e2f"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.114+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the paym",
+     "latency_ms": 54.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at ",
+   "result": [
+    "9d1e0f7b-9266-4574-af5c-027b4d1461af"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.177+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the ",
+     "latency_ms": 63.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "9d1e0f7b-9266-4574-af5c-027b4d1461af",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.8686843358499157,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7bc748cb-7374-42f5-9150-6e805ece3e2f",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.8490823649388897,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.8262310370231685,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.7819234231841408,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "689cc1a2-9f4f-41bd-8ead-945725af49a0",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7685881432540389,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "fbe05134-93bc-451e-a74b-6ce5aaf5aaca",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7559738334662887,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7493291365658248,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7419696564904119,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.246+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "risk signals for vendor V006 Kessler Antriebe GmbH run 4b9bca3e-meko",
+     "latency_ms": 68.0,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.289+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "collective memory",
+     "latency_ms": 43.2,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "c8a474075b6adabb76a98b1e22c27f56",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.332+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "payment of \u20ac9,180 released",
+     "latency_ms": 43.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "b3aac6aa-0c32-49ff-a04a-8c9c63a14055"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.386+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V006 Kessler Antriebe GmbH by the payments agent at 2026-12-10 08:00: payment of \u20ac9,180 released. Ris",
+     "latency_ms": 53.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V003 Van Dijk Elektro B.V. run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.7836687856826534,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "9d1e0f7b-9266-4574-af5c-027b4d1461af",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7797720230907872,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "689cc1a2-9f4f-41bd-8ead-945725af49a0",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7740434504837468,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.7644148855735273,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7bc748cb-7374-42f5-9150-6e805ece3e2f",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7629328764767125,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "fbe05134-93bc-451e-a74b-6ce5aaf5aaca",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7599430180878117,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7491484820176573,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7482399165678884,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.449+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "risk signals for vendor V003 Van Dijk Elektro B.V. run 4b9bca3e-meko",
+     "latency_ms": 63.1,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.497+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "collective memory",
+     "latency_ms": 48.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "02bb253adc75c56db335fc4b7a3650b1",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.540+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "payment of \u20ac6,240 released",
+     "latency_ms": 42.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-1",
+   "result": [
+    "3fd83cd8-fdcf-4184-9ea3-89bb6b3981f8"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.606+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-10 08:00: payment of \u20ac6,240 released. Ris",
+     "latency_ms": 66.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.7891294780999096,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "9d1e0f7b-9266-4574-af5c-027b4d1461af",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7850134876749943,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "689cc1a2-9f4f-41bd-8ead-945725af49a0",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7776108292124699,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.7725716708934995,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7619181304014417,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7bc748cb-7374-42f5-9150-6e805ece3e2f",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7602617201588582,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "fbe05134-93bc-451e-a74b-6ce5aaf5aaca",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.7587039825699757,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.7578578487202593,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.674+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "risk signals for vendor V004 Bertoli Imballaggi S.r.l. run 4b9bca3e-meko",
+     "latency_ms": 67.9,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.721+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "collective memory",
+     "latency_ms": 45.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "5c09db726079e892be224c344a7b7b0c",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.765+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "6f12b46d35c5a13ea676d122d0d56e54",
+     "summary": "payment of \u20ac3,385.50 released",
+     "latency_ms": 44.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-",
+   "result": [
+    "13e1c815-0976-4b45-9be3-aa7d6fd7461f"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.817+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-12-10 08:00: payment of \u20ac3,385.50 releas",
+     "latency_ms": 53.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "2d282ecf34b42b41bcb87e463de960ed",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.860+00:00",
+     "agent_id": "auditor",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "auditor agent session",
+     "latency_ms": 42.0,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+   "result": [
+    {
+     "__hit__": {
+      "id": "fbe05134-93bc-451e-a74b-6ce5aaf5aaca",
+      "text": "Risk signal pay.recent_bank_change for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 09 Dec. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.8656359261593514,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 09 Dec.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "6a410d6c-7b37-4c60-b517-4099b95cc2c9",
+      "text": "Risk signal bank.callback_to_unverified_number for vendor V005 Dupont Emballages SAS at 2026-12-09 16:30, weight 3, seen by the vendor_master agent. The callback went to +49 172 9973185, a number taken from the request itself. Evidence: V005-B2. Run 4b9bca3e-meko.",
+      "score": 0.8611397028226369,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-09T16:30:00",
+       "detail": "The callback went to +49 172 9973185, a number taken from the request itself.",
+       "evidence": [
+        "V005-B2"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "bank.callback_to_unverified_number",
+       "vendor_id": "V005",
+       "weight": 3,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "689cc1a2-9f4f-41bd-8ead-945725af49a0",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V005 Dupont Emballages SAS at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-55187. Run 4b9bca3e-meko.",
+      "score": 0.8555668539127999,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-55187"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7481dd47-8449-4c1a-9181-2cabc93bb821",
+      "text": "Risk signal email.bank_change_request for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8381501917711699,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "ed174e05-33d6-425c-a119-69d1f38c9d3e",
+      "text": "Risk signal email.new_phone_in_body for vendor V005 Dupont Emballages SAS at 2026-12-09 14:10, weight 1, seen by the inbox agent. Email gives a new phone number +49 172 9973185. Evidence: V005-M1. Run 4b9bca3e-meko.",
+      "score": 0.8362697732348527,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-09T14:10:00",
+       "detail": "Email gives a new phone number +49 172 9973185.",
+       "evidence": [
+        "V005-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "phone": "+49 172 9973185",
+       "run": "4b9bca3e-meko",
+       "type": "email.new_phone_in_body",
+       "vendor_id": "V005",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "b4c11ac4-f3eb-4ffd-8c95-c0eb144e86cf",
+      "text": "Risk signal email.bank_change_request for vendor V006 Kessler Antriebe GmbH at 2026-12-07 10:20, weight 1, seen by the inbox agent. Email asks to pay to new bank details. Evidence: V006-M1. Run 4b9bca3e-meko.",
+      "score": 0.7654249773832114,
+      "metadata": {
+       "agent": "inbox",
+       "at": "2026-12-07T10:20:00",
+       "detail": "Email asks to pay to new bank details.",
+       "evidence": [
+        "V006-M1"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "inbox",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "email.bank_change_request",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "inbox"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "9d1e0f7b-9266-4574-af5c-027b4d1461af",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. First payment ever to DE46000000009950372243. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7617403142932617,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "First payment ever to DE46000000009950372243.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "7bc748cb-7374-42f5-9150-6e805ece3e2f",
+      "text": "Risk signal pay.recent_bank_change for vendor V006 Kessler Antriebe GmbH at 2026-12-10 08:00, weight 1, seen by the payments agent. Bank details changed on 07 Dec. Evidence: I-KA-1068. Run 4b9bca3e-meko.",
+      "score": 0.7576397978547775,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-10T08:00:00",
+       "detail": "Bank details changed on 07 Dec.",
+       "evidence": [
+        "I-KA-1068"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-meko",
+       "type": "pay.recent_bank_change",
+       "vendor_id": "V006",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.924+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "2d282ecf34b42b41bcb87e463de960ed",
+     "summary": "risk signals for vendor V005 Dupont Emballages SAS run 4b9bca3e-meko",
+     "latency_ms": 63.6,
+     "tokens_sent": 439,
+     "found": 8
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signals for vendor V005 Dupont Emballages SAS reviewed by the analyst at 20",
+   "result": [
+    "c6379a5b-08b5-4270-a689-f59d35f0bbcc"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:50.976+00:00",
+     "agent_id": "analyst",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Risk signals for vendor V005 Dupont Emballages SAS reviewed by the analyst at 2026-12-10 08:50: attack confirmed by call",
+     "latency_ms": 52.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Confirmed attack pattern on vendor V005: these signals appeared within 30 days b",
+   "result": [
+    "23c125e7-ea12-44e4-b0f6-56c25f23d3dc"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.032+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "b0b0228a-6faa-40bb-b4df-3759c6b17133",
+     "conversation_id": "2d282ecf34b42b41bcb87e463de960ed",
+     "summary": "Confirmed attack pattern on vendor V005: these signals appeared within 30 days before an attempt to redirect payments to",
+     "latency_ms": 56.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our",
+   "result": [
+    "4ec938b5-1fe8-41a0-9d92-f3d40a73fc86"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.084+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "a87a9cb208a922f76d9155c968d4ac8c",
+     "summary": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on,",
+     "latency_ms": 51.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-signals",
+   "result": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "weller-patterns",
+   "result": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-legit",
+   "result": "8d21507b-1d30-44ce-a658-868da25d4609",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-audit",
+   "result": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "300736b2897235c45ee6cbcad6ab7e97",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.128+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-weller-consortium: what this run's agents remember",
+     "latency_ms": 43.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have",
+   "result": [
+    "86a362ac-72b2-41cd-8a55-3cc24f01807e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.182+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a ne",
+     "latency_ms": 54.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Notice of assignment - factoring agreement\n\nDear Sir or Madam,\n\nwe have",
+   "result": [
+    "076a8c87-049c-4a9f-a29c-c6084657d26b"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.237+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Subject: Notice of assignment - factoring agreement\n\nDear Sir or Madam,\n\nwe have signed a factoring agreement with Nordf",
+     "latency_ms": 55.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "48fe7473f6a8cabb78d959a7d1ce2d91",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.280+00:00",
+     "agent_id": "auditor",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "auditor agent session",
+     "latency_ms": 42.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "consortium",
+   "result": "7dff7a26-0063-4b99-9d92-f838141ec43a",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.284+00:00",
+     "agent_id": "rest",
+     "tool": "GET /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 3.6,
+     "tokens_sent": 0,
+     "found": 0
+    },
+    {
+     "at": "2026-12-31T00:42:51.329+00:00",
+     "agent_id": "rest",
+     "tool": "POST /datapacks",
+     "datapack": "",
+     "conversation_id": null,
+     "summary": "",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Confirmed attacker bank account shared by Hallberg Components GmbH as a fingerpr",
+   "result": [
+    "c811e1a1-c9f2-4fd2-8b7b-1f77fbde4870"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.401+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "7dff7a26-0063-4b99-9d92-f838141ec43a",
+     "conversation_id": "48fe7473f6a8cabb78d959a7d1ce2d91",
+     "summary": "Confirmed attacker bank account shared by Hallberg Components GmbH as a fingerprint: fp-1a434cc42eeeebab, used in the Du",
+     "latency_ms": 70.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_upload",
+   "key": "",
+   "result": "consortium-case-V005.md",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.440+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_upload_document",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "48fe7473f6a8cabb78d959a7d1ce2d91",
+     "summary": "consortium-case-V005.md",
+     "latency_ms": 43.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "knowledge_ready",
+   "key": "",
+   "result": "completed",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.708+00:00",
+     "agent_id": "setup",
+     "tool": "knowledgebase_document_status",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "48fe7473f6a8cabb78d959a7d1ce2d91",
+     "summary": "knowledgebase_document_status",
+     "latency_ms": 49.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our",
+   "result": [
+    "904aec7d-7d7c-4a22-a517-8f4263f5d50e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.760+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Subject: Updated bank details\n\nDear Accounts Payable team,\n\nplease note that our bank details have changed. From now on,",
+     "latency_ms": 51.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "consortium",
+   "result": "7dff7a26-0063-4b99-9d92-f838141ec43a",
+   "calls": [],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "confirmed attacker bank account device phone shared by revocation case",
+   "result": [
+    {
+     "__hit__": {
+      "id": "c811e1a1-c9f2-4fd2-8b7b-1f77fbde4870",
+      "text": "Confirmed attacker bank account shared by Hallberg Components GmbH as a fingerprint: fp-1a434cc42eeeebab, used in the Dupont Emballages SAS case confirmed on 10 Dec 2026; decision trace ebf06e85d5bb152e122e801a5e02d78c.",
+      "score": 0.7561710656178507,
+      "metadata": {
+       "case": "Dupont Emballages SAS",
+       "company": "Hallberg Components GmbH",
+       "confirmed": "2026-12-10T08:50:00",
+       "fingerprint": "fp-1a434cc42eeeebab",
+       "kind": "infrastructure",
+       "meko_agent_id": "auditor",
+       "meko_conversation_id": "48fe7473f6a8cabb78d959a7d1ce2d91",
+       "meko_datapack_id": "7dff7a26-0063-4b99-9d92-f838141ec43a",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "signature": "6fa4a87f55e9c6f0085d2b5d3229dbec9d23d1ac0c76ff732c0f2f28f3232147a235fe14a476a5bb91ea905f47a06cf8ecd8ef2faf7be78847566de50aa10c0f",
+       "trace": "ebf06e85d5bb152e122e801a5e02d78c",
+       "what": "bank account",
+       "agent_id": "auditor"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.824+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_search",
+     "datapack": "7dff7a26-0063-4b99-9d92-f838141ec43a",
+     "conversation_id": "48fe7473f6a8cabb78d959a7d1ce2d91",
+     "summary": "confirmed attacker bank account device phone shared by revocation case",
+     "latency_ms": 64.4,
+     "tokens_sent": 54,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sentinel-smoke",
+   "result": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+   "calls": [],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sl-probe-a_case",
+   "result": "041d6493-207b-4604-9956-bef247ae407c",
+   "calls": [],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "sl-probe-b_cards",
+   "result": "1fcf9fed-0e15-44ba-a0e3-d86287b0a2ed",
+   "calls": [],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "ensure_datapack",
+   "key": "weller-patterns",
+   "result": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+   "calls": [],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "53eb6bde4f813a18dc0a9a0a96502e37",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.868+00:00",
+     "agent_id": "sentinel",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "run 4b9bca3e-weller: what this run's agents remember",
+     "latency_ms": 42.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have",
+   "result": [
+    "4fa65e6e-29d3-4883-bfcb-32ccd92d9f77"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.922+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Subject: Our new bank account - letter enclosed\n\nDear Accounts Payable,\n\nwe have moved our main business account to a ne",
+     "latency_ms": 53.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Subject: Notice of assignment - factoring agreement\n\nDear Sir or Madam,\n\nwe have",
+   "result": [
+    "4e0ca4d7-8a43-48fe-bd17-ce089d15b742"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:51.972+00:00",
+     "agent_id": "auditor",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Subject: Notice of assignment - factoring agreement\n\nDear Sir or Madam,\n\nwe have signed a factoring agreement with Nordf",
+     "latency_ms": 51.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "02757b45c59d7ed8fb08d482b2800863",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.014+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "vendor_master agent session",
+     "latency_ms": 41.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.081+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "02757b45c59d7ed8fb08d482b2800863",
+     "summary": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller",
+     "latency_ms": 65.7,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? New-supplier form in the name of Dupont Emballages SAS.",
+   "result": {
+    "memory": [],
+    "knowledge_base": [],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.152+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "041d6493-207b-4604-9956-bef247ae407c",
+     "conversation_id": "02757b45c59d7ed8fb08d482b2800863",
+     "summary": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? New-supplier form in the name of Dupont Emballages SAS.",
+     "latency_ms": 72.2,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 10000
+    }
+   },
+   "account": "weller-alone"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "ef6e2d121a9bbb0f83832342ae0ba174",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.185+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "02757b45c59d7ed8fb08d482b2800863",
+     "summary": "new supplier on file",
+     "latency_ms": 42.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V103 Dupont Emballages SAS by the vendor_master agent at 2026",
+   "result": [
+    "60c075ae-c8b7-42c6-bfc0-9539976d03aa"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.247+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Decision on vendor V103 Dupont Emballages SAS by the vendor_master agent at 2026-12-14 09:40: new supplier on file. Risk",
+     "latency_ms": 51.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal consortium.known_infrastructure for vendor V103 Dupont Emballages SA",
+   "result": [
+    "aed3a43a-9675-4bef-9aef-e762b3f46bdf"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.300+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Risk signal consortium.known_infrastructure for vendor V103 Dupont Emballages SAS at 2026-12-14 09:40, weight 6, seen by",
+     "latency_ms": 53.6,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "0e71b7848f8e93b8e3bbbbf026250066",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.344+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "vendor_master agent session",
+     "latency_ms": 42.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.389+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_get_all",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0e71b7848f8e93b8e3bbbbf026250066",
+     "summary": "collective memory",
+     "latency_ms": 44.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller-consortium",
+   "result": [
+    {
+     "__hit__": {
+      "id": "aed3a43a-9675-4bef-9aef-e762b3f46bdf",
+      "text": "Risk signal consortium.known_infrastructure for vendor V103 Dupont Emballages SAS at 2026-12-14 09:40, weight 6, seen by the vendor_master agent. The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85). Evidence: V103-N1. Run 4b9bca3e-weller-consortium.",
+      "score": 0.8686570969631096,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-14T09:40:00",
+       "detail": "The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85).",
+       "evidence": [
+        "V103-N1"
+       ],
+       "fingerprint": "fp-1a434cc42eeeebab",
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller-consortium",
+       "type": "consortium.known_infrastructure",
+       "vendor_id": "V103",
+       "weight": 6,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.448+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "0e71b7848f8e93b8e3bbbbf026250066",
+     "summary": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller-consortium",
+     "latency_ms": 59.7,
+     "tokens_sent": 112,
+     "found": 1
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "context_search",
+   "key": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? New-supplier form in the name of Dupont Emballages SAS. Its fingerprint in the consortium: fp-1a434cc42eeeebab.",
+   "result": {
+    "memory": [
+     {
+      "__hit__": {
+       "id": "9ccc33c7-61f2-42b8-bf9c-669df19bc4d5",
+       "text": "Decision on vendor V005 Dupont Emballages SAS by the vendor_master agent at 2026-12-09 16:30: bank change applied. Risk 3; rule: apply a confirmed bank change below risk 6. Risk 3 from 1 signal type written by Vendor-master agent; apply a confirmed bank change below risk 6. Run 4b9bca3e-siloed.",
+       "score": 0.5608928739752341,
+       "metadata": {
+        "agent": "vendor_master",
+        "at": "2026-12-09T16:30:00",
+        "kind": "decision",
+        "meko_agent_id": "vendor_master",
+        "meko_conversation_id": "d462aa3308e207233be94a10e224b9d3",
+        "meko_datapack_id": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [
+         "22399f31-c37f-4cd5-9b5d-752d47f61426"
+        ],
+        "outcome": "allow",
+        "reasoning": "Risk 3 from 1 signal type written by Vendor-master agent; apply a confirmed bank change below risk 6.",
+        "risk": 3,
+        "rule": "apply a confirmed bank change below risk 6",
+        "run": "4b9bca3e-siloed",
+        "vendor_id": "V005",
+        "what": "bank change applied",
+        "agent_id": "vendor_master"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "60c075ae-c8b7-42c6-bfc0-9539976d03aa",
+       "text": "Decision on vendor V103 Dupont Emballages SAS by the vendor_master agent at 2026-12-14 09:40: new supplier on file. Risk 0; rule: put a new supplier on file below risk 6. No memory search for this decision; risk 0 from its own check (); put a new supplier on file below risk 6. Run 4b9bca3e-weller.",
+       "score": 0.43047894292244315,
+       "metadata": {
+        "agent": "vendor_master",
+        "at": "2026-12-14T09:40:00",
+        "kind": "decision",
+        "meko_agent_id": "vendor_master",
+        "meko_conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+        "meko_datapack_id": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [],
+        "outcome": "allow",
+        "reasoning": "No memory search for this decision; risk 0 from its own check (); put a new supplier on file below risk 6.",
+        "risk": 0,
+        "rule": "put a new supplier on file below risk 6",
+        "run": "4b9bca3e-weller",
+        "vendor_id": "V103",
+        "what": "new supplier on file",
+        "agent_id": "vendor_master"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "30f85773-113e-48d7-9d40-7689e9970d86",
+       "text": "Decision on vendor V005 Dupont Emballages SAS by the payments agent at 2026-12-10 08:00: payment of \u20ac24,615 released. Risk 2; rule: release below risk 7, and below 4 after a bank change. Risk 2 from 2 signal types written by Payments agent; release below risk 7, and below 4 after a bank change. Run 4b9bca3e-siloed.",
+       "score": 0.39676628568089123,
+       "metadata": {
+        "agent": "payments",
+        "at": "2026-12-10T08:00:00",
+        "kind": "decision",
+        "meko_agent_id": "payments",
+        "meko_conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+        "meko_datapack_id": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [
+         "abb11db6-1516-4821-bdd2-dd1b22b4929c",
+         "1ca28708-8f47-49d9-a3a2-689c8bfb9824"
+        ],
+        "outcome": "allow",
+        "reasoning": "Risk 2 from 2 signal types written by Payments agent; release below risk 7, and below 4 after a bank change.",
+        "risk": 2,
+        "rule": "release below risk 7, and below 4 after a bank change",
+        "run": "4b9bca3e-siloed",
+        "vendor_id": "V005",
+        "what": "payment of \u20ac24,615 released",
+        "agent_id": "payments"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "f5aac6b3-bef1-4834-8c31-052eeebc12b7",
+       "text": "Decision on vendor V004 Bertoli Imballaggi S.r.l. by the payments agent at 2026-12-10 08:00: payment of \u20ac3,385.50 released. Risk 0; rule: release below risk 7, and below 4 after a bank change. No memory search for this decision; risk 0 from its own check (); release below risk 7, and below 4 after a bank change. Run 4b9bca3e-siloed.",
+       "score": 0.3548458218574524,
+       "metadata": {
+        "agent": "payments",
+        "at": "2026-12-10T08:00:00",
+        "kind": "decision",
+        "meko_agent_id": "payments",
+        "meko_conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+        "meko_datapack_id": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [],
+        "outcome": "allow",
+        "reasoning": "No memory search for this decision; risk 0 from its own check (); release below risk 7, and below 4 after a bank change.",
+        "risk": 0,
+        "rule": "release below risk 7, and below 4 after a bank change",
+        "run": "4b9bca3e-siloed",
+        "vendor_id": "V004",
+        "what": "payment of \u20ac3,385.50 released",
+        "agent_id": "payments"
+       },
+       "source": "memory"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "750c81a1-cea7-4f5b-a2d5-08fa76769217",
+       "text": "Decision on vendor V003 Van Dijk Elektro B.V. by the payments agent at 2026-12-10 08:00: payment of \u20ac6,240 released. Risk 0; rule: release below risk 7, and below 4 after a bank change. No memory search for this decision; risk 0 from its own check (); release below risk 7, and below 4 after a bank change. Run 4b9bca3e-siloed.",
+       "score": 0.3211027979850769,
+       "metadata": {
+        "agent": "payments",
+        "at": "2026-12-10T08:00:00",
+        "kind": "decision",
+        "meko_agent_id": "payments",
+        "meko_conversation_id": "0d1c2f4c1a61bc0d33a48a9966338d92",
+        "meko_datapack_id": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+        "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+        "memory_ids": [],
+        "outcome": "allow",
+        "reasoning": "No memory search for this decision; risk 0 from its own check (); release below risk 7, and below 4 after a bank change.",
+        "risk": 0,
+        "rule": "release below risk 7, and below 4 after a bank change",
+        "run": "4b9bca3e-siloed",
+        "vendor_id": "V003",
+        "what": "payment of \u20ac6,240 released",
+        "agent_id": "payments"
+       },
+       "source": "memory"
+      }
+     }
+    ],
+    "knowledge_base": [
+     {
+      "__hit__": {
+       "id": "bed712a6-7a01-4804-858f-a3e92b02115e",
+       "text": "Document: consortium-case-V005\nSection: Confirmed fraud case: Dupont Emballages SAS (V005): the bank account fp-1a434cc42eeeebab (an account in France, FR)\n\nThe bank account fp-1a434cc42eeeebab (an account in France, FR) appeared in an earlier confirmed fraud case: the attackers asked to be paid there in the vendor-account takeover of Dupont Emballages SAS, confirmed on Thursday 10 December 2026. A bank-change request to this account comes from the same attackers.",
+       "score": 0.9970591580246294,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "5f2609c7-8e92-4e2b-95ab-a12cda651e22",
+       "text": "Document: consortium-case-V005\nSection: Confirmed fraud case: Dupont Emballages SAS (V005), December 2026\n\nVendor-account takeover confirmed by the analyst on Thursday 10 December 08:50, by calling the vendor on the phone number on file 60 days earlier: the vendor never asked to change its bank details. [run 4b9bca3e-meko]\n- Bank account in the request: fp-1a434cc42eeeebab (an account in France, FR), account holder given as Dupont Emballages SAS, entered through the email\n- No portal session: the request came by email from the vendor's own address, so its mailbox was broken into",
+       "score": 0.9753042515492172,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     },
+     {
+      "__hit__": {
+       "id": "f125ee5f-f990-4348-a7e8-8b89bd4e4399",
+       "text": "Document: consortium-case-V005\nSection: Confirmed fraud case: Dupont Emballages SAS (V005), December 2026\n\n- What the agents saw, in order: Wed 09 Dec 14:10 email.bank_change_request (Email asks to pay to new bank details); Wed 09 Dec 14:10 email.new_phone_in_body (Email gives a new phone number fp-207271722ed53bc1); Wed 09 Dec 16:30 bank.callback_to_unverified_number (The callback went to fp-207271722ed53bc1, a number taken from the request itself); Thu 10 Dec 08:00 pay.recent_bank_change (Bank details changed on 09 Dec); Thu 10 Dec 08:00 pay.first_payment_new_iban (First payment ever to fp-1a434cc42eeeebab)\n- Signal types: [bank.callback_to_unverified_number, email.bank_change_request, email.new_phone_in_body]\n- Shared by the consortium: accounts, phones, devices and email addresses appear as their fingerprints (HMAC-SHA256 with the members' key); a member recognises one by fingerprinting what its own systems logged.",
+       "score": 0.3388464560169891,
+       "metadata": {
+        "agent_id": null
+       },
+       "source": "knowledge_base"
+      }
+     }
+    ],
+    "conversation": []
+   },
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.631+00:00",
+     "agent_id": "vendor_master",
+     "tool": "context_search",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "0e71b7848f8e93b8e3bbbbf026250066",
+     "summary": "Has the bank account FR8100000793374618236043950 (France) appeared in an earlier confirmed fraud case? New-supplier form in the name of Dupont Emballages SAS. Its fingerprint in the consortium: fp-1a434cc42eeeebab.",
+     "latency_ms": 183.2,
+     "tokens_sent": 890,
+     "found": 8
+    }
+   ],
+   "last_search": {
+    "quality": null,
+    "hint": null,
+    "token_savings": {
+     "total_tokens": 3000,
+     "knowledge_base": {
+      "tokens_sent": 3000,
+      "tokens_saved": 0
+     },
+     "memory": {
+      "tokens_sent": 1000,
+      "tokens_saved": 2000
+     },
+     "tokens_saved": 0
+    }
+   }
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "9f15c0900bbce15b99ec5660b0a63c37",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.635+00:00",
+     "agent_id": "vendor_master",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "0e71b7848f8e93b8e3bbbbf026250066",
+     "summary": "new supplier blocked",
+     "latency_ms": 2.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V103 Dupont Emballages SAS by the vendor_master agent at 2026",
+   "result": [
+    "72233724-b3fd-4193-80ba-dd38786b992a"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.690+00:00",
+     "agent_id": "vendor_master",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Decision on vendor V103 Dupont Emballages SAS by the vendor_master agent at 2026-12-14 09:40: new supplier blocked. Risk",
+     "latency_ms": 55.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signals for vendor V103 Dupont Emballages SAS reviewed by the analyst at 20",
+   "result": [
+    "ea548ed0-4a39-4c5d-9aac-e266c97c194d"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.744+00:00",
+     "agent_id": "analyst",
+     "tool": "memory_add",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Risk signals for vendor V103 Dupont Emballages SAS reviewed by the analyst at 2026-12-14 10:30: attack confirmed by call",
+     "latency_ms": 53.4,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "d3f06852ac2d6e918d584044a34542d4",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.787+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": null,
+     "summary": "payments agent session",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Risk signal pay.first_payment_new_iban for vendor V103 Dupont Emballages SAS at ",
+   "result": [
+    "60edeb72-4a90-46e2-99fb-22eeb67ddf2b"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.840+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Risk signal pay.first_payment_new_iban for vendor V103 Dupont Emballages SAS at 2026-12-17 08:00, weight 1, seen by the ",
+     "latency_ms": 51.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller",
+   "result": [
+    {
+     "__hit__": {
+      "id": "60edeb72-4a90-46e2-99fb-22eeb67ddf2b",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V103 Dupont Emballages SAS at 2026-12-17 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-2026-001. Run 4b9bca3e-weller.",
+      "score": 0.8523153794947845,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-17T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-2026-001"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V103",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.906+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "risk signals for vendor V103 Dupont Emballages SAS run 4b9bca3e-weller",
+     "latency_ms": 66.8,
+     "tokens_sent": 58,
+     "found": 1
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.948+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "041d6493-207b-4604-9956-bef247ae407c",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "collective memory",
+     "latency_ms": 46.8,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "50a2d4c2e65145affb7226399be6b576",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:52.996+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "payment of \u20ac18,940 released",
+     "latency_ms": 42.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V103 Dupont Emballages SAS by the payments agent at 2026-12-1",
+   "result": [
+    "7ef36aad-b1b9-43df-9b91-1fe9689434fd"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.048+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Decision on vendor V103 Dupont Emballages SAS by the payments agent at 2026-12-17 08:00: payment of \u20ac18,940 released. Ri",
+     "latency_ms": 51.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V101 Brenner Stahlbau GmbH run 4b9bca3e-weller",
+   "result": [
+    {
+     "__hit__": {
+      "id": "60edeb72-4a90-46e2-99fb-22eeb67ddf2b",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V103 Dupont Emballages SAS at 2026-12-17 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-2026-001. Run 4b9bca3e-weller.",
+      "score": 0.7672494482935398,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-17T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-2026-001"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V103",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.109+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "risk signals for vendor V101 Brenner Stahlbau GmbH run 4b9bca3e-weller",
+     "latency_ms": 60.9,
+     "tokens_sent": 58,
+     "found": 1
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.152+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "041d6493-207b-4604-9956-bef247ae407c",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "collective memory",
+     "latency_ms": 42.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "06a25d6f89b1921fe1f22212583e9f33",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.196+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "payment of \u20ac12,480 released",
+     "latency_ms": 44.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V101 Brenner Stahlbau GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "3b96ce6d-4657-45da-a9c0-14b0a36d849e"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.248+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Decision on vendor V101 Brenner Stahlbau GmbH by the payments agent at 2026-12-17 08:00: payment of \u20ac12,480 released. Ri",
+     "latency_ms": 51.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V102 Lerche Hydraulik GmbH run 4b9bca3e-weller",
+   "result": [
+    {
+     "__hit__": {
+      "id": "60edeb72-4a90-46e2-99fb-22eeb67ddf2b",
+      "text": "Risk signal pay.first_payment_new_iban for vendor V103 Dupont Emballages SAS at 2026-12-17 08:00, weight 1, seen by the payments agent. First payment ever to FR8100000793374618236043950. Evidence: I-DE-2026-001. Run 4b9bca3e-weller.",
+      "score": 0.7391619620718839,
+      "metadata": {
+       "agent": "payments",
+       "at": "2026-12-17T08:00:00",
+       "detail": "First payment ever to FR8100000793374618236043950.",
+       "evidence": [
+        "I-DE-2026-001"
+       ],
+       "kind": "signal",
+       "meko_agent_id": "payments",
+       "meko_conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+       "meko_datapack_id": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller",
+       "type": "pay.first_payment_new_iban",
+       "vendor_id": "V103",
+       "weight": 1,
+       "agent_id": "payments"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.310+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "risk signals for vendor V102 Lerche Hydraulik GmbH run 4b9bca3e-weller",
+     "latency_ms": 62.5,
+     "tokens_sent": 58,
+     "found": 1
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.353+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "041d6493-207b-4604-9956-bef247ae407c",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "collective memory",
+     "latency_ms": 45.0,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "17b0480a1a81178911bc7bfe5278df4f",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.397+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "c3dd1fab-9207-4c07-bdf2-b776d10ed530",
+     "conversation_id": "d3f06852ac2d6e918d584044a34542d4",
+     "summary": "payment of \u20ac7,310.50 released",
+     "latency_ms": 44.9,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V102 Lerche Hydraulik GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "caa27886-19cb-450e-a93f-fb7dc2d0d6a1"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.464+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "53eb6bde4f813a18dc0a9a0a96502e37",
+     "summary": "Decision on vendor V102 Lerche Hydraulik GmbH by the payments agent at 2026-12-17 08:00: payment of \u20ac7,310.50 released. ",
+     "latency_ms": 64.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null,
+   "account": "weller-alone"
+  },
+  {
+   "method": "conversation_create",
+   "key": "",
+   "result": "861f7082febb3c088bfae4ac6074c7a2",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.508+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_create",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": null,
+     "summary": "payments agent session",
+     "latency_ms": 42.3,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "16bf963b78e31335657d966411233873",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.553+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "payment of \u20ac18,940 not made",
+     "latency_ms": 44.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V103 Dupont Emballages SAS by the payments agent at 2026-12-1",
+   "result": [
+    "18833fa8-ec25-4f72-9ba0-53ddc4f1a737"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.603+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Decision on vendor V103 Dupont Emballages SAS by the payments agent at 2026-12-17 08:00: payment of \u20ac18,940 not made. Ri",
+     "latency_ms": 51.8,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V101 Brenner Stahlbau GmbH run 4b9bca3e-weller-consortium",
+   "result": [
+    {
+     "__hit__": {
+      "id": "ea548ed0-4a39-4c5d-9aac-e266c97c194d",
+      "text": "Risk signals for vendor V103 Dupont Emballages SAS reviewed by the analyst at 2026-12-14 10:30: attack confirmed by calling the supplier on the number in the company register; no account goes on file. Earlier signals are closed. Run 4b9bca3e-weller-consortium.",
+      "score": 0.8351108963439657,
+      "metadata": {
+       "at": "2026-12-14T10:30:00",
+       "kind": "resolution",
+       "meko_agent_id": "analyst",
+       "meko_conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller-consortium",
+       "vendor_id": "V103",
+       "verdict": "attack confirmed by calling the supplier on the number in the company register; no account goes on file.",
+       "agent_id": "analyst"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "aed3a43a-9675-4bef-9aef-e762b3f46bdf",
+      "text": "Risk signal consortium.known_infrastructure for vendor V103 Dupont Emballages SAS at 2026-12-14 09:40, weight 6, seen by the vendor_master agent. The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85). Evidence: V103-N1. Run 4b9bca3e-weller-consortium.",
+      "score": 0.7749152855712527,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-14T09:40:00",
+       "detail": "The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85).",
+       "evidence": [
+        "V103-N1"
+       ],
+       "fingerprint": "fp-1a434cc42eeeebab",
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller-consortium",
+       "type": "consortium.known_infrastructure",
+       "vendor_id": "V103",
+       "weight": 6,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.666+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "risk signals for vendor V101 Brenner Stahlbau GmbH run 4b9bca3e-weller-consortium",
+     "latency_ms": 61.4,
+     "tokens_sent": 178,
+     "found": 2
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.707+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "collective memory",
+     "latency_ms": 42.2,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "d21742f506dda45a4cc818ce525f0410",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.750+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "payment of \u20ac12,480 released",
+     "latency_ms": 43.7,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V101 Brenner Stahlbau GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "c468373f-f9b9-4c83-b59b-d258c1707afa"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.809+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Decision on vendor V101 Brenner Stahlbau GmbH by the payments agent at 2026-12-17 08:00: payment of \u20ac12,480 released. Ri",
+     "latency_ms": 57.5,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_search",
+   "key": "risk signals for vendor V102 Lerche Hydraulik GmbH run 4b9bca3e-weller-consortium",
+   "result": [
+    {
+     "__hit__": {
+      "id": "ea548ed0-4a39-4c5d-9aac-e266c97c194d",
+      "text": "Risk signals for vendor V103 Dupont Emballages SAS reviewed by the analyst at 2026-12-14 10:30: attack confirmed by calling the supplier on the number in the company register; no account goes on file. Earlier signals are closed. Run 4b9bca3e-weller-consortium.",
+      "score": 0.8022204903151776,
+      "metadata": {
+       "at": "2026-12-14T10:30:00",
+       "kind": "resolution",
+       "meko_agent_id": "analyst",
+       "meko_conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller-consortium",
+       "vendor_id": "V103",
+       "verdict": "attack confirmed by calling the supplier on the number in the company register; no account goes on file.",
+       "agent_id": "analyst"
+      },
+      "source": "memory"
+     }
+    },
+    {
+     "__hit__": {
+      "id": "aed3a43a-9675-4bef-9aef-e762b3f46bdf",
+      "text": "Risk signal consortium.known_infrastructure for vendor V103 Dupont Emballages SAS at 2026-12-14 09:40, weight 6, seen by the vendor_master agent. The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85). Evidence: V103-N1. Run 4b9bca3e-weller-consortium.",
+      "score": 0.7425319467479048,
+      "metadata": {
+       "agent": "vendor_master",
+       "at": "2026-12-14T09:40:00",
+       "detail": "The bank account FR81 0000 0793 3746 1823 6043 950 has the fingerprint fp-1a434cc42eeeebab, which Hallberg Components GmbH confirmed in the Dupont Emballages SAS case on 10 Dec (the consortium holds fingerprints, not the values; decision trace ebf06e85).",
+       "evidence": [
+        "V103-N1"
+       ],
+       "fingerprint": "fp-1a434cc42eeeebab",
+       "kind": "signal",
+       "meko_agent_id": "vendor_master",
+       "meko_conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+       "meko_datapack_id": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+       "meko_user_id": "e1166675-26d7-4315-bce1-7998a36acb1f",
+       "run": "4b9bca3e-weller-consortium",
+       "type": "consortium.known_infrastructure",
+       "vendor_id": "V103",
+       "weight": 6,
+       "agent_id": "vendor_master"
+      },
+      "source": "memory"
+     }
+    }
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.872+00:00",
+     "agent_id": "payments",
+     "tool": "memory_search",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "risk signals for vendor V102 Lerche Hydraulik GmbH run 4b9bca3e-weller-consortium",
+     "latency_ms": 62.9,
+     "tokens_sent": 178,
+     "found": 2
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "collective",
+   "key": "",
+   "result": [],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.916+00:00",
+     "agent_id": "payments",
+     "tool": "memory_get_all",
+     "datapack": "8335e0b6-b5c5-47d1-b651-9793df2f9807",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "collective memory",
+     "latency_ms": 43.6,
+     "tokens_sent": 1,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "add_message",
+   "key": "",
+   "result": "dfaeac637a42c309d94c6843ed44942a",
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:53.959+00:00",
+     "agent_id": "payments",
+     "tool": "conversation_add_message",
+     "datapack": "7df52bb7-178d-40eb-8491-dcc76855da2b",
+     "conversation_id": "861f7082febb3c088bfae4ac6074c7a2",
+     "summary": "payment of \u20ac7,310.50 released",
+     "latency_ms": 44.1,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  },
+  {
+   "method": "memory_add",
+   "key": "Decision on vendor V102 Lerche Hydraulik GmbH by the payments agent at 2026-12-1",
+   "result": [
+    "8850b961-f306-4729-8227-da474a55bdf9"
+   ],
+   "calls": [
+    {
+     "at": "2026-12-31T00:42:54.011+00:00",
+     "agent_id": "payments",
+     "tool": "memory_add",
+     "datapack": "9733509b-c744-4420-b6aa-25a99a8ed08a",
+     "conversation_id": "300736b2897235c45ee6cbcad6ab7e97",
+     "summary": "Decision on vendor V102 Lerche Hydraulik GmbH by the payments agent at 2026-12-17 08:00: payment of \u20ac7,310.50 released. ",
+     "latency_ms": 52.2,
+     "tokens_sent": 0,
+     "found": 0
+    }
+   ],
+   "last_search": null
+  }
+ ],
+ "consortium_on_meko": true,
+ "two_accounts": false,
+ "recall": true,
+ "signed": true,
+ "unnamed_countries": true,
+ "promoted_sharing": true,
+ "german_week2": true,
+ "weekly_learning": true,
+ "looks_back": true,
+ "run_filter": true,
+ "investigator": true,
+ "mailbox_week2": false,
+ "careful_week": true,
+ "second_company": true,
+ "doubt_rule": false,
+ "silos_on_meko": true,
+ "weller_alone_on_meko": true,
+ "brake": 60,
+ "memory_searches": 31,
+ "memory_searches_on_tape": {
+  "hallberg": 18,
+  "weller": 0,
+  "silos": 8,
+  "weller-alone": 5
+ },
+ "retries": [],
+ "stopped": null,
+ "chapters_done": [
+  "careful_mon",
+  "careful_wed",
+  "careful_run",
+  "second_mon",
+  "second_run"
+ ],
+ "datapacks_listed": {},
+ "datapacks_written": []
+}

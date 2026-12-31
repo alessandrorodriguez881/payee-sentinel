@@ -4,6 +4,7 @@ import json
 import re
 from pathlib import Path
 
+import pytest
 from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -544,8 +545,10 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     assert "it is one week and one attack, chosen before the run by a rule" in said
     assert "the clerk's lapse, calling the number in the email, is part of it" in said
     assert "Language model off: this week was recorded with the rules alone" in said
-    assert "recorded on real Meko on 2026-12-18, with the rules alone" in said and "3 steps" in said
-    assert [m.value for m in at.metric][:3] == ["€24,615", "€0", "43 → 51"]
+    assert "recorded on real Meko on 2026-12-18, with the rules alone (the siloed team on our simulator). 3 steps, " \
+           "then the second company in 2 more" in said
+    assert [m.value for m in at.metric][:3] == ["€24,615", "€0", "€18,940 → €0"]
+    assert "a shared list of accounts stops him at the second company" in said       # what else would stop him, in sight
     for title in ("Monday 7 Dec · Kessler Antriebe's real bank change", "Wednesday · from Dupont's own mailbox",
                   "Thursday · the payment run"):
         _button(at, "Next:").click()
@@ -562,6 +565,44 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     said = " ".join(m.value for m in at.markdown)
     assert "**Paid €24,615 to FR81 0000 0793 3746 1823 6043 950**" in said
     assert "**Hold €24,615 to Dupont Emballages SAS** — risk 7" in said and "Paid €9,180 to Kessler Antriebe GmbH" in said
+    # the week goes on at a second company, from the sidebar and from the end of the step (round 28)
+    goes_on = [b for b in at.button if b.label == "Next: he tries a second company" and not b.disabled]
+    assert len(goes_on) == 2 and "second_main" in [b.key for b in goes_on]
+    _button(at, "Back to the three weeks").click().run()
+    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
+
+
+@pytest.mark.parametrize("where", [0, 1])                # the sidebar's button and the one at the end of the step
+def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
+    """Round 28's run on Meko local (docs/RESULTS.md), opened where the careful week ends: on its own, the second company
+    puts the thief on file as a new supplier and pays him; sharing Meko's memory with the first, it blocks the form. The
+    page says where the run ran and what else would stop him."""
+    monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    _engine(at).set_value("Replay of a careful thief's week (18 Dec)").run()
+    for _ in range(3):
+        _button(at, "Next:").click().run()
+    [b for b in at.button if b.label == "Next: he tries a second company"][where].click().run()
+    assert not at.exception and at.subheader[0].value == "Monday 14 Dec · a second company, a new supplier"
+    assert _engine(at).value == "Replay of the next company he tries (31 Dec)"
+    said = " ".join(c.value for c in at.caption)
+    assert "Recorded on 31 Dec on Meko's own open-source engine, on a laptop (round 28)" in said
+    assert "Replay of a run recorded on Meko's own open-source engine, on a laptop, 2026-12-31" in said
+    assert "The agents in silos too, on the same engine: each agent in its own Meko conversation" in said
+    assert "Weller on its own, the comparison, ran there too, in its own Meko conversation" in said
+    assert "a person approved is shared" not in said                    # nobody approves a pattern in this week
+    assert "A new supplier is on file, with the attacker's account" in [e.value for e in at.error]
+    assert "Vendor-master agent: new supplier blocked (Mon 09:40)" in [s.value for s in at.success]
+    lines = " ".join(m.value for m in at.markdown)
+    assert "Risk 0 < 6: **new supplier on file**" in lines and "**New supplier blocked** — risk 6 ≥ 6" in lines
+    assert "**the same bank account appears in a confirmed case, Dupont Emballages SAS**" in lines
+    assert "not graded" not in lines                                    # Meko local grades no match: the page leaves it out
+    _button(at, "Next: Thursday 17 Dec").click().run()
+    assert not at.exception and "€18,940 sent to the attacker" in [e.value for e in at.error]
+    assert "€18,940 held: nothing sent to the attacker" in [s.value for s in at.success]
+    said = " ".join(c.value for c in at.caption)
+    assert "A shared list of confirmed accounts would stop him too" in said
+    assert "With an account nobody has confirmed yet, both teams pay him" in said
     assert _button(at, "End of the story").disabled
     _button(at, "Back to the three weeks").click().run()
     assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
@@ -717,7 +758,7 @@ def test_the_sidebar_labels_each_replay_short_and_explains_the_one_chosen(monkey
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert [c for c in _engine(at).proto.captions if c] == [
         "Real Meko, 10 Dec: the self-learning loop", "Real Meko, 14 Dec: the investigator",
-        "Real Meko, 18 Dec: a careful thief"]
+        "Real Meko, 18 Dec: a careful thief", "Meko's own engine, 31 Dec: a second company"]
     said = [c.value for c in at.sidebar.caption]
     assert any(c.startswith("Recorded on real Meko on 10 Dec: Meko's self-learning loop") for c in said)
     assert not any("this run shows no low → high" in c for c in said)
