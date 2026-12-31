@@ -98,7 +98,7 @@ attacker asks.
 | Engine | What answers the agents | When |
 |---|---|---|
 | Offline simulator | `context/local.py`: the same calls in memory, ranking by shared words and exact entities | No key; tests; the measurements |
-| Replay | `context/replay.py`: the answers real Meko gave in one recorded run, in order, refusing any call that was not recorded next | The public demo |
+| Replay | `context/replay.py`: the answers real Meko (or, in round 28's run, Meko local) gave in one recorded run, in order, refusing any call that was not recorded next | The public demo |
 | Real Meko, live | `context/meko.py`: MCP (JSON-RPC over HTTP) for the tools, REST for datapacks, learnings, promotion and a datapack's memory listing | With `MEKO_API_KEY`, on empty datapacks |
 
 Week 3, live or recorded with a second key (`MEKO_API_KEY_2`): Weller's consortium team runs in a Meko account of its

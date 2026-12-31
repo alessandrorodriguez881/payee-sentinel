@@ -519,8 +519,9 @@ with st.sidebar:
     if len(ENGINES) > 1:
         engine = st.radio("Which run to watch", ENGINES, index=ENGINES.index(ss.engine),
                           captions=[CAPTIONS.get(e, "") for e in ENGINES],
-                          help="Offline simulator: the same rules, no key. Replay: the answers real Meko gave in one "
-                               "recorded run, in the same order and with their timings. Real Meko, live (with a key): "
+                          help="Offline simulator: the same rules, no key. Replay: the answers Meko gave in one recorded "
+                               "run, in the same order and with their timings; the line under each says whether it was "
+                               "real Meko or Meko's own engine on a laptop. Real Meko, live (with a key): "
                                "each run reads its own memories back through Meko's run filter, so earlier runs do "
                                "not crowd it out (docs/MEKO_SMOKE.md).")
         if ss.engine in ABOUT:                  # the long label, under the engine chosen only
