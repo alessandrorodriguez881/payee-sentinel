@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 31 Dec 2026, about 08:13, because scenes.py, play.py, story.py, world.py and mcp_server.py changed with
-# app.py: the opening ends on 600 scams told again, and each attack you try shows what every agent noted about it.
+# Last changed on 31 Dec 2026, about 13:15, because play.py changed with app.py: each step of the story draws what the
+# agent that decides had found, in silos and in Meko.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
