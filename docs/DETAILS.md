@@ -325,7 +325,7 @@ both pay for 3, each with an account in the supplier's own name and a clerk who 
 ([`data/play/all.json`](../data/play/all.json)). Three of the thief's choices are left out because they changed no
 team's result in any of the 792 attacks they make: the pace, a call in the supplier's cloned voice and an email in the
 supplier's language. What Meko adds over a shared table is recall by meaning, in the same service that holds the
-agents' signals: the first part, where a plain vector table comes close (54 of 56, with 1 false alarm). In these
+agents' signals: the second part, where a plain vector table comes close (54 of 56, with 1 false alarm). In these
 attacks a shared table and a table that learns (round 19), one click away under «Compare with a shared table», end as
 Meko does, the shared table in 111 of the 180 with a different first action.
 

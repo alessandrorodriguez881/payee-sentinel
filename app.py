@@ -10,9 +10,9 @@ from collections import Counter
 from datetime import date, datetime
 import html
 import json
-import itertools
 import os
 from pathlib import Path
+from urllib.parse import quote
 import re
 import threading
 
@@ -110,6 +110,26 @@ st.html("<style>"
         # The parts of Meko a run used, four to a row, two on a phone
         '.st-key-meko_parts [data-testid="stCaptionContainer"] p { font-size: 0.875rem; line-height: 1.4; }'
         '@media (max-width: 640px) { .st-key-meko_parts [data-testid="stColumn"] { min-width: calc(50% - 0.5rem) !important; flex: 1 1 calc(50% - 0.5rem) !important; } }'
+        # The visitor's turn as the thief, in the opening scene's look (31 Dec: a judge called the plain form a template)
+        'div[class*="st-key-thief_"] { padding: 1.5rem 2rem 1.75rem; border-radius: 18px; '
+        'background: radial-gradient(120% 140% at 88% 8%, #24365F 0%, #14213D 58%); }'
+        'div[class*="st-key-thief_"] h3 { padding: 0 0 10px; color: #F6F4EE; font-size: 30px; font-weight: 700; line-height: 1.15; } div[class*="st-key-thief_"] p { color: #F6F4EE; font-size: 15px; } '
+        'div[class*="st-key-thief_"] [data-testid="stWidgetLabel"] p { color: #B9C5DA; font-weight: 500; } div[class*="st-key-thief_"] [data-testid="stWidgetLabel"] svg { stroke: #B9C5DA; }'
+        'div[class*="st-key-thief_"] [role="radiogroup"] { gap: 6px; } div[class*="st-key-thief_"] [data-orientation="vertical"] > div, '
+        'div[class*="st-key-thief_"] [data-orientation="vertical"] label, div[class*="st-key-thief_"] [data-testid="stRadio"]:has([data-orientation="vertical"]), '
+        'div[class*="st-key-thief_"] [data-testid="stElementContainer"]:has([data-orientation="vertical"]) { width: 100% !important; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:disabled) { opacity: .5; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"] { margin: 0; padding: 7px 14px; border: 1px solid rgba(185, 197, 218, .38); border-radius: 10px; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:hover { border-color: #F6F4EE; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) { background: #F6F4EE; border-color: #F6F4EE; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) p { color: #14213D; font-weight: 600; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #8FB4F5; outline-offset: 2px; }'
+        'div[class*="st-key-thief_"] button[kind="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
+        'div[class*="st-key-thief_"] button[kind="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
+        '.thief-pic { width: 68px; height: 68px; }'
+        '@media (max-width: 640px) { div[class*="st-key-thief_"] { padding: 1.25rem 1.1rem 1.4rem; } div[class*="st-key-thief_"] h3 { font-size: 26px; } '
+        '[data-testid="stElementContainer"]:has(.thief-pic) { display: none; } }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
         '[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * '
         '{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }'
@@ -804,6 +824,7 @@ with story_tab:
         # down to Start on one screen
         if on_opening:
             opening(leave_opening)
+            st.space(56)               # the scene alone on a laptop's first screen
             st.subheader("The recorded run, step by step")
             st.markdown("The same agents, with the same rules, run in two teams side by side: **one keeps each system's "
                         "memory apart**; **the other shares it through Meko**. Three weeks, recorded on real Meko.")
@@ -1318,7 +1339,7 @@ with story_tab:
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
-             "the agents' signals: that is the first part, above, where a plain vector table comes close (54 of 56, "
+             "the agents' signals: that is the second part, below, where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
 AGAIN = ("You used the same account again, so a shared list of confirmed accounts that blocks outright would stop you "
          "too.")
@@ -1354,7 +1375,7 @@ def play_summary() -> dict:
 
 
 def play_how() -> str:
-    """What the second part («Plan an attack») runs, and the choices it leaves out because they changed no team's
+    """What the first part («Plan an attack») runs, and the choices it leaves out because they changed no team's
     result."""
     s = play_summary()
     out, trap = s["left_out"], s["left_out"]["trap_after_phone"]
@@ -1378,7 +1399,7 @@ def play_how() -> str:
             f"  - a call in the supplier's cloned voice to announce the change ({out['voice']['pairs']} pairs): on "
             f"the scoreboard it makes the clerk skip the call-back more often, and here you say what the clerk does;\n"
             f"  - an email in the supplier's language ({out['language']['pairs']} pairs): the simulator's rules read "
-            f"a calm email the same in any language, and the first part is where the language matters;\n"
+            f"a calm email the same in any language, and the second part is where the language matters;\n"
             f"  - the call-back trap after the phone entry ({sum(v['pairs'] for v in trap.values())} pairs): your "
             f"call has already put your own number on file.")
 
@@ -1629,12 +1650,13 @@ def follow_email() -> None:
 
 @st.fragment
 def play_thief() -> None:
-    """The tab's body: first a confirmed scam told again in other words (recall by meaning, what Meko adds), then the
-    visitor's own attack. A fragment: a choice here draws this tab again, not the whole page (31 Dec)."""
+    """The tab's body: first the visitor's own attack, then a confirmed scam told again in other words (recall by
+    meaning, what Meko adds). The game went first on 31 Dec: a judge liked it best and found it last. A fragment: a
+    choice here draws this tab again, not the whole page."""
+    plan_attack()
+    st.divider()
     retell(follow_email)
     retell_part()
-    st.divider()
-    plan_attack()
     st.caption(PLAY_END)
     # room under the tab's last line, so that at 1,024 px Streamlit Cloud's floating button, in the bottom right
     # corner, does not sit on it
@@ -1650,7 +1672,7 @@ def run_again() -> None:
 
 
 def try_cards(name: str, lanes: dict, titles: dict) -> None:
-    """How one try ends in each team, as large as the cards of the first part: red when the thief is paid."""
+    """How one try ends in each team, as large as the cards of the second part: red when the thief is paid."""
     for col, (key, title) in zip(st.columns(len(titles)), titles.items()):
         lane = lanes[key]
         color, (what, steps) = "green" if lane["stopped"] else "red", play.ending(lane)
@@ -1738,40 +1760,54 @@ def second_try(lanes: dict) -> tuple[str, str]:
             "Sharing memory inside the company was enough: here the first company's cases change nothing.")
 
 
+THIEF = re.search(r'<svg class="thief".*?</svg>', (Path(__file__).resolve().parent / "scenes" / "retell.html")
+                  .read_text(encoding="utf-8"), re.S).group(0)
+THIEF = quote(THIEF.replace("<svg ", '<svg xmlns="http://www.w3.org/2000/svg" ', 1))
+
+
+def thief_says(title: str, line: str) -> None:
+    """The head of a panel where the visitor plays the thief: his picture, the title and one line."""
+    with st.container(horizontal=True, vertical_alignment="center"):
+        st.html(f'<div class="thief-pic" style="background: url(&quot;data:image/svg+xml,{THIEF}&quot;)"></div>', width="content")
+        with st.container(width="stretch", gap="xsmall"):
+            st.subheader(title, anchor=False)
+            st.markdown(line)
+
+
 def plan_attack() -> None:
-    """The tab's second part: the visitor's attack in round 4's second period, silos against Meko, and the same attack
+    """The tab's first part: the visitor's attack in round 4's second period, silos against Meko, and the same attack
     again at the next company. The answers come at once, from the runs made beforehand; each step, what each agent
     noticed and the two tables, which end as Meko does in every attack the page offers, run when they are asked for."""
-    st.subheader("Plan an attack: who notices?")
     first, again, _ = tries()
     aim = play.target()
     owed = max(lane["loss_eur"] for lanes in first.values() for lane in lanes.values())
-    st.markdown(PLAY_INTRO.format(name=aim["name"], country=play.place(aim["country"]), owed=to_the_cent(owed)))
-    left, right = st.columns(2)
-    with left:
-        entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
-        account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
-                           key="play_account")
-    with right:
-        if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
-            st.radio("The call-back trap", [play.AFTER_PHONE], disabled=True, key="play_callback_phone",
-                     help="A clerk who calls the number on file today reaches you; the number on file 60 days "
-                          "earlier is still the supplier's.")
-            callback = "none"
-        else:
-            # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
-            # apart, and the radio starts from it when it comes back
-            traps = list(play.PAGE_CALLBACK)
-            callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
-                                format_func=play.CALLBACK.get, key="play_callback")
-            ss.play_trap = callback
-        style = st.radio("The email", list(play.PAGE_STYLE), index=1, format_func=play.STYLE.get, key="play_style",
-                         disabled=entry in play.LOGIN, help="A portal attack sends no email.")
-        clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
-                         format_func=play.CLERK.get, key="play_clerk")
-    choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
-    st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
-              args=(choice,))
+    with st.container(key="thief_plan"):
+        thief_says("Plan an attack: who notices?", PLAY_INTRO.format(name=aim["name"], country=play.place(aim["country"]), owed=to_the_cent(owed)))
+        left, right = st.columns(2)
+        with left:
+            entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
+            account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
+                               key="play_account")
+        with right:
+            if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
+                st.radio("The call-back trap", [play.AFTER_PHONE], disabled=True, key="play_callback_phone",
+                         help="A clerk who calls the number on file today reaches you; the number on file 60 days "
+                              "earlier is still the supplier's.")
+                callback = "none"
+            else:
+                # Streamlit forgets a widget's value while it is not drawn (the phone entry): the visitor's trap is kept
+                # apart, and the radio starts from it when it comes back
+                traps = list(play.PAGE_CALLBACK)
+                callback = st.radio("The call-back trap", traps, index=traps.index(ss.get("play_trap", traps[2])),
+                                    format_func=play.CALLBACK.get, key="play_callback")
+                ss.play_trap = callback
+            style = st.radio("The email", list(play.PAGE_STYLE), index=1, format_func=play.STYLE.get, key="play_style",
+                             horizontal=True, disabled=entry in play.LOGIN, help="A portal attack sends no email.")
+            clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
+                             format_func=play.CLERK.get, key="play_clerk")
+        choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
+        st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
+                  args=(choice,))
     ran, show = ss.get("play_choice"), ss.pop("play_show", None)
     if ran is not None and ran != choice:
         st.caption("You changed your attack: press «Run my attack» to run it.")
@@ -1826,22 +1862,23 @@ def attack_steps(ran: tuple) -> None:
 
 def retell_part() -> None:
     """Under the scene: one of round 20's retold scams as a careful thief's email, in round 16's lanes, and who pays."""
-    st.subheader("Who pays the thief?")
-    st.markdown(RETELL_INTRO)
     cases = play.round20()[0]
     ss.setdefault("retell_case", "S1")
     ss.setdefault("retell_language", "pl")
-    left, right = st.columns(2)
-    with left:
-        case = st.selectbox("The confirmed scam", [c for c in cases if cases[c]["label"] == "scam"],
-                            format_func=lambda c: f"{c} · {cases[c]['kind']}", key="retell_case")
-        language = st.radio("Told again in", list(play.LANGUAGE), format_func=play.LANGUAGE.get, horizontal=True,
-                            key="retell_language")
-    with right:
-        clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
-                         format_func=play.CLERK.get, key="retell_clerk")
-    choice = (f"{case}-{language}", clerk)
-    sent = st.button("Send this email", type="primary", icon=":material/send:", key="retell_run") or ss.get("retell_go")
+    with st.container(key="thief_send"):
+        st.subheader("Who pays the thief?")
+        st.markdown(RETELL_INTRO)
+        left, right = st.columns(2)
+        with left:
+            case = st.selectbox("The confirmed scam", [c for c in cases if cases[c]["label"] == "scam"],
+                                format_func=lambda c: f"{c} · {cases[c]['kind']}", key="retell_case")
+            language = st.radio("Told again in", list(play.LANGUAGE), format_func=play.LANGUAGE.get, horizontal=True,
+                                key="retell_language")
+        with right:
+            clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=2,
+                             format_func=play.CLERK.get, key="retell_clerk")
+        choice = (f"{case}-{language}", clerk)
+        sent = st.button("Send this email", type="primary", icon=":material/send:", key="retell_run") or ss.get("retell_go")
     ss.retell_go = False
     if sent:
         ss.retell_choice = choice
@@ -1888,6 +1925,7 @@ def result_cards(steps: tuple, price: tuple) -> None:
     r4, r16 = round4_families(), round16()
     three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
     lost = lambda k: (r16[k]["money"], f"€{r16[k]['money']:,.0f}")  # noqa: E731
+    later, table = r4["meko"]["later_periods"], r4["shared_table"]["later_periods"]
     cards = []
     for wide, title, what, rows, note in (
             (False, "Money that reached the thieves", "320 attacks, on our simulator",
@@ -1907,7 +1945,10 @@ def result_cards(steps: tuple, price: tuple) -> None:
              "A small test, with invented emails."),
             (True, "The price: honest payments, changes and suppliers stopped",
              "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
-             "About one honest bank change in five is blocked until someone calls: 81 of 420, and 95 with a table.")):
+             f"About one honest bank change in five is blocked until someone calls. In {later['periods']} periods: "
+             f"{later['honest_changes_blocked']} changes (a table, {table['honest_changes_blocked']}), {later['honest_payments_held']} "
+             f"payments ({table['honest_payments_held']}) and {later['honest_suppliers_frozen']} suppliers "
+             f"({table['honest_suppliers_frozen'] or 'none'}).")):
         most = max(value for _, _, value, _ in rows)
         bars = "".join(
             f'<dt class="{kind}">{name}</dt><dd><i class="{kind}" style="width:{value / most:.1%}'
@@ -2185,7 +2226,9 @@ with meko_tab:                       # before the first step, the run whole: at 
 with results_tab:
     st.subheader("What sharing one memory changes, measured")
     st.markdown("The attacks are invented, and every team has the same agents, rules and checks. Each hypothesis was "
-                "written before its run, and the ones that failed are reported too.")
+                "written before its run, and the ones that failed are reported too. **Real Meko** is its cloud service; "
+                "**Meko's own engine**, its open-source version on a laptop; **our simulator**, our offline copy, for the runs "
+                "of hundreds of attacks.")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
     result_cards(steps, price)
     adds, ties = st.columns(2, border=True)
@@ -2193,10 +2236,10 @@ with results_tab:
                   "earlier, from the patterns a person approved.\n- One service holds every agent's clues, approvals "
                   "and traces.")
     ties.markdown("**Where it does not win**\n\n- A shared table stops as many of the 320 and, taught the approved "
-                  "patterns, acts as early (round 19).\n- A plain vector table misses only two of the 56, and also loses "
-                  "€0 in the 600.\n- In English alone, keyword search finds as many: our first hypothesis failed (round 6).")
+                  "patterns, acts as early.\n- A plain vector table misses only two of the 56, and also loses "
+                  "€0 in the 600.\n- In English alone, keyword search finds as many: our first hypothesis failed.")
     st.markdown("**Behind each figure.** A «round» is one experiment: its number is its order.")
-    with st.expander("The scoreboard, row by row (rounds 4, 16 and 20)", icon=":material/table:"):
+    with st.expander("The scoreboard, row by row", icon=":material/table:"):
         board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
         st.table([{"": label, **dict(zip(board, values))} for label, values in (
             ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
@@ -2223,7 +2266,7 @@ with results_tab:
                    "the same 319 and €12,535, and 4.23 false positives a period instead of 4.20 (steps not counted there). "
                    "A shared table that also learns what a person approves acts as early as Meko (round 19), and a plain "
                    "vector table came close on round 7's emails (round 15) and on round 20's (54 of 56, with 1 false alarm).")
-    with st.expander("Recall by meaning, on real Meko (rounds 6, 7 and 20)", icon=":material/manage_search:"):
+    with st.expander("Recall by meaning, on real Meko", icon=":material/manage_search:"):
         st.markdown("**Recall by meaning (rounds 6, 7 and 20, on real Meko):** 16 invented bank-change emails standing "
                     "for ones an analyst confirmed, 8 scams and 8 legitimate changes. A new crew sends the same tricks again, from a new account, phone and "
                     "supplier, in emails another model wrote (gpt-oss-120b), in English or in another member's language (round "
@@ -2245,8 +2288,7 @@ with results_tab:
                    "emails it flags 54 of 56, with 1 false alarm, and on round 7's German and Spanish emails it came "
                    "within one of Meko (round 15). Rounds 1-5 below use synthetic six-week periods with 60 vendors each "
                    "and the offline simulator of Meko.")
-    with st.expander("Look inside rounds 20 and 7: a new email, and the nearest confirmed cases by keywords and by "
-                     "meaning", icon=":material/translate:"):
+    with st.expander("One email at a time: the nearest confirmed cases, by keywords and by meaning", icon=":material/translate:"):
         r20 = "Round 20 · seven languages (18 Dec)"
         rnd = 20 if st.radio("Round", (r20, "Round 7 · German and Spanish (1 Dec)"), horizontal=True) == r20 else 7
         cases, emails, rows = recall(rnd)
@@ -2283,8 +2325,13 @@ with results_tab:
                     "the 96 can be picked). Recorded once on 1 Dec 2026 (data/round7): nothing here calls Meko. ")
                    + "Scores do not compare across lanes: keyword search gives BM25 points, Meko a similarity from 0 "
                      "to 1.")
-    halves = itertools.cycle(st.columns(2))
-    with next(halves).expander("A fair comparison (round 4): best practices in every lane"):
+    more = st.expander("The other experiments, one by one", icon=":material/science:")
+
+    def experiment(title: str):
+        """One more experiment under the same fold: its title, and the place for what it measured."""
+        more.markdown(f"#### {title}")
+        return more.container()
+    with experiment("A fair comparison: best practices in every team (round 4)"):
         st.markdown("Every lane gets Verification of Payee and a callback that follows the "
                     "payment policy; a plain shared table runs as a lane of its own. Ten chains of four periods, 320 attacks.")
         st.table([{"": "Attacks stopped (of 320)", "Silos, no best practices": "163", "Silos with best practices": "305",
@@ -2300,7 +2347,7 @@ with results_tab:
                    "money lost falls from €710,176 to €12,535, at about 4 frictions per six-week period. "
                    "Round 13 ran Meko's lane again on Meko local, Meko's own open-source engine, instead of the offline "
                    "simulator: the same 319 and €12,535, at 4.23 frictions against 4.20.")
-    with next(halves).expander("The attack bank, by family (round 4)"):
+    with experiment("The 320 attacks, by how the thief gets in (round 4)"):
         fam = round4_families()
         cols = dict(zip(FAMILY_LANES, ("Each system alone, no best practices", "Each system alone, with them",
                                        "A shared table", "Payee Sentinel (Meko)")))
@@ -2325,7 +2372,7 @@ with results_tab:
                    "thief; Meko holds fewer honest payments and bank changes than a table, but freezes 28 honest suppliers "
                    "that a table does not. The payments that waited for a call were released after it, and the "
                    "scoreboard's false positives leave them out (scripts/round4_families.py, data/round4/families.json).")
-    with next(halves).expander("Known scams told again, in German and Spanish (round 16)"):
+    with experiment("Known scams told again, in German and Spanish (round 16)"):
         r16 = round16()
         lanes16 = (("shared_table", "Shared table"), ("keywords", "Keyword search"), ("meko_local", "Meko local, as it ships"),
                    ("vectors", "Vector table"), ("meko_hosted", "Meko, hosted"))
@@ -2340,7 +2387,7 @@ with results_tab:
                    "round 7. The vector table also lets nothing through (on the same emails, round 15, it is one email "
                    "from Meko each way), and Meko local as it ships has an English embedding model "
                    "(docs/RESULTS.md, round 16).")
-    with next(halves).expander("Against a crew that learns (round 11)"):
+    with experiment("Against a crew that learns (round 11)"):
         r11 = round11()
         lanes11 = (("silos", "Silos with best practices"), ("table", "Shared table"), ("meko", "Meko"))
         both = lambda k, key, f: f"{f(r11['lanes'][k]['static'][key])} / {f(r11['lanes'][k]['adaptive_mean'][key])}"  # noqa: E731
@@ -2360,7 +2407,7 @@ with results_tab:
                    f"hours ({h36['hours_lead_static']} to {h36['hours_lead_adaptive']}). A red team writing the crew's likely "
                    "next moves from Meko's own patterns added nothing. Both attempts are explained, signal by signal, in "
                    "docs/RESULTS.md.")
-    with next(halves).expander("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
+    with experiment("A crew that has read our code, and the fix it points to (rounds 17 and 18)"):
         r17 = round17()
         ins17 = {k: r17["lanes"][k]["insider"] for k, _ in lanes11}
         st.markdown("Round 17: round 10's world, and a crew that holds a supplier's "
@@ -2386,7 +2433,7 @@ with results_tab:
                    f"{money(r18['H59']['meko']['loss'])}, at {r18['H61']['max_added']:.1f} more frictions per period at "
                    "most, and silos lose as much as before: the note works only when it is shared (docs/RESULTS.md, "
                    "round 18; the demo runs without this rule).")
-    with next(halves).expander("An investigator for the doubtful payments (round 12)"):
+    with experiment("An AI investigator for the doubtful payments (round 12)"):
         r12 = round12()
         t12 = r12["summary"]["totals"]
         st.markdown("gpt-oss-120b on Groq reads the payments the "
@@ -2404,7 +2451,7 @@ with results_tab:
                    f"to an attacker (\u00ab{caught['reasons'][0]['text']}\u00bb) and {t12['held_legit']} to legitimate "
                    f"suppliers, {r12['summary']['legit_holds_per_period']} a period. Its answers are saved with what it read, "
                    "so the round replays with no key. Details in docs/RESULTS.md.")
-    with next(halves).expander("A consortium of companies (round 5)"):
+    with experiment("A consortium of companies (round 5)"):
         st.markdown("What one company confirms (accounts, phones, devices) and the "
                     "patterns people approve go to a shared consortium. Attacks stopped before the attacker even asks for "
                     "a bank change, in the next companies (160 attacks):")
@@ -2413,7 +2460,7 @@ with results_tab:
                   for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"), ("100 %", "27", "38", "61"))])
         st.caption("Counting also the attacks stopped at the attacker's own email, two minutes before the change is entered "
                     "(the pre-registered measure): 36, 36-54 and 89-122. The consortium adds no friction for real vendors.")
-    with next(halves).expander("The first rounds (1 and 2)"):
+    with experiment("The first experiments (rounds 1 and 2)"):
         st.markdown("Twenty six-week periods per round, 160 planted attacks and 400 "
                     "legitimate look-alikes, with no best practices in any lane.")
         cols =["Round 1 · silos", "Round 1 · shared memory", "Round 2 · silos", "Round 2 · shared memory",
@@ -2428,7 +2475,7 @@ with results_tab:
         st.caption("Learning from people (version 2) cut wrong freezes by more than half and acted about 6 hours earlier, "
                    "and it nearly pays for itself, but not quite over six weeks (6.15 frictions per period against "
                    "5.60).")
-    with next(halves).expander("With experience (round 3)"):
+    with experiment("With experience (round 3)"):
         st.markdown("Ten chains of four six-week periods, each a new world, carrying only "
                     "Meko's collective memory from one period to the next.")
         periods = ["Period 1", "Period 2", "Period 3", "Period 4"]
@@ -2444,7 +2491,7 @@ with results_tab:
                    "patterns; only v2, which also learns the legitimate look-alikes, stops freezing vendors by mistake. "
                    "Every hypothesis, the ones that failed, and the corrections made after independent reviews are in "
                    "docs/RESULTS.md.")
-    with next(halves).expander("Recall by meaning, in one paragraph (as in docs/DETAILS.md)"):
+    with experiment("Recall by meaning, in one paragraph"):
         st.markdown("**Recall by meaning:** Meko recognises a known scam told again in other words. On real "
                     "Meko, 56 of 56 rewrites of known scams were recognised [93.6-100 %] (by scam, 8 of 8 [63.1-100 "
                     "%]), with no false alarm on 56 "
@@ -2465,8 +2512,9 @@ with pilot_tab:
     st.subheader("Which of your payments would the agents hold?")
     st.markdown("Three exports from your ERP (the vendor master, its change log and the payments) show which payments they "
                 "hold for a person, which wait for a call to the supplier's old number, and the bank file without them.")
-    st.caption("The agents' rules alone, run offline: no Meko, no AI model, and nothing is stored. Please use invented or "
-               "anonymised data.")
+    st.caption("This tries the agents' rules alone on your files, offline, and stores nothing. Sharing one memory, they would "
+               "also know what your other agents have seen and what other companies have confirmed about each account. Please "
+               "use invented or anonymised data.")
     if st.toggle("Upload my own files", value=False, key="pilot_own"):
         cols = st.columns(4)
         vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")

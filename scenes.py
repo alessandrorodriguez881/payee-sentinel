@@ -60,13 +60,18 @@ SCENE = {
         "attacks": 320, "when": "40 periods of six weeks, on our simulator",
         "title": "Money that reached the thieves",
         "silos": {"euros": 710176, "stopped": 305}, "meko": {"euros": 12535, "stopped": 319},
-        "text": "A shared table would stop as many of these 320, but it only finds what is written the same. Meko still "
-                "knows a scam told in other words: try it next.",
-        "retold": {"attacks": 600, "title": "And when they tell a known scam in other words",
-                   "table": 370107, "meko": 0, "vectors": 0},
-        "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side of the 320 "
-                  "ran again on Meko's own engine: the same 319. The price: about one honest bank change in five is blocked "
-                  "until someone calls. In the 600, a plain vector table also loses €0."}}
+        "text": "The same agents and the same rules. The only difference is one shared memory in Meko.",
+        "ask": "What if he changes his words?",
+        "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side ran again "
+                  "on Meko's own engine: the same 319. A shared table stops as many of these: it finds what is written the "
+                  "same. The price: about one honest bank change in five is blocked until someone calls.",
+        # what Meko adds to a shared table, on a screen of its own (31 Dec, after a judge got lost in four amounts)
+        "retold": {"attacks": 600, "when": "600 known scams, told again in German and Spanish",
+                   "say": ["New words.", "The same thief."], "title": "Money that reached the thieves",
+                   "table": {"euros": 370107, "stopped": 584}, "meko": {"euros": 0, "stopped": 599}, "vectors": 0,
+                   "text": "A shared table finds only what is written the same. Meko remembers what he meant.",
+                   "caveat": "Invented attacks on our simulator, with the answers real Meko gave on these emails. A plain "
+                             "vector table also loses €0; Meko keeps that recall and the agents' notes in one service."}}}
 
 ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
            {"key": "vectors", "name": "Vector table", "the": "the vector table"},

@@ -1,4 +1,4 @@
-# shadcn/ui-inspired dual light/dark Streamlit theme
+# shadcn/ui-inspired dual light/dark Streamlit theme; the light one in the scenes' ink and Meko's blue (31 Dec)
 # Use when the settings appearance toggle should stay available
 
 [theme]
@@ -16,24 +16,24 @@ headingFontWeights = [600, 600, 600, 600, 600, 600]
 linkUnderline = true
 
 [theme.light]
-primaryColor = "#2563EB"
+primaryColor = "#2458B8"
 backgroundColor = "#FFFFFF"
-secondaryBackgroundColor = "#FAFAFA"
+secondaryBackgroundColor = "#F6F8FD"
 codeBackgroundColor = "#F4F4F5"
-textColor = "#09090B"
-linkColor = "#18181B"
-borderColor = "#E4E4E7"
+textColor = "#14213D"
+linkColor = "#14213D"
+borderColor = "#D9E0EC"
 codeTextColor = "#18181B"
 grayColor = "#71717A"
-blueColor = "#3B82F6"
+blueColor = "#2458B8"
 greenColor = "#22C55E"
 redColor = "#EF4444"
 yellowColor = "#EAB308"
 orangeColor = "#F97316"
 violetColor = "#8B5CF6"
 chartCategoricalColors = ["#18181B", "#71717A", "#A1A1AA", "#D4D4D8", "#3B82F6", "#EF4444", "#22C55E"]
-dataframeBorderColor = "#E4E4E7"
-dataframeHeaderBackgroundColor = "#FAFAFA"
+dataframeBorderColor = "#D9E0EC"
+dataframeHeaderBackgroundColor = "#F6F8FD"
 
 [theme.dark]
 primaryColor = "#3B82F6"
@@ -57,15 +57,15 @@ dataframeHeaderBackgroundColor = "#18181B"
 dataframeHeaderTextColor = "#FAFAFA"
 
 [theme.light.sidebar]
-backgroundColor = "#FAFAFA"
+backgroundColor = "#F6F8FD"
 secondaryBackgroundColor = "#F4F4F5"
 codeBackgroundColor = "#E4E4E7"
-textColor = "#09090B"
-borderColor = "#E4E4E7"
-primaryColor = "#2563EB"
+textColor = "#14213D"
+borderColor = "#D9E0EC"
+primaryColor = "#2458B8"
 linkColor = "#18181B"
 dataframeHeaderBackgroundColor = "#F4F4F5"
-dataframeBorderColor = "#E4E4E7"
+dataframeBorderColor = "#D9E0EC"
 
 [theme.dark.sidebar]
 backgroundColor = "#000000"

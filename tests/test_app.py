@@ -837,7 +837,7 @@ TEAMS = ["**Each agent in its own system**", "**Shared memory in Meko**", "**A s
 
 def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company_remembers():
     """«Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until 25 Dec), the tab after the story: one path,
-    the visitor's turn before the evidence (31 Dec). Its second part, «Plan an attack», runs nothing until «Run my
+    the visitor's turn before the evidence (31 Dec). Its first part, «Plan an attack», runs nothing until «Run my
     attack», and then answers from the runs made beforehand, in a headline and two large cards. Its first attempt (the
     supplier's own mailbox, an account in its own name, its phone changed first, the clerk calls the number in front of
     them) is paid by the agents on their own and blocked by the ones sharing memory; six weeks later, at the next
@@ -1029,7 +1029,7 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
 
 
 def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
-    """The game's first part (`play.retell`), under the scene with round 20's verdicts on every retelling (scenes.py):
+    """The game's second part (`play.retell`), under the scene with round 20's verdicts on every retelling (scenes.py):
     nothing runs until «Send this email». Its first email (28 Dec: the video's), S1 told again in Polish with the clerk
     skipping the call-back, is paid in the three lanes without the confirmed cases, shown
     in one card since they end the same, in keyword search's and in the vector table's (the nearest case of both is L7,
@@ -1135,7 +1135,8 @@ def test_send_this_email_answers_the_opening_choice_at_once(monkeypatch):
     send()
     assert not at.exception and ran == []
     assert [s.value for s in tab().success] == ["Payment held at the run"] * 2      # the vector table's and Meko's
-    pick("radio", "And the buyer's clerk, with the call-back…").set_value("policy").run()
+    # the attack above asks the same about the clerk: this one is the second
+    [r for r in tab().radio if r.label == "And the buyer's clerk, with the call-back…"][1].set_value("policy").run()
     send()
     assert not at.exception and ran == [(("S6-es", "policy"), True)]
     assert not tab().error and not any("team 6 of 6" in i.value for i in tab().info)

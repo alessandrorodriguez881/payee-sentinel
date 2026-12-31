@@ -55,7 +55,7 @@ export default function (component) {
       if (!now.sent.has(now.at)) { box.replaceChildren(); continue }
       box.classList.toggle("wrong", v.flagged[0] === honest())
       const other = honest() ? (v.flagged[1] ? "raises a false alarm" : "lets it through") : (v.flagged[1] ? "finds it" : "misses it")
-      const why = v.flagged[0] !== v.flagged[1] ? `Without one-letter words, it ${other}.` : near.label === "legitimate" ? "Closest memory: an honest change."
+      const why = v.flagged[0] !== v.flagged[1] ? `With its other setting, it ${other}.` : near.label === "legitimate" ? "Closest memory: an honest change."
         : near.id === emails[now.at].case ? "Closest memory: this same scam." : "Closest memory: a scam."
       box.replaceChildren(honest() ? (v.flagged[0] ? "False alarm" : "Lets it through") : (v.flagged[0] ? "Recognises it" : "Misses it"), make("small", "", why))
     }

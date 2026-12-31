@@ -176,9 +176,12 @@ def test_the_last_figures_are_round_4s():
     assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["caveat"]
     # what Meko adds over a table, round 16: the crew tells known scams again
     lanes, again = json.loads((data / "round16" / "test.json").read_text(encoding="utf-8"))["lanes"], said["retold"]
-    assert [round(lanes[k]["money"]) for k in ("shared_table", "meko_hosted", "vectors")] == [
-        again["table"], again["meko"], again["vectors"]] and lanes["meko_hosted"]["attacks"] == again["attacks"]
-    assert again["vectors"] == 0 and f"In the {again['attacks']}, a plain vector table also loses €0." in said["caveat"]
+    for name, lane in (("table", "shared_table"), ("meko", "meko_hosted")):
+        assert again[name] == {"euros": round(lanes[lane]["money"]), "stopped": lanes[lane]["stopped"]}
+        assert lanes[lane]["attacks"] == again["attacks"] == int(again["when"].split()[0])
+    # on that screen a vector table ends as Meko does, and the scene says so; on the one before, so does a shared table
+    assert round(lanes["vectors"]["money"]) == again["vectors"] == again["meko"]["euros"] == 0
+    assert "A plain vector table also loses €0" in again["caveat"] and "A shared table stops as many of these" in said["caveat"]
     # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
     price = "about one honest bank change in five is blocked until someone calls"
