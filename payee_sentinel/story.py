@@ -1,7 +1,7 @@
 """The demo story: two weeks of accounts payable at Hallberg Components, run twice side by side.
 
 The same events reach two teams of agents with the same rules (`agents.py`). In one, each agent keeps its own memory
-(`siloed`, as most companies run today); in the other they share it through Meko (`learning2`).
+(`siloed`); in the other they share it through Meko (`learning2`).
 
 - Week 1: someone takes over Nordwind Logistik's supplier-portal account (Monday), asks for payments to go to a new
   IBAN (Tuesday), and the payment run is on Thursday.

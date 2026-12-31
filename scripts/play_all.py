@@ -11,6 +11,10 @@ summary also counts their first try, from all.json:
 
     python scripts/play_all.py --again data/play/again.json     # 180 attacks, about two minutes with 9 processes
 
+What the shared memory held in those 180, at both companies, when an agent acted (`play.shared_notes`, the page's board):
+
+    python scripts/play_all.py --notes data/play/notes.json     # about three minutes with 9 processes
+
 The game's «Who pays the thief?» (`play.retell`): each of round 20's 56 retold scams with each
 choice of the clerk, run once in round 16's six lanes, the engines' verdicts as round 20 recorded them; and, for the
 same engines, how many of round 20's 56 retold scams and 56 retold legitimate changes each one flags.
@@ -31,6 +35,7 @@ import dataclasses
 import itertools
 import json
 from pathlib import Path
+import re
 import sys
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -102,6 +107,18 @@ def again_row(c: tuple) -> dict:
                                        for r in game.lanes})
 
 
+def notes_row(c: tuple) -> dict:
+    """Both tries' boards, their risk the one the engine gave in its action line."""
+    out = dict(choice=list(c))
+    for name, game in (("first", play.play(*c)), ("again", play.again(*c))):
+        out[name] = board = play.shared_notes(game)
+        line = game.lane("meko").first_action or ""
+        said = re.search(r"risk (\d+)", line)
+        if said and board["risk"] is not None:
+            assert board["risk"] == int(said.group(1)), (c, name, board, line)
+    return out
+
+
 def again_summary(rows: list[dict], first: list[dict]) -> dict:
     """How many of the page's attacks each team pays, at the first company and at the next one, and how many of the
     thief's steps before the money it stops them, on average (0 for one it pays or stops at the payment run)."""
@@ -152,11 +169,12 @@ def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
     ap.add_argument("--again")
+    ap.add_argument("--notes")
     ap.add_argument("--retold")
     ap.add_argument("--ready")
     args = ap.parse_args()
-    if not (args.out or args.again or args.retold or args.ready):
-        ap.error("give --out, --again, --retold, --ready or more than one")
+    if not (args.out or args.again or args.notes or args.retold or args.ready):
+        ap.error("give --out, --again, --notes, --retold, --ready or more than one")
     if args.ready:
         runs = {" ".join(c): dataclasses.asdict(play.retell(*c)) for c in play.READY}
         text = ('{\n "note": "play.READY, run beforehand (scripts/play_all.py --ready): the page answers them at once",'
@@ -174,6 +192,10 @@ def main() -> None:
             rows = list(pool.map(again_row, [c for c in choices() if play.offered(c)], chunksize=4))
         write(args.again, dict(summary=again_summary(rows, first), teams=NEXT_TEAMS), rows)
         print(json.dumps(again_summary(rows, first), indent=1))
+    if args.notes:
+        with ProcessPoolExecutor(9) as pool:
+            rows = list(pool.map(notes_row, [c for c in choices() if play.offered(c)], chunksize=2))
+        write(args.notes, dict(attacks=len(rows)), rows)
     if args.retold:
         rows = [retold_row(c) for c in retold_choices()]
         write(args.retold, dict(summary=retold_summary(rows), teams=RETOLD_TEAMS), rows)

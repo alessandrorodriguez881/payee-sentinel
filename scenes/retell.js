@@ -55,7 +55,7 @@ export default function (component) {
       if (!now.sent.has(now.at)) { box.replaceChildren(); continue }
       box.classList.toggle("wrong", v.flagged[0] === honest())
       const other = honest() ? (v.flagged[1] ? "raises a false alarm" : "lets it through") : (v.flagged[1] ? "finds it" : "misses it")
-      const why = v.flagged[0] !== v.flagged[1] ? `Its other setting ${other}.` : near.label === "legitimate" ? "Closest memory: an honest change."
+      const why = v.flagged[0] !== v.flagged[1] ? `Without one-letter words, it ${other}.` : near.label === "legitimate" ? "Closest memory: an honest change."
         : near.id === emails[now.at].case ? "Closest memory: this same scam." : "Closest memory: a scam."
       box.replaceChildren(honest() ? (v.flagged[0] ? "False alarm" : "Lets it through") : (v.flagged[0] ? "Recognises it" : "Misses it"), make("small", "", why))
     }
@@ -106,8 +106,8 @@ export default function (component) {
   function done() {
     const ids = all(now.label), n = ids.length, got = Object.fromEntries(data.engines.map(({ key }) => [key, flags(key, ids)]))
     const missed = (key) => range(got[key].map((k) => n - k)), again = ["Start again", "text", () => begin("scam")]
-    if (honest()) say([got.meko[0] ? `Meko raises ${got.meko[0]} false alarms.` : "Meko raises no false alarm."],
-      `On these ${n} honest emails, the vector table raises ${range(got.vectors)}, and keyword search ${range(got.keywords)}, depending on its setting.`,
+    if (honest()) say([got.meko[0] ? `Meko stops ${got.meko[0]} of the ${n}.` : `Meko lets all ${n} through.`],
+      `${got.meko[0] ? "" : "No false alarm by the email alone. "}The vector table raises ${range(got.vectors)}, and keyword search ${range(got.keywords)}, depending on its setting.`,
       [["Who pays the thief?", "main", () => now.ask(now.scam)], again])
     else say([got.meko[0] === n ? `Meko recognises all ${n}.` : `Meko recognises ${got.meko[0]} of ${n}.`],
       `The vector table misses ${missed("vectors")}, and keyword search ${missed("keywords")}, depending on its setting. Press any square to read its email.`,

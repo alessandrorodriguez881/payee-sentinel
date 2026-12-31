@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import copy
 from datetime import datetime
+import html
 import json
 import os
 from pathlib import Path
@@ -16,6 +17,7 @@ import threading
 import streamlit as st
 
 from payee_sentinel import pilot, play
+from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, demo_recording, meko_lane_tape
@@ -52,6 +54,31 @@ st.html("<style>"
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
         'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
         '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
+        # What the shared memory held about the visitor's attack, and who acted on it (`memory_board`, 31 Dec): the
+        # opening scene's colours; three columns on a laptop, one on a phone
+        '.mb { container-type: inline-size; } .mb-in { display: grid; grid-template-columns: minmax(0, 1.8fr) auto minmax(0, 1fr); '
+        'align-items: center; padding: 14px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; '
+        'color: #14213D; font-size: 15px; line-height: 1.4; }'
+        '.mb p, .mb ol { margin: 0; padding: 0; list-style: none; }'
+        '.mb code { padding: 2px 10px; border-radius: 99px; background: #2458B8; color: #fff; font-size: 12.5px; white-space: nowrap; }'
+        '.mb-t { display: flex; flex-wrap: wrap; gap: 4px 10px; align-items: center; font-weight: 600; font-size: 16px; }'
+        '.mb li { display: grid; grid-template-columns: 10.4em 3.6em minmax(0, 1fr) 1.8em; gap: 0 8px; margin: 6px 0 0; padding: 0; }'
+        '.mb li b { font-weight: 600; } .mb time { color: #4A5568; } .mb li em { font-style: normal; font-weight: 600; text-align: right; color: #BC4A19; }'
+        '.mb li.before span { color: #2458B8; font-weight: 600; }'
+        '.mb-hub { position: relative; display: grid; justify-items: center; gap: 3px; margin: 0 26px; padding: 14px 18px; border-radius: 12px; '
+        'background: #2458B8; color: #fff; font-size: 14px; text-align: center; } .mb-hub b { font-size: 19px; } .mb-hub code { background: #0C1530; }'
+        '.mb-hub::before, .mb-hub::after { content: ""; position: absolute; top: calc(50% - 1px); width: 26px; height: 2px; background: #8FB4F5; } '
+        '.mb-hub::before { right: 100%; } .mb-hub::after { left: 100%; }'
+        '.mb-end { padding: 12px 16px 14px; border-radius: 12px; border: 1px solid #D5DEEF; background: #fff; }'
+        '.mb-g { position: relative; height: 12px; margin: 9px 0 8px; border-radius: 99px; background: #E8ECF3; } '
+        '.mb-g i { position: absolute; inset: 0 auto 0 0; border-radius: 99px; background: #2458B8; } .mb-g u { position: absolute; top: -4px; width: 3px; height: 20px; background: #14213D; }'
+        '.mb-end strong { display: block; font-size: 19px; line-height: 1.25; color: #2458B8; } .mb-end.paid strong { color: #BC4A19; } .mb-end.paid i { background: #BC4A19; }'
+        '.mb-end small { display: block; margin-top: 5px; font-size: 14px; color: #4A5568; }'
+        '@media (prefers-reduced-motion: no-preference) { .mb li, .mb-hub, .mb-end { animation: mb-in .45s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 90ms); } '
+        '@keyframes mb-in { from { opacity: 0; transform: translateY(8px); } } }'
+        '@container (max-width: 860px) { .mb-in { grid-template-columns: minmax(0, 1fr); padding: 14px; } .mb-hub { margin: 22px 0; } '
+        '.mb-hub::before, .mb-hub::after { left: calc(50% - 1px); right: auto; width: 2px; height: 22px; top: 100%; } .mb-hub::before { top: -22px; } }'
+        '@container (max-width: 560px) { .mb li { grid-template-columns: 3.6em minmax(0, 1fr) 1.8em; } .mb li b { grid-column: 1 / -1; } .mb li b:empty { display: none; } }'
         # The first screen's scene (scenes.py) starts near the top, whole on a laptop's screen (31 Dec)
         '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
@@ -275,11 +302,12 @@ def tally(story: Story) -> dict:
                       + (wrote + sum(x["output_tokens"] for x in asked)) * GROQ_PRICE["written"]) / 1e6)
 
 
-@st.cache_data(show_spinner=False)
-def whole_run(engine: str, recording: str) -> dict | None:
-    """The tab's counts for a recorded run played to its end, the pattern promoted where a person promoted it (a replay
-    plays in a blink). None if a model would be asked live, or if the run went off its recording. The recording's
-    path is part of the cache's key: another file under the same engine is another run."""
+@st.cache_resource(show_spinner=False)
+def whole_story(engine: str, recording: str) -> Story | None:
+    """A recorded run played to its end, the pattern promoted where a person promoted it (a replay plays in a blink):
+    «What Meko recorded» shows it before the first step, and only reads it. None if a model would be asked live, or if
+    the run went off its recording. The recording's path is part of the cache's key: another file under the same engine
+    is another run."""
     whole = new_story(engine)
     if whole.reader is not None and not isinstance(whole.reader, ReplayReader):
         return None
@@ -291,7 +319,14 @@ def whole_run(engine: str, recording: str) -> dict | None:
                 whole.promote("V001")
     except ReplayMismatch:
         return None
-    return {k: len(v) if isinstance(v, list) else v for k, v in tally(whole).items()}
+    return whole
+
+
+@st.cache_data(show_spinner=False)
+def whole_run(engine: str, recording: str) -> dict | None:
+    """The tab's counts for a recorded run played to its end."""
+    whole = whole_story(engine, recording)
+    return {k: len(v) if isinstance(v, list) else v for k, v in tally(whole).items()} if whole else None
 
 
 def in_one_line(t: dict) -> str:
@@ -664,53 +699,67 @@ with story_tab:
                           "teams of the second company pay him, and a call to a number from the company register would "
                           "stop him with no shared memory." if SECOND_RUN else ""))
     elif not story.done:
-        # since 31 Dec the first screen is a scene: the visitor pays the invoices, and the thief answers the call. Under
-        # it, on the next screen of a laptop, everything down to Start, in this order: the story in one sentence, where
-        # it ends, its one-line caveat and Start; then what Meko adds, in a box, and the tour. The long caveat, week 3
-        # and how the run was recorded fold into «The three days…», word for word
+        # since 31 Dec the first screen is a scene: the visitor pays the invoices, and the thief answers the call. The
+        # scene tells weeks 1 and 3, so under it there is only the way into the recorded run, two buttons; where that
+        # run ends, what Meko adds and every caveat are folded (a judge who had seen the scene got lost here among six
+        # buttons that told the same story again). Without the scene, on the other engines, the same content is open,
+        # down to Start on one screen
         if on_opening:
             opening(leave_opening)
-        st.subheader("The whole story: three weeks, two teams" if on_opening else
-                     "A thief takes over your supplier's account. Who notices?")
-        st.markdown("Each clue lands in a different system, and the same agents, with the same rules, run in two "
-                    "teams: **one keeps each system's memory apart**, as tools do today; **the other shares it "
-                    "through Meko**.")
-        ends = st.columns(3)
-        for col, (label, value, note) in zip(ends, (
-                ("Agents in silos (today)", "€85,250", "sent to the attackers in two weeks"),
-                ("Sharing memory in Meko", "€0", "the bank change is blocked on Tuesday"),
-                ("Week 3: another company", "21 h early", "frozen before the thief asks there"
-                 + ("" if story.week3_on_meko or not replaying else " (simulated)")))):
-            col.metric(label, value, border=True)
-            col.caption(note)
-        st.caption("In these weeks neither team checks the payee's name with the bank or calls the phone number on file "
-                   "60 days before. " + ("The box below opens a week with both." if CAREFUL_RUN else
-                                         "With both: «Measured results»."))
-        st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
-        st.caption("Or play the thief: the «Try to fool it» tab, above.")   # the game, one line under Start (26 Dec)
-        st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
-                     f"{_day(meko_lane.store.meko_lane_recorded_at)}, silos on {_day(meko_lane.store.recorded_at)}, "
-                     "each agent in its own Meko conversation. " if story.silos_on_meko else
-                     f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: "
-                     "the same calls, the answers Meko gave. ") if replaying else "")
-                   + f"{len(story.chapters)} steps; all data is invented.")
-        # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
-        # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
-        # next to it since 30 Dec: the week in which both teams have every check, for whoever asks «and with those?»
-        adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
-        with adds:
-            st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
-                        "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. "
-                        "Keyword search: 41 to 52, with 9 to 13 (a small test). "
-                        "On Meko Cloud itself, 24 of 24 attacks were stopped.")
-        if checks:
-            with checks:
-                st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "
-                            "old number; a careful thief writes from the supplier's own mailbox. Agents in silos still "
-                            "pay **€24,615**; sharing memory in Meko, **€0**.")
-                st.button("Watch that week", icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
-        if replaying:
-            tour_bar()
+            st.subheader("The recorded run, step by step")
+            st.markdown("The same agents, with the same rules, run in two teams side by side: **one keeps each system's "
+                        "memory apart**; **the other shares it through Meko**. Three weeks, recorded on real Meko.")
+            with st.container(horizontal=True):
+                st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+                if CAREFUL_RUN:
+                    st.button("A week with every check in place", icon=":material/visibility:", on_click=open_run,
+                              args=(REPLAY_21,))
+            box = st.expander("Where it ends, and what it does not show", icon=":material/flag:")
+        else:
+            st.subheader("A thief takes over your supplier's account. Who notices?")
+            st.markdown("Each clue lands in a different system, and the same agents, with the same rules, run in two "
+                        "teams: **one keeps each system's memory apart**; **the other shares it through Meko**.")
+            box = st.container()
+        with box:
+            ends = st.columns(3)
+            for col, (label, value, note) in zip(ends, (
+                    ("Agents in silos (today)", "€85,250", "sent to the attackers in two weeks"),
+                    ("Sharing memory in Meko", "€0", "the bank change is blocked on Tuesday"),
+                    ("Week 3: another company", "21 h early", "frozen before the thief asks there"
+                     + ("" if story.week3_on_meko or not replaying else " (simulated)")))):
+                col.metric(label, value, border=True)
+                col.caption(note)
+            st.caption("In these weeks neither team checks the payee's name with the bank or calls the phone number on file "
+                       "60 days before. " + ("The other week, above, has both." if on_opening and CAREFUL_RUN else
+                                             "The box below opens a week with both." if CAREFUL_RUN else
+                                             "With both: «Measured results»."))
+            if not on_opening:
+                st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+                st.caption("Or play the thief: the «Try to fool it» tab, above.")
+            st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
+                         f"{_day(meko_lane.store.meko_lane_recorded_at)}, silos on {_day(meko_lane.store.recorded_at)}, "
+                         "each agent in its own Meko conversation. " if story.silos_on_meko else
+                         f"You are watching a replay of a run recorded on real Meko on {meko_lane.store.recorded_at[:10]}: "
+                         "the same calls, the answers Meko gave. ") if replaying else "")
+                       + f"{len(story.chapters)} steps; all data is invented.")
+            # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
+            # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
+            # next to it since 30 Dec: the week in which both teams have every check, for whoever asks «and with those?»
+            adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
+            with adds:
+                st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
+                            "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. "
+                            "Keyword search: 41 to 52, with 9 to 13 (a small test). "
+                            "On Meko Cloud itself, 24 of 24 attacks were stopped.")
+            if checks:
+                with checks:
+                    st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "
+                                "old number; a careful thief writes from the supplier's own mailbox. Agents in silos still "
+                                "pay **€24,615**; sharing memory in Meko, **€0**.")
+                    if not on_opening:
+                        st.button("Watch that week", icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
+            if replaying and not on_opening:
+                tour_bar()
         with st.expander("The three days, and what a check at payment time cannot see",
                          icon=":material/calendar_month:"):
             st.markdown(f"In the demo, **{BUYER}** pays its suppliers every Thursday, and the thief takes over one of "
@@ -835,6 +884,10 @@ with story_tab:
                 st.info("Today both teams accept the change: the bank matches the name, and the clerk called the thief. "
                         "Sharing already puts it at risk 5 of the 6 that block it; the silos, at 3. Thursday's payment "
                         "run is where they part.", icon=":material/info:")
+            if "learning2" in outcomes and any(" reads it: " in line for step in outcomes["learning2"].steps
+                                               for line in step.lines):
+                st.caption("The AI model's notes on the email are on Meko's side only, for the person who looks into it. They "
+                           "add no risk: both teams score the email with the same rules.")
             for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
                 with col:
                     # nobody approves a pattern in the careful thief's week: only the confirmed case is shared (round 28)
@@ -1210,6 +1263,14 @@ def tries() -> tuple[dict, dict, dict]:
     return rows(first), rows(again), again["summary"]
 
 
+@st.cache_data
+def boards() -> dict:
+    """What the shared memory held in each of the page's attacks, at both companies (`play.shared_notes`), run
+    beforehand."""
+    path = Path(__file__).resolve().parent / "data" / "play" / "notes.json"
+    return {tuple(r["choice"]): r for r in json.loads(path.read_text(encoding="utf-8"))["rows"]}
+
+
 def to_the_cent(euros: float) -> str:
     return f"€{euros:,.2f}" if euros else "€0"
 
@@ -1218,11 +1279,10 @@ def tries_count() -> str:
     """Every attack the page can set up, at the first company and at the next one."""
     s = tries()[2]
     first, pays, steps = s["first"]["pays"], s["again"]["pays"], s["again"]["steps"]
-    return (f"Of the {s['attacks']} attacks you can set up here, the agents on their own pay {first['silos']} and the ones "
-            f"sharing memory {first['meko'] or 'none'}. At the next company: {pays['silos']} on their own, "
+    return (f"These choices make {s['attacks']} different attacks. The agents on their own pay {first['silos']} of them, and "
+            f"the ones sharing memory {first['meko'] or 'none'}. At the next company: {pays['silos']} on their own, "
             f"{pays['alone'] or 'none'} sharing memory, {pays['meko'] or 'none'} with the first company's cases too. On "
-            f"average they catch you {steps['silos']:g}, {steps['alone']:g} and {steps['meko']:g} steps before the money "
-            f"(`data/play/again.json`).")
+            f"average they catch you {steps['silos']:g}, {steps['alone']:g} and {steps['meko']:g} steps before the money.")
 
 
 # the payments of risk 0 (`PaymentsAgent.decide`): no open signal, no recent change, an account paid before
@@ -1471,6 +1531,49 @@ def try_cards(name: str, lanes: dict, titles: dict) -> None:
             st.markdown(steps)
 
 
+# what the board says of the agent that acted where the risk decides, by its action (`agents.py`: the engine's limits)
+BOARD_ENDS = {
+    "block_bank_change": "Risk {risk}: it blocks from " + f"{BLOCK_BANK_CHANGE_AT}.",
+    "hold": "Risk {risk}: it holds a payment from " + f"{HOLD_AT}.",
+    "step_up": "Risk {risk}: from " + f"{STEP_UP_AT}, it calls the old number before paying.",
+    None: "Risk {risk}: it asks for a call from " + f"{STEP_UP_AT}.",
+}
+BOARD_WORDS = dict(play.PLAIN, **{
+    "consortium.known_infrastructure": "your account or phone, from the first company's case",
+    "pattern.match": "your steps match a pattern a person approved",
+    # It can only write this one because another agent's note on the phone is in the memory it reads.
+    "bank.callback_to_recently_changed_phone": "the call-back went to that changed phone"})
+
+
+def memory_board(title: str, held: dict, alone_pays: bool) -> None:
+    """What the shared memory held about the visitor's attack when an agent acted on it, as in the opening scene: each
+    note and who wrote it, the one search that reads them all, and what the agent that reads them does, next to what it
+    knew from its own notes, where the agents on their own pay. `held`: `play.shared_notes`, run beforehand
+    (`data/play/notes.json`)."""
+    day = lambda iso: f"{datetime.fromisoformat(iso).day} {datetime.fromisoformat(iso):%b}"  # noqa: E731
+    lines, last = [], None
+    for i, (at, agent, signal, weight) in enumerate(held["notes"]):
+        lines.append(f'<li style="--i:{i}"{" class=before" if signal.startswith("consortium.") else ""}>'
+                     f"<b>{AGENT_NAMES[agent] if agent != last else ''}</b><time>{day(at)}</time>"
+                     f"<span>{html.escape(BOARD_WORDS[signal])}</span><em>{f'+{weight}' if weight else ''}</em></li>")
+        last = agent
+    n, did, risk, (own, own_risk) = len(held["notes"]), held["did"], held["risk"], held["alone"]
+    limit = {"block_bank_change": BLOCK_BANK_CHANGE_AT, "hold": HOLD_AT}.get(did, STEP_UP_AT)
+    why = ("<p>It called back, and the real supplier denied it.</p>" if did == "reject_bank_change" else
+           "<p>Your steps match a pattern a person approved.</p>" if risk is None else
+           f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
+           f"<p>{BOARD_ENDS[did].format(risk=risk)}</p>")
+    st.html(f'<div class="mb" role="group" aria-label="{html.escape(title)}"><div class="mb-in"><div>'
+            f'<p class="mb-t">{html.escape(title)} <code>memory_add × {sum(held["wrote"].values())}</code></p>'
+            f'<ol>{"".join(lines)}</ol></div>'
+            f'<div class="mb-hub" style="--i:{n}"><b>Meko</b>one shared memory<code>memory_search</code></div>'
+            f'<div class="mb-end{"" if did else " paid"}" style="--i:{n + 2}">'
+            f'<p><b>{AGENT_NAMES[held["who"]]}</b> reads all of it</p>{why}'
+            f'<strong>{play.OUTCOME[did].capitalize() if did else "Payment released"}</strong>'
+            + (f'<small>With only its own notes: {f"risk {own_risk}" if own else "nothing, risk 0"}.</small>'
+               if did and alone_pays else "") + "</div></div></div>")
+
+
 def ahead(lane: dict) -> int:
     """How far from the money a team stops the thief, in steps: 0 at the payment run, -1 when it pays him."""
     return (lane["steps_before"] or 0) if lane["stopped"] else -1
@@ -1546,6 +1649,7 @@ def plan_attack() -> None:
             head, line = first_try(ran, first[ran])
             st.subheader(head, anchor=False)
             try_cards("play", first[ran], {"silos": "Each agent on its own", "meko": "Sharing memory in Meko"})
+            memory_board("What you left in their shared memory", boards()[ran]["first"], not first[ran]["silos"]["stopped"])
             st.markdown(line)
             if not ss.get("play_again"):
                 st.button("Six weeks later: try it on the next company", type="primary", icon=":material/replay:",
@@ -1556,6 +1660,8 @@ def plan_attack() -> None:
                 st.subheader(f"The next company, six weeks later. {head}", anchor=False)
                 try_cards("again", again[ran], {"silos": "Each agent on its own", "alone": "Sharing memory in Meko",
                                                 "meko": "Sharing it with the first company too"})
+                memory_board("What the third team read about you", boards()[ran]["again"],
+                             not again[ran]["silos"]["stopped"])
                 st.markdown(f"{line} {AGAIN}")
             st.caption(tries_count())
         if show:                                   # the answer into view: on a laptop it starts below the fold
@@ -1645,7 +1751,9 @@ with play_tab:
     play_thief()
 
 # ---------- what Meko recorded ----------
-with meko_tab:
+def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
+    """The tab: how much the agents wrote and searched, each decision with the search behind it, then Meko's own counts,
+    the ledger and every call. `unplayed`: the whole recorded run, shown before the visitor plays its first step."""
     store = meko_lane.store
     names = getattr(store, "datapacks", None) or getattr(store, "_datapacks", {})
     dp_name = {v: k for k, v in names.items()}
@@ -1663,7 +1771,8 @@ with meko_tab:
     setup = (f" Before Monday, the run starts from what {BUYER.split()[0]} had: {', and '.join(before)}. Those are the "
              f"{now['written']} memories and {now['searches']} search{'' if now['searches'] == 1 else 'es'} at step 0."
              if not played and before and (now["written"] or now["searches"]) else "")
-    st.markdown(f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
+    st.markdown(f"**The whole recorded run, all {steps} steps.** Play it in «Story», and this tab grows with each step."
+                if unplayed else f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
                 + (" The counts below grow with each step" + (f"; the whole recorded run: {in_one_line(whole)}."
                                                               if whole else ".") if so_far else ""))
     counts = st.columns(4)
@@ -1693,6 +1802,57 @@ with meko_tab:
             right.image(str(portal / "meko_portal_consortium.png"),
                         caption="The consortium's datapack: what its members promoted, in a collective memory every "
                                 "member reads")
+    both = one_account(story)                              # then the second company's decisions are on the same tape
+    log = meko_lane.log + (weller_lane.log if both else [])
+    named = VENDORS | story.vendors2                       # Weller's suppliers too
+    if log:
+        st.markdown("**Every decision, with the search behind it**")
+        st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
+                   "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
+                   f"all of them. Where a payment is released with 0 memories, {NOTHING_OPEN}")
+        # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
+        # block of the thief's form (round 28); otherwise the first decision that is not an allow
+        asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
+        asked = asked or [i for i, d in enumerate(log) if d["what"] == "new supplier blocked"]
+        first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
+        pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
+                            format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
+                                                  f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
+        d = log[pick]
+        with st.container(border=True):
+            st.markdown(f"**{AGENT_NAMES[d['agent']]}, {d['at']:%A %d %B %H:%M}: {d['what']}** ({d['outcome']})")
+            st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
+            st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
+                        f"{len(d['memory_ids'])} memories found")
+            if (d["agent"], d["outcome"], d["risk"]) == ("payments", "allow", 0) and not d["memory_ids"]:
+                st.markdown("- In other words: " + NOTHING_OPEN)
+            if d.get("related_case"):
+                st.markdown(f"- Earlier confirmed case Meko found for this request: {d['related_case']}")
+            inv = d.get("investigator") or {}
+            if inv.get("verdict") not in (None, "not asked"):
+                st.markdown(f"- Doubtful for the rules, so the investigator ({inv['model']}) was asked: "
+                            f"**{inv['verdict'].replace('_', ' ')}**. It read {len(inv['memory_ids'])} memories in "
+                            f"Meko (`context_search`: `{inv['query']}`) and the ledger's answers below")
+                for r in inv["reasons"]:
+                    st.markdown(f"  - \"{r['text']}\" ({', '.join(r['cites'])})")
+            if d.get("ledger"):
+                st.markdown(f"- The ledger's SQL behind this decision, kept in its trace in Meko: "
+                            f"{len(d['ledger'])} queries on {d['ledger_db']}"
+                            + ("; the recorded run ran them on Postgres in Meko (AMP)" if replaying and AMP_LEDGER
+                               and not d["ledger_db"].startswith("Postgres") else ""))
+                st.dataframe([dict(sql=q["sql"], rows=q["rows"]) for q in d["ledger"]], hide_index=True,
+                             alt="The SQL the investigator's reading ran on the ledger")
+            if d["signals"]:
+                st.dataframe([dict(seen=f"{s.at:%a %d %b %H:%M}", agent=AGENT_NAMES[s.agent], signal=s.type,
+                                   weight=s.weight, detail=s.detail, memory=s.memory_id[:8])
+                              for s in sorted(d["signals"], key=lambda s: s.at)],
+                             hide_index=True, alt="The memories behind the decision")
+        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
+                           **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
+                           agent=AGENT_NAMES[d["agent"]], vendor=named[d["vendor_id"]].name, decision=d["what"],
+                           outcome=d["outcome"], risk=d["risk"], memories=len(d["memory_ids"]),
+                           related_case=d.get("related_case", ""))
+                      for i, d in enumerate(log)], hide_index=True, alt="Every decision the Meko lane made")
     # Meko's own count of tokens: every context_search answers with `token_savings`, every model call is tracked;
     # the money: every model call at Groq's list price, the investigator's too (tally)
     counted, model_calls, asked = now["counted"], now["model_calls"], now["asked"]
@@ -1781,57 +1941,6 @@ with meko_tab:
                         "mid → high), and Meko compares a replay with the latest earlier one, so its own reading is "
                         "high → high. Both are reported as they came.")
             st.markdown(series.to_markdown())
-    both = one_account(story)                              # then the second company's decisions are on the same tape
-    log = meko_lane.log + (weller_lane.log if both else [])
-    named = VENDORS | story.vendors2                       # Weller's suppliers too
-    if log:
-        st.markdown("**Every decision, with the search behind it**")
-        st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
-                   "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
-                   f"all of them. Where a payment is released with 0 memories, {NOTHING_OPEN}")
-        # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
-        # block of the thief's form (round 28); otherwise the first decision that is not an allow
-        asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
-        asked = asked or [i for i, d in enumerate(log) if d["what"] == "new supplier blocked"]
-        first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
-        pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
-                            format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
-                                                  f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
-        d = log[pick]
-        with st.container(border=True):
-            st.markdown(f"**{AGENT_NAMES[d['agent']]}, {d['at']:%A %d %B %H:%M}: {d['what']}** ({d['outcome']})")
-            st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
-            st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
-                        f"{len(d['memory_ids'])} memories found")
-            if (d["agent"], d["outcome"], d["risk"]) == ("payments", "allow", 0) and not d["memory_ids"]:
-                st.markdown("- In other words: " + NOTHING_OPEN)
-            if d.get("related_case"):
-                st.markdown(f"- Earlier confirmed case Meko found for this request: {d['related_case']}")
-            inv = d.get("investigator") or {}
-            if inv.get("verdict") not in (None, "not asked"):
-                st.markdown(f"- Doubtful for the rules, so the investigator ({inv['model']}) was asked: "
-                            f"**{inv['verdict'].replace('_', ' ')}**. It read {len(inv['memory_ids'])} memories in "
-                            f"Meko (`context_search`: `{inv['query']}`) and the ledger's answers below")
-                for r in inv["reasons"]:
-                    st.markdown(f"  - \"{r['text']}\" ({', '.join(r['cites'])})")
-            if d.get("ledger"):
-                st.markdown(f"- The ledger's SQL behind this decision, kept in its trace in Meko: "
-                            f"{len(d['ledger'])} queries on {d['ledger_db']}"
-                            + ("; the recorded run ran them on Postgres in Meko (AMP)" if replaying and AMP_LEDGER
-                               and not d["ledger_db"].startswith("Postgres") else ""))
-                st.dataframe([dict(sql=q["sql"], rows=q["rows"]) for q in d["ledger"]], hide_index=True,
-                             alt="The SQL the investigator's reading ran on the ledger")
-            if d["signals"]:
-                st.dataframe([dict(seen=f"{s.at:%a %d %b %H:%M}", agent=AGENT_NAMES[s.agent], signal=s.type,
-                                   weight=s.weight, detail=s.detail, memory=s.memory_id[:8])
-                              for s in sorted(d["signals"], key=lambda s: s.at)],
-                             hide_index=True, alt="The memories behind the decision")
-        st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
-                           **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
-                           agent=AGENT_NAMES[d["agent"]], vendor=named[d["vendor_id"]].name, decision=d["what"],
-                           outcome=d["outcome"], risk=d["risk"], memories=len(d["memory_ids"]),
-                           related_case=d.get("related_case", ""))
-                      for i, d in enumerate(log)], hide_index=True, alt="Every decision the Meko lane made")
     if story.ledger.kind.startswith("Postgres"):
         st.markdown("**The ledger: Postgres inside the context**")
     else:                                           # the public demo has no account: say what runs here
@@ -1878,6 +1987,11 @@ with meko_tab:
                        datapack=dp_name.get(c.datapack, c.datapack), what=c.summary,
                        results=c.found or None, ms=c.latency_ms) for c in reversed(calls)],
                  hide_index=True, alt="Calls the Meko lane made to Meko")
+
+
+with meko_tab:                       # before the first step, the run whole: at «step 0 of 11» the tab looked empty
+    full = whole_story(ss.engine, str(REPLAYS[ss.engine])) if replaying and not story.done else None
+    what_meko_recorded(full or story, full.lanes["learning2"] if full else meko_lane, unplayed=bool(full))
 
 # ---------- measured results ----------
 with results_tab:

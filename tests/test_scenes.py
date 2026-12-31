@@ -119,7 +119,7 @@ def test_sharing_memory_it_knows_eleven_and_blocks(story):
         "bank.foreign_iban", "bank.callback_to_recently_changed_phone"]
     changed = next(e for e in _events(story) if e.kind == "contact_change" and e.data["field"] == "phone")
     call = next(e for e in _events(story) if e.kind == "callback")
-    assert (call.ts.date() - changed.ts.date()).days == 1 and meko["sees"].endswith("the phone number on file is a day old")
+    assert (call.ts.date() - changed.ts.date()).days == 1 and meko["sees"].endswith("it called a number put on file the day before")
 
 
 def test_the_calls_to_meko_are_the_ones_on_the_tape(story):
@@ -174,6 +174,11 @@ def test_the_last_figures_are_round_4s():
     assert (add("shared_table", "stopped"), round(add("shared_table", "money"))) == (said["meko"]["stopped"], said["meko"]["euros"])
     engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["caveat"]
+    # what Meko adds over a table, round 16: the crew tells known scams again
+    lanes, again = json.loads((data / "round16" / "test.json").read_text(encoding="utf-8"))["lanes"], said["retold"]
+    assert [round(lanes[k]["money"]) for k in ("shared_table", "meko_hosted", "vectors")] == [
+        again["table"], again["meko"], again["vectors"]] and lanes["meko_hosted"]["attacks"] == again["attacks"]
+    assert again["vectors"] == 0 and f"In the {again['attacks']}, a plain vector table also loses €0." in said["caveat"]
     # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
     price = "about one honest bank change in five is blocked until someone calls"
@@ -231,7 +236,8 @@ def test_it_opens_on_the_only_scam_both_others_miss_and_says_so(shown):
     scams = [e for e in shown["emails"] if e["case"].startswith("S")]
     missed = [e["id"] for e in scams if not (e["keywords"]["flagged"][0] or e["vectors"]["flagged"][0])]
     assert missed == [shown["first"]] == ["S1-pl"]
-    assert "The first email is the only scam that both others miss as set before the test." in shown["note"]
+    assert ("The first email is the hardest of the 56: the only one that both others miss, with keyword search as we "
+            "set it before the test.") in shown["note"]
     assert "A plain vector table comes close." in shown["note"] and "Meko's answers on real Meko" in shown["note"]
     assert shown["first_honest"] in _flagged(shown, "keywords", "legitimate")            # one of its false alarms
     # what the agents remember of it is the email of the first screen, but for the account

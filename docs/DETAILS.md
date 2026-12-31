@@ -315,7 +315,8 @@ in, where the money goes, the trap for the call-back and the email) and say what
 call-back, which the scoreboard draws. The answer comes at once, in two large cards, because every attack the page can
 set up was run beforehand: the attempt takes the place of one attack in round 4's second
 period, on our simulator, with round 4's best practices, in silos and with shared
-memory in Meko (the simulator's offline Meko: nothing here calls Meko). «Step by step» runs it again and shows what each
+memory in Meko (the simulator's offline Meko: nothing here calls Meko). Under the cards, a board shows what each
+agent had written in the shared memory, the search that reads it all and what the agent that reads it does ([`data/play/notes.json`](../data/play/notes.json)). «Step by step» runs it again and shows what each
 team's agents noticed and where it stops the attempt or pays. Then the thief tries the same on the next company, six
 weeks later, with the same account: at the next company the agents on their own pay 20 of the 180, the ones sharing memory 3, and with the first company's cases too, none
 ([`data/play/again.json`](../data/play/again.json)); on average they stop him 1.29, 1.99 and 2.4 steps before the money.

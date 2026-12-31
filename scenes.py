@@ -3,7 +3,8 @@ style and script are in `scenes/`.
 
 `opening` is the first screen: the visitor pays the invoices, the thief answers the call, and then he tries another
 company. What it says are weeks 1 and 3 of the run the demo opens on, recorded on real Meko
-(`payee_sentinel.context.replay.demo_recording`), and the totals of round 4 (`data/round4/families.json`).
+(`payee_sentinel.context.replay.demo_recording`), the totals of round 4 (`data/round4/families.json`) and, where the thieves
+tell known scams again, round 16's (`data/round16/test.json`).
 `retell` opens «Try to fool it»: a scam the agents know, told again in other words, and which engine still recognises it.
 What it shows are round 20's emails and verdicts (`payee_sentinel.play.round20`, 18 Dec, Meko's on real Meko).
 `tests/test_scenes.py` holds every figure, time and sentence below to those files.
@@ -33,6 +34,7 @@ SCENE = {
                  "Please update this before Friday's payment run."],
         "due": "Open invoice: €48,300, due on Thursday"},
     "call": {"number": "+49 152 28817386", "says": "Yes, that's right."},
+    "fraud": "Business email compromise, this fraud's family: $3.05 billion in losses reported to the FBI in 2025.",
     "portal": [["09:02", "six failed sign-ins, new device"], ["09:12", "password reset"],
                ["09:31", "new email address on file"], ["09:33", "new phone number on file"]],
     "inbox": [["16:05", "new bank details, from a free-mail address, in a hurry"]],
@@ -40,7 +42,7 @@ SCENE = {
     "decided": "Tuesday, 16:40", "blocks_at": 6,
     "silos": {"signals": 1, "risk": 2},
     "meko": {"signals": 11, "own": 2, "risk": 19, "trace": "bd17ce0b",
-             "sees": "the account is abroad, and the phone number on file is a day old"},
+             "sees": "the account is abroad, and the portal's notes show it called a number put on file the day before"},
     "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
     "caveat": "In this week nobody asks the bank whose account it is, and nobody calls the supplier's old number before "
               "the change. A week with both is below.",
@@ -58,17 +60,20 @@ SCENE = {
         "attacks": 320, "when": "40 periods of six weeks, on our simulator",
         "title": "Money that reached the thieves",
         "silos": {"euros": 710176, "stopped": 305}, "meko": {"euros": 12535, "stopped": 319},
-        "text": "A shared table would stop as many. What Meko adds: it still knows the scam when the thief tells it in "
-                "other words.",
-        "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side ran again "
-                  "on Meko's own engine: the same 319. The price: about one honest bank change in five is blocked until "
-                  "someone calls."}}
+        "text": "A shared table would stop as many of these 320, but it only finds what is written the same. Meko still "
+                "knows a scam told in other words: try it next.",
+        "retold": {"attacks": 600, "title": "And when they tell a known scam in other words",
+                   "table": 370107, "meko": 0, "vectors": 0},
+        "caveat": "Invented attacks, with the bank's name check and a call-back policy in both teams. Meko's side of the 320 "
+                  "ran again on Meko's own engine: the same 319. The price: about one honest bank change in five is blocked "
+                  "until someone calls. In the 600, a plain vector table also loses €0."}}
 
 ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
            {"key": "vectors", "name": "Vector table", "the": "the vector table"},
            {"key": "meko", "name": "Meko", "the": "Meko"}]
 RETELL_NOTE = ("A small test, recorded on 18 Dec, Meko's answers on real Meko. A plain vector table comes close. The first "
-               "email is the only scam that both others miss as set before the test.")
+               "email is the hardest of the 56: the only one that both others miss, with keyword search as we set it "
+               "before the test.")
 
 
 @st.cache_data

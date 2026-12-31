@@ -313,14 +313,12 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert pick.value == "S1-de1" and len(pick.options) == len(set(pick.options)) == 96   # each one tells apart
     keywords, meko = (t.value.iloc[0, 0] for t in at.table if "Nearest confirmed cases" in t.value.columns)
     assert keywords.startswith("L3 ·") and meko.startswith("S1 ·")    # the demo's trick in German: only Meko finds it
-    # step 0 is the set-up: what Hallberg had before the story is in Meko already, and the tab says so by its counts
-    from payee_sentinel.story import BUYER, HISTORY, JUDGED_BEFORE
-    tiles0 = {m.label: m.value for m in at.metric}
-    assert int(tiles0["Memories written"]) == len(JUDGED_BEFORE[BUYER]) + len(HISTORY[BUYER]) == 3
-    assert any(m.value.startswith("**So far: step 0 of 11.** Before Monday, the run starts from what Hallberg had: "
-                                  "the bank changes its analyst judged legitimate, and a sign-in its portal agent "
-                                  "logged on 3 Nov and checked against the patterns a person approved. Those are "
-                                  f"the 3 memories and {tiles0['Searches']} search at step 0.") for m in at.markdown)
+    # before the first step, «What Meko recorded» shows the whole run, not a tab that looks empty (31 Dec), and its
+    # first table is a decision with the memories behind it
+    whole = {m.label: m.value for m in at.tabs[2].metric}
+    said = [m.value for m in at.tabs[2].markdown]
+    assert said[0] == "**The whole recorded run, all 11 steps.** Play it in «Story», and this tab grows with each step."
+    assert said.index("**Every decision, with the search behind it**") < said.index("**Tokens, by Meko's own count**")
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception
@@ -383,6 +381,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert any(f"Hallberg and Weller searched {len(counts)} times" in c.value for c in at.caption)
     # the whole run's counts, said at step 4 next to the steps so far, are the ones the tab shows at the end
     assert any(m.value == "**The whole run: step 11 of 11.**" for m in at.markdown)
+    assert {k: tiles[k] for k in whole} == whole                       # what the tab showed before the first step
     assert so_far == ("**So far: step 4 of 11.** The counts below grow with each step; the whole recorded run: "
                       f"{tiles['Memories written']} memories written, {tiles['Searches']} searches, "
                       f"{tiles['Decision traces']} decision traces and {tiles['Promoted']} pattern promoted by a "
@@ -569,7 +568,7 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     goes_on = [b for b in at.button if b.label == "Next: he tries a second company" and not b.disabled]
     assert len(goes_on) == 2 and "second_main" in [b.key for b in goes_on]
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
+    assert not at.exception and at.subheader[0].value == "The recorded run, step by step"
 
 
 @pytest.mark.parametrize("where", [0, 1])                # the sidebar's button and the one at the end of the step
@@ -619,7 +618,7 @@ def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
     assert list(decisions["company"]) == ["Hallberg"] * 6 + ["Weller"] * 4
     assert _button(at, "End of the story").disabled
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
+    assert not at.exception and at.subheader[0].value == "The recorded run, step by step"
 
 
 def _in_sight(at) -> list[str]:
@@ -633,8 +632,8 @@ def _in_sight(at) -> list[str]:
 
 def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_order(monkeypatch):
     """«In 60 seconds»: the story in four moments, four buttons in a row, the one shown highlighted and its sentence,
-    with its number, under them; on the first screen, one line says what they do. Each button replays the recorded run
-    up to that point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in
+    with its number, under them, on each of the four steps (the scene's «See the recorded run» opens the first one).
+    Each button replays the recorded run up to that point, with the pattern promoted where a person promoted it, so a stop shows what Next shows there, in
     any order; «Next stop» goes on from each stop, and the last one draws the chain of traces with the ids
     docs/TRACES.md gives under «Who learned from whom». What proves a number or keeps it honest stays in sight."""
     from payee_sentinel.story import CHAPTERS
@@ -644,11 +643,10 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert not at.exception
-    stops = [b.key for b in at.button if (b.key or "").startswith("tour_")]
-    assert stops == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
-    assert not [i for i in at.info if i.icon == ":material/tour:"]       # on the first screen, no stop is shown yet
-    assert any(c.value.startswith("**In 60 seconds:** the story in four moments") for c in at.caption)
-    assert not any("Tuesday 16:40: the vendor-master agent" in m.value for m in at.markdown)   # nor a stop's sentence
+    stops = lambda: [b.key for b in at.button if (b.key or "").startswith("tour_") and b.key != "tour_next"]  # noqa: E731
+    assert not stops() and not [i for i in at.info if i.icon == ":material/tour:"]     # none on the first screen (31 Dec)
+    _from_the_scene(at)
+    assert stops() == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
     title = {c.key: c.title for c in CHAPTERS}
     figure = {"tue1": "16:40", "tue2": "09:05", "tue3": "13:20"}         # each moment's number, as its step shows it
 
@@ -682,7 +680,7 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     assert tiles(at) == by_tour
     # «Next stop» goes on from each stop, and the last one has none
     at = AppTest.from_file(APP, default_timeout=120).run()
-    at.button(key="tour_tue1").click().run()
+    _from_the_scene(at)
     said = [m.value for m in at.markdown if "Searched memory for Nordwind" in m.value and "11 signals" in m.value]
     assert said and "(6 from the portal agent, 3 from the inbox agent and 2 of its own)" in said[0]
     for key in ("tue2", "tue3", "network"):
@@ -715,45 +713,46 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
     # the investigator's replay (14 Dec) has the same four stops; its chain has its own ids, so it points to the 10 Dec one
     at = AppTest.from_file(APP, default_timeout=120).run()
     at.sidebar.radio[0].set_value("Replay with the investigator (14 Dec)").run()
-    assert [b.key for b in at.button if (b.key or "").startswith("tour_")] == stops
+    assert [b.key for b in at.button if (b.key or "").startswith("tour_")] == ["tour_tue1", "tour_tue2", "tour_tue3", "tour_network"]
     at.button(key="tour_network").click().run()
     assert not at.exception and len(at.get("graphviz_chart")) == 1
     assert any("draws it for the replay of 10 Dec" in m.value for m in at.markdown)
 
 
-def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
-    """At 1360×765, a laptop's browser, the first screen shows, with no scrolling, the title, the story in one
-    sentence, the three figures with a one-line caption each, a one-line caveat and Start; under Start, a line to the
-    game (the tab's own name), the replay in one line, what Meko adds in a box of two lines, then «In 60 seconds».
-    What does not fit folds into «The three days…», word for word: the long caveat and week 3. The lengths stand for
-    the lines measured on 26 Dec at 1360×765 (a caption line holds about 155 characters there, a box line 125)."""
+def _from_the_scene(at) -> None:
+    """The scene's «See the recorded run» (`leave_opening`), which AppTest cannot press: Tuesday at 16:40."""
+    at.session_state["tour_goto"] = "tue1"
+    at.run()
+
+
+def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
+    """The scene tells weeks 1 and 3; under it, only the way into the recorded run: one sentence and two buttons (31
+    Dec: a judge who had seen the scene got lost among six that told the same story again). Where the run ends, its
+    one-line caveat, what Meko adds and the other week's figures fold into the first box; the long caveat and week 3,
+    into «The three days…»."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=120).run()
-    story = [m.value for m in at.markdown if m.value.startswith("Each clue lands in a different system")]
-    assert len(story) == 1 and len(story[0].replace("**", "").split()) <= 35
-    shown = _in_sight(at)
-    notes = {"sent to the attackers in two weeks", "the bank change is blocked on Tuesday",
-             "frozen before the thief asks there"}
-    assert notes <= set(shown) and all(len(n) <= 52 for n in notes)
-    caveat = [c for c in shown if c.startswith("In these weeks neither team checks the payee's name with the bank")]
-    replay = [c for c in shown if c.startswith("You are watching a replay")]
-    assert len(caveat) == len(replay) == 1 and len(caveat[0]) <= 160 and len(replay[0]) <= 160
-    game = [c for c in shown if c.startswith("Or play the thief:")]     # the line that leads to the game
-    assert len(game) == 1 and len(game[0]) <= 160
-    assert "«Try to fool it»" in game[0] and "Try to fool it" in [t.label for t in at.tabs]
-    adds = next(m.value for m in at.markdown if m.value.startswith("**What Meko adds: it recognises"))
-    assert len(adds.replace("**", "")) <= 290 and "56 of 56" in adds and "a small test" in adds
-    folded = [c.value for e in at.tabs[0].expander for c in e.caption]
-    first = [c.value for c in at.tabs[0].caption if c.value not in folded]
-    assert first and not any(re.search(r"\bround \d", x) for x in [*first, adds])       # no lab words in sight
-    checks = next(m.value for m in at.markdown if m.value.startswith("**And with every check in place?**"))
-    assert len(checks.replace("**", "")) <= 290 and "€24,615" in checks and "€0" in checks
-    _button(at, "Watch that week").click().run()                    # one click to the week with every check in place
+    story = at.tabs[0]
+    inside = [x.value for e in story.expander for x in [*e.markdown, *e.caption]]
+    sight = [m.value for m in story.markdown if m.value not in inside]
+    assert len(sight) == 1 and len(sight[0].replace("**", "").split()) <= 40 and "recorded on real Meko" in sight[0]
+    assert [b.label for b in story.button] == ["Start on Monday morning", "A week with every check in place"]
+    ends = next(e for e in story.expander if e.label == "Where it ends, and what it does not show")
+    assert [(m.label, m.value) for m in ends.metric] == [
+        ("Agents in silos (today)", "€85,250"), ("Sharing memory in Meko", "€0"), ("Week 3: another company", "21 h early")]
+    said = [c.value for c in ends.caption]
+    assert any(c.startswith("In these weeks neither team checks the payee's name with the bank") for c in said)
+    assert any(c.startswith("You are watching a replay of real Meko") for c in said)
+    adds = next(m.value for m in ends.markdown if m.value.startswith("**What Meko adds: it recognises"))
+    assert "56 of 56" in adds and "a small test" in adds and not re.search(r"\bround \d", " ".join([*said, adds]))
+    checks = next(m.value for m in ends.markdown if m.value.startswith("**And with every check in place?**"))
+    assert "€24,615" in checks and "€0" in checks
+    _button(at, "A week with every check in place").click().run()    # one click to the week with every check in place
     assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
     assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
+    assert not at.exception and at.subheader[0].value == "The recorded run, step by step"
     assert _engine(at).value == "Replay of a recorded run"
     # both buttons open the other run at its title: on a phone the page had stayed halfway down (31 Dec)
     assert [h for h in at.get("html") if "scrollTo({top: 0})" in h.proto.body]
@@ -842,9 +841,14 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     said = " ".join(m.value for m in tab.markdown)
     assert "You used the same account again, so a shared list of confirmed accounts that blocks outright would stop you too." in said
     assert any(c.value == (
-        "Of the 180 attacks you can set up here, the agents on their own pay 20 and the ones sharing memory 3. At the "
+        "These choices make 180 different attacks. The agents on their own pay 20 of them, and the ones sharing memory 3. At the "
         "next company: 20 on their own, 3 sharing memory, none with the first company's cases too. On average they catch "
-        "you 1.29, 1.99 and 2.4 steps before the money (`data/play/again.json`).") for c in tab.caption)
+        "you 1.29, 1.99 and 2.4 steps before the money.") for c in tab.caption)
+    # under each try's cards, what the shared memory held about it and who acted (the board, `data/play/notes.json`)
+    board = [h.proto.body for h in at.get("html") if 'class="mb"' in h.proto.body]
+    assert len(board) == 2 and "What you left in their shared memory" in board[0] and "Risk 8: it blocks from 6." in board[0]
+    assert "With only its own notes: nothing, risk 0." in board[0] and "Bank details frozen" in board[1]
+    assert "your account or phone, from the first company&#x27;s case" in board[1] and "memory_search" in board[1]
     # the attack no team stops, and the next company does
     next(r for r in tab.radio if r.label == "The call-back trap").set_value("none").run()
     next(r for r in game(at).radio if r.key == "play_clerk").set_value("skip").run()
@@ -866,6 +870,7 @@ def test_a_payment_released_with_no_memories_says_why():
     says that nothing was open on the supplier and that the money went to its usual account. It is so in every payment
     the page says it of: risk 0, so no change of its details in 30 days and an account paid before."""
     at = AppTest.from_file(APP, default_timeout=120).run()
+    _from_the_scene(at)
     at.button(key="tour_tue2").click().run()
     story = at.session_state["story"]
     log = story.lanes["learning2"].log

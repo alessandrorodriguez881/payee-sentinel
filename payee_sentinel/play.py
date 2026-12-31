@@ -25,6 +25,7 @@ cloned voice and an email in the supplier's language. After the phone entry the 
 trap, so the page offers no trap there."""
 from __future__ import annotations
 
+from collections import Counter
 from contextlib import contextmanager
 from dataclasses import dataclass, field, replace
 from datetime import datetime, timedelta
@@ -334,6 +335,34 @@ def ending(lane: dict) -> tuple[str, str]:
     n = lane["steps_before"]
     return (OUTCOME[ACTION_LINE.match(lane["first_action"]).group(2)],
             f"Caught {n} step{'s' if n > 1 else ''} before the money." if n else "Caught at the payment run itself.")
+
+
+ACTOR = {"reject_bank_change": "vendor_master", "block_bank_change": "vendor_master", "hold": "payments",
+         "step_up": "payments"}                                       # a freeze is by whoever saw the pattern
+
+
+def shared_notes(game: Play) -> dict:
+    """What the shared memory held about the attempt when the agents in Meko first acted, or at the payment run if they
+    never did: each note as [day, agent, signal, weight], a weight of 0 where another note of its kind counts already
+    (`agents.risk_of`); how many each agent wrote; who acted, and at what risk where the notes' sum is what decides (a
+    pattern match freezes, and a change the real supplier denied is rejected, whatever they add up to); and how many
+    kinds of note that same agent had by then on its own, with their risk."""
+    meko, silos = game.lane("meko"), game.lane("silos")
+    line = ACTION_LINE.match(meko.first_action) if meko.first_action else None
+    did, at = (line.group(2), line.group(1).replace(" ", "T")) if line else (None, game.payment_run[:10])
+    held, own = ([n for n in lane.noticed if n.at[:len(at)] <= at] for lane in (meko, silos))
+    notes, wrote, counted = [], Counter(n.agent for n in held), set()
+    for n in held:
+        if [n.agent, n.signal] not in [x[1:3] for x in notes]:
+            notes.append([n.at[:10], n.agent, n.signal, 0 if n.signal in counted else n.weight])
+        counted.add(n.signal)
+    who = (next(n.agent for n in reversed(held) if n.signal == "pattern.match") if did == "freeze_vendor"
+           else ACTOR.get(did, "payments"))
+    alone = {n.signal: n.weight for n in own if n.agent == who}
+    return dict(did=did, who=who, notes=notes, wrote=dict(wrote),
+                risk=None if did in ("freeze_vendor", "reject_bank_change") or (line and "frozen by pattern" in line.group(3))
+                else sum(w for *_, w in notes),
+                alone=[len(alone), sum(alone.values())])
 
 
 @lru_cache(maxsize=1)

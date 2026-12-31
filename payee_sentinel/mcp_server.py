@@ -69,7 +69,7 @@ CHECK = dict(
                                                   "2026-11-17T16:40. Leave it out for the default."),
             view=dict(type="string", enum=list(VIEWS), default="shared",
                       description="shared: the agents share their memory in Meko (Payee Sentinel). siloed: each agent "
-                                  "keeps to its own system, as most companies work today."),
+                                  "keeps to its own system."),
         ),
         required=["supplier", "new_iban"],
         additionalProperties=False),

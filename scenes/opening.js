@@ -2,6 +2,7 @@
 // company. Every figure and every time comes from `data` (scenes.py), which a test holds to what was recorded and
 // measured. Nothing here decides anything.
 const live = new WeakMap()
+let reached = 0                                      // the last step seen: coming back to the tab opens on it
 
 export default function (component) {
   const { data, parentElement, setTriggerValue } = component
@@ -31,7 +32,7 @@ export default function (component) {
   }
 
   function show(step) {
-    now.step = step; now.timers.forEach(clearTimeout); now.timers = []
+    now.step = reached = step; now.timers.forEach(clearTimeout); now.timers = []
     root.dataset.step = step; $(".wires").replaceChildren(); root.querySelectorAll(".dot").forEach((d) => d.remove())
     const beats = [...$(".beats").children]
     beats.forEach((b, i) => { b.className = i < step ? "past" : i === step ? "here" : "" })
@@ -63,8 +64,8 @@ export default function (component) {
       put(".c-number", `${data.call.number}, on file since Monday`)
       say(calls ? ["The thief answered."] : [`On Thursday, ${data.amount} goes to a thief.`],
           calls ? `On Monday he got into your supplier's account and changed the phone number on file. On Thursday he gets ${data.amount}.`
-                : "A call would not have helped. On Monday he got into your supplier's account and changed the phone number on file.",
-          [["Could anyone have known?", "main", clues]])
+                : "A call to the number on file would not have helped. On Monday he got into your supplier's account and changed the phone number on file.",
+          [["Could anyone have known?", "main", clues]], data.fraud)
     }
     if (!calls || still()) { reveal(); return }
     say(["You call the number on file."], "The one in your own records, not one from the email.", [])
@@ -150,12 +151,13 @@ export default function (component) {
   function all() {
     show(5); put(".when", total.when)
     say([`After ${total.attacks} attacks.`], total.text,
-        [["Now try to fool it", "main", () => now.send("fool")], ["See the recorded run", "", () => now.send("watch")], ["Play again", "text", email]], total.caveat)
+        [["Now try to fool it", "main", () => now.send("fool")], ["See the recorded run", "", () => { reached = 0; now.send("watch") }], ["Play again", "text", email]], total.caveat)
     const card = $(".sum"); card.classList.remove("grown"); void card.offsetWidth
     later(200, () => card.classList.add("grown"))
-    put(".alone em", euros(0)); put(".one em", euros(0))
+    put(".alone em", euros(0)); put(".one em", euros(0)); put(".r-table em", euros(0))
     run(1300, 200, (f) => put(".alone em", euros(total.silos.euros * f)))
     run(500, 1500, (f) => put(".one em", euros(total.meko.euros * f)))
+    run(900, 2100, (f) => put(".r-table em", euros(total.retold.table * f)))
   }
 
   // what never changes: the email, what the two agents noted, the risk scale (0 to 20), the calls to Meko, the next
@@ -174,8 +176,8 @@ export default function (component) {
   put(".hub .tag", `${data.calls.read}: ${data.meko.signals} signals`)
   put(".n-buyer", next.buyer); put(".n-about", next.about); rows(".n-monday", next.monday); rows(".n-tuesday", next.tuesday)
   put(".n-frozen b", next.frozen); put(".n-frozen span", next.why); put(".n-gap b", `${next.hours} hours`)
-  put(".s-title", total.title)
+  put(".s-title", total.title); put(".r-title", `${total.retold.title}: ${total.retold.attacks} attacks`); put(".r-meko em", euros(total.retold.meko))
   put(".alone span", `${total.silos.stopped} stopped`); put(".one span", `${total.meko.stopped} stopped`)
-  email()
+  ;([email, email, clues, share, another, all][reached])()
   return () => { now.timers.forEach(clearTimeout); watcher.disconnect(); live.delete(parentElement) }
 }

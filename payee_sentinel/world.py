@@ -228,7 +228,7 @@ CHAPTERS = [
             events=_takeover("V001", MON1, 6) + _routine(MON1)),
     Chapter("tue1", MON1 + timedelta(days=1, hours=16, minutes=5), "Tuesday · new bank details",
             "An email asks to pay Nordwind's open invoices to a new IBAN before Friday, and the change arrives "
-            "through the portal. The AP clerk does what most companies do: calls the phone number on file to confirm.",
+            "through the portal. The AP clerk does the right thing: calls the phone number on file to confirm.",
             events=_bank_change("V001", MON1 + timedelta(days=1, hours=16, minutes=5), timedelta(minutes=35)),
             review_after=True),
     Chapter("run1", RUNS["run1"], "Thursday · the payment run",

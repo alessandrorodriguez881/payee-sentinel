@@ -1,5 +1,6 @@
 """The demo's game, «Try to fool it» (`payee_sentinel/play.py`; «Play the thief» until 25 Dec): the visitor's attempt,
 once, in the four lanes of the scoreboard's engine."""
+import json
 from pathlib import Path
 import re
 import sys
@@ -327,3 +328,24 @@ def test_an_action_a_rule_takes_names_its_rule_instead_of_risk_0():
     rules = {re.search(r"risk 0: ([^)]*)", l["first_action"]).group(1) for r in rows for l in r["lanes"].values()
              if l["first_action"] and "risk 0" in l["first_action"]}
     assert rules == set(play.RULE)
+
+
+def test_the_board_holds_what_the_agents_wrote_and_why_they_acted():
+    """The page's board (`data/play/notes.json`, `play.shared_notes`): run again for the page's own choice, the same;
+    and in the 180, who acted and what agree with the two files of results, and a risk is said only where it decides."""
+    rows = {tuple(r["choice"]): r for r in json.loads((play.DATA / "play" / "notes.json").read_text(encoding="utf-8"))["rows"]}
+    ends = {n: {tuple(r["choice"]): r["lanes"]["meko"] for r in json.loads(
+        (play.DATA / "play" / f"{f}.json").read_text(encoding="utf-8"))["rows"]} for n, f in (("first", "all"), ("again", "again"))}
+    choice = ("mailbox", "own_name", "change_phone", "calm", play.PAGE_PATIENCE, "front")
+    for name, game in (("first", play.play(*choice)), ("again", play.again(*choice))):
+        assert play.shared_notes(game) == rows[choice][name]
+    assert rows[choice]["first"]["risk"] == 8 and rows[choice]["first"]["alone"] == [0, 0]
+    assert rows[choice]["again"]["notes"][0][1:3] == ["support", "consortium.known_infrastructure"]
+    assert len(rows) == 180
+    limit = {"block_bank_change": 6, "hold": 7, "step_up": 4, None: 0}
+    for c, row in rows.items():
+        for name in ("first", "again"):
+            held, line = row[name], ends[name][c]["first_action"]
+            assert (held["did"] or "None") in str(line) and held["notes"] and {n[2] for n in held["notes"]} <= set(play.PLAIN)
+            if held["risk"] is not None:
+                assert held["risk"] == sum(n[3] for n in held["notes"]) >= limit[held["did"]] and (held["did"] or held["risk"] < 4)
