@@ -38,13 +38,14 @@ def test_half_up_rounding_as_written():
 
 
 def test_the_criteria_table_points_at_proofs_that_exist():
-    """Each «Check it» of «Where each judging criterion is answered» (docs/DETAILS.md, since the README is one page)
-    names something that is there."""
+    """Each «See it for yourself» of «Where each judging criterion is answered» (docs/DETAILS.md, since the README is one
+    page) opens something, and names something that is there."""
     import re
     details = (verify.ROOT / "docs" / "DETAILS.md").read_text(encoding="utf-8")
     start = details.index("## Where each judging criterion is answered")
     table = details[start:details.index("\n## ", start)]
-    assert table.count("**Check it:**") == 6
+    rows = [line.split("|") for line in table.splitlines() if line.startswith("| ") and "| See it for" not in line]
+    assert len(rows) == 6 and all("](" in row[3] for row in rows)
     tape = (verify.ROOT / "recordings" / "real-meko-2026-12-10-0df69c53.json").read_text(encoding="utf-8")
     traces = (verify.ROOT / "docs" / "TRACES.md").read_text(encoding="utf-8")
     for trace in ("bd17ce0b", "fdd1ed02", "8d7f57b1"):

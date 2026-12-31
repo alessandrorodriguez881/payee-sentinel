@@ -622,8 +622,9 @@ with story_tab:
         adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
         with adds:
             st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
-                        "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. Keyword search: 41 to 52, "
-                        "with 9 to 13 (a small test). On Meko Cloud itself, 24 of 24 attacks were stopped.")
+                        "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. "
+                        "Keyword search: 41 to 52, with 9 to 13 (a small test). "
+                        "On Meko Cloud itself, 24 of 24 attacks were stopped.")
         if checks:
             with checks:
                 st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "

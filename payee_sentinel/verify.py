@@ -424,9 +424,9 @@ def round20(c: Checks) -> None:
         c.says_in("README.md", row, f"{src}, and data/round20/vectors.json")
     # the same figures where the demo and DETAILS say them (each text inside one string of the code)
     k1, f1 = hit["keywords"], false["keywords"]
-    for path, text in (("app.py", f"On real Meko, {hit['meko']} of {n}, {meko_false}; keyword search {k1}-{k2}, "
-                                  f"with {f1}-{k2_false} false alarms;"),      # the first screen's box (26 Dec)
-                       ("app.py", f"a vector table {v_hit}, with {v_false} (a small test)"),
+    for path, text in (("app.py", f"Real Meko: {hit['meko']} of {n}, {meko_false}. A vector table: {v_hit}, with {v_false}."),
+                       ("app.py", f"Keyword search: {k1} to {k2}, with {f1} to {k2_false} (a small test)."),  # the first
+                       # screen's box (31 Dec)
                        ("app.py", f"against {k1} to {k2} with {f1} to {k2_false} false alarms for keyword search"),
                        ("app.py", f"keyword search {kw_table}, an exact table {none}"),
                        ("app.py", f"{hit['meko']} {iv_both}, {meko_false}"),
@@ -569,6 +569,8 @@ def round13(c: Checks) -> None:
     c.says_in("README.md", f"{WORDS[len(rows)]} of the {WORDS[periods]} periods {'did too' if alike else 'did not'}: "
                            f"{sum(early)} of {sum(row['attacks'] for row in rows)} stopped, "
                            f"{euros(sum(row['money'] for row in rows))} lost", src)
+    c.says_in("app.py", f"On Meko Cloud itself, {sum(early)} of {sum(row['attacks'] for row in rows)} attacks were "
+                        "stopped.", src)                                               # the first screen's box (31 Dec)
     c.says(f"Three periods also ran on Meko Cloud, {each} attacks stopped early in each"
            f"{', every one as on our simulator' if alike else ''}", src)
     c.says(f"The first: {euros(r['money'])} lost, {r['frictions']} false positives and {r['patterns_approved']} "
