@@ -118,6 +118,56 @@ def test_every_attack_the_page_can_set_up_is_counted_as_the_page_says():
         assert play_all.row(tuple(rows[i]["choice"])) == rows[i]
 
 
+# ---------- the thief comes back, at the next company ----------
+def test_the_second_try_is_the_same_attack_with_the_same_account_at_another_company():
+    """`play.again`: the next company buys from the same supplier, and the thief comes with the account, the phone and the
+    device of the first try, six weeks later. In the page's first attempt the agents on their own pay him again; sharing
+    memory stops him one step before the money, and with the first company's cases, three."""
+    from datetime import datetime
+    choice = ("mailbox", "own_name", "change_phone", "calm", "quick", "front")
+    first, back = play.play(*choice), play.again(*choice)
+    assert [r.key for r in back.lanes] == ["silos", "alone", "meko"] == [k for k, *_ in play.NEXT_LANES]
+    assert back.supplier["name"] == first.supplier["name"] == play.target()["name"]
+    days = [(datetime.fromisoformat(b) - datetime.fromisoformat(a)).days for a, b in
+            ((first.request_at, back.request_at), (first.payment_run, back.payment_run))]
+    assert all(28 <= d <= 56 for d in days)
+    silos, alone, meko = back.lanes
+    assert (silos.stopped, silos.loss_eur) == (False, 19831.12)
+    assert (alone.stopped, alone.steps_before, meko.stopped, meko.steps_before) == (True, 1, True, 3)
+    # the same account in both tries: what makes the first company's cases of use, and a shared list too
+    tactic, judge = play.tactic_of(*choice[:5]), play.Judge(play.tactic_of(*choice[:5]), choice[5])
+    run(generate(play.SECOND), "learning2", play._store("learning2", "meko"), True, play.COMPLIANCE, crew=judge)
+    used = play.infrastructure(judge.world, judge.world.attacks[play.SLOT])
+    again = play.Back(tactic, choice[5], used)
+    supplier = judge.world.vendors[judge.world.attacks[play.SLOT].vendor_id]
+    run(play._next_world(supplier), "siloed", LocalMeko(), True, play.COMPLIANCE, crew=again)
+    assert again.world.attacks[play.SLOT].new_iban == used["iban"] and used["iban"]
+    assert again.world.seed == play.NEXT_SECOND != play.SECOND
+
+
+def test_every_second_try_is_counted_as_the_page_says():
+    """`data/play/again.json` (`scripts/play_all.py --again`): the page's 180 attacks at the next company. The agents on
+    their own pay 20, sharing memory inside the company 3, and with the first company's cases none; no attack does
+    better for reading them. The docs say so with their caveat. A sample of rows runs again to the same result."""
+    import json
+    import play_all
+    folder = Path(__file__).resolve().parents[1] / "data" / "play"
+    data, first = (json.loads((folder / f"{n}.json").read_text(encoding="utf-8")) for n in ("again", "all"))
+    rows = data["rows"]
+    assert [tuple(r["choice"]) for r in rows] == [c for c in play_all.choices() if play.offered(c)] and len(rows) == 180
+    assert data["summary"] == play_all.again_summary(rows, first["rows"]) and data["teams"] == play_all.NEXT_TEAMS
+    assert data["summary"] == {"attacks": 180, "first": {"pays": {"silos": 20, "meko": 3}, "steps": {"silos": 1.29, "meko": 1.99}},
+                               "again": {"pays": {"silos": 20, "alone": 3, "meko": 0},
+                                         "steps": {"silos": 1.29, "alone": 1.99, "meko": 2.4}}}
+    assert {play.ending(r["lanes"][k])[0] for r in rows for k in play_all.NEXT_TEAMS} <= {"paid to you", *play.OUTCOME.values()}
+    docs = pages()
+    assert ("at the next company the agents on their own pay 20 of the 180, the ones sharing memory 3, and with the first "
+            "company's cases too, none") in docs
+    assert "a shared list of confirmed accounts that blocks outright would stop him as well" in docs
+    for i in (3, 90, 171):
+        assert play_all.again_row(tuple(rows[i]["choice"])) == rows[i]
+
+
 # ---------- the second part: retell a confirmed scam ----------
 def test_the_retelling_runs_in_round_16s_lanes_without_meko_local():
     """Round 16's lanes (`scripts/round16.py`), the same modes, with the hosted lane's verdicts from round 20 instead

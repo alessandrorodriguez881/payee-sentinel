@@ -36,11 +36,17 @@ export default function (component) {
     now.at = id; now.english = english; if (!honest()) now.scam = id
     const e = emails[id], c = cases[e.case], shown = english ? c : e, language = data.languages[e.lang]
     put(".l-who", english ? "In English, as the agents remember it" : `${honest() ? "An honest supplier" : "The thief"} writes in ${language}`)
-    put(".flip", english ? `Back to ${language}` : "Read it in English"); put(".l-subject", shown.subject); put(".l-body", shown.body); $(".l-body").scrollTop = 0
+    put(".flip", english ? `Back to ${language}` : "Read it in English"); put(".l-subject", shown.subject); put(".l-body", shown.body); fold(true)
     $(".which select").value = e.case
     for (const b of root.querySelectorAll(".langs button")) b.setAttribute("aria-pressed", b.dataset.lang === e.lang)
     for (const cell of root.querySelectorAll(".cells button")) cell.classList.toggle("sel", cell.dataset.id === id)
     verdicts(); if (now.sent.size < all(now.label).length) sending()
+  }
+
+  // a long email shows its start, with a button for the rest: a box that scrolls would keep the mouse wheel for itself
+  function fold(shut) {
+    const box = $(".letter"), body = $(".l-body"); box.classList.toggle("open", !shut)
+    box.classList.toggle("long", !shut || body.scrollHeight > body.clientHeight + 4); put(".more", shut ? "Read it all" : "Show less")
   }
 
   function verdicts() {
@@ -56,9 +62,10 @@ export default function (component) {
   }
 
   function counts() {
-    const some = all(now.label).filter((id) => now.sent.has(id))
+    const ids = all(now.label), some = ids.filter((id) => now.sent.has(id))
     for (const { key } of data.engines) {
-      put(`.${key} .n`, some.length ? range(flags(key, some)) : "–")
+      const got = flags(key, some)                      // the other setting too, once every email is sent
+      put(`.${key} .n`, !some.length ? "–" : some.length < ids.length ? `${got[0]}` : range(got))
       put(`.${key} .of`, !some.length ? "nothing sent yet" : honest() ? `false alarms in ${some.length}` : `of ${some.length} recognised`)
     }
   }
@@ -104,7 +111,7 @@ export default function (component) {
       [["Who pays the thief?", "main", () => now.ask(now.scam)], again])
     else say([got.meko[0] === n ? `Meko recognises all ${n}.` : `Meko recognises ${got.meko[0]} of ${n}.`],
       `The vector table misses ${missed("vectors")}, and keyword search ${missed("keywords")}, depending on its setting. Press any square to read its email.`,
-      [[`Now ${all("legitimate").length} honest emails`, "main", () => begin("legitimate")], ["Who pays the thief?", "", () => now.ask(now.scam)], again])
+      [[`Now ${all("legitimate").length} honest emails`, "main", () => { begin("legitimate"); offer([]); now.timers.push(setTimeout(every, still() ? 0 : 1100)) }], ["Who pays the thief?", "", () => now.ask(now.scam)], again])
     look()
   }
 
@@ -128,7 +135,9 @@ export default function (component) {
   $(".langs").replaceChildren(...Object.entries(data.languages).map(([lang, name]) => {
     const b = press("", name, () => letter(`${emails[now.at].case}-${lang}`)); b.dataset.lang = lang; return b }))
   $(".which select").onchange = (e) => letter(`${e.target.value}-${emails[now.at].lang}`)
-  $(".flip").onclick = () => letter(now.at, !now.english)
+  $(".flip").onclick = () => letter(now.at, !now.english); $(".more").onclick = () => fold($(".letter").classList.contains("open"))
   put(".note", data.note); begin("scam")
-  return () => { now.timers.forEach(clearTimeout); live.delete(parentElement) }
+  // drawn while its tab was closed, the email had no height yet: whether it needs «Read it all» is settled when it has one
+  const watcher = new ResizeObserver(() => { if (!$(".letter").classList.contains("open")) fold(true) }); watcher.observe($(".l-body"))
+  return () => { now.timers.forEach(clearTimeout); watcher.disconnect(); live.delete(parentElement) }
 }

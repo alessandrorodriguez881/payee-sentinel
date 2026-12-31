@@ -6,6 +6,11 @@ email, so it is counted with one style of email only. The summary counts them al
 
     python scripts/play_all.py --out data/play/all.json      # 792 attacks, about 25 minutes; the page offers 180
 
+The 180 the page offers, tried again at the next company with the same account (`play.again`), several at a time; its
+summary also counts their first try, from all.json:
+
+    python scripts/play_all.py --again data/play/again.json     # 180 attacks, about two minutes with 9 processes
+
 The game's «Who pays the thief?» (`play.retell`): each of round 20's 56 retold scams with each
 choice of the clerk, run once in round 16's six lanes, the engines' verdicts as round 20 recorded them; and, for the
 same engines, how many of round 20's 56 retold scams and 56 retold legitimate changes each one flags.
@@ -21,6 +26,7 @@ from __future__ import annotations
 
 import argparse
 from collections import Counter
+from concurrent.futures import ProcessPoolExecutor
 import dataclasses
 import itertools
 import json
@@ -34,6 +40,7 @@ from payee_sentinel import play  # noqa: E402
 
 TEAMS = [key for key, *_ in play.LANES]
 RETOLD_TEAMS = [key for key, *_ in play.RETELL_LANES]
+NEXT_TEAMS = [key for key, *_ in play.NEXT_LANES]
 RESULT = ("stopped", "stage", "steps_before", "loss_eur")     # a team's result, as the page shows it
 
 
@@ -88,6 +95,24 @@ def summary(rows: list[dict]) -> dict:
     return dict(counts(rows), page=counts([r for r in rows if play.offered(tuple(r["choice"]))]), left_out=left_out)
 
 
+def again_row(c: tuple) -> dict:
+    game = play.again(*c)
+    return dict(choice=list(c), lanes={r.key: dict(stopped=r.stopped, stage=r.stage, first_action=r.first_action,
+                                                   loss_eur=r.loss_eur, steps_before=r.steps_before)
+                                       for r in game.lanes})
+
+
+def again_summary(rows: list[dict], first: list[dict]) -> dict:
+    """How many of the page's attacks each team pays, at the first company and at the next one, and how many of the
+    thief's steps before the money it stops them, on average (0 for one it pays or stops at the payment run)."""
+    def tries(rs: list[dict], teams: list[str]) -> dict:
+        return dict(pays={k: sum(not r["lanes"][k]["stopped"] for r in rs) for k in teams},
+                    steps={k: round(sum(r["lanes"][k]["steps_before"] or 0 for r in rs) / len(rs), 2) for k in teams})
+    page = [r for r in first if play.offered(tuple(r["choice"]))]
+    assert [r["choice"] for r in page] == [r["choice"] for r in rows]
+    return dict(attacks=len(rows), first=tries(page, ["silos", "meko"]), again=tries(rows, NEXT_TEAMS))
+
+
 def retold_choices() -> list[tuple]:
     """Round 20's retold scams (by case, then in the page's order of languages), each with every choice of the clerk."""
     _, emails, _ = play.round20()
@@ -126,11 +151,12 @@ def write(path: str, head: dict, rows: list[dict]) -> None:
 def main() -> None:
     ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     ap.add_argument("--out")
+    ap.add_argument("--again")
     ap.add_argument("--retold")
     ap.add_argument("--ready")
     args = ap.parse_args()
-    if not (args.out or args.retold or args.ready):
-        ap.error("give --out, --retold, --ready or more than one")
+    if not (args.out or args.again or args.retold or args.ready):
+        ap.error("give --out, --again, --retold, --ready or more than one")
     if args.ready:
         runs = {" ".join(c): dataclasses.asdict(play.retell(*c)) for c in play.READY}
         text = ('{\n "note": "play.READY, run beforehand (scripts/play_all.py --ready): the page answers them at once",'
@@ -142,6 +168,12 @@ def main() -> None:
         rows = [row(c) for c in choices()]
         write(args.out, dict(summary=summary(rows), teams=TEAMS), rows)
         print(json.dumps(summary(rows), indent=1))
+    if args.again:
+        first = json.loads((ROOT / "data" / "play" / "all.json").read_text(encoding="utf-8"))["rows"]
+        with ProcessPoolExecutor(9) as pool:
+            rows = list(pool.map(again_row, [c for c in choices() if play.offered(c)], chunksize=4))
+        write(args.again, dict(summary=again_summary(rows, first), teams=NEXT_TEAMS), rows)
+        print(json.dumps(again_summary(rows, first), indent=1))
     if args.retold:
         rows = [retold_row(c) for c in retold_choices()]
         write(args.retold, dict(summary=retold_summary(rows), teams=RETOLD_TEAMS), rows)

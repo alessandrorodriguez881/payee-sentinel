@@ -26,8 +26,8 @@ trap, so the page offers no trap there."""
 from __future__ import annotations
 
 from contextlib import contextmanager
-from dataclasses import dataclass, field
-from datetime import datetime
+from dataclasses import dataclass, field, replace
+from datetime import datetime, timedelta
 from functools import lru_cache
 import json
 from pathlib import Path
@@ -41,7 +41,7 @@ from .context.local import LocalMeko
 from .context.table import LearningTable
 from .crew import Crew, build, effective
 from .evaluate import carry_learning, run
-from .scenario import World, generate
+from .scenario import Vendor, World, _swap, generate, infrastructure
 
 FIRST, SECOND, SLOT = 501, 502, 5        # round 4's first chain: period 1, then the period the attempt runs in
 COMPLIANCE = 0.7                         # round 4: the clerk follows the payment policy with this probability
@@ -125,6 +125,8 @@ PLAIN = {
 ACTION = {"reject_bank_change": "rejects the bank change", "block_bank_change": "blocks the bank change",
           "freeze_vendor": "freezes the supplier's bank details", "hold": "holds the payment for a person",
           "step_up": "calls the number on file before paying", "callback_first": "asks for a call-back first"}
+OUTCOME = {"reject_bank_change": "bank change rejected", "block_bank_change": "bank change blocked",
+           "freeze_vendor": "bank details frozen", "hold": "payment held", "step_up": "payment held for a call"}
 RULE = {"phishing email": "the inbox flagged a phishing email",   # actions a rule takes, at «risk 0»
         "vendor frozen by pattern": "the supplier is frozen by a pattern match"}
 FROM = {"email": "the number in the email", "portal": "the number in the portal's request",
@@ -289,6 +291,14 @@ def _first_period(mode: str, store: str):
     return carry_learning(meko)
 
 
+@lru_cache(maxsize=None)
+def _first_period_of(seed: int, mode: str) -> LocalMeko:
+    """What a lane of another company keeps from that company's first period."""
+    meko = LocalMeko()
+    run(generate(seed), mode, meko, True, COMPLIANCE)
+    return carry_learning(meko)
+
+
 def _store(mode: str, store: str):
     kept = _first_period(mode, store)
     return LearningTable(rows=list(kept)) if store == "table" else carry_learning(kept)
@@ -314,6 +324,24 @@ def _words(line: str) -> str:
     if risk and risk.group(1) == "0" and risk.group(2) in RULE:
         return f"{when(at)}: {ACTION.get(kind, kind)} ({RULE[risk.group(2)]})"
     return f"{when(at)}: {ACTION.get(kind, kind)}" + (f" (risk {risk.group(1)})" if risk else "")
+
+
+def ending(lane: dict) -> tuple[str, str]:
+    """How a row of `data/play/all.json` or `again.json` ends in one team, for the visitor's two cards: what became of
+    the money, and how many of the thief's steps before it."""
+    if not lane["stopped"]:
+        return "paid to you", "Nobody notices before the payment run."
+    n = lane["steps_before"]
+    return (OUTCOME[ACTION_LINE.match(lane["first_action"]).group(2)],
+            f"Caught {n} step{'s' if n > 1 else ''} before the money." if n else "Caught at the payment run itself.")
+
+
+@lru_cache(maxsize=1)
+def target() -> dict:
+    """The supplier every attempt of the game goes for."""
+    world = generate(SECOND)
+    v = world.vendors[world.attacks[SLOT].vendor_id]
+    return dict(id=v.id, name=v.name, country=v.country)
 
 
 def _reasons(line: str | None) -> set[str]:
@@ -388,24 +416,28 @@ def _move(e, clerk: str, v, thief: str) -> str:
     return e.kind
 
 
-def _lane(key: str, title: str, r, world: World, store, clerk: str) -> tuple[dict, LaneResult]:
-    """One lane's run: what the attempt did (the same in every lane) and what the lane did with it."""
+def _lane(key: str, title: str, r, world: World, store, clerk: str,
+          later: timedelta = timedelta()) -> tuple[dict, LaneResult]:
+    """One lane's run: what the attempt did (the same in every lane) and what the lane did with it, its dates `later`."""
     case = r.attacks[SLOT]
     evs = sorted((e for e in world.events if e.attack_id == case.id), key=lambda e: (e.ts, e.id))
     request = next(e.ts for e in evs if e.kind == "bank_change_request")
     target = next(x for x in world.payment_runs if x > request)
     v = world.vendors[case.vendor_id]
     thief = world.attacks[SLOT].controlled_phone
-    head = dict(supplier=dict(id=v.id, name=v.name, country=v.country), request_at=request.isoformat(),
-                payment_run=target.isoformat(), moves=[Move(e.ts.isoformat(), _move(e, clerk, v, thief)) for e in evs])
-    first = next((a for a in case.actions if " PAID " not in a), None)
+    head = dict(supplier=dict(id=v.id, name=v.name, country=v.country), request_at=(request + later).isoformat(),
+                payment_run=(target + later).isoformat(),
+                moves=[Move((e.ts + later).isoformat(), _move(e, clerk, v, thief)) for e in evs])
+    actions = [f"{datetime.fromisoformat(a[:10]) + later:%Y-%m-%d}{a[10:]}" for a in case.actions]
+    first = next((a for a in actions if " PAID " not in a), None)
     until = target.replace(hour=23, minute=59)
     invoices = {e.id: e.data["invoice_no"] for e in world.events if e.kind == "invoice" and e.vendor_id == v.id}
     return head, LaneResult(
         key, title, case.stopped, case.stage, first,
         _words(first) if first else "No agent acts before the payment run",
-        case.steps_before, case.hours_before_target, round(case.loss_eur, 2), list(case.actions),
-        _noticed(store, case.vendor_id, evs[0].ts, until, _reasons(first), invoices))
+        case.steps_before, case.hours_before_target, round(case.loss_eur, 2), actions,
+        [replace(n, at=(datetime.fromisoformat(n.at) + later).isoformat())
+         for n in _noticed(store, case.vendor_id, evs[0].ts, until, _reasons(first), invoices)])
 
 
 def play(entry: str, account: str, callback: str, style: str, patience: str, clerk: str) -> Play:
@@ -417,6 +449,85 @@ def play(entry: str, account: str, callback: str, style: str, patience: str, cle
             judge, store = Judge(tactic, clerk), _store(mode, kind)
             r = run(generate(SECOND), mode, store, True, COMPLIANCE, crew=judge)
             head, lane = _lane(key, title, r, judge.world, store, clerk)
+            if out is None:
+                out = Play(effective(tactic), clerk, **head)
+            out.lanes.append(lane)
+    return out
+
+
+# ---------- the thief comes back: the same attack, with the same account, at the next company ----------
+NEXT_FIRST, NEXT_SECOND = 511, 512       # round 4's second chain: the next company, with a first period of its own
+LATER = timedelta(weeks=6)               # every period of the simulator has the same dates: this one comes after
+NEXT_LANES = (  # key, title, mode, whether it reads what the first company confirmed
+    ("silos", "Each agent in its own system", "siloed", False),
+    ("alone", "Shared memory in Meko, this company's cases only", "learning2", False),
+    ("meko", "Shared memory in Meko, with the first company's cases", "learning2", True),
+)
+
+
+class Back(Judge):
+    """The visitor's attack again, with what it used the first time: the same account, phone and device."""
+
+    def __init__(self, tactic: dict, clerk: str, used: dict):
+        super().__init__(tactic, clerk)
+        self.used = used
+
+    def settle(self, slot, planted, at):
+        built = super().settle(slot, planted, at)
+        if built is None:
+            return None
+        new = infrastructure(self.world, built.case)
+        same = {new[k]: self.used[k] for k in ("iban", "phone", "device") if new[k] and self.used[k]}
+        for e in built.events:
+            e.data.update({k: _swap(v, same) for k, v in e.data.items()})
+        built.case.new_iban, built.case.controlled_phone = self.used["iban"], self.used["phone"]
+        return built
+
+
+def _next_world(supplier: Vendor) -> World:
+    """The next company's second period, in which it buys from the same supplier: the one the simulator attacks in the
+    visitor's place there takes that supplier's name, addresses, phone and account."""
+    world = generate(NEXT_SECOND)
+    old = world.vendors[world.attacks[SLOT].vendor_id]
+    names = {getattr(old, k): getattr(supplier, k) for k in ("name", "email", "domain", "phone", "iban")}
+    world.vendors[old.id] = replace(old, country=supplier.country, usual_countries=supplier.usual_countries,
+                                    holder=supplier.holder, **{k: getattr(supplier, k) for k in
+                                                               ("name", "email", "domain", "phone", "iban")})
+    for e in world.events:
+        if e.vendor_id == old.id:
+            e.data.update({k: _swap(v, names) for k, v in e.data.items()})
+    return world
+
+
+def _with(own: LocalMeko, first: LocalMeko) -> LocalMeko:
+    """The next company's memory with the first one's in it: the patterns and look-alikes a person approved in each."""
+    out, names = carry_learning(own), {dp: name for name, dp in first.datapacks.items()}
+    for m in first.memories.values():
+        if m["state"] == "promoted":
+            out.memories[m["id"]] = dict(m, datapack=out.ensure_datapack(names[m["datapack"]]))
+    return out
+
+
+def again(entry: str, account: str, callback: str, style: str, patience: str, clerk: str) -> Play:
+    """The visitor's attack once more, six weeks later, at the next company, which buys from the same supplier: with the
+    same account, phone and device, and the clerk doing the same. The first company's analyst has confirmed the case by
+    then (it was stopped, or the supplier asked where its money was). The lanes differ in whether the company's own
+    agents share memory, and in whether that memory holds the first company's too: its confirmed accounts and what a
+    person approved there. Each keeps what a person approved in the company's own first period. The account is the same
+    by design, so a shared list of confirmed accounts that blocks outright would stop every attempt as well."""
+    tactic = tactic_of(entry, account, callback, style, patience)
+    out: Play | None = None
+    with _RUN:
+        judge, first = Judge(tactic, clerk), _store("learning2", "meko")
+        run(generate(SECOND), "learning2", first, True, COMPLIANCE, crew=judge)
+        case = judge.world.attacks[SLOT]
+        used, supplier = infrastructure(judge.world, case), judge.world.vendors[case.vendor_id]
+        for key, title, mode, cases in NEXT_LANES:
+            back, own = Back(tactic, clerk, used), _first_period_of(NEXT_FIRST, mode)
+            store = _with(own, first) if cases else carry_learning(own)
+            r = run(_next_world(supplier), mode, store, True, COMPLIANCE, crew=back,
+                    known={v for v in used.values() if v} if cases else None)
+            head, lane = _lane(key, title, r, back.world, store, clerk, LATER)
             if out is None:
                 out = Play(effective(tactic), clerk, **head)
             out.lanes.append(lane)

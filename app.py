@@ -44,7 +44,7 @@ st.html("<style>"
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
-        'div.st-key-money_cards, div.st-key-play_cards { scroll-margin: 4.75rem 0 1rem; }'
+        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -113,10 +113,10 @@ ABOUT = {REPLAY: "Recorded on real Meko on 10 Dec: Meko's self-learning loop fix
          REPLAY_14: "Recorded on real Meko on 14 Dec: week 2's doubtful payment goes to the investigator, and its "
                     "trace keeps the ledger's SQL. Here Meko found week 1's case at once, because it remembered the "
                     "cases of earlier recordings, so this run shows no low → high.",
-         REPLAY_21: "Recorded on real Meko on 18 Dec (round 21): a week of its own in which both teams check the "
+         REPLAY_21: "Recorded on real Meko on 18 Dec: a week of its own in which both teams check the "
                     "payee's name with the bank and call back on the number on file 60 days earlier, and a careful "
                     "thief writes from the supplier's own mailbox. One week and one attack.",
-         REPLAY_28: "Recorded on 31 Dec on Meko's own open-source engine, on a laptop (round 28): the careful thief's "
+         REPLAY_28: "Recorded on 31 Dec on Meko's own open-source engine, on a laptop: the careful thief's "
                     "week again, then the same thief at a second company, as a new supplier. Every team ran on it, the "
                     "silos too. One thief and one form."}
 DEFAULT_ENGINE = REPLAY if RECORDING else SIMULATOR     # a visitor first sees what real Meko answered, with no key
@@ -428,9 +428,10 @@ if "tour_goto" in ss:              # a tour button: the replay runs here, with a
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
-# The first screen's scene (scenes.py) tells the run of 10 Dec, before its first step; the sidebar waits folded away
+# The first screen's scene (scenes.py) tells the run of 10 Dec, before its first step. The sidebar starts folded: each
+# step ends in its own Next, and the page is one path (31 Dec: a judge met «a dense panel» behind the first screen)
 on_opening = ss.engine == REPLAY and not story.done
-st.set_page_config(initial_sidebar_state="collapsed" if on_opening else "auto")
+st.set_page_config(initial_sidebar_state="collapsed")
 AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
 
 
@@ -588,8 +589,8 @@ if (ss.pop("start", False) or clicked) and nxt:
         status.update(label="Done", state="complete")
     st.rerun()
 
-story_tab, meko_tab, results_tab, play_tab, pilot_tab = st.tabs(
-    ["Story", "What Meko recorded", "Measured results", "Try to fool it", "Try your own files"],
+story_tab, play_tab, meko_tab, results_tab, pilot_tab = st.tabs(     # the story, the visitor's turn, then the evidence
+    ["Story", "Try to fool it", "What Meko recorded", "Measured results", "Try your own files"],
     default=ss.get("open_tab"), key=f"tabs_{ss.get('tabs_opened', 0)}")
 
 # ---------- the story ----------
@@ -625,8 +626,8 @@ with story_tab:
                    + (", then the second company in 2 more" if SECOND_RUN and not story.second_company else "")
                    + "; all data is invented.")
         with st.expander("The week, day by day, and what it does not show", icon=":material/calendar_month:"):
-            st.markdown((f"**A week of its own, recorded once on 31 Dec (round 28), every team on {ran_on(meko_lane.store)}.**"
-                         if story.second_company else "**A week of its own, recorded once on 18 Dec (round 21): the team "
+            st.markdown((f"**A week of its own, recorded once on 31 Dec, every team on {ran_on(meko_lane.store)}.**"
+                         if story.second_company else "**A week of its own, recorded once on 18 Dec: the team "
                          "sharing memory on real Meko, the siloed team on our simulator.**") + f" At {BUYER}, both teams "
                         "follow both best practices this time: they check every new account's holder name with the bank "
                         "(Verification of Payee), and the policy is to confirm a change of bank details by calling the "
@@ -645,21 +646,20 @@ with story_tab:
                              "address, is due, and so is Kessler's first payment to its new account.")
             st.markdown("**Where the week ends, as recorded.** With memory shared in Meko, the payments agent reads all "
                         "five signals of the week and holds Dupont's payment at risk 7; the call to the number on file "
-                        "60 days earlier finds Dupont never asked; Kessler is paid. In round 4, the 52 such thieves: "
+                        "60 days earlier finds Dupont never asked; Kessler is paid. On our scoreboard, 52 such thieves: "
                         "43 stopped in silos, 51 sharing memory; the one left gets through every lane.")
             if SECOND_RUN:
-                st.markdown(f"**Then, at a second company, {BUYER2}** (recorded once on 31 Dec, round 28, every team on "
+                st.markdown(f"**Then, at a second company, {BUYER2}** (recorded once on 31 Dec, every team on "
                             "Meko's own open-source engine, on a laptop). On Monday 14 December the thief sends it the "
                             "new-supplier form in Dupont's name, with the same account. On its own, the company has "
                             "nothing to compare it with: it pays his first invoice, €18,940, on Thursday 17. Sharing "
                             f"Meko's memory with {BUYER.split()[0]}, which confirmed that account, it blocks the form on Monday and pays "
                             "him nothing.")
             st.caption("What this week does not show: it is one week and one attack, chosen before the run by a rule "
-                       "fixed in `docs/HYPOTHESES.md` (round 4's most common way past both practices, at its median "
+                       "fixed in `docs/HYPOTHESES.md` (the most common way past both practices on our scoreboard, at its median "
                        "loss), and the clerk's lapse, calling the number in the email, is part of it. It compares "
                        "sharing with silos, not Meko with a shared table, which reads the same signals and holds the "
-                       "same payment (round 4). How often a careful thief gets through is round 4's measurement, not "
-                       "this week's."
+                       "same payment. How often a careful thief gets through is in «Measured results», not in this week."
                        + (" Nor how often a thief uses the same account twice: with an account nobody has confirmed, both "
                           "teams of the second company pay him, and a call to a number from the company register would "
                           "stop him with no shared memory." if SECOND_RUN else ""))
@@ -740,9 +740,9 @@ with story_tab:
                         else " Week 3 runs on the offline simulator."))
             st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                        "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor "
-                       "master keeps no change log; with the first two in every team, see «Measured results», round 4"
-                       + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief "
-                          "(round 21)." if CAREFUL_RUN else "."))
+                       "master keeps no change log; with the first two in every team, see «Measured results»"
+                       + (f", or the sidebar's «{REPLAY_21}», a week recorded with both against a careful thief."
+                          if CAREFUL_RUN else "."))
             st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
                        "posing as Quanta, one "
                        "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
@@ -818,7 +818,7 @@ with story_tab:
                        "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
                        "languages, were recognised by meaning 56 times out of 56 [93.6-100 %] (by scam, 8 of 8 "
                        "[63.1-100 %]), with no false alarm, "
-                       "against 41 to 52 with 9 to 13 false alarms for keyword search (round 20, «Measured results»).")
+                       "against 41 to 52 with 9 to 13 false alarms for keyword search («Measured results»).")
         if ch.kind in ("events", "payments"):
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
                 with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller
@@ -964,14 +964,14 @@ with story_tab:
                     st.markdown("- The words of each confirmed scam email, masked the same way: Weller's inbox agent "
                                 "recalls them by meaning, next to the changes its own analyst judged legitimate")
             with right:
-                st.markdown("**Measured over 160 attacks in the next companies (round 5):** attacks stopped before "
+                st.markdown("**Measured over 160 attacks in the next companies:** attacks stopped before "
                             "the attacker asks for new bank details")
                 st.table([{"": f"Attackers reuse {r} of their infrastructure", "On its own": a,
                            "Shared blacklist": b, "Consortium (Meko)": c}
                           for r, a, b, c in (("0 %", "27", "27", "41"), ("50 %", "27", "31", "48"),
                                              ("100 %", "27", "38", "61"))])
                 st.caption("Every lane with Verification of Payee and policy callbacks.")
-                details("More from round 5: a day early, and the frictions",
+                details("More of that measurement: a day early, and the frictions",
                         "More than a day before the attacker asks: 24 on its own, 24-34 with a blacklist, 31-51 in "
                         "the consortium. Frictions per period: 3.97-4.00 in the consortium, 4.10-4.17 on its own. "
                         "Details in docs/RESULTS.md.")
@@ -997,7 +997,7 @@ with story_tab:
                            f"{net['valid']} records verified" + (f"; dropped: {dropped}." if dropped else "."))
                 details("How the signatures are checked",
                         "The entries, patterns, scam emails and revocations each member shares are signed, and every "
-                        "reader checks each one against the public key of the member it names (Ed25519, round 8).")
+                        "reader checks each one against the public key of the member it names (Ed25519).")
             open_cases = [c for c in net["cases"] if c not in net["revoked"]]
             if open_cases:
                 with st.form("revoke"):
@@ -1132,19 +1132,19 @@ with story_tab:
 
 # ---------- try to fool it («Play the thief» until 25 Dec): first a confirmed scam told again in other words, which
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
-PLAY_INTRO = ("Choose how you would steal one supplier's payment, and see whether the agents notice before the money "
-              "leaves: each agent in its own system, or the same agents sharing memory in Meko. This part runs on our "
-              "simulator, offline and in a few seconds, Meko's team included.")
+PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
+              "agents notice before the money leaves.")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is the first part, above, where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
-PLAY_END = ("The email verdicts are the ones recorded on 18 Dec (round 20), Meko's on real Meko; your attack runs offline "
-            "on our simulator, the scoreboard's engine.")
+AGAIN = ("You used the same account again, so a shared list of confirmed accounts that blocks outright would stop you "
+         "too.")
+PLAY_END = ("What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team "
+            "does with it, and your attack, run on our simulator, Meko's team included.")
 SHOW_CARDS = ("<script>setTimeout(() => document.querySelector('.st-key-CARDS')?.scrollIntoView({block: 'nearest', "
               "behavior: matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth'}), 150)</script>")
-RETELL_INTRO = ("A careful thief sends the email from the supplier's own mailbox, for an account in the supplier's own "
-                "name. The teams are the same but for the engine that searches their memory: our simulator plays out what "
-                "each one does with the verdict recorded on 18 Dec, Meko's on real Meko.")
+RETELL_INTRO = ("The thief writes from the supplier's own mailbox, for an account opened in the supplier's own name. Three "
+                "teams get the same email; only the engine that searches their memory changes.")
 RETELL_HOW = ("16 invented bank-change emails in English, 8 scams and 8 legitimate changes, stand for cases an analyst "
               "confirmed (round 6). In round 20 another model (gpt-oss-120b) told each one again for a new supplier, "
               "once in each of seven languages, and three engines looked among the 16 for the case nearest to each "
@@ -1183,6 +1183,10 @@ def play_how() -> str:
             f"device is round 17's insider.\n"
             f"- **The clerk.** You say what the clerk does with the call-back; on the scoreboard it is drawn (the "
             f"clerk follows the policy 70% of the time). The loss is that supplier's invoices for the period.\n"
+            f"- **The next company.** Another of the scoreboard's companies (seed 512), which buys from the same supplier. "
+            f"You attack it six weeks later in the same way, with the same account, phone and device. By then a person "
+            f"at the first company has confirmed the case: the third team reads that account, and the patterns approved "
+            f"there; the other two do not. Both tries were run beforehand, all {s['page']['attacks']} of them.\n"
             f"- **Left out,** because they changed no team's result (whether it stops, at which stage and step, and "
             f"the money) in any pair of attacks that differ only in them, among the {s['attacks']} the thief's "
             f"choices make (`data/play/all.json`):\n"
@@ -1194,6 +1198,36 @@ def play_how() -> str:
             f"a calm email the same in any language, and the first part is where the language matters;\n"
             f"  - the call-back trap after the phone entry ({sum(v['pairs'] for v in trap.values())} pairs): your "
             f"call has already put your own number on file.")
+
+
+@st.cache_resource(show_spinner=False)
+def tries() -> tuple[dict, dict, dict]:
+    """The page's attacks, run once beforehand: the first try (`data/play/all.json`) and the second, at the next company
+    (`data/play/again.json`), each choice with its teams; and how many each team pays. Only read, never changed."""
+    folder = Path(__file__).resolve().parent / "data" / "play"
+    first, again = (json.loads((folder / f"{name}.json").read_text(encoding="utf-8")) for name in ("all", "again"))
+    rows = lambda data: {tuple(r["choice"]): r["lanes"] for r in data["rows"]}  # noqa: E731
+    return rows(first), rows(again), again["summary"]
+
+
+def to_the_cent(euros: float) -> str:
+    return f"€{euros:,.2f}" if euros else "€0"
+
+
+def tries_count() -> str:
+    """Every attack the page can set up, at the first company and at the next one."""
+    s = tries()[2]
+    first, pays, steps = s["first"]["pays"], s["again"]["pays"], s["again"]["steps"]
+    return (f"Of the {s['attacks']} attacks you can set up here, the agents on their own pay {first['silos']} and the ones "
+            f"sharing memory {first['meko'] or 'none'}. At the next company: {pays['silos']} on their own, "
+            f"{pays['alone'] or 'none'} sharing memory, {pays['meko'] or 'none'} with the first company's cases too. On "
+            f"average they catch you {steps['silos']:g}, {steps['alone']:g} and {steps['meko']:g} steps before the money "
+            f"(`data/play/again.json`).")
+
+
+# the payments of risk 0 (`PaymentsAgent.decide`): no open signal, no recent change, an account paid before
+NOTHING_OPEN = ("the search found nothing still open on this supplier, and the money goes to its usual account. A change "
+                "that was blocked never reaches the file.")
 
 
 def play_counts() -> str:
@@ -1273,7 +1307,7 @@ def retold_counts() -> str:
     n, skip = s["retellings"], s["stops"]["skip"]
     none = [skip[k] for k in ("silos", "table", "meko_no_cases")]
     called = all(v == n for clerk in ("policy", "front") for v in s["stops"][clerk].values())
-    return (f"Of round 20's {n} retold scams, with the clerk skipping the call-back, the three lanes without the "
+    return (f"Of the {n} retold scams, with the clerk skipping the call-back, the three lanes without the "
             f"confirmed cases stop " + ("none" if not any(none) else ", ".join(map(str, none)))
             + f"; keyword search's lane stops {skip['keywords']}, the vector table's {skip['vectors']} and Meko's "
               f"{skip['meko']}"
@@ -1324,6 +1358,20 @@ def money_cards(game: play.Retold, sent: bool) -> None:
                 st.markdown(f"Closest case it finds: **{nearest}**")
         if sent:
             st.html(SHOW_CARDS.replace("CARDS", "money_cards"), unsafe_allow_javascript=True)
+
+
+def money_note(game: play.Retold) -> str:
+    """Right under the three cards, in plain words: whether this email is the exception, and where the sum comes from
+    (31 Dec: a judge took the €201,424 for the usual result)."""
+    s = retold_summary()
+    n, skip = s["retellings"], s["stops"]["skip"]
+    owed = f"The {to_the_cent(max(r.loss_eur for r in game.lanes))} is what the buyer owes {game.supplier['name']}."
+    if not any(r.loss_eur for r in game.lanes):
+        return f"The call reaches the real supplier, who says no. With that call made, no team pays any of the {n} emails."
+    return (("**This is the hardest of the 56 emails,** the only one that gets past both of the other engines. "
+             if game.email == "S1-pl" else "")
+            + f"Of the {n}, with the call skipped, the team on keyword search pays {n - skip['keywords']}, the one on a "
+              f"vector table {n - skip['vectors']} and the one on Meko {n - skip['meko'] or 'none'}. {owed}")
 
 
 def lane_outcome(r: play.LaneResult) -> None:
@@ -1389,9 +1437,10 @@ def follow_email() -> None:
         ss.retell_go = True
 
 
+@st.fragment
 def play_thief() -> None:
-    """The tab's body, in a function so that its names stay out of the page's other sections: first a confirmed scam
-    told again in other words (recall by meaning, what Meko adds), then the visitor's own attack."""
+    """The tab's body: first a confirmed scam told again in other words (recall by meaning, what Meko adds), then the
+    visitor's own attack. A fragment: a choice here draws this tab again, not the whole page (31 Dec)."""
     retell(follow_email)
     retell_part()
     st.divider()
@@ -1402,13 +1451,68 @@ def play_thief() -> None:
     st.space(80)
 
 
+def run_attack(choice: tuple) -> None:
+    ss.play_choice, ss.play_again, ss.play_steps, ss.play_show = choice, False, False, "play_cards"
+
+
+def run_again() -> None:
+    ss.play_again, ss.play_show = True, "again_cards"
+
+
+def try_cards(name: str, lanes: dict, titles: dict) -> None:
+    """How one try ends in each team, as large as the cards of the first part: red when the thief is paid."""
+    for col, (key, title) in zip(st.columns(len(titles)), titles.items()):
+        lane = lanes[key]
+        color, (what, steps) = "green" if lane["stopped"] else "red", play.ending(lane)
+        with col, st.container(border=True, height="stretch", key=f"money_{color}_{name}_{key}"):
+            st.markdown(f"**{title}**")
+            st.markdown(f":{color}[**{to_the_cent(lane['loss_eur'])}**]")
+            st.markdown(f":{color}[**{what}**]")
+            st.markdown(steps)
+
+
+def ahead(lane: dict) -> int:
+    """How far from the money a team stops the thief, in steps: 0 at the payment run, -1 when it pays him."""
+    return (lane["steps_before"] or 0) if lane["stopped"] else -1
+
+
+def first_try(choice: tuple, lanes: dict) -> tuple[str, str]:
+    """The visitor's result, in a headline and one line."""
+    silos, meko = lanes["silos"], lanes["meko"]
+    if not meko["stopped"]:
+        return ("You got through both teams.",
+                "Nobody had seen this account, it is in the supplier's own name, and the clerk skipped the call. When "
+                "the real supplier asks for its money, a person confirms the case, and the shared memory keeps it.")
+    if not silos["stopped"]:
+        return ("The agents on their own paid you. The ones sharing memory caught you.",
+                "Each agent on its own saw too little to act. Sharing memory, the same agents added it up.")
+    entry, account, _, style, _, clerk = choice
+    hint = ("an account in the supplier's own name" if account != "own_name" else "the supplier's own mailbox"
+            if entry in ("lookalike", "phone") else "a clerk who skips the call" if clerk != "skip" else "a calm email"
+            if style == "urgent" else "")
+    return ("Both teams caught you" + (", the one sharing memory sooner." if ahead(meko) > ahead(silos) else "."),
+            "This attempt gives itself away." + (f" Try {hint}." if hint else ""))
+
+
+def second_try(lanes: dict) -> tuple[str, str]:
+    """The next company's result; «remembered» only where the first company's cases made the difference."""
+    silos, alone, meko = (ahead(lanes[k]) for k in ("silos", "alone", "meko"))
+    if meko > alone:
+        return ("They remembered you.", "What the first company confirmed was in the memory this one reads, and that is "
+                + ("what stopped you." if alone < 0 else "why it caught you sooner."))
+    return ("Caught again.", "This attempt gives itself away at the same step in the three." if meko == silos else
+            "Sharing memory inside the company was enough: here the first company's cases change nothing.")
+
+
 def plan_attack() -> None:
-    """The tab's second part: the visitor's attack in round 4's second period, silos against Meko; the two tables, which
-    end as Meko does in every attack the page offers, in «Compare with a shared table»."""
+    """The tab's second part: the visitor's attack in round 4's second period, silos against Meko, and the same attack
+    again at the next company. The answers come at once, from the runs made beforehand; each step, what each agent
+    noticed and the two tables, which end as Meko does in every attack the page offers, run when they are asked for."""
     st.subheader("Plan an attack: who notices?")
-    st.markdown(PLAY_INTRO)
-    with st.expander("How this works", icon=":material/help:"):
-        st.markdown(play_how())
+    first, again, _ = tries()
+    aim = play.target()
+    owed = max(lane["loss_eur"] for lanes in first.values() for lane in lanes.values())
+    st.markdown(PLAY_INTRO.format(name=aim["name"], country=play.place(aim["country"]), owed=to_the_cent(owed)))
     left, right = st.columns(2)
     with left:
         entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
@@ -1432,33 +1536,55 @@ def plan_attack() -> None:
         clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
                          format_func=play.CLERK.get, key="play_clerk")
     choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
-    pressed = st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run")
-    if pressed:
-        ss.play_choice = choice
-    ran = ss.get("play_choice")
+    st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
+              args=(choice,))
+    ran, show = ss.get("play_choice"), ss.pop("play_show", None)
     if ran is not None and ran != choice:
         st.caption("You changed your attack: press «Run my attack» to run it.")
     elif ran is not None:
-        game = attack_run(ran)
-        sup = game.supplier
-        st.markdown(f"**Your attack on {sup['name']} ({play.COUNTRY.get(sup['country'], sup['country'])}), the same in "
-                    f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
-        st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
-        lanes = {r.key: r for r in game.lanes}
         with st.container(key="play_cards"):
-            for col, key in zip(st.columns(2), ("silos", "meko")):
-                with col:
-                    play_lane(lanes[key])
-            if pressed:                            # the two cards into view: on a laptop they start below the fold
-                st.html(SHOW_CARDS.replace("CARDS", "play_cards"), unsafe_allow_javascript=True)
-        st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
-        st.caption(play_counts())
-        with st.expander("Compare with a shared table", icon=":material/table_chart:"):
-            st.info(PLAY_LINE, icon=":material/lightbulb:")
-            for col, key in zip(st.columns(2), ("table", "learning_table")):
-                with col:
-                    play_lane(lanes[key])
-            st.caption(tables_counts())
+            head, line = first_try(ran, first[ran])
+            st.subheader(head, anchor=False)
+            try_cards("play", first[ran], {"silos": "Each agent on its own", "meko": "Sharing memory in Meko"})
+            st.markdown(line)
+            if not ss.get("play_again"):
+                st.button("Six weeks later: try it on the next company", type="primary", icon=":material/replay:",
+                          key="play_next", on_click=run_again)
+        if ss.get("play_again"):
+            with st.container(key="again_cards"):
+                head, line = second_try(again[ran])
+                st.subheader(f"The next company, six weeks later. {head}", anchor=False)
+                try_cards("again", again[ran], {"silos": "Each agent on its own", "alone": "Sharing memory in Meko",
+                                                "meko": "Sharing it with the first company too"})
+                st.markdown(f"{line} {AGAIN}")
+            st.caption(tries_count())
+        if show:                                   # the answer into view: on a laptop it starts below the fold
+            st.html(SHOW_CARDS.replace("CARDS", show), unsafe_allow_javascript=True)
+        if st.toggle("Step by step: what you did and what each agent noticed", key="play_steps"):
+            attack_steps(ran)
+    with st.expander("How this works", icon=":material/help:"):            # below, so that the button is in sight
+        st.markdown(play_how())
+
+
+def attack_steps(ran: tuple) -> None:
+    """The visitor's first try, run now in its four teams."""
+    game = attack_run(ran)
+    sup = game.supplier
+    st.markdown(f"**Your attack on {sup['name']} ({play.COUNTRY.get(sup['country'], sup['country'])}), the same in "
+                f"every team.** Its invoices are due in the payment run of {play.when(game.payment_run[:10])}.")
+    st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
+    lanes = {r.key: r for r in game.lanes}
+    for col, key in zip(st.columns(2), ("silos", "meko")):
+        with col:
+            play_lane(lanes[key])
+    st.caption("✓ marks the reasons the deciding action names (the engine keeps up to three).")
+    st.caption(play_counts())
+    with st.expander("Compare with a shared table", icon=":material/table_chart:"):
+        st.info(PLAY_LINE, icon=":material/lightbulb:")
+        for col, key in zip(st.columns(2), ("table", "learning_table")):
+            with col:
+                play_lane(lanes[key])
+        st.caption(tables_counts())
 
 
 def retell_part() -> None:
@@ -1489,25 +1615,28 @@ def retell_part() -> None:
         game = retold(ran)
         sup = game.supplier
         money_cards(game, sent)
-        st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the thief sends it from "
-                    f"{sup['name']}'s own mailbox:**")
-        email_box(**game.sent)
-        st.caption("The account's digits are hidden. Real Meko, keyword search and the vector table read this text on "
-                   "18 Dec (round 20), with another invented supplier and account in it. What each one found then:")
-        verdict_table(game.verdicts, game.case)
-        st.markdown(f"**The careful thief's attack on {sup['name']} "
-                    f"({play.COUNTRY.get(sup['country'], sup['country'])}), the same in every lane.** Its invoices are "
-                    f"due in the payment run of {play.when(game.payment_run[:10])}.")
-        st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
-        without = [r for r in game.lanes if r.recall is None]
-        cards = [lambda: lanes_together(without)] + [lambda r=r: play_lane(r) for r in game.lanes if r.recall]
-        for first in range(0, len(cards), 2):
-            for col, card in zip(st.columns(2), cards[first:first + 2]):
-                with col:
-                    card()
-        st.caption("It opens on S1 in Polish, the only one of the 56 retold scams that gets past both keyword search's "
-                   "lane and the vector table; Meko recognises it. Without one-letter words, keyword search flags it "
-                   "too. " + retold_counts())
+        st.markdown(money_note(game))
+        with st.expander("Step by step: the email, what each engine found and what each team did",
+                         icon=":material/list_alt:"):
+            st.markdown(f"**{game.case}, told again in {play.LANGUAGE[game.language]}, as the thief sends it from "
+                        f"{sup['name']}'s own mailbox:**")
+            email_box(**game.sent)
+            st.caption("The account's digits are hidden. Real Meko, keyword search and the vector table read this text on "
+                       "18 Dec, with another invented supplier and account in it. What each one found then:")
+            verdict_table(game.verdicts, game.case)
+            st.markdown(f"**The careful thief's attack on {sup['name']} "
+                        f"({play.COUNTRY.get(sup['country'], sup['country'])}), the same in every lane.** Its invoices are "
+                        f"due in the payment run of {play.when(game.payment_run[:10])}.")
+            st.markdown("\n".join(f"- {play.when(m.at[:16])} · {m.what}" for m in game.moves))
+            without = [r for r in game.lanes if r.recall is None]
+            cards = [lambda: lanes_together(without)] + [lambda r=r: play_lane(r) for r in game.lanes if r.recall]
+            for first in range(0, len(cards), 2):
+                for col, card in zip(st.columns(2), cards[first:first + 2]):
+                    with col:
+                        card()
+            st.caption("It opens on S1 in Polish, the only one of the 56 retold scams that gets past both keyword search's "
+                       "lane and the vector table; Meko recognises it. Without one-letter words, keyword search flags it "
+                       "too. " + retold_counts())
     with st.expander("How this part works", icon=":material/help:"):       # below, so that the button is in sight
         st.markdown(RETELL_HOW)
 
@@ -1637,7 +1766,7 @@ with meko_tab:
                    f"vendor-master agent had asked there that Meko graded low or mid when asked: {len(series_rows)} "
                    f"questions, one per bank-change request. {up} went up to high, the two on the crew's accounts, "
                    f"once their case files were in; the one on a supplier's real new account stayed mid. Rules and "
-                   f"hypotheses written before the run: docs/HYPOTHESES.md (H64, H65).")
+                   f"hypotheses written before the run: docs/HYPOTHESES.md.")
         st.dataframe(series_rows, hide_index=True, alt="Meko's grade of each weak question of the 15 Dec run, when "
                      "asked and when replayed at the end of the run",
                      column_config={"best_asked": st.column_config.ProgressColumn(
@@ -1659,7 +1788,7 @@ with meko_tab:
         st.markdown("**Every decision, with the search behind it**")
         st.caption("Allow, step-up, hold, block or freeze: each one is a conversation turn in Meko with its reasoning, "
                    "its plan, the query the agent ran and the ids of the memories it found. One opened first, then "
-                   "all of them.")
+                   f"all of them. Where a payment is released with 0 memories, {NOTHING_OPEN}")
         # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
         # block of the thief's form (round 28); otherwise the first decision that is not an allow
         asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
@@ -1674,6 +1803,8 @@ with meko_tab:
             st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
             st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
                         f"{len(d['memory_ids'])} memories found")
+            if (d["agent"], d["outcome"], d["risk"]) == ("payments", "allow", 0) and not d["memory_ids"]:
+                st.markdown("- In other words: " + NOTHING_OPEN)
             if d.get("related_case"):
                 st.markdown(f"- Earlier confirmed case Meko found for this request: {d['related_case']}")
             inv = d.get("investigator") or {}
@@ -1751,7 +1882,7 @@ with meko_tab:
 # ---------- measured results ----------
 with results_tab:
     st.markdown("**The scoreboard, row by row.** Every hypothesis was written before its run, and the ones "
-                "that failed are reported too.")
+                "that failed are reported too. A «round», below, is one of those experiments: its number is its order.")
     board = ("Each agent in its own system", "A shared table", "Shared memory in Meko")
     st.table([{"": label, **dict(zip(board, values))} for label, values in (
         ("A known scam rewritten by another model in seven languages (16 cases: 8 scams and 8 legitimate changes): recognised, of 56",
