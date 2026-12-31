@@ -15,6 +15,7 @@ import threading
 
 import streamlit as st
 
+from opening import opening
 from payee_sentinel import pilot, play
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
@@ -51,6 +52,8 @@ st.html("<style>"
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
         'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
         '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
+        # The first screen's scene (opening.py) starts near the top, whole on a laptop's screen (31 Dec)
+        '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
         '[data-testid="stMetricLabel"] *, [data-testid="stMetricValue"], [data-testid="stMetricValue"] * '
         '{ white-space: normal !important; overflow: visible !important; text-overflow: clip !important; }'
@@ -425,6 +428,9 @@ if "tour_goto" in ss:              # a tour button: the replay runs here, with a
 story: Story = ss.story
 meko_lane = story.lanes["learning2"]
 replaying = isinstance(meko_lane.store, Replayer)
+# The first screen's scene (opening.py) tells the run of 10 Dec, before its first step; the sidebar waits folded away
+on_opening = ss.engine == REPLAY and not story.done
+st.set_page_config(initial_sidebar_state="collapsed" if on_opening else "auto")
 AMP_LEDGER = _amp(REPLAYS.get(ss.engine, RECORDING))
 
 
@@ -449,6 +455,15 @@ def open_run(engine: str) -> None:
         ss.pop(k, None)
     ss.engine, ss.story = engine, new_story(engine)
     ss.to_top = True
+
+
+def leave_opening() -> None:
+    """The scene's last two buttons (opening.py): the recorded run at the moment the scene told, Tuesday at 16:40 in both
+    teams, or the game in its tab."""
+    if ss.opening.go == "fool":
+        ss.open_tab, ss.tabs_opened = "Try to fool it", ss.get("tabs_opened", 0) + 1    # new tabs, open on that one
+    elif ss.opening.go == "watch":
+        go_to("tue1")
 
 
 def open_second() -> None:
@@ -574,7 +589,8 @@ if (ss.pop("start", False) or clicked) and nxt:
     st.rerun()
 
 story_tab, meko_tab, results_tab, play_tab, pilot_tab = st.tabs(
-    ["Story", "What Meko recorded", "Measured results", "Try to fool it", "Try your own files"])
+    ["Story", "What Meko recorded", "Measured results", "Try to fool it", "Try your own files"],
+    default=ss.get("open_tab"), key=f"tabs_{ss.get('tabs_opened', 0)}")
 
 # ---------- the story ----------
 with story_tab:
@@ -648,10 +664,14 @@ with story_tab:
                           "teams of the second company pay him, and a call to a number from the company register would "
                           "stop him with no shared memory." if SECOND_RUN else ""))
     elif not story.done:
-        # at 1360×765, a laptop's browser, everything down to Start fits on one screen, in this order: the story in one
-        # sentence, where it ends, its one-line caveat and Start; then what Meko adds, in a box, and the tour. The long
-        # caveat, week 3 and how the run was recorded fold into «The three days…», word for word
-        st.subheader("A thief takes over your supplier's account. Who notices?")
+        # since 31 Dec the first screen is a scene: the visitor pays the invoices, and the thief answers the call. Under
+        # it, on the next screen of a laptop, everything down to Start, in this order: the story in one sentence, where
+        # it ends, its one-line caveat and Start; then what Meko adds, in a box, and the tour. The long caveat, week 3
+        # and how the run was recorded fold into «The three days…», word for word
+        if on_opening:
+            opening(leave_opening)
+        st.subheader("The whole story: three weeks, two teams" if on_opening else
+                     "A thief takes over your supplier's account. Who notices?")
         st.markdown("Each clue lands in a different system, and the same agents, with the same rules, run in two "
                     "teams: **one keeps each system's memory apart**, as tools do today; **the other shares it "
                     "through Meko**.")

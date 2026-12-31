@@ -569,7 +569,7 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     goes_on = [b for b in at.button if b.label == "Next: he tries a second company" and not b.disabled]
     assert len(goes_on) == 2 and "second_main" in [b.key for b in goes_on]
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
+    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
 
 
 @pytest.mark.parametrize("where", [0, 1])                # the sidebar's button and the one at the end of the step
@@ -619,7 +619,7 @@ def test_the_careful_thief_goes_on_to_a_second_company(where, monkeypatch):
     assert list(decisions["company"]) == ["Hallberg"] * 6 + ["Weller"] * 4
     assert _button(at, "End of the story").disabled
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
+    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
 
 
 def _in_sight(at) -> list[str]:
@@ -753,7 +753,7 @@ def test_the_first_screen_shows_a_laptop_everything_down_to_start(monkeypatch):
     assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
     assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
     _button(at, "Back to the three weeks").click().run()
-    assert not at.exception and at.subheader[0].value == "A thief takes over your supplier's account. Who notices?"
+    assert not at.exception and at.subheader[0].value == "The whole story: three weeks, two teams"
     assert _engine(at).value == "Replay of a recorded run"
     # both buttons open the other run at its title: on a phone the page had stayed halfway down (31 Dec)
     assert [h for h in at.get("html") if "scrollTo({top: 0})" in h.proto.body]

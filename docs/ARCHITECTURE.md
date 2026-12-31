@@ -128,4 +128,5 @@ datapack.
 | `payee_sentinel/context/` | The three engines behind one interface (`base.py`) |
 | `payee_sentinel/knowledge/` | The company's payment policy and fraud playbook, uploaded to Meko's knowledge base (invented) |
 | `app.py` | The Streamlit demo; it opens on the recorded real-Meko run (deployment: `docs/DEPLOY.md`) |
+| `opening.py`, `opening/` | The demo's first screen: a scene in which the visitor pays the invoices and the thief answers the call. A Streamlit component; every figure in it comes from that run (`tests/test_opening.py`) |
 | `scripts/` | Smoke test of real Meko, recording a real run, the trace walkthroughs of `docs/TRACES.md`, the token table, on Groq and on Meko Cloud, and the measured rounds that run as scripts (`scripts/round*.py`) |
