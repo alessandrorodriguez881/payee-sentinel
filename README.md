@@ -2,7 +2,7 @@
 **A thief takes over one of your suppliers' accounts and asks you to pay its next invoice into a new bank account.
 Payee Sentinel stops that payment before the money leaves.**
 
-**[Open the demo](https://payee-sentinel.streamlit.app)** (in 30 seconds, the thief answers your call; then play the thief, twice) · **[Slides](docs/Payee_Sentinel_presentation.pdf)** ·
+**[Open the demo](https://payee-sentinel.streamlit.app)** (in 30 seconds, the thief answers your call; then write your own scam, and real Meko answers) · **[Slides](docs/Payee_Sentinel_presentation.pdf)** ·
 **[Meko, part by part, with its code](docs/MEKO_USAGE.md)** · **[Decisions, traced](docs/TRACES.md)** · **[Each judging criterion, answered](docs/DETAILS.md#where-each-judging-criterion-is-answered)**
 
 ![A 52-second tour, one idea per screen: Anna calls to check new bank details, and the thief answers; the same change, paid in silos and blocked with shared memory; the attack's pattern, approved by a person; a known scam retold in Polish, which Meko recognises; another company's supplier frozen 21 hours before the thief asks; a careful thief, and the next company he tries; and what 320 invented attacks cost, with the price of stopping them](docs/media/demo_tour.gif)
@@ -55,7 +55,7 @@ vector table €0 too).
 | Learnings and collective memory | The auditor writes the attack's pattern, a person promotes it, every agent acts on it |
 | Self-learning loop | The auditor adds what a weak question lacked, and Meko replays it: from low to high |
 | Knowledge base and artifacts | The payment policy, the confirmed cases, a report per case |
-| Postgres inside a datapack | The payment ledger (SQLite in the public demo, which has no key) |
+| Postgres inside a datapack | The payment ledger (SQLite in the public demo) |
 | A datapack two companies share | What one confirms protects the other, on two accounts, both the author's |
 
 One run of the three weeks makes 242 calls to 16 of Meko's tools and endpoints, the ledger's queries apart. The tapes in

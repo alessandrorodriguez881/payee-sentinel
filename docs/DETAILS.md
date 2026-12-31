@@ -29,7 +29,7 @@ types of signal at the next supplier, and Meko also finds that its German email 
 
 **Why Meko:** one place for what would otherwise sit in separate stores: each agent's signals, the patterns a person
 approved, every decision's trace, the payment ledger (Postgres inside a datapack, one of Meko's memory stores; the
-public demo, with no key, runs the same schema on SQLite) and a datapack two companies share.
+public demo runs the same schema on SQLite) and a datapack two companies share.
 
 ## Key numbers
 | What | Result | Source |
