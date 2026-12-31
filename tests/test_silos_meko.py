@@ -80,6 +80,8 @@ def test_the_old_tapes_have_no_mark_and_replay_with_the_silos_on_the_simulator(o
     for path in (ROOT / "recordings").rglob("*.json"):
         if path.parent == SILOS_TAPE.parent:            # recorded with them on real Meko (27 Dec): the tests below
             continue
+        if path.parent.name == "second":                # round 28's, every team on Meko (test_second_company.py)
+            continue
         data = json.loads(path.read_text(encoding="utf-8"))
         assert not (isinstance(data, dict) and {"silos_on_meko", "weller_alone_on_meko"} & set(data)), path.name
     story, replay = old_replay

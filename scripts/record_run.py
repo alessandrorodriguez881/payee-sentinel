@@ -68,6 +68,19 @@ lanes go on one new tape, the silos' calls marked `silos`, with `silos_on_meko`,
 is not changed, and the tape is kept when a brake stops the run, with where it stopped. With `--weller-alone`, Weller on
 its own, week 3's comparison, runs on the same account too, in the same four datapacks, reading back only its own run
 (Meko's run filter), its calls marked `weller-alone` (`weller_alone_on_meko`): 5 searches more, under the same brake.
+
+    python scripts/record_run.py --second-company           # since 31-dec: round 28 on the simulator, the rehearsal
+    python scripts/record_run.py --second-company --local   # once, on Meko local (MEKO_MCP_URL and MEKO_API_URL at it)
+    python scripts/record_run.py --second-company --real    # once, on Meko Cloud, on the two accounts
+
+With `--second-company` (docs/HYPOTHESES.md, round 28) it records round 21's week again and, after it, the same thief
+signing up at Weller as a new supplier (`Story(careful_week=True, second_company=True)`). Every team runs on Meko: Hallberg's
+agents sharing memory and Weller's in the consortium, the silos and Weller on its own (in the silos' four datapacks, as with
+`--silos --weller-alone`). With `--real`, Hallberg, the silos and Weller on its own run on the first account, which hosts the
+`consortium` datapack, and Weller in the consortium on the second; with `--local`, all on Meko local's one account, which
+may create the datapacks it lacks. No language model runs, and the ledger is SQLite on this computer. The brakes are the
+careful week's, one for both accounts (`SECOND_BRAKE`). The tape goes to `recordings/second/` and is kept when a brake
+stops the run, with where it stopped.
 """
 from __future__ import annotations
 
@@ -291,6 +304,90 @@ def record_silos(real: bool, tape: Path = DEMO_TAPE, out: Path | None = None, br
     return story, path, stopped
 
 
+SECOND_BRAKE = 60               # round 28: the most memory searches the run may make, on both accounts together
+SECOND_DATAPACKS = {"hallberg": tuple(dict.fromkeys(CAREFUL_DATAPACKS + ("consortium",) + tuple(SILO_DATAPACKS.values()))),
+                    "weller": CAREFUL_DATAPACKS}
+
+
+def record_second_company(where: str = "simulator", out: Path | None = None, brake: int = SECOND_BRAKE,
+                          clients: tuple | None = None) -> tuple[Story | None, Path, str | None]:
+    """Round 28 (`--second-company`), recorded call by call. `where`: "simulator", "local" (Meko local, one account) or
+    "cloud" (Meko Cloud, Hallberg on the first account and Weller in the consortium on the second, `clients` or two
+    `careful_client`s under one brake; before anything is written each account's datapacks are listed, the run stops if
+    one it uses is missing, and it can create none). The tape is saved even when the run stops, with the brake, the
+    datapacks listed and written to, the memory searches, the tries again and where it stopped. Returns the story (None
+    if it never started), the tape's path and where it stopped (None when it ran to the end)."""
+    run_id, listed, written, accounts = uuid.uuid4().hex[:8], {}, set(), ()
+    if where == "cloud":
+        if clients is None:
+            load_env()                               # the keys come from .env only when needed
+            key1, key2 = os.environ.get("MEKO_API_KEY", ""), os.environ.get("MEKO_API_KEY_2", "")
+            if not (key1.startswith("mko_tkn_") and key2.startswith("mko_tkn_")) or key1 == key2:
+                raise SystemExit("MEKO_API_KEY and MEKO_API_KEY_2 (Hallberg's and Weller's accounts) are not in .env")
+            (hallberg, cloud), (weller, _) = careful_client(key1, brake), careful_client(key2, brake)
+            one_brake([hallberg, weller], brake, cloud)
+        else:
+            hallberg, weller = clients
+        accounts, labels = (hallberg, weller), {}
+        for account, client in zip(("hallberg", "weller"), accounts):
+            listed[account] = sorted(_guard(client, SECOND_DATAPACKS[account], written, account, labels))
+        engine = "real Meko"
+    elif where == "local":
+        from payee_sentinel.context import meko
+        if clients is None and not meko.LOCAL:
+            raise SystemExit("point MEKO_MCP_URL and MEKO_API_URL at Meko local first (scripts/round13.py)")
+        hallberg = clients[0] if clients else careful_client(os.environ["MEKO_API_KEY"], brake)[0]
+        weller, accounts, engine = None, (hallberg,), "Meko local"
+    else:
+        hallberg, weller, engine = LocalMeko(), LocalMeko(), "simulator"
+    recorder = Recorder(hallberg, engine)
+    story, stopped = None, "interrupted"
+    try:
+        story = Story(lambda: recorder, run_id=run_id, make_ledger=SqliteLedger, careful_week=True, second_company=True,
+                      make_member_store=(lambda: recorder.member(weller, "weller")) if weller is not None else None,
+                      make_silo_store=lambda: recorder.member(hallberg, "silos"),
+                      make_alone_store=lambda: recorder.member(hallberg, "weller-alone"))
+        while story.next_chapter is not None:
+            story.advance()
+        stopped = None
+    except Exception as e:      # a brake, or anything else: the tape is kept, with where the run stopped
+        stopped = f"{type(e).__name__}: {str(e)[:300]}"
+    finally:
+        on_tape = {who: sum(e.get("account", "") == who and e["method"] in SEARCHES for e in recorder.entries)
+                   for who in ("", "weller", "silos", "weller-alone")}
+        counted = [getattr(c, "searches", None) for c in accounts]      # on Meko, every try the brake counted
+        extra = (story.recording_flags() if story is not None else dict(careful_week=True, second_company=True)) | dict(
+            brake=brake, memory_searches=(sum(counted) if accounts and all(isinstance(n, int) for n in counted)
+                                          else sum(on_tape.values())),
+            memory_searches_on_tape={who or "hallberg": n for who, n in on_tape.items()},
+            retries=[r for c in accounts for r in getattr(c, "retries", [])], stopped=stopped,
+            chapters_done=[ch.key for ch, _ in story.done] if story is not None else [],
+            datapacks_listed=listed, datapacks_written=sorted(written))
+        name = f"{engine.lower().replace(' ', '-')}-{date.today():%Y-%m-%d}-{run_id}.json"
+        path = recorder.save(out or RECORDINGS / "second" / name, run_id, **extra)
+    return story, path, stopped
+
+
+def second_main(where: str) -> int:
+    """`--second-company`: the run, then what it did, with no key or personal data printed."""
+    story, path, stopped = record_second_company(where)
+    head = json.loads(path.read_text(encoding="utf-8"))
+    print(f"saved {path}: run {head['run_id']}, {len(head['entries'])} calls recorded, {head['memory_searches']} memory "
+          f"searches of the {head['brake']} allowed ({head['memory_searches_on_tape']}), {len(head['retries'])} tried "
+          f"again")
+    if stopped:
+        print(f"STOPPED after {', '.join(head['chapters_done']) or 'no chapter'}: {stopped}")
+        return 1
+    for mode, lane in (story.lanes | story.act).items():
+        print(f"{mode}: lost {lane.lost():,.2f}")
+        for d in lane.log:
+            print(f"  {d['at']:%a %d %H:%M} {d['agent']} {d['vendor_id']}: {d['what']}, risk {d['risk']} "
+                  f"({', '.join(d['signal_types']) or 'no signal'})")
+    print("Weller in the consortium asked Meko:", {k: story.act["consortium"].asked["V103"][k]
+                                                   for k in ("related", "link", "quality")})
+    return 0
+
+
 def silos_main(real: bool, brake: int = SILO_BRAKE, weller_alone: bool = False) -> int:
     """`--silos`: the run, then what it did, with no key or personal data printed. A brake below the searches the run
     makes would stop it before the end, so it is refused before anything is asked."""
@@ -454,6 +551,8 @@ if __name__ == "__main__":
     if "--silos" in sys.argv:
         brake = int(sys.argv[sys.argv.index("--brake") + 1]) if "--brake" in sys.argv else SILO_BRAKE
         sys.exit(silos_main("--real" in sys.argv, brake, weller_alone="--weller-alone" in sys.argv))
+    if "--second-company" in sys.argv:
+        sys.exit(second_main("cloud" if "--real" in sys.argv else "local" if "--local" in sys.argv else "simulator"))
     if "--careful-week" in sys.argv:
         sys.exit(careful_main("--real" in sys.argv, model="--no-model" not in sys.argv))
     if "--mailbox-doubt" in sys.argv:
