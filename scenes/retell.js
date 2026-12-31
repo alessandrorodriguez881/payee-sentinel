@@ -103,7 +103,7 @@ export default function (component) {
     now.timers.push(setTimeout(done, rest.length * 28 + 300))
   }
 
-  // the visitor's own email, under the scene when the demo has its own Meko key
+  // the visitor's own email, above the scene when the demo has its own Meko key
   const write = () => document.querySelector(".st-key-own_part")?.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" })
 
   function done() {

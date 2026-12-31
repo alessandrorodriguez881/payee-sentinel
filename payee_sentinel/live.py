@@ -43,9 +43,9 @@ from .own_email import cases
 KEY = "MEKO_PLAY_KEY"
 DATAPACK = "meko_default_datapack"
 END = datetime(2027, 3, 1, tzinfo=timezone.utc)                # past the judging (18-24 Jan) and the Demo Day
-# the account had made about 255 context searches by 28 Dec, and Meko's documentation gives the Free plan 1,000 for its
-# life (its pricing page, 500): 200 more stay under both
-DAILY, HOURLY, BUDGET, PER_VISIT, SINCE = 40, 20, 200, 8, "2026-12-29"
+# the account had made about 320 context searches by 31 Dec, and Meko's documentation gives the Free plan 1,000 for its
+# life (its pricing page, 500): 180 more stay under both
+DAILY, HOURLY, BUDGET, PER_VISIT, SINCE = 40, 20, 180, 8, "2027-01-01"
 PAUSE, WAIT, TIMEOUT, KEPT = timedelta(minutes=5), 40, 20.0, 200
 VISITOR, STORED_VISIT, STORED_DAILY, KEEP = "visitor", 2, 20, timedelta(hours=1)
 USED_HOUR, USED_TODAY, USED_UP = ("the last hour's live searches are used up",

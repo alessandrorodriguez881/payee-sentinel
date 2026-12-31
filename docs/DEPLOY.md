@@ -14,10 +14,10 @@ model's answers recorded in that run (no model is called), and the ledger is a l
      them. Optional: `GROQ_API_KEY` (free) or `ANTHROPIC_API_KEY` turns a live model on for every visitor, within that
      key's limits or billed to it. `python scripts/token_table.py --groq` measures what one explanation reads and costs
      on Groq, with Meko and without (`docs/TOKENS.md`).
-   - Optional too: `MEKO_PLAY_KEY`, a Meko key made only for this, turns on the first part of «Try to fool it», where
+   - Optional too: `MEKO_PLAY_KEY`, a Meko key made only for this, turns on the second part of «Try to fool it», where
      the visitor writes an email and Meko Cloud answers there and then (`payee_sentinel/live.py`): one
      `context_search` for each email, among the 16 confirmed cases in that account's `meko_default_datapack`
-     (`scripts/round6_meaning.py` writes them), up to 8 a visit, 20 an hour, 40 a day and 200 in all since 29 Dec, by
+     (`scripts/round6_meaning.py` writes them), up to 8 a visit, 20 an hour, 40 a day and 180 in all since 1 Jan, by
      Meko's own count (`MEKO_PLAY_DAILY`, `MEKO_PLAY_BUDGET` and `MEKO_PLAY_SINCE` change the last three), until 1 Mar
      2027 (`MEKO_PLAY_UNTIL`). It writes to Meko only when a visitor gets through and confirms the scam: that email,
      for that visit alone, up to 2 a visit and 20 a day. It deletes each one after an hour or, if the app stopped

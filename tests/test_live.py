@@ -143,7 +143,7 @@ def test_the_day_and_the_budget_are_read_from_mekos_metrics(cloud):
     assert got.verdict is None and got.note == live.USED_TODAY == live.closed(NOW)
     assert live.closed(NOW + timedelta(days=1)) == ""
     live.reset()
-    cloud.kw.update(daily=[{"date": "2026-12-30", "hybrid": 150}, {"date": "2026-12-31", "hybrid": 50}])
+    cloud.kw.update(daily=[{"date": "2027-01-02", "hybrid": 150}, {"date": "2027-01-03", "hybrid": 50}])
     later = datetime(2027, 1, 5, tzinfo=timezone.utc)
     assert live.ask(TEXT, {}, now=later, environ=KEY).note == live.USED_UP == live.closed(later)
     live.reset()

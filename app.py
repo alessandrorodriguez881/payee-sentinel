@@ -52,7 +52,7 @@ st.html("<style>"
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
-        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again { scroll-margin: 4.75rem 0 1rem; }'
+        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div.st-key-own_part { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -127,6 +127,8 @@ st.html("<style>"
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #8FB4F5; outline-offset: 2px; }'
         'div[class*="st-key-thief_"] details { border-color: rgba(185, 197, 218, .38); background: transparent; } div[class*="st-key-thief_"] summary, div[class*="st-key-thief_"] summary * { color: #F6F4EE; } '
         'div[class*="st-key-thief_"] summary:hover { background: rgba(246, 244, 238, .08); }'
+        'div[class*="st-key-thief_"] button[kind="secondary"] { border-color: rgba(185, 197, 218, .55); background: transparent; } '
+        'div[class*="st-key-thief_"] button[kind="secondary"]:hover { border-color: #F6F4EE; background: rgba(246, 244, 238, .08); } div[class*="st-key-thief_"] button[kind="secondary"] * { color: #F6F4EE; }'
         'div[class*="st-key-thief_"] button[kind^="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
         'div[class*="st-key-thief_"] button[kind^="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind^="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
@@ -1347,10 +1349,15 @@ with story_tab:
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
 # With the demo's own Meko key (`live.available`), under the scene: the visitor's own email, which real Meko answers live
-OWN_INTRO = ("Write an email, in any language, that gets a supplier's payments sent to your account. Meko looks for the "
-             "closest of 16 bank-change emails that a person already judged: eight scams and eight honest changes. "
-             "**If the closest one is a scam, the payment is held.** If you get through, tell Meko it was a scam and "
-             "try again.")
+OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in any language, that gets a supplier's "
+             "payments sent to your account. Meko looks for the closest of 16 bank-change emails that a person already "
+             "judged, eight scams and eight honest changes. If it is a scam, the payment is held.")
+# For a visitor with no time to write: on 31 Dec the first got past silos, keyword search and Meko; once it was stored
+# as a scam, Meko held the second (0.91) and keyword search, with the same case stored, still paid.
+OWN_OURS = (("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
+                                   "Please use our other account this time."),
+            ("Zahlung in diesem Monat", "Diese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor "
+                                        "Monatsende. Bitte nehmen Sie diesmal unser anderes Konto."))
 OWN_LEARN = ("**You got through once. Now let Meko remember you.** In a company, someone finds the payment and "
              "confirms it was a scam. Press the button; then try the same trick in other words or in another language.")
 OWN_LEARN_MORE = "**You got through again. Let Meko remember this one too.** Press the button; then try once more."
@@ -1358,9 +1365,8 @@ OWN_LEARNED = ("**Meko now remembers your email as a confirmed scam.** Try the s
                "another language. The page gives you a new account and phone, so only your words can give you away.")
 OWN_STORED = ("Meko Cloud stores this email with the confirmed cases. Only your visit sees it, and the demo deletes it "
               "after an hour.")
-OWN_PRIVATE = ("Made-up names only, please. The page adds the new account, and swaps any account, phone number, email "
-               "address or link you write for an invented one before your email goes to Meko Cloud, which keeps each "
-               "search in its log. This page does not keep your text.")
+OWN_PRIVATE = ("Made-up names only, please. Any account, phone, address or link you write is swapped for an invented one "
+               "before your email goes to Meko Cloud, which logs each search. This page does not keep your text.")
 OWN_MARKS = ("pushes for speed", "gives a new phone number", "asks for the open invoices")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is the second part, below, where a plain vector table comes close (54 of 56, "
@@ -1786,23 +1792,34 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
                f"{answer.left}.")
 
 
+def own_send_ours(again: bool) -> None:
+    """One of our two emails goes into the form, and is sent."""
+    ss.own_subject, ss.own_body = OWN_OURS[again]
+    ss.own_go = True
+
+
 def own_part() -> None:
-    """Under the scene, when the demo has its own Meko key: an email the visitor writes, which Meko Cloud compares
-    with the confirmed cases there and then (`live.ask`, one search). An email that gets through can become one more
-    confirmed case for the rest of the visit (`own_learn`)."""
+    """After the game, when the demo has its own Meko key: an email the visitor writes, or one of ours, which Meko Cloud
+    compares with the confirmed cases there and then (`live.ask`, one search). An email that gets through can become one
+    more confirmed case for the rest of the visit (`own_learn`)."""
     visit = ss.setdefault("own_visit", {})
     closed = live.closed()
     with st.container(key="thief_own"):
-        st.subheader("Write your own scam: real Meko answers")
-        st.markdown(OWN_INTRO)
+        thief_says("Write your own scam: real Meko answers", OWN_INTRO)
         if closed:
             st.warning(f"Not now: {closed}. The scams below have the answers real Meko gave on 18 Dec.",
                        icon=":material/hourglass_top:")
         if ss.get("own_learned") and live.yours(visit):
             with st.container(key="own_again"):
                 st.success(OWN_LEARNED, icon=":material/psychology:")
+                if ss.get("own_ours"):
+                    st.button("Send the same trick in German", type="primary", icon=":material/translate:",
+                              key="own_ours_again", on_click=own_send_ours, args=(True,))
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
+        elif not live.yours(visit):
+            st.button("No time to write? Send one that got through", icon=":material/bolt:", key="own_ours_first",
+                      on_click=own_send_ours, args=(False,))
         with st.form("own_form", border=False):
             subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
             body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=120, key="own_body",
@@ -1811,7 +1828,8 @@ def own_part() -> None:
             # never disabled, even when `closed`: the click that finds it closed still gets the other two teams' cards and
             # the reason, next to them
             sent = st.form_submit_button("Send it to Meko", type="primary", icon=":material/send:", key="own_send")
-    if sent:
+    if ss.pop("own_go", False) or sent:
+        sent, ss.own_ours = True, (subject, body) == OWN_OURS[0]
         mine = own_email.prepare(subject, body, turn=len(visit.get("yours", {})))
         if mine.problem:
             ss.own_result = None
@@ -1827,15 +1845,16 @@ def own_part() -> None:
 def play_thief() -> None:
     """The tab's body: first the visitor's own attack, then a confirmed scam told again in other words (recall by
     meaning, what Meko adds). The visitor's own attack goes first since 31 Dec: it was the last thing one found here.
-    With the demo's own Meko key, the visitor's own email comes under the scene, which leads to it. A fragment: a choice
-    here draws this tab again, not the whole page."""
+    With the demo's own Meko key, the visitor's own email comes between the two, live. A fragment: a choice here draws
+    this tab again, not the whole page."""
     plan_attack()
     st.divider()
     on = live.available()
-    retell(follow_email, own=on)
     if on:
         with st.container(key="own_part"):
             own_part()
+        st.divider()
+    retell(follow_email, own=on)
     with st.expander("Who pays the thief? Send one of these emails to three teams", icon=":material/payments:",
                      expanded=bool(ss.get("retell_go") or ss.get("retell_choice"))):
         retell_part()

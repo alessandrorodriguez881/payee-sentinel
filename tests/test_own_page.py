@@ -1,4 +1,4 @@
-"""The demo's page for the visitor's own email («Try to fool it», first part, only with the demo's own Meko key):
+"""The demo's page for the visitor's own email («Try to fool it», second part, only with the demo's own Meko key):
 nothing here reaches Meko (`tests/test_live.py`'s made-up account)."""
 from pathlib import Path
 
@@ -115,3 +115,28 @@ def test_the_page_says_when_meko_did_not_store_it(monkeypatch, cloud):  # noqa: 
     assert any("Not stored: Meko Cloud asked the demo to wait a few minutes." in w.value for w in at.warning)
     assert not any("now remembers" in s.value for s in at.success) and "**You got through.**" in "\n".join(
         m.value for m in at.markdown)
+
+
+def test_our_own_email_wins_once_and_meko_holds_it_in_german(monkeypatch, cloud):  # noqa: F811
+    """Three clicks for a visitor with no time to write: ours is sent, stored as a scam, and sent again in German."""
+    cloud.kw.update(hits=[("L8", 0.65)])
+    at = _page(monkeypatch)
+    at.button(key="own_ours_first").click().run()
+    assert not at.exception and at.text_area(key="own_body").value.startswith("Our office is closed this week")
+    assert "**You got through.** The closest case is an honest change, **L8 · " in "\n".join(m.value for m in at.markdown)
+    at.button(key="own_confirm").click().run()
+    assert not at.exception and not [b for b in at.button if b.key == "own_ours_first"]
+    at.button(key="own_ours_again").click().run()
+    assert not at.exception and at.text_area(key="own_body").value.startswith("Diese Woche ist unser Büro geschlossen")
+    said = "\n".join(m.value for m in at.markdown)
+    assert "**Held: Meko recognises you.**" in said and "Basic keyword search has that email too, and still pays." in said
+
+
+def test_the_check_of_31_dec_says_what_the_page_does():
+    import json
+    data = json.loads((Path(APP).parent / "data/play/own_check.json").read_text(encoding="utf-8"))
+    scams, honest = ([x for x in data["first"] if x["label"] == label] for label in ("scam", "honest"))
+    assert (len(scams), sum(x["meko"]["flagged"] for x in scams), sum(x["keywords_flagged"] for x in scams)) == (20, 13, 13)
+    assert (len(honest), sum(x["meko"]["flagged"] for x in honest)) == (8, 1)
+    assert len(data["second"]) == 10 and all(x["meko"] == {**x["meko"], "top": "stored", "flagged": True} for x in data["second"])
+    assert sum(x["keywords"]["flagged"] for x in data["second"]) == 7

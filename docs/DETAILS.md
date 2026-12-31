@@ -332,7 +332,7 @@ other invented names in it. Keyword search finds 41 to 52, with 9 to 13 false al
 registered before the run, this lane's: 41 with 9; without one-letter words: 52 with 13).
 
 When the demo has a Meko key of its own (`MEKO_PLAY_KEY`, [docs/DEPLOY.md](DEPLOY.md)), the tab has a live part
-under that scene: write an email, in any language, and Meko Cloud looks there
+between the game and that scene: write an email, in any language, and Meko Cloud looks there
 and then for the closest of the 16 confirmed cases (one `context_search`; the closest case decides, as in rounds 6, 7
 and 20). The page shows what the thief gets with that email from silos, from basic keyword search and from Meko, with
 the case Meko found next to the email. It says so when the visitor wins, when the payment is held for something else
@@ -347,6 +347,14 @@ A visitor who gets through can press «Confirm it was a scam»: Meko stores that
 the visitor tries the same trick again, in other words or in another language, with a new account and phone, so that
 only the words can give it away. Basic keyword search gets the stored email too. Only that visit sees it, and the demo
 deletes it after an hour.
+
+We tried it on Meko Cloud on 31 Dec with emails of our own, written as a visitor might: a check before opening it, not
+a measured round ([`data/play/own_check.json`](../data/play/own_check.json)). The first time, Meko recognised 13 of 20
+scams, no more than basic keyword search, and it also held one of 8 honest changes. Then we stored five of the seven
+that had got past Meko, each in a visit of its own, and sent each again in other words, in English and in another
+language: Meko held all ten, a second or two after storing them, and keyword search, with the same email stored, seven.
+None of ten honest changes was taken for a stored scam. The email the page offers to a visitor with no time to write was
+chosen because it gets past all three teams the first time, and because keyword search misses its German version.
 
 ## The scoreboard, row by row
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |
