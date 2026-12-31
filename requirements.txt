@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 31 Dec 2026, about 17:44, because scenes.py and the theme changed with app.py: the story ends
-# on two screens, one thing in each, and the game looks like the story.
+# Last changed on 31 Dec 2026, about 22:48, because scenes.py and the package changed with app.py: less to read in
+# «Try to fool it», and real Meko answers a scam the visitor writes.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
