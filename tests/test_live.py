@@ -391,3 +391,14 @@ def test_the_real_client_writes_and_deletes_only_under_the_visitors_agent(cloud,
     assert all((a["agent_id"], a["datapack_id"]) == ("visitor", "dp-own") for _, a in seen.tools)
     assert seen.opened == ["inbox", "visitor"]                    # a conversation for each agent
     assert seen.tools[1][1]["text"] == TEXT
+
+
+def test_a_case_is_found_with_the_phone_number_it_was_first_written_with():
+    """Meko holds L6 as round 6 wrote it on 1 Dec; the repo changed its phone number on 13 Dec."""
+    from payee_sentinel.own_email import cases
+    items = [dict(id=f"m-{case}", data=c["text"].replace("+49 171 3920013", "+49 171 3920050")) for case, c in cases().items()]
+    assert "+49 171 3920050" in next(i["data"] for i in items if i["id"] == "m-L6")
+    assert live.matched(items) == {f"m-{case}": case for case in cases()}
+    items[0]["data"] += " One word more."
+    with pytest.raises(live.Missing):
+        live.matched(items)

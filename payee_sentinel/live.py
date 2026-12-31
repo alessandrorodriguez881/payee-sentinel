@@ -259,10 +259,16 @@ def counted(metrics: dict, day: str, since: str) -> tuple[int, int]:
             sum(n(d) for d in days if str(d.get("date", ""))[:10] >= since))
 
 
+def _wording(text: str) -> str:
+    """A case without its phone number. Meko holds L6 with the number it was written with on 1 Dec; on 13 Dec the repo
+    changed that number for one nobody can have."""
+    return re.sub(r"\+\d[\d ]{6,}\d", "+", text or "")
+
+
 def matched(items: list[dict]) -> dict[str, str]:
-    """Memory id -> confirmed case, matched by text; all 16 cases must be there."""
-    by_text = {c["text"]: case for case, c in cases().items()}
-    ids = {str(i["id"]): by_text[i["data"]] for i in items if i.get("id") and i.get("data") in by_text}
+    """Memory id -> confirmed case, matched by text but for the phone number; all 16 cases must be there."""
+    by_text = {_wording(c["text"]): case for case, c in cases().items()}
+    ids = {str(i["id"]): by_text[w] for i in items if i.get("id") and (w := _wording(i.get("data"))) in by_text}
     if missing := set(by_text.values()) - set(ids.values()):
         raise Missing(f"not in Meko: {', '.join(sorted(missing))}")
     return ids
