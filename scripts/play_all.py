@@ -6,7 +6,7 @@ email, so it is counted with one style of email only. The summary counts them al
 
     python scripts/play_all.py --out data/play/all.json      # 792 attacks, about 25 minutes; the page offers 180
 
-The game's second part, «Retell a confirmed scam» (`play.retell`): each of round 20's 56 retold scams with each
+The game's «Who pays the thief?» (`play.retell`): each of round 20's 56 retold scams with each
 choice of the clerk, run once in round 16's six lanes, the engines' verdicts as round 20 recorded them; and, for the
 same engines, how many of round 20's 56 retold scams and 56 retold legitimate changes each one flags.
 

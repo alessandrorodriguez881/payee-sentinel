@@ -9,7 +9,7 @@ first runs the chain's first period (seed 501) and keeps what a person approved 
 The visitor also says what the clerk does with the call-back; on the scoreboard that is drawn (the clerk follows the
 payment policy with probability 0.7). This module only calls the engine: the published results do not change.
 
-The second part, «Retell a confirmed scam» (`retell`), is round 16's test with round 20's emails: the visitor picks one
+Its other part, «Who pays the thief?» (`retell`), is round 16's test with round 20's emails: the visitor picks one
 of round 20's retellings of round 6's eight confirmed scams (each in seven languages, written by gpt-oss-120b), and it
 becomes the email of round 16's careful crew (the supplier's own mailbox, an account in the supplier's own name) in the
 same place, with the attempt's supplier and account in its gaps (`Retold.sent`). It runs in round 16's lanes
@@ -423,7 +423,7 @@ def play(entry: str, account: str, callback: str, style: str, patience: str, cle
     return out
 
 
-# ---------- the second part: retell a confirmed scam ----------
+# ---------- «Who pays the thief?»: a confirmed scam, told again ----------
 @lru_cache(maxsize=1)
 def round20() -> tuple[dict, dict, dict]:
     """Round 6's 16 confirmed cases, round 20's 112 retellings and, per retelling, each engine's verdict as recorded

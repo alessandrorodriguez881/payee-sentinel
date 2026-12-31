@@ -294,13 +294,14 @@ the currency, company, approver and time (`payee_sentinel/approvals.py`). At «T
 or amount after its approval and the signature no longer matches: the payment stays out of the bank file and goes
 back to a person.
 
-**Try to fool it.** A tab of its own offers two ways. First, retell a confirmed scam: pick one of round 20's retold
-scams (eight known scams, each told again in seven languages) and a careful thief sends it from the supplier's own
-mailbox, in round 16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's on real
-Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
+**Try to fool it.** A tab of its own opens on a scene with round 20's emails: eight known scams, each told again in seven
+languages. Send one, or all 56, and see which engine recognises each (keyword search with both its settings), then the
+same with the 56 honest bank changes. «Who pays the thief?» sends the scam on: a careful thief writes it from the
+supplier's own mailbox, in round 16's lanes, each engine with the verdict it recorded for that email in round 20 (Meko's
+on real Meko; Meko local, round 16's seventh lane, has none and stays out). Of the 56 retold scams, with the clerk skipping the
 call-back, the three lanes without the confirmed cases stop none, keyword search's lane stops 41, the vector table's 54
 and Meko's 56; with the call-back made, every lane stops all 56 ([`data/play/retold.json`](../data/play/retold.json)).
-The page opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets past both
+It opens on S1 in Polish, with the clerk skipping the call-back: the only one of the 56 that gets past both
 keyword search's lane and the vector table (without one-letter words, keyword search flags it too). It answers at once,
 and so does S6 in Spanish: both were run beforehand
 ([`data/play/retold_ready.json`](../data/play/retold_ready.json)), and a test runs them again; any other choice runs
