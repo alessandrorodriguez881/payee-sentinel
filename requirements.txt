@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 31 Dec 2026, about 13:15, because play.py changed with app.py: each step of the story draws what the
-# agent that decides had found, in silos and in Meko.
+# Last changed on 31 Dec 2026, about 17:44, because scenes.py and the theme changed with app.py: the story ends
+# on two screens, one thing in each, and the game looks like the story.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1
