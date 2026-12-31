@@ -75,7 +75,8 @@ WORLD = dict(seed=511, account=1, tag="r13cloud1w511", out="cloud_511_account1.j
 BRAKE = 320                     # the most memory searches a run may make (the simulator counts 252 for the period)
 TRANSIENT = (500, 502, 503, 504)
 STOP = (402, 429)               # a limit or a quota: the searches are for the account's life, so never tried again
-QUOTA = re.compile(r"quota|allowance|exceeded|upgrade|(?<![?&\"'\w])limit(?![=\"'\w])", re.I)  # not ?limit=100
+# an error about a limit or a quota, `free_tier_limit_reached` among them (docs.mekodata.ai, 28 Dec), but not ?limit=100
+QUOTA = re.compile(r"quota|allowance|exceeded|upgrade|limit_reached|(?<![?&\"'\w])limit(?![=\"'\w])", re.I)
 PLACEHOLDER = re.compile(r"\[(?:IBAN|phone) \d+, [^\]]+\]")      # as `round12.public` writes them
 
 
@@ -117,6 +118,14 @@ class Patient(meko.MekoClient):
 
     def _rest(self, method, path, **kw):
         return self._again(super()._rest, method, path, **kw)
+
+    def _tool(self, agent_id, name, args, summary=""):
+        try:
+            return super()._tool(agent_id, name, args, summary)
+        except meko.MekoError as e:             # a tool's own error comes inside a normal reply, after `_rpc`
+            if QUOTA.search(str(e)):
+                raise Brake(f"Meko answered: {str(e)[:200]}") from e
+            raise
 
     def memory_add(self, datapack_id, conversation_id, agent_id, text, metadata=None):
         ids = super().memory_add(datapack_id, conversation_id, agent_id, text, metadata)

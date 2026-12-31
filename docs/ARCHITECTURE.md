@@ -122,6 +122,8 @@ datapack.
 | `payee_sentinel/evaluate.py` | The measured rounds (pre-registered in `docs/HYPOTHESES.md`, results in `docs/RESULTS.md`), with hours and steps before the theft for every stopped attack; `--logins` and `--as-built` for round 10 |
 | `payee_sentinel/ledger.py` | The ledger: Postgres in Meko AMP, or SQLite |
 | `payee_sentinel/reader.py` | The model (gpt-oss on Groq, free, or Claude): reads emails and explains decisions, checked in code; records its answers for a replay |
+| `payee_sentinel/play.py` | «Try to fool it», offline: a retold scam or an attack of the visitor's own, run in the measurements' lanes |
+| `payee_sentinel/own_email.py`, `payee_sentinel/live.py` | «Try to fool it», live, only when the demo has a Meko key of its own: the visitor's email with every account, phone, address and link swapped for an invented one, Meko Cloud's verdict on it, and the email a visitor won with, remembered for that visit; with the limits that protect the account |
 | `payee_sentinel/tokens.py` | The token table: what a model reads to explain the same decision with and without Meko, and what it is billed (gpt-oss-120b on Groq, run once on 23 Dec: `docs/TOKENS.md`; with Claude it needs an Anthropic key), and the same traces written from Meko Cloud's answers (`scripts/token_table_meko.py`, run once on 23 Dec) |
 | `payee_sentinel/bank_check.py` | `check_bank_change`: the agents' rule asked as one question, on a read-only view of their memory (the recording, the simulator or real Meko), as of any moment of the story |
 | `payee_sentinel/mcp_server.py` | The MCP server for an assistant or an ERP: `check_bank_change` and `list_suppliers` over stdio, with no dependency beyond the standard library |

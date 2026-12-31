@@ -113,13 +113,24 @@ def _component(name: str):
 _opening, _retell = _component("opening"), _component("retell")
 
 
-def opening(on_go: Callable[[], None], key: str = "opening") -> None:
+def opening_data(own: bool = False) -> dict:
+    """What the first screen shows. With `own`, the game lets the visitor write a scam that real Meko answers
+    (`app.own_part`), and the last step says so."""
+    total = SCENE["total"]
+    if own:
+        told = total["retold"]
+        total = {**total, "retold": {**told, "text": told["text"] + " Write your own next: real Meko answers."}}
+    return {**SCENE, "total": total}
+
+
+def opening(on_go: Callable[[], None], key: str = "opening", own: bool = False) -> None:
     """Shows the first screen's scene. `on_go` runs when the visitor leaves it by one of its last two buttons;
     `ss[key].go` then says which: "watch" (the recorded run) or "fool" (the game)."""
-    _opening(data=SCENE, key=key, on_go_change=on_go)
+    _opening(data=opening_data(own), key=key, on_go_change=on_go)
 
 
-def retell(on_money: Callable[[], None], key: str = "retell") -> None:
+def retell(on_money: Callable[[], None], key: str = "retell", own: bool = False) -> None:
     """Shows the game's scene. `on_money` runs when the visitor asks who pays the thief; `ss[key].money` is then the
-    retold scam they were on, "S1-pl" (what the part under the scene plays out in each team of agents)."""
-    _retell(data=retold_emails(), key=key, on_money_change=on_money)
+    retold scam they were on, "S1-pl" (what the part under the scene plays out in each team of agents). With `own`, the
+    page has the visitor's own email under the scene (`app.own_part`), and the scene leads to it."""
+    _retell(data={**retold_emails(), "own": own}, key=key, on_money_change=on_money)

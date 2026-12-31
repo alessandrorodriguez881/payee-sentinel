@@ -331,6 +331,23 @@ this attempt, with that supplier's name and the account's digits hidden; the eng
 other invented names in it. Keyword search finds 41 to 52, with 9 to 13 false alarms, depending on its settings (as
 registered before the run, this lane's: 41 with 9; without one-letter words: 52 with 13).
 
+When the demo has a Meko key of its own (`MEKO_PLAY_KEY`, [docs/DEPLOY.md](DEPLOY.md)), the tab has a live part
+under that scene: write an email, in any language, and Meko Cloud looks there
+and then for the closest of the 16 confirmed cases (one `context_search`; the closest case decides, as in rounds 6, 7
+and 20). The page shows what the thief gets with that email from silos, from basic keyword search and from Meko, with
+the case Meko found next to the email. It says so when the visitor wins, when the payment is held for something else
+in the email (hurry, a new phone number or a request for the open invoices), when even the closest case is far (below
+0.58, the lowest over round 20's 112 emails: a guess), and when Meko does not answer. Before the email leaves, any
+account, phone number, address or link in it is swapped for an invented one, and Meko keeps the search in its log. The
+money comes from 24 runs made beforehand on our simulator
+([`data/play/own_ready.json`](../data/play/own_ready.json), `payee_sentinel/own_email.py` and
+`payee_sentinel/live.py`).
+
+A visitor who gets through can press «Confirm it was a scam»: Meko stores that email as one more confirmed case, and
+the visitor tries the same trick again, in other words or in another language, with a new account and phone, so that
+only the words can give it away. Basic keyword search gets the stored email too. Only that visit sees it, and the demo
+deletes it after an hour.
+
 ## The scoreboard, row by row
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |
 |---|---|---|---|

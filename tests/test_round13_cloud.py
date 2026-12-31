@@ -186,6 +186,25 @@ def test_the_brakes_stop_the_run_at_once():
         assert client.retries == []                                            # never tried again
 
 
+def test_a_used_up_quota_inside_a_normal_reply_stops_the_run_too():
+    """Meko names a used-up quota in the tool's reply, with HTTP 200 and `isError` false (docs.mekodata.ai, 28 Dec): a
+    search, a memory to write or a read of the approved ones stops the run, and none passes for an empty answer."""
+    cloud = _script()
+
+    def handler(request):
+        body = json.loads(request.content)
+        out = {"error": "free_tier_limit_reached", "metric_name": "memory_searches"}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body.get("id"), "result": {} if body["method"] ==
+                              "initialize" else {"isError": False, "content": [{"type": "text",
+                                                                               "text": json.dumps(out)}]}})
+    for ask in (lambda c: c.memory_search("dp", "conv", "agent", "a query", run_id="case 1"),
+                lambda c: c.memory_add("dp", "conv", "agent", "a signal"), lambda c: c.collective("dp", "conv", "agent")):
+        client = cloud.CachedPatient(api_key="mko_tkn_test", transport=httpx.MockTransport(handler))
+        with pytest.raises(cloud.Brake, match="free_tier_limit_reached"):
+            ask(client)
+        assert client.retries == client.reads == client.writes == [] and client.cache.held == {}
+
+
 def test_the_second_accounts_run_replays_from_its_tape_as_its_summary_says(tmp_path):
     """The period recorded on the second account (`recordings/round13_cloud/`), replayed with no key: the same
     outcome as `data/round13/cloud_501_account2.json`, and the same verdicts against the simulator."""

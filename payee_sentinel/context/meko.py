@@ -57,6 +57,24 @@ def _unwrap(text: str) -> Any:
     return parsed
 
 
+# These tools' callers read an error as «not known yet» (a file just uploaded, the search log) or only keep accounts:
+# their reply comes back as it is. In any other tool's reply, an error is raised (`_failed`).
+LENIENT = {"knowledgebase_document_status", "selflearning_status", "selflearning_query_log", "selflearning_verify",
+           "track_token_usage"}
+
+
+def _failed(out: Any) -> str | None:
+    """What a tool's reply says went wrong, if it does. Meko answers a call a tool cannot do with a normal result
+    (`isError` false) that holds `{"error": code, "detail": ...}`, a used-up quota among them
+    (`free_tier_limit_reached`), or a text that starts with «Error». Read as data, that would be an empty search, a
+    memory with no id or no approved pattern; Meko's docs say such a result is unknown, not empty (read on 28 Dec)."""
+    if isinstance(out, dict) and (out.get("error") or set(out) == {"detail"}):
+        return json.dumps(out, ensure_ascii=False)
+    if isinstance(out, str) and out.startswith(("Error:", "Error calling tool")):
+        return out
+    return None
+
+
 def _items(obj: Any) -> list[dict]:
     if isinstance(obj, list):
         return [x for x in obj if isinstance(x, dict)]
@@ -152,6 +170,8 @@ class MekoClient:
         if (result or {}).get("isError"):
             raise MekoError(f"{name}: " + ("\n".join(texts) or "failed"))
         out = _unwrap(texts[0]) if texts else result
+        if name not in LENIENT and (why := _failed(out)):
+            raise MekoError(f"{name}: {why}")
         returned, found = 0, 0
         if name.endswith("search"):
             body = out.get("results", out) if isinstance(out, dict) else out

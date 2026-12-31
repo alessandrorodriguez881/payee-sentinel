@@ -25,6 +25,11 @@ The runs «Send this email» answers at once (`play.READY`: the page's opening c
 attacker's own notice), whole, as the page shows them:
 
     python scripts/play_all.py --ready data/play/retold_ready.json   # 2 runs, a few seconds
+
+The runs the page answers from when the visitor writes an email of their own (`payee_sentinel/own_email.py`): each set
+of marks the inbox agent looks for, in silos and with a scam or another case nearest:
+
+    python scripts/play_all.py --own data/play/own_ready.json   # 24 runs, about 15 seconds
 """
 from __future__ import annotations
 
@@ -172,9 +177,20 @@ def main() -> None:
     ap.add_argument("--notes")
     ap.add_argument("--retold")
     ap.add_argument("--ready")
+    ap.add_argument("--own")
     args = ap.parse_args()
-    if not (args.out or args.again or args.notes or args.retold or args.ready):
-        ap.error("give --out, --again, --notes, --retold, --ready or more than one")
+    if not (args.out or args.again or args.notes or args.retold or args.ready or args.own):
+        ap.error("give --out, --again, --notes, --retold, --ready, --own or more than one")
+    if args.own:
+        from payee_sentinel import own_email
+        made = own_email.make_ready()
+        text = ('{\n "note": "The visitor\'s own email, run beforehand (scripts/play_all.py --own): marks (urgent, new '
+                'phone, open invoices) and what its lane finds nearest",\n "head": '
+                + json.dumps(made["head"], ensure_ascii=False) + ',\n "runs": {\n'
+                + ",\n".join(f"  {json.dumps(k)}: {json.dumps(v, ensure_ascii=False)}" for k, v in made["runs"].items())
+                + "\n }\n}\n")
+        Path(args.own).write_text(text, encoding="utf-8", newline="\n")
+        print(f"{args.own}: {len(made['runs'])} runs")
     if args.ready:
         runs = {" ".join(c): dataclasses.asdict(play.retell(*c)) for c in play.READY}
         text = ('{\n "note": "play.READY, run beforehand (scripts/play_all.py --ready): the page answers them at once",'

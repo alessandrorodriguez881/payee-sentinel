@@ -415,6 +415,35 @@ def test_meko_client_sends_trace_metadata_as_text_and_keeps_the_search_grade():
     assert client.last_search["quality"] == "mid" and client.last_search["token_savings"]["tokens_saved"] == 12400
 
 
+@pytest.mark.parametrize("reply", [
+    {"error": "free_tier_limit_reached", "metric_name": "memory_searches", "detail": "The limit is used up."},
+    {"detail": "datapack not found"}, "Error: metadata must be a valid JSON string."], ids=["quota", "detail", "text"])
+def test_meko_client_raises_a_tools_own_error_instead_of_reading_it_as_nothing(reply):
+    """Meko answers a call a tool cannot do with a normal result (`isError` false) that holds the error. Until 28 Dec
+    only `memory_search` looked for it: elsewhere it read as an empty search, a memory with no id or no approved
+    pattern (none of our recordings holds one). The self-learning tools still give their reply as it is."""
+    def handler(request: httpx.Request) -> httpx.Response:
+        body = json.loads(request.content)
+        if "id" not in body:
+            return httpx.Response(202)
+        text = reply if isinstance(reply, str) else json.dumps(reply)
+        result = {} if body["method"] == "initialize" else {"isError": False,
+                                                            "content": [{"type": "text", "text": text}]}
+        return httpx.Response(200, json={"jsonrpc": "2.0", "id": body["id"], "result": result})
+
+    client = MekoClient("mko_tkn_test", transport=httpx.MockTransport(handler))
+    for ask in (lambda: client.memory_search("dp", "c1", "inbox", "q"),
+                lambda: client.context_search("dp", "c1", "inbox", "q"),
+                lambda: client.knowledge_search("dp", "c1", "inbox", "q"),
+                lambda: client.collective("dp", "c1", "inbox"),
+                lambda: client.memory_add("dp", "c1", "inbox", "a signal"),
+                lambda: client.add_message("dp", "c1", "inbox", "in", "out")):
+        with pytest.raises(MekoError):
+            ask()
+    assert client.calls == []                         # the audit view lists no call that brought nothing back
+    assert client.selflearning_status("dp", "c1") == reply
+
+
 def test_meko_client_refuses_a_missing_key(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     with pytest.raises(MekoError):

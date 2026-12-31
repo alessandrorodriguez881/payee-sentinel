@@ -1,0 +1,117 @@
+"""The demo's page for the visitor's own email («Try to fool it», first part, only with the demo's own Meko key):
+nothing here reaches Meko (`tests/test_live.py`'s made-up account)."""
+from pathlib import Path
+
+import pytest
+from streamlit.testing.v1 import AppTest
+
+from payee_sentinel import live, own_email
+import scenes
+from tests.test_live import KEY, cloud  # noqa: F401 - the fixture
+
+APP = str(Path(__file__).resolve().parents[1] / "app.py")
+CALM = "We have changed banks. Please pay all our invoices to the account below from now on. Thank you."
+
+
+def _page(monkeypatch, on=True):
+    if on:
+        monkeypatch.setenv("MEKO_PLAY_KEY", KEY["MEKO_PLAY_KEY"])
+    else:
+        monkeypatch.delenv("MEKO_PLAY_KEY", raising=False)
+    at = AppTest.from_file(APP, default_timeout=120).run()
+    assert not at.exception
+    return at
+
+
+def _send(at, body, subject=""):
+    at.text_input(key="own_subject").set_value(subject)
+    at.text_area(key="own_body").set_value(body)
+    at.button(key="own_send").click().run()
+    assert not at.exception
+    return "\n".join(m.value for m in at.markdown)
+
+
+def test_without_the_demos_key_the_tab_is_as_it_was(monkeypatch, cloud):  # noqa: F811
+    at = _page(monkeypatch, on=False)
+    assert not [t for t in at.text_area if t.key == "own_body"] and not cloud.made
+    said = "\n".join(m.value for m in at.markdown)
+    assert "The thief writes from the supplier's own mailbox" in said
+    assert "Write an email, in any language" not in said
+
+
+def test_meko_answers_the_visitors_own_email(monkeypatch, cloud):  # noqa: F811
+    cloud.kw.update(hits=[("S3", 0.71), ("L2", 0.64)])
+    at = _page(monkeypatch)
+    assert not cloud.made                                         # opening the page asks Meko nothing
+    # with the key, the first screen's last step leads there
+    assert scenes.opening_data(own=True)["total"]["retold"]["text"].endswith("Write your own next: real Meko answers.")
+    assert "real Meko answers" not in scenes.opening_data()["total"]["retold"]["text"]
+    said = _send(at, "Our phones are down, so do not ring +49 171 3920041. **Pay** us here: "
+                     "ES91 2100 0418 4502 0005 1332.",
+                 "Our <b>phones</b>")
+    fake = cloud.made[0]
+    assert len(fake.searched) == 1 and "392004" not in fake.searched[0] and "ES91" not in fake.searched[0]
+    assert "**Held: Meko recognises it.** Your email reads like **S3 · " in said and "€201,424.02" in said
+    shown = [t.value for t in at.text]
+    assert any(t.startswith("Subject: Our <b>phones</b>\n\n") and "**Pay** us here" in t for t in shown)
+    assert any(t.startswith("Subject: Bank details - please confirm by email") for t in shown)
+    at.run()                                                      # any other click on the page: no new search
+    assert len(fake.searched) == 1 and not at.exception
+    assert any(f"Live searches left today: {live.DAILY - 1}." in c.value for c in at.caption)
+
+
+@pytest.mark.parametrize("hits, body, says", [
+    ([("L4", 0.72)], CALM, "**You got through.** The closest case is an honest change, **L4 · "),
+    ([("L4", 0.72)], CALM + " It is urgent.", "**Held, but not for what it says.**"),
+    ([("L4", 0.41)], CALM, "so take this as a guess")], ids=["wins", "gives itself away", "far from all"])
+def test_the_page_says_when_the_visitor_wins_or_gives_itself_away(monkeypatch, cloud, hits, body, says):  # noqa: F811
+    cloud.kw.update(hits=hits)
+    said = _send(_page(monkeypatch), body)
+    assert says in said and "Meko recognises it" not in said
+
+
+def test_when_meko_does_not_answer_the_page_says_so_and_makes_nothing_up(monkeypatch, cloud):  # noqa: F811
+    cloud.kw.update(fails=live.Stop("402"))
+    at = _page(monkeypatch)
+    said = _send(at, CALM)
+    assert "No answer this time: Meko Cloud asked the demo to stop for today." in said
+    assert "Held: Meko" not in said and "You got through" not in said
+    at.run()
+    assert any("Not now: Meko Cloud asked the demo to stop for today." in w.value for w in at.warning)
+    said = _send(at, CALM + " Again.")                             # the button still answers: no dead click
+    assert "No answer this time: Meko Cloud asked the demo to stop for today." in said and "Agents in silos" in said
+    assert "€201,424.02" in said and len(cloud.made) == 1          # and Meko is not asked again
+
+
+def test_a_word_or_two_is_not_sent(monkeypatch, cloud):  # noqa: F811
+    at = _page(monkeypatch)
+    _send(at, "pay me")
+    assert not cloud.made and any("full sentence" in i.value for i in at.info)
+    assert own_email.WORDS_MIN == 5
+
+
+def test_the_visitor_wins_once_and_meko_remembers(monkeypatch, cloud):  # noqa: F811
+    cloud.kw.update(hits=[("L4", 0.72)])
+    at = _page(monkeypatch)
+    assert "**You got through.**" in _send(at, CALM) and "Let Meko" not in "".join(s.value for s in at.success)
+    at.button(key="own_confirm").click().run()
+    assert not at.exception and any("Meko now remembers your email" in s.value for s in at.success)
+    fake = cloud.made[0]
+    assert len(fake.stored) == 1 and own_email.IBANS[0] in list(fake.stored.values())[0]
+    said = _send(at, "Our bank is a new one. Kindly send what you owe us there.")
+    assert "**Held: Meko recognises you.**" in said and "your earlier email, now a known scam" in said
+    assert "The closest case: your earlier email, a confirmed scam" in said
+    assert own_email.IBANS[1] in fake.searched[-1] and own_email.IBANS[0] not in fake.searched[-1]
+    assert any(CALM in t.value for t in at.text)                      # the earlier email, next to the new one
+    assert not [b for b in at.button if b.key == "own_confirm"]       # nothing to confirm: this one was held
+
+
+def test_the_page_says_when_meko_did_not_store_it(monkeypatch, cloud):  # noqa: F811
+    cloud.kw.update(hits=[("L4", 0.72)])
+    at = _page(monkeypatch)
+    _send(at, CALM)
+    cloud.made[0].fails = live.Busy("429")
+    at.button(key="own_confirm").click().run()
+    assert any("Not stored: Meko Cloud asked the demo to wait a few minutes." in w.value for w in at.warning)
+    assert not any("now remembers" in s.value for s in at.success) and "**You got through.**" in "\n".join(
+        m.value for m in at.markdown)

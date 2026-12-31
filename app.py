@@ -18,7 +18,7 @@ import threading
 
 import streamlit as st
 
-from payee_sentinel import pilot, play
+from payee_sentinel import live, own_email, pilot, play
 from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, risk_of
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
@@ -52,7 +52,7 @@ st.html("<style>"
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
-        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards { scroll-margin: 4.75rem 0 1rem; }'
+        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -127,8 +127,8 @@ st.html("<style>"
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #8FB4F5; outline-offset: 2px; }'
         'div[class*="st-key-thief_"] details { border-color: rgba(185, 197, 218, .38); background: transparent; } div[class*="st-key-thief_"] summary, div[class*="st-key-thief_"] summary * { color: #F6F4EE; } '
         'div[class*="st-key-thief_"] summary:hover { background: rgba(246, 244, 238, .08); }'
-        'div[class*="st-key-thief_"] button[kind="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
-        'div[class*="st-key-thief_"] button[kind="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
+        'div[class*="st-key-thief_"] button[kind^="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
+        'div[class*="st-key-thief_"] button[kind^="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind^="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
         '@media (max-width: 640px) { div[class*="st-key-thief_"] { padding: 1.25rem 1.1rem 1.4rem; } div[class*="st-key-thief_"] h3 { font-size: 26px; } '
         '[data-testid="stElementContainer"]:has(.thief-pic) { display: none; } }'
@@ -831,7 +831,7 @@ with story_tab:
         # buttons that told the same story again). Without the scene, on the other engines, the same content is open,
         # down to Start on one screen
         if on_opening:
-            opening(leave_opening)
+            opening(leave_opening, own=live.available())
             st.space(56)               # the scene alone on a laptop's first screen
             st.subheader("The recorded run, step by step")
             st.markdown("The same agents, with the same rules, run in two teams side by side: **one keeps each system's "
@@ -862,7 +862,9 @@ with story_tab:
                                              "With both: «Measured results»."))
             if not on_opening:
                 st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
-                st.caption("Or play the thief: the «Try to fool it» tab, above.")
+                # with the demo's own Meko key, what comes first there
+                st.caption(("Or write a scam of your own, and real Meko answers" if live.available() else
+                            "Or play the thief") + ": the «Try to fool it» tab, above.")
             st.caption(((f"You are watching a replay of real Meko: sharing recorded on "
                          f"{_day(meko_lane.store.meko_lane_recorded_at)}, silos on {_day(meko_lane.store.recorded_at)}, "
                          "each agent in its own Meko conversation. " if story.silos_on_meko else
@@ -1344,6 +1346,22 @@ with story_tab:
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
+# With the demo's own Meko key (`live.available`), under the scene: the visitor's own email, which real Meko answers live
+OWN_INTRO = ("Write an email, in any language, that gets a supplier's payments sent to your account. Meko looks for the "
+             "closest of 16 bank-change emails that a person already judged: eight scams and eight honest changes. "
+             "**If the closest one is a scam, the payment is held.** If you get through, tell Meko it was a scam and "
+             "try again.")
+OWN_LEARN = ("**You got through once. Now let Meko remember you.** In a company, someone finds the payment and "
+             "confirms it was a scam. Press the button; then try the same trick in other words or in another language.")
+OWN_LEARN_MORE = "**You got through again. Let Meko remember this one too.** Press the button; then try once more."
+OWN_LEARNED = ("**Meko now remembers your email as a confirmed scam.** Try the same trick again, in other words or in "
+               "another language. The page gives you a new account and phone, so only your words can give you away.")
+OWN_STORED = ("Meko Cloud stores this email with the confirmed cases. Only your visit sees it, and the demo deletes it "
+              "after an hour.")
+OWN_PRIVATE = ("Made-up names only, please. The page adds the new account, and swaps any account, phone number, email "
+               "address or link you write for an invented one before your email goes to Meko Cloud, which keeps each "
+               "search in its log. This page does not keep your text.")
+OWN_MARKS = ("pushes for speed", "gives a new phone number", "asks for the open invoices")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is the second part, below, where a plain vector table comes close (54 of 56, "
              "with 1 false alarm). In these attacks, both tables end as Meko does.")
@@ -1405,7 +1423,7 @@ def play_how() -> str:
             f"  - a call in the supplier's cloned voice to announce the change ({out['voice']['pairs']} pairs): on "
             f"the scoreboard it makes the clerk skip the call-back more often, and here you say what the clerk does;\n"
             f"  - an email in the supplier's language ({out['language']['pairs']} pairs): the simulator's rules read "
-            f"a calm email the same in any language, and the second part is where the language matters;\n"
+            f"a calm email the same in any language, and the retold scams are where the language matters;\n"
             f"  - the call-back trap after the phone entry ({sum(v['pairs'] for v in trap.values())} pairs): your "
             f"call has already put your own number on file.")
 
@@ -1654,14 +1672,170 @@ def follow_email() -> None:
         ss.retell_go = True
 
 
+def own_box(subject: str, body: str) -> None:
+    """An email as plain text, its subject too: what a visitor writes is never read as Markdown."""
+    with st.container(border=True, height=260):
+        st.text(f"Subject: {subject}\n\n{body}")
+
+
+def own_card(r: play.LaneResult, earlier: dict) -> None:
+    """What the thief gets in one lane with the visitor's email, very large, as in `money_cards`. `earlier`: the
+    visitor's own emails that count as confirmed scams."""
+    paid, top = r.loss_eur > 0, r.recall and r.recall["top"]
+    color = "red" if paid else "green"
+    with st.container(border=True, height="stretch", key=f"money_{color}_own_{r.key}"):
+        st.markdown(f"**{r.title}**")
+        st.markdown(f":{color}[**€{r.loss_eur:,.2f}**]" if paid else f":{color}[**€0**]")
+        st.markdown(f":{color}[**" + ("paid to the thief" if paid else "payment held" if r.stage == "at_payment" else
+                                      "bank change rejected") + "**]")
+        st.markdown("No confirmed case to compare it with" if not r.recall else
+                    "Closest case it finds: **" + ("your earlier email, now a known scam" if top in earlier else
+                                                   f"{top}, a known scam" if r.recall["flagged"] else
+                                                   f"{top}, an honest change" if top else "none") + "**")
+
+
+def own_verdict(mine: own_email.Own, verdict: dict, r: play.LaneResult, earlier: dict, words: play.LaneResult) -> str:
+    """Meko's answer in a sentence or two: it recognised the visitor's earlier email or a scam, the email gave itself
+    away, or the visitor won. `words`: the lane of basic keyword search, which has the earlier emails too."""
+    top, score = verdict["ranked"][0]
+    if top in earlier:
+        return (f"**Held: Meko recognises you.** Your email reads like the one you sent before, which you confirmed as "
+                f"a scam ({score:.2f})."
+                + (" Basic keyword search has that email too, and still pays." if words.loss_eur else ""))
+    said = f"{top} · {own_email.cases()[top]['kind']}"
+    if verdict["flagged"]:
+        text = (f"**Held: Meko recognises it.** Your email reads like **{said}**, a scam a person confirmed "
+                f"({score:.2f}).")
+    elif not r.loss_eur:
+        marks = [m for on, m in zip(own_email.marks(mine), OWN_MARKS) if on == "1"]
+        text = (f"**Held, but not for what it says.** The closest case is an honest change, **{said}** ({score:.2f}). "
+                f"Your email also {' and '.join(marks)}, and in shared memory that adds up with the new account.")
+    else:
+        text = (f"**You got through.** The closest case is an honest change, **{said}** ({score:.2f}): nothing in your "
+                "email sets it apart from what a real supplier writes. That is why the payment policy also asks for a "
+                "call to the old number, which nobody makes in this game.")
+    if score < live.LOWEST:
+        text += (f" It is far from all 16 cases, so take this as a guess: over the 112 emails we measured, the closest "
+                 f"case scored {live.LOWEST} or more.")
+    return text
+
+
+def own_learn(mine: own_email.Own, visit: dict) -> None:
+    """The visitor got through: a person confirms the scam, and Meko remembers it for the rest of the visit."""
+    if len(visit.get("yours", {})) >= live.STORED_VISIT:
+        return
+    with st.container(border=True, key="own_learn"):
+        st.markdown(OWN_LEARN_MORE if visit.get("yours") else OWN_LEARN)
+        if st.button("Confirm it was a scam", type="primary", icon=":material/gavel:", key="own_confirm"):
+            with st.spinner("Meko Cloud is storing it…"):
+                why_not = live.remember(mine.text, visit)
+            if not why_not:
+                ss.own_result, ss.own_learned = None, True
+                st.rerun()
+            st.warning(f"Not stored: {why_not}.", icon=":material/hourglass_top:")
+        st.caption(OWN_STORED)
+
+
+def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bool) -> None:
+    """The three teams' cards for the visitor's email, Meko's answer and the case it found. Without an answer from Meko
+    the page says so and gives none. `earlier`: the visitor's emails stored as confirmed scams before this one."""
+    lanes = [own_email.lane(mine, "silos", "Agents in silos", None),
+             own_email.lane(mine, "keywords", "Basic keyword search", own_email.keyword_verdict(mine, earlier))]
+    if answer.verdict:
+        lanes.append(own_email.lane(mine, "meko", "Meko, live", answer.verdict))
+    with st.container(key="own_cards"):
+        cols = st.columns(3)
+        for col, r in zip(cols, lanes):
+            with col:
+                own_card(r, earlier)
+        if not answer.verdict:
+            with cols[2], st.container(border=True, height="stretch", key="own_no_answer"):
+                st.markdown("**Meko, live**")
+                st.markdown(f"No answer this time: {answer.note}.")
+                st.markdown("The scams below have the answers real Meko gave on 18 Dec.")
+        else:
+            st.markdown(own_verdict(mine, answer.verdict, lanes[2], earlier, lanes[1]))
+            if lanes[2].loss_eur:
+                own_learn(mine, ss.own_visit)
+        if sent:                     # numbered: the page runs an unchanged script only once, however often it is sent
+            ss.own_sends = ss.get("own_sends", 0) + 1
+            st.html(SHOW_CARDS.replace("CARDS", "own_cards").replace("<script>", f"<script data-n='{ss.own_sends}'>"),
+                    unsafe_allow_javascript=True)
+    left, right = st.columns(2)
+    if not answer.verdict:
+        with left:
+            st.markdown("**Your email, as it was sent**")
+            own_box(mine.subject, mine.body)
+        return
+    top = answer.verdict["top"]
+    with left:
+        st.markdown("**Your email, as Meko searched it**")
+        own_box(mine.subject, mine.body)
+    with right:
+        st.markdown("**The closest case: " + ("your earlier email, a confirmed scam" if top in earlier else
+                                              f"{top}, a confirmed scam" if answer.verdict["flagged"] else
+                                              f"{top}, an honest change") + "**")
+        text = earlier[top] if top in earlier else own_email.cases()[top]["text"]
+        own_box(*text.removeprefix("Subject: ").split("\n\n", 1))
+    others = ", ".join(f"{'your earlier email' if case in earlier else case} {score:.2f}"
+                       for case, score in answer.verdict["ranked"][1:4])
+    st.caption(f"Meko Cloud answered at {answer.at:%H:%M} UTC on {answer.at.day} {answer.at:%b}, with one "
+               f"`context_search`. Next closest: {others or 'none'}. A fixed rule decides: the closest case; our "
+               "simulator then plays out the payment. A vector table does not run here, since its model is not on this "
+               "server; on the 56 retold scams below it flags 54, and Meko 56. Live searches left today: "
+               f"{answer.left}.")
+
+
+def own_part() -> None:
+    """Under the scene, when the demo has its own Meko key: an email the visitor writes, which Meko Cloud compares
+    with the confirmed cases there and then (`live.ask`, one search). An email that gets through can become one more
+    confirmed case for the rest of the visit (`own_learn`)."""
+    visit = ss.setdefault("own_visit", {})
+    closed = live.closed()
+    with st.container(key="thief_own"):
+        st.subheader("Write your own scam: real Meko answers")
+        st.markdown(OWN_INTRO)
+        if closed:
+            st.warning(f"Not now: {closed}. The scams below have the answers real Meko gave on 18 Dec.",
+                       icon=":material/hourglass_top:")
+        if ss.get("own_learned") and live.yours(visit):
+            with st.container(key="own_again"):
+                st.success(OWN_LEARNED, icon=":material/psychology:")
+            if not ss.get("own_result"):
+                st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
+        with st.form("own_form", border=False):
+            subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
+            body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=120, key="own_body",
+                                placeholder="Dear Accounts Payable team, …")
+            st.caption(OWN_PRIVATE)
+            # never disabled, even when `closed`: the click that finds it closed still gets the other two teams' cards and
+            # the reason, next to them
+            sent = st.form_submit_button("Send it to Meko", type="primary", icon=":material/send:", key="own_send")
+    if sent:
+        mine = own_email.prepare(subject, body, turn=len(visit.get("yours", {})))
+        if mine.problem:
+            ss.own_result = None
+            st.info(mine.problem, icon=":material/edit:")
+        else:
+            with st.spinner("Meko Cloud is looking for the closest case…"):
+                ss.own_result = (mine, live.ask(mine.text, visit), live.yours(visit))
+    if ss.get("own_result"):
+        own_result(*ss.own_result, sent)
+
+
 @st.fragment
 def play_thief() -> None:
     """The tab's body: first the visitor's own attack, then a confirmed scam told again in other words (recall by
-    meaning, what Meko adds). The visitor's own attack goes first since 31 Dec: it was the last thing one found here. A
-    fragment: a choice here draws this tab again, not the whole page."""
+    meaning, what Meko adds). The visitor's own attack goes first since 31 Dec: it was the last thing one found here.
+    With the demo's own Meko key, the visitor's own email comes under the scene, which leads to it. A fragment: a choice
+    here draws this tab again, not the whole page."""
     plan_attack()
     st.divider()
-    retell(follow_email)
+    on = live.available()
+    retell(follow_email, own=on)
+    if on:
+        with st.container(key="own_part"):
+            own_part()
     with st.expander("Who pays the thief? Send one of these emails to three teams", icon=":material/payments:",
                      expanded=bool(ss.get("retell_go") or ss.get("retell_choice"))):
         retell_part()

@@ -88,7 +88,9 @@ What goes in:
 - each risk signal an agent sees (type, vendor, time, weight, evidence), the core of the shared memory;
 - the analyst's verdicts ("attack confirmed", "legitimate"), so closed cases stop raising alarms;
 - decision records, so the auditor can find them later;
-- pattern candidates.
+- pattern candidates;
+- in «Try to fool it», when the demo has a Meko key of its own: the email a visitor got through with, once the visitor
+  confirms it was a scam, for that visit alone and for an hour (`live.py`).
 
 Theme 03 asks to keep risk signals and confirmed patterns: the verdicts and decision records serve what else it asks,
 closed cases that stop alarming and decisions the auditor can explain.
@@ -150,6 +152,8 @@ appeared in an earlier confirmed case, across memory, knowledge base and past co
 - **What counts:** a case file Meko returns counts only for what it shares with the request, checked in its text: the
   same account, the same device, or a new account in the same country (a similar case). The answer goes into the
   decision's trace, while the decision stays with the rules.
+- **Live, for a visitor's own email:** when the demo has a Meko key of its own, «Try to fool it» asks Meko once for each
+  email a visitor writes, and the closest of 16 confirmed cases decides (`live.py`, with its limits on searches).
 - **Tokens:** Meko's own estimate comes with each answer (`token_savings`, in round figures); every store keeps it per
   search (`context_searches`), and the demo adds it up under «What Meko recorded». In the run recorded on 10 Dec, the one
   it replays: 61,000 tokens estimated (`total_tokens`) and 12,800 sent back (`tokens_sent`) over 7 searches.

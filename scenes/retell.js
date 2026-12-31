@@ -103,12 +103,15 @@ export default function (component) {
     now.timers.push(setTimeout(done, rest.length * 28 + 300))
   }
 
+  // the visitor's own email, under the scene when the demo has its own Meko key
+  const write = () => document.querySelector(".st-key-own_part")?.scrollIntoView({ block: "start", behavior: still() ? "auto" : "smooth" })
+
   function done() {
     const ids = all(now.label), n = ids.length, got = Object.fromEntries(data.engines.map(({ key }) => [key, flags(key, ids)]))
     const missed = (key) => range(got[key].map((k) => n - k)), again = ["Start again", "text", () => begin("scam")]
     if (honest()) say([got.meko[0] ? `Meko stops ${got.meko[0]} of the ${n}.` : `Meko lets all ${n} through.`],
       `${got.meko[0] ? "" : "No false alarm by the email alone. "}The vector table raises ${range(got.vectors)}, and keyword search ${range(got.keywords)}, depending on its setting.`,
-      [["Who pays the thief?", "main", () => now.ask(now.scam)], again])
+      [...(data.own ? [["Write your own: Meko answers", "main", write]] : []), ["Who pays the thief?", data.own ? "" : "main", () => now.ask(now.scam)], again])
     else say([got.meko[0] === n ? `Meko recognises all ${n}.` : `Meko recognises ${got.meko[0]} of ${n}.`],
       `The vector table misses ${missed("vectors")}, and keyword search ${missed("keywords")}, depending on its setting. Press any square to read its email.`,
       [[`Now ${all("legitimate").length} honest emails`, "main", () => { begin("legitimate"); offer([]); now.timers.push(setTimeout(every, still() ? 0 : 1100)) }], ["Who pays the thief?", "", () => now.ask(now.scam)], again])
