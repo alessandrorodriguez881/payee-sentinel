@@ -16,7 +16,7 @@ model's answers recorded in that run (no model is called), and the ledger is a l
      on Groq, with Meko and without (`docs/TOKENS.md`).
    - Never put `MEKO_API_KEY` or the `MEKO_PG_*` values there. With them, visitors would get the "Real Meko, live"
      engine and write into the live Meko account and its Postgres ledger.
-4. **Check it while logged out:** the first screen, Start, every step to the end (€0 against €85,250), then week 3.
+4. **Check it while logged out:** the scene on the first screen to its last button, Start, every step to the end (€0 against €85,250), then week 3.
 5. **Put the link at the top of the README.**
 6. **Keep it awake.** Free apps fall asleep after a while without visitors. A scheduled GitHub workflow can open the
    demo now and then and press the wake-up button if it sleeps: `.github/workflows/keep-demo-awake.yml` does that
