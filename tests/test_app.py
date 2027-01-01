@@ -363,6 +363,14 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     bars = next(h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
     assert bars.count("<section") == 5 and all(x in bars for x in (
         "€710,176", "€12,535", "1.34", "1.51", "2.88", "€3,531,262", "€370,107", "€261,681", "4.20"))
+    # the price in calls: what was held, blocked or frozen by mistake and what waited, over the 30 periods of six weeks
+    r4 = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
+    calls = {lane: sum(r4[lane]["later_periods"][k] for k in (
+        "honest_payments_held", "honest_changes_blocked", "honest_suppliers_frozen", "honest_payments_called"))
+        for lane in ("meko", "shared_table")}
+    assert calls == {"meko": 319, "shared_table": 313}
+    assert {round(n / (6 * r4["meko"]["later_periods"]["periods"])) for n in calls.values()} == {2}
+    assert "With the payments that wait, that is about two calls a week, as with a shared table." in bars
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception

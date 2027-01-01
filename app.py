@@ -2146,7 +2146,6 @@ def result_cards(steps: tuple, price: tuple) -> None:
     r4, r16 = round4_families(), round16()
     three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
     lost = lambda k: (r16[k]["money"], f"€{r16[k]['money']:,.0f}")  # noqa: E731
-    later, table = r4["meko"]["later_periods"], r4["shared_table"]["later_periods"]
     cards = []
     for wide, title, what, rows, note in (
             (False, "Money that reached the thieves", "320 attacks, on our simulator",
@@ -2166,10 +2165,8 @@ def result_cards(steps: tuple, price: tuple) -> None:
              "A small test, with invented emails."),
             (True, "The price: honest payments, changes and suppliers stopped",
              "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
-             f"About one honest bank change in five is blocked until someone calls. In {later['periods']} periods: "
-             f"{later['honest_changes_blocked']} changes (a table, {table['honest_changes_blocked']}), {later['honest_payments_held']} "
-             f"payments ({table['honest_payments_held']}) and {later['honest_suppliers_frozen']} suppliers "
-             f"({table['honest_suppliers_frozen'] or 'none'}).")):
+             "About one honest bank change in five is blocked until someone calls. With the payments that wait, that is "
+             "about two calls a week, as with a shared table.")):
         most = max(value for _, _, value, _ in rows)
         bars = "".join(
             f'<dt class="{kind}">{name}</dt><dd><i class="{kind}" style="width:{value / most:.1%}'
