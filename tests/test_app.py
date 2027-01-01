@@ -369,8 +369,24 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
         "honest_payments_held", "honest_changes_blocked", "honest_suppliers_frozen", "honest_payments_called"))
         for lane in ("meko", "shared_table")}
     assert calls == {"meko": 319, "shared_table": 313}
-    assert {round(n / (6 * r4["meko"]["later_periods"]["periods"])) for n in calls.values()} == {2}
-    assert "With the payments that wait, that is about two calls a week, as with a shared table." in bars
+    # (a change the supplier had just confirmed on an old number needs no call: a click)
+    weeks = 6 * r4["meko"]["later_periods"]["periods"]
+    assert all(1 < (n - r4[lane]["later_periods"]["honest_changes_confirmed"]) / weeks < 2 for lane, n in calls.items())
+    assert "With the payments that wait for a call, that is one or two calls a week, as with a shared table." in bars
+    # ... and how an honest one is released: the board that blocked it, a person's button, and what happens then
+    board = lambda: next(h.proto.body for h in at.get("html") if "memory holds about Bakker Elektro" in h.proto.body)  # noqa: E731
+    assert "Risk 7: it blocks from 6." in board() and "<strong>Bank change blocked</strong>" in board()
+    at.button(key="honest_button").click()
+    at.run()
+    assert not at.exception and "honest_button" not in [b.key for b in at.button]
+    assert "Risk 0: a person closed these notes." in board() and "<strong>Bank change applied</strong>" in board()
+    assert "€2,787 leaves on Thursday 29 Oct" in board() and board().count("<li ") == 4
+    later = r4["meko"]["later_periods"]
+    assert any(m.value == f"**Released in time.** In this test, {later['honest_changes_blocked']} of {later['honest_changes']} honest "
+               f"bank changes were stopped like this. In {later['honest_changes_confirmed']}, the supplier had just confirmed on an old "
+               f"number: one click. The other {later['honest_changes_blocked'] - later['honest_changes_confirmed']} needed that call. Only "
+               f"{later['honest_changes_rushed']} of the {later['honest_changes_blocked']} had a payment due within a day."
+               for m in at.markdown)
     _button(at, "Start on Monday morning").click()
     at.run()
     assert not at.exception

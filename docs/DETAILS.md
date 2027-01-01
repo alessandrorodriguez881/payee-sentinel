@@ -373,6 +373,9 @@ until the table also learns what a person approves; then the table acts as early
 positives per six-week period, against 3.8 for a table and 0 in silos. About one honest bank change in five waits for
 an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table,
 6.6); in silos, none.
+In 54 of the 81, the supplier had just confirmed the change on a number on file for 60 days, so a person releases it
+with one click; the other 27 need that call. In 4 of the 81, a payment to that supplier was due within a day (a table:
+64 of 95, and 7). The demo shows one of them released («Measured results»).
 
 **Tokens, as Meko estimates them:** in the run recorded on 10 Dec, the agents' 7 context searches got back 12,800 of
 the 61,000 tokens Meko estimated, 79 % fewer (`token_savings`, the round figures Meko returns with each answer;

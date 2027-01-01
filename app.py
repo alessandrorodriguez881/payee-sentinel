@@ -96,6 +96,8 @@ st.html("<style>"
         '.mb .shut b { display: block; color: #14213D; font-weight: 600; } '
         '.mb-end.calm strong { color: #14213D; } .mb-end i.id { font: 13px ui-monospace, Consolas, monospace; } .mb .none { margin-top: 8px; color: #4A5568; }'
         '@container (max-width: 640px) { .mb.real li { grid-template-columns: 5.4em minmax(0, 1fr) 1.8em; } }'
+        # an honest supplier released (`honest_release`): its notes are closed, and count no more
+        '.mb.closed li { opacity: .5; } .mb.closed li em { text-decoration: line-through; } .mb.closed .mb-end strong { color: #1D7A46; }'
         # «Measured results», one card per comparison with a bar for each way of remembering: Meko's always in its blue
         '.rs { container-type: inline-size; } .rs-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; color: #14213D; font-size: 15px; line-height: 1.4; }'
         '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w { grid-column: span 3; }'
@@ -1919,11 +1921,12 @@ BOARD_WORDS = dict(play.PLAIN, **{
     "bank.callback_to_recently_changed_phone": "the call-back went to that changed phone"})
 
 
-def memory_board(title: str, held: dict, alone_pays: bool) -> None:
+def memory_board(title: str, held: dict, alone_pays: bool, released: tuple[str, str, str] | None = None) -> None:
     """What the shared memory held about the visitor's attack when an agent acted on it, as in the opening scene: each
     note and who wrote it, the one search that reads them all, and what the agent that reads them does, next to what it
     knew from its own notes, where the agents on their own pay. `held`: `play.shared_notes`, run beforehand
-    (`data/play/notes.json`)."""
+    (`data/play/notes.json`). `released`: what the risk, the outcome and the small print say once a person has cleared
+    an honest supplier (`honest_release`)."""
     day = lambda iso: f"{datetime.fromisoformat(iso).day} {datetime.fromisoformat(iso):%b}"  # noqa: E731
     lines, last = [], None
     for i, (at, agent, signal, weight) in enumerate(held["notes"]):
@@ -1938,15 +1941,19 @@ def memory_board(title: str, held: dict, alone_pays: bool) -> None:
            "<p>Your steps match a pattern a person approved.</p>" if risk is None else
            f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
            f"<p>{BOARD_ENDS[did].format(risk=risk)}</p>")
-    st.html(f'<div class="mb" role="group" aria-label="{html.escape(title)}"><div class="mb-in"><div>'
+    end = (f'<div class="mb-end{"" if did else " paid"}" style="--i:{n + 2}">'
+           f'<p><b>{AGENT_NAMES[held["who"]]}</b> reads all of it</p>{why}'
+           f'<strong>{play.OUTCOME[did].capitalize() if did else "Payment released"}</strong>'
+           + (f"<small>Without the others' notes: {without}.</small>" if did and alone_pays else "") + "</div>"
+           if released is None else
+           f'<div class="mb-end calm" style="--i:{n + 2}"><p><b>{AGENT_NAMES[held["who"]]}</b> reads it again</p>'
+           f'<div class="mb-g"><u style="left:{limit * 5}%"></u></div><p>{released[0]}</p><strong>{released[1]}</strong>'
+           f"<small>{released[2]}</small></div>")
+    st.html(f'<div class="mb{"" if released is None else " closed"}" role="group" aria-label="{html.escape(title)}"><div class="mb-in"><div>'
             f'<p class="mb-t">{html.escape(title)} <code>memory_add × {sum(held["wrote"].values())}</code></p>'
             f'<ol>{"".join(lines)}</ol></div>'
             f'<div class="mb-hub" style="--i:{n}"><b>Meko</b>one shared memory<code>memory_search</code></div>'
-            f'<div class="mb-end{"" if did else " paid"}" style="--i:{n + 2}">'
-            f'<p><b>{AGENT_NAMES[held["who"]]}</b> reads all of it</p>{why}'
-            f'<strong>{play.OUTCOME[did].capitalize() if did else "Payment released"}</strong>'
-            + (f"<small>Without the others' notes: {without}.</small>"
-               if did and alone_pays else "") + "</div></div></div>")
+            f"{end}</div></div>")
 
 
 def ahead(lane: dict) -> int:
@@ -2179,8 +2186,8 @@ def result_cards(steps: tuple, price: tuple) -> None:
              "A small test, with invented emails."),
             (True, "The price: honest payments, changes and suppliers stopped",
              "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
-             "About one honest bank change in five is blocked until someone calls. With the payments that wait, that is "
-             "about two calls a week, as with a shared table.")):
+             "About one honest bank change in five is blocked until a person releases it, as shown below. With the payments "
+             "that wait for a call, that is one or two calls a week, as with a shared table.")):
         most = max(value for _, _, value, _ in rows)
         bars = "".join(
             f'<dt class="{kind}">{name}</dt><dd><i class="{kind}" style="width:{value / most:.1%}'
@@ -2191,6 +2198,44 @@ def result_cards(steps: tuple, price: tuple) -> None:
         cards.append(f'<section class="{kind}"><h4>{title}</h4><p>{what}</p><dl>{bars}</dl>'
                      f"<small>{note}</small></section>")
     st.html(f'<div class="rs"><div class="rs-in">{"".join(cards)}</div></div>')
+
+
+@st.cache_data
+def honest_case() -> dict:
+    """The honest supplier of `honest_release`: `play.honest`, run beforehand (`data/play/honest.json`)."""
+    return json.loads((play.DATA / "play" / "honest.json").read_text(encoding="utf-8"))
+
+
+@st.fragment
+def honest_release() -> None:
+    """What becomes of an honest supplier the agents stop by mistake: one of round 4's 81, as the simulator ran it, and
+    the person's button. Releasing it closes its notes (`Memory.resolve`), so nothing counts against it any more."""
+    case, lane = honest_case(), round4_families()["meko"]["later_periods"]
+    blocked, sure, rushed = (lane[f"honest_changes_{k}"] for k in ("blocked", "confirmed", "rushed"))
+    name, when, paid = case["supplier"], datetime.fromisoformat(case["at"]), datetime.fromisoformat(case["paid_at"])
+    held = dict(did="block_bank_change", who="vendor_master", risk=case["risk"], alone=[0, 0],
+                notes=[[at[:10], *rest] for at, *rest in case["notes"]], wrote=Counter(agent for _, agent, *_ in case["notes"]))
+    with st.container(border=True, key="honest_case"):
+        st.markdown("**When it stops an honest supplier, a person releases it**")
+        st.markdown(f"{name} has a new accountant, who resets the portal password from a new computer and changes the email on "
+                    "file. Six days later the supplier asks to be paid to its real new account. It looks like a thief, so "
+                    "the agents block it.")
+        done = ss.get("honest_released", False)
+        memory_board(f"What the shared memory holds about {name}", held, False, released=(
+            f"Risk {case['risk_after']}: a person closed these notes. They stay in Meko for the audit.", "Bank change applied",
+            f"{euros(case['amount'])} leaves on {paid:%A} {paid.day} {paid:%b}, to the supplier's own new account.") if done else None)
+        if done:
+            st.markdown(f"**Released in time.** In this test, {blocked} of {lane['honest_changes']} honest bank changes were "
+                        f"stopped like this. In {sure}, the supplier had just confirmed on an old number: one click. The other "
+                        f"{blocked - sure} needed that call. Only {rushed} of the {blocked} had a payment due within a day.")
+            st.caption("Meko also remembers the honest cases: a thief's pattern does not freeze the next supplier that does "
+                       "only this. On our simulator, with invented suppliers.")
+        else:
+            with st.container(horizontal=True, vertical_alignment="center"):
+                st.button("It is them: release it", type="primary", icon=":material/check:", key="honest_button",
+                          on_click=lambda: ss.update(honest_released=True))
+                st.markdown(f"The clerk has just called the supplier, on a number that has been on file for more than 60 "
+                            "days, and it said yes. That is the proof a person needs.")
 
 
 def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
@@ -2463,6 +2508,7 @@ with results_tab:
                 "wrote, for the runs of hundreds of attacks.")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
     result_cards(steps, price)
+    honest_release()
     adds, ties = st.columns(2, border=True)
     adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
                   "earlier, from the patterns a person approved.\n- One service holds every agent's clues, approvals "

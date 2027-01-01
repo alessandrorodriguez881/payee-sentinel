@@ -28,8 +28,14 @@
 .c-says { margin-top: 22px !important; padding: 17px 20px !important; border-radius: 16px; background: #1B2A50; font-size: 19px; line-height: 1.4; opacity: 0; transform: translateY(8px); transition: opacity .35s, transform .35s, background .5s; }
 .call.speaks .c-says { opacity: 1; transform: none; } .call.is-thief .c-says { background: var(--rust); } .call.is-thief .c-who { color: var(--orange); }
 
+/* the same call when it was really the supplier, over the board that blocked it */
+.ps[data-step="honest"] .call { opacity: 1; visibility: visible; transform: none; transition-delay: .12s, .12s, 0s; }
+.c-done { display: none; align-items: center; justify-content: center; gap: 8px; margin-top: 14px !important; padding: 11px 16px !important; border-radius: 16px; background: var(--meko); font-size: 17px; font-weight: 600; }
+.call.released .c-done { display: flex; animation: ps-up .45s var(--ease) both; } .c-done svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 2.6; stroke-linecap: round; stroke-linejoin: round; }
+
 /* 2 and 3: what each agent saw, and what Meko changes */
 .board { display: grid; grid-template-columns: 1.12fr .88fr; gap: 0 14px; transform: translateY(24px); position: relative; z-index: 1; }
+.ps[data-step="honest"] .board { z-index: 0; opacity: .1; visibility: visible; transform: translate(-22px, -8px) scale(.95); transition-delay: 0s; }
 .ps[data-step="2"] .board, .ps[data-step="3"] .board { opacity: 1; visibility: visible; transform: none; transition-delay: .1s, .1s, 0s; }
 .saw, .decides { position: relative; border-radius: 14px; background: #fff; color: var(--ink); padding: 12px 18px 14px; font-size: 15px; line-height: 1.4; }
 .saw header, .decides header { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 10px; font-size: 16px; } .saw header span, .decides header span { color: var(--muted); font-size: 14px; }
@@ -91,6 +97,6 @@
   .stage { min-height: 0; align-items: start; }
   .ps[data-step="0"] .stage > :not(.mail), .ps[data-step="1"] .stage > :not(.call), .ps[data-step="2"] .stage > :not(.board),
   .ps[data-step="3"] .stage > :not(.board), .ps[data-step="4"] .stage > :not(.next), .ps[data-step="5"] .stage > :not(.every),
-  .ps[data-step="6"] .stage > :not(.retold) { display: none; }
+  .ps[data-step="6"] .stage > :not(.retold), .ps[data-step="honest"] .stage > :not(.call) { display: none; }
 }
 @container (max-width: 520px) { .board { grid-template-columns: minmax(0, 1fr); } .saw + .saw { margin-top: 20px; } .next { padding: 16px 16px 14px; } .him { left: 72px; } .sum { padding: 22px 20px 24px; } .bar em { font-size: 38px; } }

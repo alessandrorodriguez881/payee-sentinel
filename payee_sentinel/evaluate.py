@@ -124,6 +124,34 @@ def _target_run(world: World, request_ts: datetime) -> datetime:
     return next((r for r in world.payment_runs if r > request_ts), world.payment_runs[-1] + timedelta(weeks=1))
 
 
+def next_payment(world: World, vendor_id: str, at: datetime) -> tuple[datetime, float] | None:
+    """The first payment run after `at` that pays this supplier, and how much: a run pays what it has in hand and falls
+    due within `PAY_HORIZON`. None when the period has no other."""
+    paid: dict[datetime, float] = defaultdict(float)
+    for e in world.events:
+        if e.channel == "invoices" and e.vendor_id == vendor_id and not e.attack_id:
+            due = datetime.fromisoformat(e.data["due"])
+            run_at = next((r for r in world.payment_runs if r >= e.ts and due <= r + PAY_HORIZON), None)
+            if due >= START and run_at is not None and run_at > at:
+                paid[run_at] += e.data["amount"]
+    return min(paid.items()) if paid else None
+
+
+def honest_stops(r: RunResult, world: World, compliance: float = 0.7) -> list[dict]:
+    """The honest bank changes a run blocked. For each one: whether the supplier had just confirmed it on a number on file
+    for 60 days (the clerk followed the policy, or called today's number and nobody had changed it), so that a person
+    can release it without another call; and that supplier's next payment, if the period has one."""
+    out = []
+    for f in r.frictions_log:
+        if f["kind"] != "blocked_change":
+            continue
+        at, v = datetime.fromisoformat(f["at"]), world.vendors[f["vendor"]]
+        call = next(e for e in world.events if e.kind == "callback" and e.vendor_id == v.id and e.ts == at)
+        out.append(dict(f, confirmed=world.policy_draw.get(call.id, 1.0) < compliance or call.data["phone"] == v.phone,
+                        payment=next_payment(world, v.id, at)))
+    return out
+
+
 def _asked_at(world: World, a) -> str:
     """The attacker's first message asking for new bank details (email or portal)."""
     return min(e.ts for e in world.events if e.attack_id == a.id and (

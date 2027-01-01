@@ -30,6 +30,10 @@ The runs the page answers from when the visitor writes an email of their own (`p
 of marks the inbox agent looks for, in silos and with a scam or another case nearest:
 
     python scripts/play_all.py --own data/play/own_ready.json   # 24 runs, about 15 seconds
+
+The honest supplier that «Measured results» shows stopped by mistake, and how it is released (`play.honest`):
+
+    python scripts/play_all.py --honest data/play/honest.json   # a few seconds
 """
 from __future__ import annotations
 
@@ -178,9 +182,14 @@ def main() -> None:
     ap.add_argument("--retold")
     ap.add_argument("--ready")
     ap.add_argument("--own")
+    ap.add_argument("--honest")
     args = ap.parse_args()
-    if not (args.out or args.again or args.notes or args.retold or args.ready or args.own):
-        ap.error("give --out, --again, --notes, --retold, --ready, --own or more than one")
+    if not (args.out or args.again or args.notes or args.retold or args.ready or args.own or args.honest):
+        ap.error("give --out, --again, --notes, --retold, --ready, --own, --honest or more than one")
+    if args.honest:
+        Path(args.honest).write_text(json.dumps(play.honest(), ensure_ascii=False, indent=1) + "\n", encoding="utf-8",
+                                     newline="\n")
+        print(f"{args.honest}: {play.honest()['supplier']}")
     if args.own:
         from payee_sentinel import own_email
         made = own_email.make_ready()

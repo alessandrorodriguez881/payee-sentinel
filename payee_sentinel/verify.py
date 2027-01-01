@@ -15,6 +15,7 @@ any number differs.
 from __future__ import annotations
 
 import argparse
+from datetime import datetime, timedelta
 from decimal import ROUND_HALF_UP, Decimal
 import json
 from math import comb
@@ -68,13 +69,19 @@ def by_family(runs: dict) -> dict:
     """Per lane: what it stopped before any money moved and what got through, per attack family over the 40 periods,
     and the honest payments, bank changes and suppliers it stopped by mistake in periods 2-4 of each chain; with them,
     how many honest bank changes there were in all, and the honest payments that waited for an analyst's call before
-    they were paid (the rounds' step-up calls), which the false positives leave out."""
+    they were paid (the rounds' step-up calls), which the false positives leave out. Of the honest bank changes blocked:
+    the ones the supplier had just confirmed on a number on file for 60 days, and the ones with a payment to that supplier
+    due within a day (`evaluate.honest_stops`)."""
+    from .evaluate import honest_stops
+    from .scenario import generate
     out = {}
     asked = {r.seed: honest_changes(r.seed) for chain in next(iter(runs.values())) for r in chain[1:]}
+    worlds = {seed: generate(seed) for seed in asked}
     for lane, chains in runs.items():
         every = [r for chain in chains for r in chain]
         later = [r for chain in chains for r in chain[1:]]
         cases = [a for r in every for a in r.attacks]
+        stops = [x for r in later for x in honest_stops(r, worlds[r.seed])]
         fam = {k: dict(attacks=sum(a.kind == k for a in cases), stopped=sum(a.kind == k and a.stopped for a in cases),
                        money=round(sum(a.loss_eur for a in cases if a.kind == k), 2)) for k in FAMILIES}
         out[lane] = dict(by_family=fam, attacks=len(cases), stopped=sum(a.stopped for a in cases),
@@ -83,6 +90,10 @@ def by_family(runs: dict) -> dict:
                                             honest_payments_held=sum(r.fp_holds for r in later),
                                             honest_changes=sum(asked[r.seed] for r in later),
                                             honest_changes_blocked=sum(r.blocked_legit_changes for r in later),
+                                            honest_changes_confirmed=sum(x["confirmed"] for x in stops),
+                                            honest_changes_rushed=sum(
+                                                x["payment"] is not None and x["payment"][0]
+                                                - datetime.fromisoformat(x["at"]) < timedelta(days=1) for x in stops),
                                             honest_suppliers_frozen=sum(r.false_freezes for r in later),
                                             honest_payments_called=sum(r.fp_step_ups for r in later)))
     return out
@@ -161,6 +172,16 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
                            f"calls ({blocked} of {changes}; a table, {t['honest_changes_blocked']}; silos, "
                            f"{'none' if not s['honest_changes_blocked'] else s['honest_changes_blocked']})",
               src + "; honest bank changes blocked, periods 2-4 (the limits)")
+    # how those are released: one click where the supplier has just confirmed on an old number, and a call if not
+    sure, rushed = m["honest_changes_confirmed"], m["honest_changes_rushed"]
+    c.says_in("README.md", f"In {sure} of the {blocked} the supplier had just confirmed it on a number on file for 60 days, "
+                           f"and one click releases it", src + "; `evaluate.honest_stops` (the limits)")
+    for path in ("docs/DETAILS.md", "docs/RESULTS.md"):
+        c.says_in(path, f"In {sure} of the {blocked}, the supplier had just confirmed the change on a number on file for 60 "
+                        f"days, so a person releases it with one click; the other {blocked - sure} need that call. In "
+                        f"{rushed} of the {blocked}, a payment to that supplier was due within a day (a table: "
+                        f"{t['honest_changes_confirmed']} of {t['honest_changes_blocked']}, and {t['honest_changes_rushed']}).",
+                  src + "; `evaluate.honest_stops`, periods 2-4")
     # the same false positives as a share of the same periods' events
     from .scenario import generate
     events = statistics.mean(len(generate(seed).events) for chain in ROUND4_CHAINS for seed in chain[1:])

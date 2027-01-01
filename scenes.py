@@ -48,6 +48,21 @@ SCENE = {
     "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
     "caveat": "This week has no name check at the bank and no call to the supplier's old number. The careful thief's "
               "week, below, has both.",
+    # a branch of the blocked change, for whoever asks: an honest supplier that looks like a thief. The call is the recorded
+    # one of 17:30, to the same old number; its answer is ours. The figures are round 4's (`evaluate.honest_stops`)
+    "honest": {
+        "ask": "What if it was really them?", "when": "Tuesday, 17:30, your call", "number": "+49 40 66969120, on file 60 days ago",
+        "says": "Yes, it's us. We changed banks.",
+        "call": ["You call", "the old number."],
+        "why": "An honest supplier can look like a thief: a new computer, a new phone, a new bank. So you call the number "
+               "that was on file 60 days ago.",
+        "release": "It was them: release it", "released": ["Released.", "They get €48,300."],
+        "done": "Bank change applied",
+        "text": "One call and one click. The agents close their notes, Thursday's payment goes to the new account, and Meko "
+                "remembers the case as an honest one.",
+        "caveat": "A what-if: in the recorded run, this call uncovers the thief. In our test, 81 of 420 honest bank changes "
+                  "were stopped. In 54 the supplier had just confirmed on an old number: one click. Only 4 had a payment "
+                  "due within a day."},
     "next": {
         "when": "Monday 30 November, two weeks later", "buyer": "Weller Maschinenbau",
         "about": "its supplier Brenner Stahlbau", "hours": 21,

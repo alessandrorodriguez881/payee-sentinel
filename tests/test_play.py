@@ -11,9 +11,9 @@ sys.path.insert(0, str(Path(__file__).resolve().parents[1] / "scripts"))
 
 from payee_sentinel import play  # noqa: E402
 from payee_sentinel.context.local import LocalMeko  # noqa: E402
-from payee_sentinel.evaluate import run, run_chain  # noqa: E402
+from payee_sentinel.evaluate import honest_stops, run, run_chain  # noqa: E402
 from payee_sentinel.scenario import generate  # noqa: E402
-from payee_sentinel.verify import pages  # noqa: E402
+from payee_sentinel.verify import ROUND4_CHAINS, pages  # noqa: E402
 import round19  # noqa: E402
 
 
@@ -328,6 +328,30 @@ def test_an_action_a_rule_takes_names_its_rule_instead_of_risk_0():
     rules = {re.search(r"risk 0: ([^)]*)", l["first_action"]).group(1) for r in rows for l in r["lanes"].values()
              if l["first_action"] and "risk 0" in l["first_action"]}
     assert rules == set(play.RULE)
+
+
+def test_the_honest_supplier_is_one_of_round_4s_and_a_person_releases_it():
+    """`data/play/honest.json` (`play.honest`, «Measured results»): run again, the same. Of round 4's 81 honest bank changes
+    that Meko's team blocked, it is the first of the 54 that a click releases whose every step falls on a weekday between
+    9:00 and 19:00. Once a person clears it nothing counts against it, and its next payment leaves in the same period."""
+    case = play.honest()
+    assert case == json.loads((play.DATA / "play" / "honest.json").read_text(encoding="utf-8"))
+    assert case["kind"] == "new_clerk_then_bank_change" and case["confirmed"] and case["later_stops"] == 0
+    assert case["risk"] == sum(weight for *_, weight in case["notes"]) == 7 and case["risk_after"] == 0
+    assert case["at"] < case["paid_at"] and len({signal for _, _, signal, _ in case["notes"]}) == len(case["notes"]) == 4
+
+    def office_hours(world, stop) -> bool:
+        steps = [e.ts for e in world.events if e.vendor_id == stop["vendor"] and e.benign_id]
+        return all(t.weekday() < 5 and 9 <= t.hour < 19 for t in steps)
+    found = None
+    for k, chain in enumerate(ROUND4_CHAINS):
+        for seed, r in list(zip(chain, run_chain(chain, "learning2", True, play.COMPLIANCE)))[1:]:
+            world = generate(seed)
+            found = found or next((([*chain[:chain.index(seed)], seed], x["vendor"]) for x in honest_stops(r, world)
+                                   if x["confirmed"] and office_hours(world, x)), None)
+        if found:
+            break
+    assert found == play.HONEST
 
 
 def test_the_board_holds_what_the_agents_wrote_and_why_they_acted():

@@ -31,9 +31,9 @@ export default function (component) {
     }
   }
 
-  function show(step) {
+  function show(step, branch = step) {
     now.step = reached = step; now.timers.forEach(clearTimeout); now.timers = []
-    root.dataset.step = step; $(".wires").replaceChildren(); root.querySelectorAll(".dot").forEach((d) => d.remove())
+    root.dataset.step = branch; $(".wires").replaceChildren(); root.querySelectorAll(".dot").forEach((d) => d.remove())
     const beats = [...$(".beats").children]
     beats.forEach((b, i) => { b.className = i < step ? "past" : i === step ? "here" : "" })
     $(".beats").setAttribute("aria-label", `Step ${step + 1} of ${beats.length}`)
@@ -95,17 +95,32 @@ export default function (component) {
   function share() {
     show(3); put(".when", `${data.decided}, the same bank change`)
     say(["Blocked.", "The thief gets €0."], "Same agents, same rules, one shared memory in Meko. Now the last one reads what the others saw, and it stops the change before the money leaves.",
-        [["Share his pattern", "main", another]], data.caveat)
+        [["Share his pattern", "main", another], [data.honest.ask, "", honest]], data.caveat)
     run(1000, 700, (f) => put(".d-saw", `Knows ${Math.round(data.silos.signals + (data.meko.signals - data.silos.signals) * f)} signals: risk ${Math.round(data.silos.risk + (data.meko.risk - data.silos.risk) * f)}`))
     put(".d-end", "Bank change blocked. €0 to the thief.")
     put(".d-why", `${data.meko.own} are its own: ${data.meko.sees}.`); put(".d-trace", `${data.calls.save}: trace ${data.meko.trace}`)
     later(250, wires)
   }
 
+  // the same call to an honest supplier, and how its bank change is released
+  function honest() {
+    const them = data.honest, call = $(".call")
+    show(3, "honest"); call.className = "call rings"
+    put(".when", them.when); put(".c-who", "Calling…"); put(".c-number", them.number); put(".c-says", `“${them.says}”`)
+    say(them.call, them.why, [])
+    later(1500, () => {
+      call.className = "call speaks"; put(".c-who", data.email.from)
+      say(them.call, them.why, [[them.release, "main", () => {
+        call.className = "call speaks released"
+        say(them.released, them.text, [["Back to the thief", "main", another]], them.caveat)
+      }]])
+    })
+  }
+
   // the clues' way: from each agent into Meko, and from Meko to the agent that decides
   function wires() {
     const svg = $(".wires"); svg.replaceChildren()
-    if (now.step !== 3) return
+    if (root.dataset.step !== "3") return
     const o = $(".board").getBoundingClientRect(), hub = $(".hub").getBoundingClientRect(), end = $(".decides").getBoundingClientRect()
     const x = hub.left + hub.width / 2 - o.left, y = hub.top - o.top, below = hub.bottom - o.top
     root.querySelectorAll(".dot").forEach((q) => q.remove())
@@ -126,7 +141,7 @@ export default function (component) {
     }
     draw(`M${x} ${below} L${x} ${end.top - o.top}`, 620, 3)
   }
-  const watcher = new ResizeObserver(() => { if (now.step === 3) wires() }); watcher.observe($(".board"))
+  const watcher = new ResizeObserver(() => { if (root.dataset.step === "3") wires() }); watcher.observe($(".board"))
 
   // the next company he tries: frozen before he asks for anything
   function another() {
@@ -180,6 +195,7 @@ export default function (component) {
   for (const [name, risk] of [["--alone", data.silos.risk], ["--shared", data.meko.risk], ["--limit", data.blocks_at]]) root.style.setProperty(name, `${risk * 5}%`)
   root.style.setProperty("--part", `${100 * total.meko.euros / total.silos.euros}%`)
   $(".beats").append(...[email, answer, clues, share, another, all, reworded].map(() => document.createElement("i")))
+  put(".c-done span", data.honest.done)
   put(".fact b", data.fact[0]); put(".fact span", data.fact[1])
   put(".gauge em", `blocks at ${data.blocks_at}`)
   put(".m-when", data.email.when); put(".m-subject", data.email.subject); put(".m-due", data.email.due)

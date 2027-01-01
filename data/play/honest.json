@@ -1,0 +1,37 @@
+{
+ "supplier": "Bakker Elektro B.V.",
+ "kind": "new_clerk_then_bank_change",
+ "at": "2026-10-20T10:01:00",
+ "risk": 7,
+ "confirmed": true,
+ "notes": [
+  [
+   "2026-10-13T17:33:00",
+   "portal",
+   "portal.reset_new_device",
+   2
+  ],
+  [
+   "2026-10-13T17:38:00",
+   "portal",
+   "portal.new_device",
+   1
+  ],
+  [
+   "2026-10-13T18:54:00",
+   "portal",
+   "portal.contact_change_new_device",
+   3
+  ],
+  [
+   "2026-10-19T14:01:00",
+   "inbox",
+   "email.bank_change_request",
+   1
+  ]
+ ],
+ "risk_after": 0,
+ "paid_at": "2026-10-29T08:00:00",
+ "amount": 2787.34,
+ "later_stops": 0
+}

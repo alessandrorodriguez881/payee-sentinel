@@ -168,6 +168,13 @@ honest ones stopped by mistake count periods 2-4 of each chain: 30 periods and 4
   the table 23 %, until an analyst's call clears them. And 193 honest payments waited for such a call with Meko and 198
   with the table, 6.43 and 6.60 a period, none in silos: the step-up calls that rounds 1 and 2 reported, which the
   frictions above leave out (since H6 they are holds, blocked changes and frozen suppliers).
+- **Added on 1 Jan 2027 (no new hypothesis; the script ran again and every other figure came out the same): how the
+  blocked ones are released.** In 54 of the 81, the supplier had just confirmed the change on a number on file for
+  60 days, so a person releases it with one click; the other 27 need that call. In 4 of the 81, a payment to that
+  supplier was due within a day (a table: 64 of 95, and 7). «On file for 60 days»: the clerk followed the policy, or
+  called today's number and nobody had changed it (`evaluate.honest_stops`). The run clears each one at once, as the
+  analyst's call does in every round, so nothing downstream changes. The demo's example (`play.honest`,
+  `data/play/honest.json`) is the first of those 54 with every step on a weekday between 9:00 and 19:00.
 
 ## Round 5: a consortium of companies against a mule network (run on 2026-11-10, 21:05-21:13 CET)
 

@@ -41,7 +41,7 @@ from .context.base import Hit
 from .context.local import LocalMeko
 from .context.table import LearningTable
 from .crew import Crew, build, effective
-from .evaluate import carry_learning, run
+from .evaluate import carry_learning, honest_stops, run
 from .scenario import Vendor, World, _swap, generate, infrastructure
 
 FIRST, SECOND, SLOT = 501, 502, 5        # round 4's first chain: period 1, then the period the attempt runs in
@@ -364,6 +364,32 @@ def shared_notes(game: Play) -> dict:
                 risk=None if did in ("freeze_vendor", "reject_bank_change") or (line and "frozen by pattern" in line.group(3))
                 else sum(w for *_, w in notes),
                 alone=[len(alone), sum(alone.values())])
+
+
+HONEST = ([521, 522, 523], "V002")       # round 4's third chain, its third period; `tests/test_play.py` has the rule
+
+
+def honest() -> dict:
+    """An honest supplier that Meko's team stops by mistake, as round 4 ran it: of its 81 blocked changes, the first of the
+    54 that a click releases with every step on a weekday between 9:00 and 19:00. A new accountant resets the portal password from a new computer
+    and puts another email on file; six days later the supplier asks for its real new account. Each note as [when, agent,
+    signal, weight], the risk, the call the clerk made (to a number nobody had changed: the supplier confirmed), the
+    vendor-master agent's risk once a person has cleared it (`Memory.resolve`), and the supplier's next payment."""
+    (*before, seed), vendor = HONEST
+    store = LocalMeko()
+    for s in before:
+        run(generate(s), "learning2", store, True, COMPLIANCE)
+        store = carry_learning(store)
+    world = generate(seed)
+    r = run(world, "learning2", store, True, COMPLIANCE)
+    stop = next(x for x in honest_stops(r, world) if x["vendor"] == vendor)
+    at, v = datetime.fromisoformat(stop["at"]), world.vendors[vendor]
+    after = agents.Memory(store, "learning2", world.vendors).signals("vendor_master", vendor, at + timedelta(minutes=1))
+    return dict(supplier=v.name, kind=next(c.kind for c in world.benign if c.vendor_id == vendor), at=stop["at"],
+                risk=stop["risk"], confirmed=stop["confirmed"],
+                notes=[[n.at, n.agent, n.signal, n.weight] for n in _noticed(store, vendor, at - agents.LOOKBACK, at, set(), {})],
+                risk_after=agents.risk_of(after)[0], paid_at=stop["payment"][0].isoformat(), amount=stop["payment"][1],
+                later_stops=sum(f["vendor"] == vendor and f["at"] > stop["at"] for f in r.frictions_log))
 
 
 @lru_cache(maxsize=1)

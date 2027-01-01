@@ -136,6 +136,23 @@ def test_the_calls_to_meko_are_the_ones_on_the_tape(story):
     assert [(c["agent_id"], c["tool"], c["summary"]) for c in block["calls"]] == [("vendor_master", save, "bank change blocked")]
 
 
+def test_if_it_was_really_them_a_call_and_a_click_release_it(story):
+    """The branch of the blocked change: the recorded call of 17:30 to the old number, with an honest answer, and how many
+    honest changes round 4 blocked, had just been confirmed, or had a payment due within a day."""
+    said, lane = SCENE["honest"], json.loads((play.DATA / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]["meko"]
+    call = next(s for s in _tuesday(story, "learning2").steps if s.agent == "analyst")
+    assert call.title.startswith("Tue 17:30 · calls Nordwind Logistik GmbH on ") and said["when"] == "Tuesday, 17:30, your call"
+    number, since = said["number"].split(", on file ")
+    assert number == VENDORS["V001"].phone and f"on {number}, the number on file {since}" in call.title
+    assert any("We never asked to change our bank details." in x for x in call.lines)     # in the recorded run, the thief
+    assert said["caveat"].startswith("A what-if: in the recorded run, this call uncovers the thief.")
+    later = lane["later_periods"]
+    assert (f"{later['honest_changes_blocked']} of {later['honest_changes']} honest bank changes were stopped. In "
+            f"{later['honest_changes_confirmed']} the supplier had just confirmed on an old number: one click. Only "
+            f"{later['honest_changes_rushed']} had a payment due within a day.") in said["caveat"]
+    assert said["released"][1] == f"They get {SCENE['amount']}."
+
+
 def test_the_next_company_is_ready_before_he_asks(whole):
     """Week 3 of the same recording: his steps on Monday, the freeze, and when he asks on Tuesday."""
     said, net = SCENE["next"], whole.network()

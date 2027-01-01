@@ -1,6 +1,6 @@
 {
- "ran_at": "2026-12-29 01:34",
- "finished_at": "2026-12-29 01:37",
+ "ran_at": "2027-01-01 03:41",
+ "finished_at": "2027-01-01 03:43",
  "chains": [
   [
    501,
@@ -107,6 +107,8 @@
     "honest_payments_held": 0,
     "honest_changes": 420,
     "honest_changes_blocked": 0,
+    "honest_changes_confirmed": 0,
+    "honest_changes_rushed": 0,
     "honest_suppliers_frozen": 0,
     "honest_payments_called": 0
    }
@@ -153,6 +155,8 @@
     "honest_payments_held": 0,
     "honest_changes": 420,
     "honest_changes_blocked": 0,
+    "honest_changes_confirmed": 0,
+    "honest_changes_rushed": 0,
     "honest_suppliers_frozen": 0,
     "honest_payments_called": 0
    }
@@ -199,6 +203,8 @@
     "honest_payments_held": 20,
     "honest_changes": 420,
     "honest_changes_blocked": 95,
+    "honest_changes_confirmed": 64,
+    "honest_changes_rushed": 7,
     "honest_suppliers_frozen": 0,
     "honest_payments_called": 198
    }
@@ -245,6 +251,8 @@
     "honest_payments_held": 17,
     "honest_changes": 420,
     "honest_changes_blocked": 81,
+    "honest_changes_confirmed": 54,
+    "honest_changes_rushed": 4,
     "honest_suppliers_frozen": 28,
     "honest_payments_called": 193
    }
