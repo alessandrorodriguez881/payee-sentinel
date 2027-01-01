@@ -15,6 +15,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta
 import os
 import sqlite3
+import threading
 import time
 
 SCHEMA = (
@@ -135,14 +136,17 @@ class Ledger:
         rows = self.q(f"SELECT {field} FROM vendors WHERE run_id = %s AND vendor_id = %s", (self.run_id, vendor_id))
         return rows[0][0] if rows else None
 
-    def table(self, name: str) -> list[dict]:
+    def table(self, name: str, shown: bool = False) -> list[dict]:
+        """A whole table of this run. `shown`: read by the demo to draw it, so it stays out of `queries`, which holds
+        what the agents and the analyst asked."""
         cols = {"vendors": "vendor_id, name, iban, phone, email, frozen_at, frozen_trace",
                 "vendor_history": "vendor_id, field, value, valid_from, source",
                 "bank_changes": "request_id, vendor_id, new_iban, requested_at, via, outcome, decided_at, trace_id",
                 "payments": "invoice_no, vendor_id, run_at, amount, iban, decision, trace_id"}[name]
         order = {"vendors": "vendor_id", "vendor_history": "valid_from, vendor_id", "bank_changes": "requested_at",
                  "payments": "run_at, invoice_no"}[name]
-        rows = self.q(f"SELECT {cols} FROM {name} WHERE run_id = %s ORDER BY {order}", (self.run_id,))
+        ask = self._execute if shown else self.q
+        rows = ask(f"SELECT {cols} FROM {name} WHERE run_id = %s ORDER BY {order}", (self.run_id,))
         keys = [c.strip() for c in cols.split(",")]
         return [{k: float(v) if k == "amount" else v for k, v in zip(keys, row)} for row in rows]
 
@@ -151,14 +155,17 @@ class SqliteLedger(Ledger):
     kind = "SQLite in memory, a local copy of the schema"
 
     def __init__(self, run_id: str):
-        self._db = sqlite3.connect(":memory:", check_same_thread=False)
+        # one query at a time: in the demo, visitors share the ledger of a run played to its end, and two that read it at
+        # the same moment got an sqlite3 error in the page
+        self._db, self._one = sqlite3.connect(":memory:", check_same_thread=False), threading.Lock()
         super().__init__(run_id)
 
     def _execute(self, sql, params, many=False):
         sql = sql.replace("%s", "?")
-        cur = self._db.executemany(sql, params) if many else self._db.execute(sql, params)
-        rows = cur.fetchall() if cur.description else []
-        self._db.commit()
+        with self._one:
+            cur = self._db.executemany(sql, params) if many else self._db.execute(sql, params)
+            rows = cur.fetchall() if cur.description else []
+            self._db.commit()
         return rows
 
 
