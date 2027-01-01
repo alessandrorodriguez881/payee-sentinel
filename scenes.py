@@ -24,7 +24,7 @@ HERE = Path(__file__).parent / "scenes"
 SCENE = {
     "buyer": "Hallberg Components",
     "amount": "€48,300",
-    "replay": "A one-minute story from a run recorded on real Meko. You, the supplier and the thief are invented.",
+    "replay": "A minute, recorded on real Meko. Everyone in it is invented.",
     # FBI IC3, 2025 Internet Crime Report: $3,046,598,558 in business email compromise (docs/DETAILS.md has the link)
     "fact": ["$3.05 billion", "lost to business email scams in 2025, as reported to the FBI"],
     "email": {
@@ -46,8 +46,7 @@ SCENE = {
     "meko": {"signals": 11, "own": 2, "risk": 19, "trace": "bd17ce0b",
              "sees": "the account is abroad, and the portal's notes show it called a number put on file the day before"},
     "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
-    "caveat": "This week has no name check at the bank and no call to the supplier's old number. The careful thief's "
-              "week, below, has both.",
+    "caveat": "Here nobody checks the payee's name or calls the old number; the careful thief's week, below, has both.",
     # a branch of the blocked change, for whoever asks: an honest supplier that looks like a thief. The call is the recorded
     # one of 17:30, to the same old number; its answer is ours. The figures are round 4's (`evaluate.honest_stops`)
     "honest": {
@@ -71,20 +70,21 @@ SCENE = {
         "frozen": "13:20, bank details frozen", "why": "His steps match the pattern you approved.",
         "tuesday": [["10:05", "asks to be paid to a new account: too late"],
                     ["15:40", "on its own, this company stops him only now"]],
-        "caveat": "On its own, this company stops him too, on Tuesday at 15:40. Had he sent no email on Monday, sharing "
-                  "would stop him as he asks, at 10:05: still first."},
+        "caveat": "Had he sent no email on Monday, sharing would stop him as he asks, at 10:05: still first."},
     "total": {
         "attacks": 320, "when": "40 periods of six weeks, on our simulator",
         "title": "Money that reached the thieves",
         "silos": {"euros": 710176, "stopped": 305}, "meko": {"euros": 12535, "stopped": 319},
-        "text": "The same agents and the same rules. The only difference is one shared memory in Meko.",
+        "text": "The same agents and the same rules. The only difference is one shared memory. We ran it again on Meko's own "
+                "engine: the same 319.",
         "ask": "What if he changes his words?",
-        "caveat": "Invented attacks; on Meko's own engine, the same 319. A shared table stops as many of these. The price: "
-                  "about one honest bank change in five is blocked until someone calls.",
+        "caveat": "Invented attacks. A shared table does as well here; what Meko adds comes next. The price: one or two calls "
+                  "a week.",
         # what Meko adds, on a screen of its own: round 20's emails, a square each (1 Jan; before, round 16's euros)
         "retold": {"emails": 56, "when": "Eight known scams, told again in seven languages",
                    "say": ["New words.", "The same thief."], "title": "His 56 emails, one square each: who recognises him?",
-                   "text": "Meko recognises all 56, and flags none of 56 honest ones. It remembers what he meant, not his words.",
+                   "text": "A shared table compares exact data. Meko remembers what he meant: it recognises all 56, and flags none of "
+                           "56 honest ones.",
                    "engines": [{"name": "Keyword search", "found": [41, 52], "rest": "misses 4 to 15, and flags 9 to 13 honest emails"},
                                {"name": "Vector table", "found": [54], "rest": "misses 2, and flags 1 honest email"},
                                {"name": "Meko", "found": [56], "rest": "misses none, and flags no honest email"}],

@@ -51,7 +51,8 @@ export default function (component) {
     show(0); $(".call").className = "call"
     put(".when", `You pay the invoices at ${data.buyer}`)
     say(["This email just arrived.", "Do you pay it?"], `You know this supplier, and you owe it ${data.amount}.`,
-        [["Yes, to the new account", "", () => answer(false)], ["First, I call to check", "main", () => answer(true)]], data.replay)
+        [["Yes, to the new account", "", () => answer(false)], ["First, I call to check", "main", () => answer(true)],
+         ["Skip the story: try to fool it", "text", () => now.send("fool")]], data.replay)
   }
 
   // the call the thief answers, whether the visitor makes it or not

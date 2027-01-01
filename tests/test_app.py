@@ -545,7 +545,7 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
     # the story's end is not the visit's: from there, one button to the week with every check in place (31 Dec)
     assert any(m.value.startswith("**That was the whole story.**") and "«Try to fool it»" in m.value for m in at.markdown)
     _button(at, "Watch the careful thief's week").click().run()
-    assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
+    assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
 
 
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
@@ -650,7 +650,7 @@ def test_the_demo_offers_the_careful_thiefs_week_recorded_on_real_meko(monkeypat
     assert "Replay of a careful thief's week (18 Dec)" in _engine(at).options
     _engine(at).set_value("Replay of a careful thief's week (18 Dec)").run()
     assert not at.exception
-    assert at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
+    assert at.subheader[0].value == "And if both teams check everything?"
     said = " ".join(c.value for c in at.caption)
     assert "it is one week and one attack, chosen before the run by a rule" in said
     assert "the clerk's lapse, calling the number in the email, is part of it" in said
@@ -860,7 +860,7 @@ def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
     checks = next(m.value for m in ends.markdown if m.value.startswith("**And with every check in place?**"))
     assert "€24,615" in checks and "€0" in checks
     _button(at, "The careful thief's week").click().run()    # one click to the week with every check in place
-    assert not at.exception and at.subheader[0].value == "Both best practices, and a careful thief. Who notices?"
+    assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
     assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
     _button(at, "Back to the three weeks").click().run()
     assert not at.exception and at.subheader[0].value == "The recorded run, step by step"

@@ -195,8 +195,7 @@ def test_without_his_monday_email_sharing_still_acts_first():
     net = story.network()
     assert net["consortium"] == net["asked"] < net["alone"] and net["asked"].date() == net["alone"].date()
     assert SCENE["next"]["caveat"] == (
-        f"On its own, this company stops him too, on {net['alone']:%A} at {net['alone']:%H:%M}. Had he sent no email on "
-        f"Monday, sharing would stop him as he asks, at {net['consortium']:%H:%M}: still first.")
+        f"Had he sent no email on Monday, sharing would stop him as he asks, at {net['consortium']:%H:%M}: still first.")
 
 
 def test_the_first_screen_says_what_these_emails_cost():
@@ -215,13 +214,14 @@ def test_the_last_figures_are_round_4s():
     assert said["when"].startswith(f"{sum(len(c) for c in round4['chains'])} periods of six weeks")
     assert (add("shared_table", "stopped"), round(add("shared_table", "money"))) == (said["meko"]["stopped"], said["meko"]["euros"])
     engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
-    assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["caveat"]
+    assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["text"]
     # on this screen a shared table ends as Meko does, and the scene says so
-    assert "A shared table stops as many of these" in said["caveat"]
+    assert "A shared table does as well here" in said["caveat"]
     # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
-    price = "about one honest bank change in five is blocked until someone calls"
-    assert price in said["caveat"] and price in readme
+    assert "about one honest bank change in five is blocked until a person releases it" in readme
+    calls = "one or two calls a week"                       # as the price's card counts them
+    assert calls in said["caveat"] and calls in (HERE.parent / "app.py").read_text(encoding="utf-8")
 
 
 # ---------- the game's scene: round 20 ----------
@@ -247,7 +247,7 @@ def test_the_story_ends_on_the_56_emails_and_who_recognises_them(shown):
                                 "meko": "misses none, and flags no honest email"}[engine]
     of = Counter(next(c["label"] for c in shown["cases"] if c["id"] == e["case"]) for e in shown["emails"])
     assert of["scam"] == of["legitimate"] == told["emails"] == told["engines"][-1]["found"][0] == 56
-    assert not _flagged(shown, "meko", "legitimate") and told["text"].startswith("Meko recognises all 56, and flags none of 56 honest ones.")
+    assert not _flagged(shown, "meko", "legitimate") and "it recognises all 56, and flags none of 56 honest ones." in told["text"]
 
 
 def test_the_emails_are_round_20s_with_their_gaps_filled_and_no_account(shown):

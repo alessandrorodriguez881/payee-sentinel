@@ -192,6 +192,11 @@ def head() -> dict:
     return _ready()["head"]
 
 
+def owed() -> float:
+    """What the buyer owes that supplier: what the thief gets when nobody notices."""
+    return max(r["loss_eur"] for r in _ready()["runs"].values())
+
+
 def lane(own: Own, key: str, title: str, verdict: dict | None) -> play.LaneResult:
     """What the thief gets in one lane, from the runs made beforehand; the case it names is the verdict's own."""
     near = "silos" if verdict is None else "scam" if verdict["flagged"] else "other"

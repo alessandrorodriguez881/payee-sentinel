@@ -800,21 +800,20 @@ with story_tab:
     if not story.done and story.careful_week:       # round 21's week: both best practices against a careful thief
         # 26 Dec, as the main first screen: down to Start on one screen at 1360×765 (the story in one sentence, where
         # the week ends, its one-line caveat); the days, the long captions and the caveat fold below, word for word
-        st.subheader("Both best practices, and a careful thief. Who notices?")
-        st.markdown("Both teams check the payee's name with the bank, and their policy is to call the number on file 60 "
-                    "days earlier. **A careful thief writes from a supplier's own mailbox**, for an account in that "
-                    "supplier's name, and the clerk calls the number in that email.")
+        st.subheader("And if both teams check everything?")
+        st.markdown("Now both teams check the payee's name with the bank, and their rule is to call the number on file 60 "
+                    "days earlier. So the thief is careful: **he writes from the supplier's own mailbox**, with an account "
+                    "in the supplier's name, and the clerk calls the number in his email.")
         ends = st.columns(3)
         for col, (label, value, note) in zip(ends, (
-                ("Agents in silos", "€24,615", "Dupont's invoice goes to the thief; Kessler is paid"),
-                ("Sharing memory in Meko", "€0", "Dupont's payment held at risk 7; Kessler is paid"),
-                ("The next company", "€18,940 → €0", "he signs up there too: what it pays on its own → sharing")
+                ("Agents in silos", "€24,615", "paid to the thief on Thursday"),
+                ("Sharing memory in Meko", "€0", "the payment is held for a person"),
+                ("Then, a second company", "€18,940 → €0", "what it pays him: on its own → sharing")
                 if SECOND_RUN else
                 ("Of 52 such thieves", "43 → 51", "stopped in silos → sharing, on our simulator"))):
             col.metric(label, value, border=True)          # short labels: st.metric cuts long ones
             col.caption(note)
-        st.caption("One invented thief. A change log would not help the silos: he changes no contact data. A shared table "
-                   "holds the same payment" + (", and a shared list of accounts stops him at the second company."
+        st.caption("One invented thief. A shared table holds the same payment" + (", and a shared list of accounts stops him at the second company."
                                                if SECOND_RUN else "."))
         with st.container(horizontal=True):                # each button as wide as its words, at any width
             st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
@@ -1410,8 +1409,8 @@ with story_tab:
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
 # With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
-OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in any language, that gets a supplier's "
-             "payments sent to your account. Meko looks for the closest of 16 bank-change emails that a person already "
+OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in any language, that gets the {owed} "
+             "this buyer owes a supplier sent to your account. Meko looks for the closest of 16 bank-change emails that a person already "
              "judged, eight scams and eight honest changes. If it is a scam, the payment is held.")
 # For a visitor with no time to write: on 31 Dec the first got past silos, keyword search and Meko; once it was stored
 # as a scam, Meko held the second (0.91) and keyword search, with the same case stored, still paid.
@@ -1872,7 +1871,7 @@ def own_part() -> None:
     visit = ss.setdefault("own_visit", {})
     closed = live.closed()
     with st.container(key="thief_own"):
-        thief_says("Write your own scam: real Meko answers", OWN_INTRO)
+        thief_says("Write your own scam: real Meko answers", OWN_INTRO.format(owed=to_the_cent(own_email.owed())))
         if closed:
             st.warning(f"Not now: {closed}. «One scam, seven languages» has the answers real Meko gave on 18 Dec.",
                        icon=":material/hourglass_top:")
@@ -1885,7 +1884,7 @@ def own_part() -> None:
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
         elif not live.yours(visit):
-            st.button("No time to write? Send one that got through", icon=":material/bolt:", key="own_ours_first",
+            st.button("No time to write? Send one that got through once", icon=":material/bolt:", key="own_ours_first",
                       on_click=own_send_ours, args=(False,))
         with st.form("own_form", border=False):
             subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
@@ -2835,6 +2834,7 @@ with results_tab:
                     "305 alone.")
 
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
+PILOT_PLAIN = {"email.bank_change_request": "the bank change was asked for by email"}    # from the change log: it reads no emails
 with pilot_tab:
     st.subheader("Which of your payments would the agents hold?")
     st.markdown("**Week 0 of a pilot: the agents' rules on your own files, with no account and nothing stored.** Three "
@@ -2890,7 +2890,7 @@ with pilot_tab:
                             f"{'stays' if len(held) == 1 else 'stay'} out of it.**")
                 for d in held:
                     line = (f"- **{d.decision}**: invoice {d.invoice_no}, {d.vendor}, {pilot.eur(d.amount)} to "
-                            f"`{d.iban}`. Risk {d.risk}: {'; '.join(play.PLAIN.get(r, r) for r in d.reasons)}.")
+                            f"`{d.iban}`. Risk {d.risk}: {'; '.join(PILOT_PLAIN.get(r) or play.PLAIN.get(r, r) for r in d.reasons)}.")
                     if d.callback_number:
                         line += (f" Call back {d.callback_number}, the number on file 60 days before the run"
                                  + (f" ({d.callback_note})." if d.callback_note else "."))
@@ -2908,7 +2908,7 @@ with pilot_tab:
                                        "new IBAN": b["new_iban"], "risk": b["risk"],
                                        "reasons": ", ".join(b["reasons"])} for b in pilot_rep.blocked_changes],
                                      hide_index=True)
-                st.caption("What an ERP export cannot show (portal logins, emails, other companies' cases) is what "
+                st.caption("What an ERP export cannot show (portal logins, the emails themselves, other companies' cases) is what "
                            "the agents add through Meko's shared memory: this run is a floor, not a measurement.")
     with st.expander("How to prepare your files", icon=":material/help:"):
         st.markdown("On your own machine, `python -m payee_sentinel.anonymize` makes an anonymised copy of your exports that "

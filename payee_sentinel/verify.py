@@ -168,8 +168,8 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
     for path in ("docs/DETAILS.md", "app.py"):
         c.says_in(path, calls, src + f"; periods 2-4: {m['honest_payments_called']} calls in {m['periods']} periods "
                                      f"(a table, {t['honest_payments_called']})")
-    c.says_in("README.md", f"about one honest bank change in {WORDS[round(changes / blocked)]} is blocked until someone "
-                           f"calls ({blocked} of {changes}; a table, {t['honest_changes_blocked']}; silos, "
+    c.says_in("README.md", f"about one honest bank change in {WORDS[round(changes / blocked)]} is blocked until a person "
+                           f"releases it ({blocked} of {changes}; a table, {t['honest_changes_blocked']}; silos, "
                            f"{'none' if not s['honest_changes_blocked'] else s['honest_changes_blocked']})",
               src + "; honest bank changes blocked, periods 2-4 (the limits)")
     # how those are released: one click where the supplier has just confirmed on an old number, and a call if not
@@ -762,7 +762,7 @@ def second_company(c: Checks) -> None:
     c.says_in("README.md", f"| That company, alone, sends him **{alone}** | **{sharing}**: his new-supplier form is blocked", source)
     c.says_in("docs/DETAILS.md", f"nothing to compare him with and sends him **{alone}**; sharing Meko with the first, "
               f"which confirmed his account, it blocks the form and sends **{sharing}**", source)
-    c.says_in("app.py", f'("The next company", "{alone} → {sharing}"', source + " (the careful week's first screen)")
+    c.says_in("app.py", f'("Then, a second company", "{alone} → {sharing}"', source + " (the careful week's first screen)")
 
 
 def tokens(c: Checks) -> None:

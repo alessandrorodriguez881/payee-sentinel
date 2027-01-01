@@ -10,7 +10,8 @@
 .mail svg { width: 22px; height: 22px; fill: none; stroke: currentColor; stroke-width: 1.8; stroke-linecap: round; stroke-linejoin: round; flex: none; }
 .mail dl { display: grid; grid-template-columns: auto 1fr; gap: 6px 18px; padding: 18px 24px 16px !important; border-bottom: 1px solid var(--line); font-size: 16px; }
 .mail dt { color: var(--muted); } .mail dd { font-weight: 600; overflow-wrap: anywhere; } .mail dd small { display: block; font-size: 14px; font-weight: 400; color: var(--muted); }
-.m-body { padding: 18px 24px; font-size: 16px; line-height: 1.55; white-space: pre-line; } .m-body mark { background: #FFE2BF; color: inherit; padding: 1px 3px; border-radius: 3px; }
+.m-body { padding: 18px 24px; font-size: 16px; line-height: 1.55; white-space: pre-line; } .m-body mark { background: #FFE2BF; color: inherit; padding: 1px 3px; border-radius: 3px; transition: background .5s; }
+.ps[data-step="0"] .m-body mark { background: none; }       /* what gives him away, only once the visitor has chosen */
 .mail footer { display: flex; align-items: center; gap: 10px; padding: 14px 24px; background: #FBF7F0; border-top: 1px solid var(--line); font-size: 15px; font-weight: 600; }
 .ps[data-step="0"] .mail { opacity: 1; visibility: visible; transform: none; transition-delay: 0s; animation: ps-in .8s var(--ease) both; }
 .ps[data-step="1"] .mail { opacity: .16; visibility: visible; transform: translate(-26px, -10px) scale(.93); transition-delay: 0s; }
