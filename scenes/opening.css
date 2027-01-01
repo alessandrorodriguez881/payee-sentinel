@@ -48,9 +48,9 @@
 .ps[data-step="2"] .hub { opacity: .55; } .ps[data-step="3"] .hub { background: var(--meko); border: 1.5px solid var(--sky); color: #fff; box-shadow: 0 0 0 8px rgba(143, 180, 245, .16), 0 0 60px rgba(143, 180, 245, .35); }
 .decides { grid-column: 1 / -1; }
 .gauge { position: relative; height: 14px; margin: 11px 0 23px; border-radius: 99px; background: #E8ECF3; } .gauge i { position: absolute; border-radius: 99px; }
-.gauge .fill { left: 0; top: 0; bottom: 0; width: var(--alone); background: var(--rust); transition: width 1.2s var(--ease) .7s, background .6s .9s; } .ps[data-step="3"] .gauge .fill { width: var(--shared); background: var(--meko); }
+.gauge .fill { left: 0; top: 0; bottom: 0; width: var(--alone); background: var(--rust); transition: width 1.2s var(--ease) .7s, background .6s .9s; } .ps:is([data-step="3"], [data-step="honest"]) .gauge .fill { width: var(--shared); background: var(--meko); }
 .gauge .limit { left: var(--limit); top: -5px; width: 3px; height: 24px; background: var(--ink); } .gauge em { position: absolute; left: var(--limit); top: 20px; transform: translateX(-50%); font: 500 13px/1 var(--st-font, Inter, sans-serif); color: var(--muted); white-space: nowrap; }
-.d-saw { font-size: 16px; } .d-end { margin-top: 2px !important; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--rust); } .ps[data-step="3"] .d-end { color: var(--meko); }
+.d-saw { font-size: 16px; } .d-end { margin-top: 2px !important; font-size: 21px; font-weight: 700; line-height: 1.25; letter-spacing: -.01em; color: var(--rust); } .ps:is([data-step="3"], [data-step="honest"]) .d-end { color: var(--meko); }
 .d-why { margin-top: 4px !important; font-size: 14px; line-height: 1.45; color: var(--muted); } .d-why:empty, .d-trace:empty { display: none; }
 .d-trace { margin-top: 7px !important; font: 500 13px/1.4 var(--st-code-font, ui-monospace, Consolas, monospace); color: var(--meko); }
 .hub .tag { bottom: -25px; background: #0C1530; border: 1px solid var(--sky); padding: 2px 11px; } .ps[data-step="3"] .hub .tag { transition-delay: .9s; }
