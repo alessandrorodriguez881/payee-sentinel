@@ -2,6 +2,8 @@
 gets. Nothing here reaches Meko."""
 from dataclasses import asdict
 import json
+import sys
+import threading
 
 import pytest
 
@@ -114,3 +116,28 @@ def test_keyword_search_gets_the_visitors_confirmed_email_too():
     again = own.keyword_verdict(second, mine)
     assert again["top"] == "Y1" and again["flagged"]
     assert not own.keyword_verdict(calm)["flagged"]                # and only when the visit has one
+
+
+def test_two_visitors_can_search_by_words_at_the_same_moment():
+    """Snowball's stemmer keeps its place in the word it is reading. With one for everybody, two visitors who sent their
+    emails at once read each other's words: one of them got an error in the page instead of the three lanes."""
+    meaning = own._round6()
+    texts = [c["text"] for c in own.cases().values()]
+    alone, broken = [meaning.tokens(t) for t in texts], []
+
+    def visitor():
+        try:
+            broken.extend(i for i, t in enumerate(texts) if meaning.tokens(t) != alone[i])
+        except IndexError as e:
+            broken.append(repr(e))
+
+    often, visitors = sys.getswitchinterval(), [threading.Thread(target=visitor) for _ in range(4)]
+    sys.setswitchinterval(1e-6)
+    try:
+        for v in visitors:
+            v.start()
+        for v in visitors:
+            v.join()
+    finally:
+        sys.setswitchinterval(often)
+    assert not broken, broken[:3]

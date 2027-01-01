@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 1 Jan 2027, about 11:00, because scenes.py, scenes/ and the package (verify) changed with app.py:
-# less on each screen, one price, and a form that opens with an email keyword search misses.
+# Last changed on 1 Jan 2027, about 11:00, because scenes.py, scenes/, scripts/ and the package changed with app.py:
+# less on each screen, one price, an email keyword search misses in the form, and two visitors searching at once.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

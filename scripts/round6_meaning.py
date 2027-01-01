@@ -63,7 +63,7 @@ herself him himself his how i if in into is it its itself just me more most my m
 or other our ours ourselves out over own same she should so some such than that the their theirs them themselves then
 there these they this those through to too under until up very was we were what when where which while who whom why will
 with would you your yours yourself yourselves""".split())   # the Snowball project's English stop words
-STEM = snowballstemmer.stemmer("english")
+STEM = snowballstemmer.stemmer("english")          # for round 27's script, which runs alone: `tokens` makes its own
 
 
 def fill(text: str, values: dict) -> str:
@@ -107,7 +107,8 @@ def exact_lane(cases: list[dict]):
 # ---------- lane: keywords ----------
 def tokens(text: str, stem: bool = True, min_len: int = 1) -> list[str]:
     words = [w for w in re.findall(r"[a-z0-9]+", text.lower()) if w not in STOP and len(w) >= min_len]
-    return STEM.stemWords(words) if stem else words
+    # a stemmer of its own each time: it keeps its place in the word, and two visitors of the demo may search at once
+    return snowballstemmer.stemmer("english").stemWords(words) if stem else words
 
 
 def keyword_lane(cases: list[dict], stem: bool = True, min_len: int = 1):
