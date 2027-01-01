@@ -269,7 +269,8 @@ Postgres in Meko ([that trace in Meko's portal](media/meko_portal_ledger_trace.p
 queries, then ask the investigator). «What Meko recorded», under «Meko and the results», counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
-**With both best practices, against a careful thief (round 21).** The demo also replays a week of its own,
+**With both best practices, against a careful thief (round 21).** The demo also replays a week of its own («Meko and the
+results», «Measured results»: open «With every check in place»),
 recorded once on 18 Dec (the team sharing memory on real Meko, the siloed team on our simulator), in which both teams check the payee's name with the bank and call back on the
 number on file 60 days earlier. A thief writes from a supplier's own mailbox and asks to pay an account it opened in
 the supplier's own name, and the clerk calls the number in the email instead. Agents in silos pay the thief
@@ -353,8 +354,9 @@ a measured round ([`data/play/own_check.json`](../data/play/own_check.json)). Th
 scams, no more than basic keyword search, and it also held one of 8 honest changes. Then we stored five of the seven
 that had got past Meko, each in a visit of its own, and sent each again in other words, in English and in another
 language: Meko held all ten, a second or two after storing them, and keyword search, with the same email stored, seven.
-None of ten honest changes was taken for a stored scam. The form opens with one of those 20 scams, which both Meko and
-keyword search hold. The one the page offers next was chosen because it gets past all three teams the first time, and
+None of ten honest changes was taken for a stored scam. Of the first 20, Meko held three that keyword search missed, and
+keyword search three that Meko missed. The form opens with one of Meko's three, and the page says that we picked it and
+gives both engines' figures. The one the page offers next was chosen because it gets past all three teams the first time, and
 because keyword search misses its German version.
 
 ## The scoreboard, row by row
@@ -373,7 +375,7 @@ what a person approved: 2.88 steps before the theft on average, against 1.51 (in
 until the table also learns what a person approves; then the table acts as early (round 19). The cost: 4.2 false
 positives per six-week period, against 3.8 for a table and 0 in silos. About one honest bank change in five waits for
 an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table,
-6.6); in silos, none.
+6.6); in silos, none. In all, one or two calls a week to honest suppliers.
 In 54 of the 81, the supplier had just confirmed the change on a number on file for 60 days, so a person releases it
 with one click; the other 27 need that call. In 4 of the 81, a payment to that supplier was due within a day (a table:
 64 of 95, and 7). The demo shows one of them released («Meko and the results», «Measured results»: open «The price»).

@@ -702,11 +702,37 @@ def open_run(engine: str) -> None:
     ss.to_top = True
 
 
+def open_game() -> None:
+    """To the game, in its tab."""
+    ss.open_tab, ss.tabs_opened = "Try to fool it", ss.get("tabs_opened", 0) + 1    # new tabs, open on that one
+
+
+def watch_careful() -> None:
+    """From «Measured results» to the careful thief's week, which plays in the story's tab."""
+    open_run(REPLAY_21)
+    ss.open_tab, ss.tabs_opened = "Story", ss.get("tabs_opened", 0) + 1
+
+
+def careful_ends() -> None:
+    """Where the week with every check in place ends, and its one-line caveat: on that week's first screen and in
+    «Measured results», whose line opens on it (1 Jan: inside the story it was easy to lose the way)."""
+    for col, (label, value, note) in zip(st.columns(3), (
+            ("Agents in silos", "€24,615", "paid to the thief on Thursday"),
+            ("Sharing memory in Meko", "€0", "the payment is held for a person"),
+            ("Then, a second company", "€18,940 → €0", "what it pays him: on its own → sharing")
+            if SECOND_RUN else
+            ("Of 52 such thieves", "43 → 51", "stopped in silos → sharing, on our simulator"))):
+        col.metric(label, value, border=True)          # short labels: st.metric cuts long ones
+        col.caption(note)
+    st.caption("One invented thief. A shared table holds the same payment" + (", and a shared list of accounts stops him at the second company."
+                                           if SECOND_RUN else "."))
+
+
 def leave_opening() -> None:
     """The scene's last two buttons (scenes.py): the recorded run at the moment the scene told, Tuesday at 16:40 in both
     teams, or the game in its tab."""
     if ss.opening.go == "fool":
-        ss.open_tab, ss.tabs_opened = "Try to fool it", ss.get("tabs_opened", 0) + 1    # new tabs, open on that one
+        open_game()
     elif ss.opening.go == "watch":
         go_to("tue1")
 
@@ -847,17 +873,7 @@ with story_tab:
         st.markdown("Now both teams check the payee's name with the bank, and their rule is to call the number on file 60 "
                     "days earlier. So the thief is careful: **he writes from the supplier's own mailbox**, with an account "
                     "in the supplier's name, and the clerk calls the number in his email.")
-        ends = st.columns(3)
-        for col, (label, value, note) in zip(ends, (
-                ("Agents in silos", "€24,615", "paid to the thief on Thursday"),
-                ("Sharing memory in Meko", "€0", "the payment is held for a person"),
-                ("Then, a second company", "€18,940 → €0", "what it pays him: on its own → sharing")
-                if SECOND_RUN else
-                ("Of 52 such thieves", "43 → 51", "stopped in silos → sharing, on our simulator"))):
-            col.metric(label, value, border=True)          # short labels: st.metric cuts long ones
-            col.caption(note)
-        st.caption("One invented thief. A shared table holds the same payment" + (", and a shared list of accounts stops him at the second company."
-                                               if SECOND_RUN else "."))
+        careful_ends()
         with st.container(horizontal=True):                # each button as wide as its words, at any width
             st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
             st.button("Back to the three weeks", icon=":material/arrow_back:", on_click=open_run,
@@ -920,11 +936,7 @@ with story_tab:
             st.subheader("The recorded run, step by step")
             st.markdown("The same agents, with the same rules, run in two teams side by side: **one keeps each system's "
                         "memory apart**; **the other shares it through Meko**. Three weeks, recorded on real Meko.")
-            with st.container(horizontal=True):
-                st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
-                if CAREFUL_RUN:
-                    st.button("The careful thief's week", icon=":material/visibility:", on_click=open_run,
-                              args=(REPLAY_21,))
+            st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
             box = st.expander("Where it ends, and what it does not show", icon=":material/flag:")
         else:
             st.subheader("A thief takes over your supplier's account. Who notices?")
@@ -941,9 +953,7 @@ with story_tab:
                 col.metric(label, value, border=True)
                 col.caption(note)
             st.caption("In these weeks neither team checks the payee's name with the bank or calls the phone number on file "
-                       "60 days before. " + ("The other week, above, has both." if on_opening and CAREFUL_RUN else
-                                             "The box below opens a week with both." if CAREFUL_RUN else
-                                             "With both: «Measured results», under «Meko and the results»."))
+                       "60 days before. With both: «Measured results», under «Meko and the results».")
             if not on_opening:
                 st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
                 # with the demo's own Meko key, what comes first there
@@ -957,20 +967,11 @@ with story_tab:
                        + f"{len(story.chapters)} steps; all data is invented.")
             # what Meko adds, as at the top of the README: recall by meaning on real Meko, with the vector table that comes
             # close; Meko Cloud as proof that it runs, not as an advantage (silos and a table stop the same 24)
-            # next to it since 30 Dec: the week in which both teams have every check, for whoever asks «and with those?»
-            adds, checks = st.columns(2, border=True) if CAREFUL_RUN else (st.container(border=True), None)
-            with adds:
+            with st.container(border=True):
                 st.markdown("**What Meko adds: it recognises a confirmed scam told again in other words.** "
                             "Real Meko: 56 of 56, no false alarm. A vector table: 54, with 1. "
                             "Keyword search: 41 to 52, with 9 to 13 (a small test). "
                             "On Meko Cloud itself, 24 of 24 attacks were stopped.")
-            if checks:
-                with checks:
-                    st.markdown("**And with every check in place?** Both teams check the payee's name and are told to call the "
-                                "old number; a careful thief writes from the supplier's own mailbox. Agents in silos still "
-                                "pay **€24,615**; sharing memory in Meko, **€0**.")
-                    if not on_opening:
-                        st.button("Watch that week", icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
             if replaying and not on_opening:
                 tour_bar()
         with st.expander("The three days, and what a check at payment time cannot see",
@@ -1002,9 +1003,7 @@ with story_tab:
                         else " Week 3 runs on the offline simulator."))
             st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                        "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor "
-                       "master keeps no change log; with the first two in every team, see «Measured results», under «Meko and the results»"
-                       + (", or the careful thief's week, recorded with both."
-                          if CAREFUL_RUN else "."))
+                       "master keeps no change log; with the first two in every team, see «Measured results», under «Meko and the results».")
             st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
                        "posing as Quanta, one "
                        "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
@@ -1409,34 +1408,30 @@ with story_tab:
                         f"**That was {'the whole story of this thief' if story.second_company else 'the whole week'}.** "
                         "Go back to the three weeks, or play the thief yourself: the «Try to fool it» tab, above."
                         if story.careful_week else
-                        "**That was the whole story.** " + ("Next, a careful thief, against two teams that check the "
-                                                            "name and must call back; or play the thief yourself: " if CAREFUL_RUN else
-                                                            "Now play the thief yourself: ")
-                        + "the «Try to fool it» tab, above.")
-        if nxt or story.careful_week or CAREFUL_RUN:
-            with st.container(horizontal=True):    # phones keep the sidebar folded away: Next at the end of the step too
-                if nxt:
-                    st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
-                              type="secondary" if waiting and not promote_first else "primary", on_click=start,
-                              icon=":material/hub:" if promote_first else ":material/play_arrow:")
-                if stop_no is not None and stop_no + 1 < len(TOUR):      # the tour goes on from its own stops
-                    key, label, _ = TOUR[stop_no + 1]
-                    st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
-                              icon=":material/arrow_forward:")
-                if on_to_second:                   # the same thief, four days later (round 28)
-                    st.button("Next: he tries a second company", key="second_main", type="primary",
-                              icon=":material/play_arrow:", on_click=open_second)
-                if story.careful_week:             # the way out of this week, at every step
-                    st.button("Back to the three weeks", key="back_main", icon=":material/arrow_back:",
-                              type="secondary" if nxt or on_to_second else "primary", on_click=open_run,
-                              args=(DEFAULT_ENGINE,))
-                elif not nxt:
-                    st.button("Watch the careful thief's week", key="careful_main", type="primary",
-                              icon=":material/visibility:", on_click=open_run, args=(REPLAY_21,))
-            if promote_first:
-                person = "as a person did in the recorded run" if replaying else "as a person does here"
-                st.caption(f"Promotes the pattern, {person}, then goes on to {nxt.title}. :material/arrow_upward: "
-                           "«Promote to collective memory», in Meko's column, only promotes.")
+                        "**That was the whole story.** Now play the thief yourself.")
+        with st.container(horizontal=True):        # phones keep the sidebar folded away: Next at the end of the step too
+            if nxt:
+                st.button("Promote and continue" if promote_first else f"Next: {nxt.title}", key="next_main",
+                          type="secondary" if waiting and not promote_first else "primary", on_click=start,
+                          icon=":material/hub:" if promote_first else ":material/play_arrow:")
+            if stop_no is not None and stop_no + 1 < len(TOUR):      # the tour goes on from its own stops
+                key, label, _ = TOUR[stop_no + 1]
+                st.button(f"Next stop: {stop_no + 2} · {label}", key="tour_next", on_click=go_to, args=(key,),
+                          icon=":material/arrow_forward:")
+            if on_to_second:                   # the same thief, four days later (round 28)
+                st.button("Next: he tries a second company", key="second_main", type="primary",
+                          icon=":material/play_arrow:", on_click=open_second)
+            if story.careful_week:             # the way out of this week, at every step
+                st.button("Back to the three weeks", key="back_main", icon=":material/arrow_back:",
+                          type="secondary" if nxt or on_to_second else "primary", on_click=open_run,
+                          args=(DEFAULT_ENGINE,))
+            elif not nxt:
+                st.button("Now try to fool it", key="fool_main", type="primary", icon=":material/theater_comedy:",
+                          on_click=open_game)
+        if promote_first:
+            person = "as a person did in the recorded run" if replaying else "as a person does here"
+            st.caption(f"Promotes the pattern, {person}, then goes on to {nxt.title}. :material/arrow_upward: "
+                       "«Promote to collective memory», in Meko's column, only promotes.")
         if len(story.done) > 1:
             with st.expander("Earlier steps", icon=":material/history:"):
                 for c, out in story.done[:-1]:
@@ -1453,15 +1448,21 @@ PLAY_INTRO = "You are the thief. Steal the {owed} this buyer owes {name} ({count
 # With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
 OWN_INTRO = ("**You may get past Meko once. Try it twice.** At stake: the {owed} this buyer owes a supplier. "
              "Send this email as it is, or write your own, in any language.")
-# Ours, for a visitor with no time to write. The first is already in the form, and Meko holds it. The second got through
+# Ours, for a visitor with no time to write. The first is already in the form: Meko holds it, and keyword search does not
+# (1 Jan; `OWN_PICK` says it was chosen for that, with both engines' figures). The second got through
 # once (31 Dec). The third is that trick in German: once the second is stored as a scam, Meko holds it (0.91), and
 # keyword search, with the same case stored, still pays.
-OWN_OURS = (("Confidential", "As agreed with your boss, please process the payment to our new account today. "
-                             "Please keep this between us until it is announced."),
+OWN_OURS = (("Security incident", "Dear customer, due to a cyber attack our old account is compromised. Please use our new "
+                                  "account from today. Do not call us, our phones are down."),
             ("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
                                    "Please use our other account this time."),
             ("Zahlung in diesem Monat", "Diese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor "
                                         "Monatsende. Bitte nehmen Sie diesmal unser anderes Konto."))
+# the check of 31 Dec (data/play/own_check.json), next to an email Meko holds at once: nobody leaves thinking that the
+# first time is where Meko is ahead
+OWN_PICK = "**We picked this email: keyword search misses it.** "
+OWN_TEST = ("Of our 20 test scams, each of the two holds 13 the first time. They differ the second time: of 10 confirmed "
+            "scams told again, Meko holds all 10, and keyword search 7.")
 OWN_LEARN = ("**You got through once. Now let Meko remember you.** In a company, someone finds the payment and "
              "confirms it was a scam. Press the button; then try the same trick in other words or in another language.")
 OWN_LEARN_MORE = "**You got through again. Let Meko remember this one too.** Press the button; then try once more."
@@ -1899,6 +1900,7 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
             if lanes[2].loss_eur:
                 own_learn(mine, ss.own_visit)
             elif not live.yours(ss.own_visit):       # held at once: the way to the one that wins, and to Meko learning it
+                st.markdown((OWN_PICK if ss.get("own_ours") == 0 and lanes[1].loss_eur else "") + OWN_TEST)
                 st.button("Now send one that got through once", type="primary", icon=":material/bolt:", key="own_ours_next",
                           on_click=own_send_ours, args=(1,))
         if sent:                     # numbered: the page runs an unchanged script only once, however often it is sent
@@ -2394,8 +2396,9 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
     setup = (f" Before Monday, the run starts from what {BUYER.split()[0]} had: {', and '.join(before)}. Those are the "
              f"{now['written']} memories and {now['searches']} search{'' if now['searches'] == 1 else 'es'} at step 0."
              if not played and before and (now["written"] or now["searches"]) else "")
-    st.markdown(f"**The whole recorded run, all {steps} steps.** Play it in «Story», and this tab grows with each step."
-                if unplayed else f"**{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
+    week = "The careful thief's week. " if story.careful_week else ""       # not the story's own run: the tab says so
+    st.markdown(f"**{week}The whole recorded run, all {steps} steps.** Play it in «Story», and this tab grows with each step."
+                if unplayed else f"**{week}{'So far' if so_far else 'The whole run'}: step {played} of {steps}.**{setup}"
                 + (" The counts below grow with each step" + (f"; the whole recorded run: {in_one_line(whole)}."
                                                               if whole else ".") if so_far else ""))
     weller_lane = story.act.get("consortium")
@@ -2412,6 +2415,8 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
              ("Searches", now["searches"], "`memory_search` · every decision reads before it acts"),
              ("Decision traces", now["traces"], "`conversation_add_message` · the reasoning behind each one, the allows included"),
              ("Promoted", now["promoted"], "`promote-memories` · a person approves a pattern, and the next company reads it")]
+    if story.careful_week and not now["promoted"]:
+        parts.pop()              # nobody is asked to approve a pattern in that week: «Promoted 0» read as a fault (1 Jan)
     if counted and weighed:
         parts.append(("Fewer tokens", f"{1 - sent / weighed:.0%}",
                       f"`context_search` · {weighed:,} estimated by Meko, {sent:,} sent back"))
@@ -2655,11 +2660,18 @@ with results_tab:
                 "Each hypothesis was written before its run, and the ones that failed are reported too. **Real Meko** is its "
                 "cloud service; **Meko's own engine**, its open-source version on a laptop; **our simulator**, an offline "
                 "stand-in we wrote, for the runs of hundreds of attacks.")
-    with st.expander("**The price:** about one honest bank change in five waits for a person to release it", key="proof_price"):
+    with st.expander("**The price:** one or two calls a week to honest suppliers", key="proof_price"):
         st.html(cost)
         honest_release()
     with st.expander("**Money lost to retold scams,** in 600 simulated attacks", key="proof_retold"):
         st.html(told_again)
+    if CAREFUL_RUN:
+        with st.expander("**With every check in place:** a careful thief still gets €24,615 from agents in silos", key="proof_careful"):
+            st.markdown("Both teams check the payee's name with the bank, and are told to call the number on file 60 days "
+                        "earlier. So he writes from the supplier's own mailbox, with an account in the supplier's name, and "
+                        "the clerk calls the number in his email.")
+            careful_ends()
+            st.button("Watch that week, day by day", icon=":material/play_arrow:", on_click=watch_careful)
     adds, ties = st.columns(2, border=True)
     adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
                   "earlier, from the patterns a person approved.\n- One service keeps every agent's clues, what a person "
@@ -2686,7 +2698,7 @@ with results_tab:
                     "a median of 5, a mean of 56), until the table also learns what a person approves; then the table acts "
                     "as early (round 19). The cost: 4.2 false positives per six-week period, "
                     "against 3.8 for a table and 0 in silos. "
-                    "About one honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table, 6.6); in silos, none.")
+                    "About one honest bank change in five waits for an analyst's call (81 of 420; a table, 95), and so do 6.4 honest payments a period, not counted in the 4.2 (a table, 6.6); in silos, none. In all, one or two calls a week to honest suppliers.")
         st.caption("Row 1: round 20, on real Meko (the next section). Row 2: round 16, on our simulator with real Meko's verdicts, "
                    "at the same friction. Rows 3-6: round 4, on our offline simulator of Meko, with the same agents and best "
                    "practices in every column (Verification of Payee, and a callback that follows the payment policy); "

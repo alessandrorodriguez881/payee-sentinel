@@ -21,6 +21,9 @@ from payee_sentinel import play
 
 HERE = Path(__file__).parent / "scenes"
 
+# one price, in the same words wherever it is said (round 4: what was held, blocked or frozen by mistake, and what waited)
+PRICE = "The price: one or two calls a week to honest suppliers."
+
 SCENE = {
     "buyer": "Hallberg Components",
     "amount": "€48,300",
@@ -45,9 +48,8 @@ SCENE = {
     "meko": {"signals": 11, "own": 2, "risk": 19, "trace": "bd17ce0b",
              "sees": "an account abroad, a call to a number changed on Monday"},
     "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
-    "caveat": "Here nobody checks the payee's name or calls the old number; the careful thief's week, below, has both.",
     # a branch of the blocked change, for whoever asks: an honest supplier that looks like a thief. The call is the recorded
-    # one of 17:30, to the same old number; its answer is ours. The figures are round 4's (`evaluate.honest_stops`)
+    # one of 17:30, to the same old number; its answer is ours
     "honest": {
         "ask": "What if it was really them?", "when": "Tuesday, 17:30, your call", "number": "+49 40 66969120, on file 60 days ago",
         "says": "Yes, it's us. We changed banks.",
@@ -58,9 +60,7 @@ SCENE = {
         "done": "Bank change applied",
         "text": "One call and one click. The agents close their notes, Thursday's payment goes to the new account, and Meko "
                 "remembers the case as an honest one.",
-        "caveat": "A what-if: in the recorded run, this call uncovers the thief. In our test, 81 of 420 honest bank changes "
-                  "were stopped. In 54 the supplier had just confirmed on an old number: one click. Only 4 had a payment "
-                  "due within a day."},
+        "caveat": f"A what-if: in the recorded run, this call uncovers the thief. {PRICE}"},
     "next": {
         "when": "Monday 30 November, two weeks later", "buyer": "Weller Maschinenbau",
         "about": "its supplier Brenner Stahlbau", "hours": 21,
@@ -68,22 +68,20 @@ SCENE = {
                    ["09:33", "new email address and phone on file"], ["13:20", "asks for the list of open invoices"]],
         "frozen": "13:20, bank details frozen", "why": "His steps match the pattern you approved.",
         "tuesday": [["10:05", "asks to be paid to a new account: too late"],
-                    ["15:40", "on its own, this company stops him only now"]],
-        "caveat": "Had he sent no email on Monday, sharing would stop him as he asks, at 10:05: still first."},
+                    ["15:40", "on its own, this company stops him only now"]]},
     "total": {
-        "attacks": 320, "when": "40 periods of six weeks, on our simulator",
+        "attacks": 320, "when": "Invented attacks, on our simulator",
         "title": "Money that reached the thieves",
         "silos": {"euros": 710176, "stopped": 305}, "meko": {"euros": 12535, "stopped": 319},
         "text": "The same agents and the same rules. The only difference is one shared memory. We ran it again on Meko's own "
                 "engine: the same 319.",
         "ask": "What if he changes his words?",
-        "caveat": "Invented attacks. A shared table does as well here; what Meko adds comes next. The price: one or two calls "
-                  "a week.",
+        "caveat": PRICE,
         # what Meko adds, on a screen of its own: round 20's emails, a square each (1 Jan; before, round 16's euros)
         "retold": {"emails": 56, "when": "Eight known scams, told again in seven languages",
                    "say": ["New words.", "The same thief."], "title": "His 56 emails, one square each: who recognises him?",
-                   "text": "A shared table compares exact data. Meko remembers what he meant: it recognises all 56, and flags none of "
-                           "56 honest ones.",
+                   "text": "A shared table stops the same 319, but it compares exact data: new words get past it. Meko "
+                           "remembers what he meant, and recognises all 56.",
                    "engines": [{"name": "Keyword search", "found": [41, 52], "rest": "misses 4 to 15, and flags 9 to 13 honest emails"},
                                {"name": "Vector table", "found": [54], "rest": "misses 2, and flags 1 honest email"},
                                {"name": "Meko", "found": [56], "rest": "misses none, and flags no honest email"}],

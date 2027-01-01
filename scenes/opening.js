@@ -96,7 +96,7 @@ export default function (component) {
   function share() {
     show(3); put(".when", `${data.decided}, the same bank change`)
     say(["Blocked.", "The thief gets €0."], "Same agents, same rules, one shared memory in Meko. Now the last one reads what the others saw, and it stops the change before the money leaves.",
-        [["Share his pattern", "main", another], [data.honest.ask, "", honest]], data.caveat)
+        [["Share his pattern", "main", another], [data.honest.ask, "", honest]])
     run(1000, 700, (f) => put(".d-saw", `Knows ${Math.round(data.silos.signals + (data.meko.signals - data.silos.signals) * f)} signals: risk ${Math.round(data.silos.risk + (data.meko.risk - data.silos.risk) * f)}`))
     put(".d-end", "Bank change blocked. €0 to the thief.")
     put(".d-why", `${data.meko.own} are its own: ${data.meko.sees}.`); put(".d-trace", `${data.calls.save}: trace ${data.meko.trace}`)
@@ -149,7 +149,7 @@ export default function (component) {
     show(4); put(".when", next.when)
     say(["The next company", "was ready."],
         `He tries ${next.buyer}. Your pattern is already there, through Meko: it freezes the bank details ${next.hours} hours before he asks to change them.`,
-        [[`And after ${total.attacks} attacks?`, "main", all]], next.caveat)
+        [[`And after ${total.attacks} attacks?`, "main", all]])
     const card = $(".next"), steps = [...card.querySelectorAll(".n-monday li")], freeze = $(".n-frozen"), gap = $(".n-gap")
     const middle = (el) => el.offsetTop + el.offsetHeight / 2
     card.classList.remove("frozen", "asked"); card.querySelector(".him")?.remove()

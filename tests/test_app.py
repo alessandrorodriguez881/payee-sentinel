@@ -146,7 +146,7 @@ def test_a_step_in_which_both_teams_end_the_same_is_told_once():
     for careful in (False, True):
         at = AppTest.from_file(APP, default_timeout=120).run()
         if careful:
-            _button(at, "The careful thief's week").click()
+            _button(at, "Watch that week, day by day").click()
             at.run()
         _button(at, "Start on Monday morning").click()
         at.run()
@@ -419,9 +419,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert [x.count("<section") for x in (bars, price, retold)] == [3, 1, 1]
     assert all(x in bars for x in ("€710,176", "€12,535", "1.34", "1.51", "2.88", "41 to 52")) and "4.20" in price
     assert all(x in retold for x in ("€3,531,262", "€370,107", "€261,681"))
-    assert [e.label for e in _tab(at, "Measured results").expander][:2] == [
-        "**The price:** about one honest bank change in five waits for a person to release it",
-        "**Money lost to retold scams,** in 600 simulated attacks"]
+    assert [e.label for e in _tab(at, "Measured results").expander][:3] == [
+        "**The price:** one or two calls a week to honest suppliers",
+        "**Money lost to retold scams,** in 600 simulated attacks",
+        "**With every check in place:** a careful thief still gets €24,615 from agents in silos"]
     # the price in calls: what was held, blocked or frozen by mistake and what waited, over the 30 periods of six weeks
     r4 = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
     calls = {lane: sum(r4[lane]["later_periods"][k] for k in (
@@ -559,10 +560,10 @@ def test_the_demo_replays_a_run_recorded_on_two_accounts(monkeypatch, tmp_path):
     assert at.subheader[0].value == "What the consortium shares"
     assert any("Confirmed case files, in the consortium's datapack" in m.value for m in at.markdown)
     assert any("Weller's own account made" in c.value for c in at.caption)
-    # the story's end is not the visit's: from there, one button to the week with every check in place (31 Dec)
-    assert any(m.value.startswith("**That was the whole story.**") and "«Try to fool it»" in m.value for m in at.markdown)
-    _button(at, "Watch the careful thief's week").click().run()
-    assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
+    # the story's end is not the visit's: from there, one button to the game, in its tab (1 Jan)
+    assert any(m.value.startswith("**That was the whole story.**") for m in at.markdown)
+    _button(at, "Now try to fool it").click().run()
+    assert not at.exception and at.session_state["open_tab"] == "Try to fool it"
 
 
 def test_the_demo_replays_a_recorded_run(monkeypatch, tmp_path):
@@ -860,11 +861,11 @@ def _from_the_scene(at) -> None:
     at.run()
 
 
-def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
-    """The scene tells weeks 1 and 3; under it, only the way into the recorded run: one sentence and two buttons (31
+def test_under_the_scene_one_button_and_the_rest_folded(monkeypatch):
+    """The scene tells weeks 1 and 3; under it, only the way into the recorded run: one sentence and one button (31
     Dec: whoever came from the scene got lost among six that told the same story again). Where the run ends, its
-    one-line caveat, what Meko adds and the other week's figures fold into the first box; the long caveat and week 3,
-    into «The three days…»."""
+    one-line caveat and what Meko adds fold into the first box; the long caveat and week 3, into «The three days…». The
+    week with every check in place is a line of «Measured results» (1 Jan: inside the story it was easy to get lost)."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=120).run()
@@ -872,23 +873,30 @@ def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
     inside = [x.value for e in story.expander for x in [*e.markdown, *e.caption]]
     sight = [m.value for m in story.markdown if m.value not in inside]
     assert len(sight) == 1 and len(sight[0].replace("**", "").split()) <= 40 and "recorded on real Meko" in sight[0]
-    assert [b.label for b in story.button] == ["Start on Monday morning", "The careful thief's week"]
+    assert [b.label for b in story.button] == ["Start on Monday morning"]
     ends = next(e for e in story.expander if e.label == "Where it ends, and what it does not show")
     assert [(m.label, m.value) for m in ends.metric] == [
         ("Agents in silos (today)", "€85,250"), ("Sharing memory in Meko", "€0"), ("Week 3: another company", "21 h early")]
     said = [c.value for c in ends.caption]
-    assert any(c.startswith("In these weeks neither team checks the payee's name with the bank") for c in said)
+    assert any(c.startswith("In these weeks neither team checks the payee's name with the bank")
+               and c.endswith("With both: «Measured results», under «Meko and the results».") for c in said)
     assert any(c.startswith("You are watching a replay of real Meko") for c in said)
     adds = next(m.value for m in ends.markdown if m.value.startswith("**What Meko adds: it recognises"))
     assert "56 of 56" in adds and "a small test" in adds and not re.search(r"\bround \d", " ".join([*said, adds]))
-    checks = next(m.value for m in ends.markdown if m.value.startswith("**And with every check in place?**"))
-    assert "€24,615" in checks and "€0" in checks
-    _button(at, "The careful thief's week").click().run()    # one click to the week with every check in place
+    week = next(e for e in _tab(at, "Measured results").expander if e.label.startswith("**With every check in place:**"))
+    assert [m.value for m in week.metric] == ["€24,615", "€0", "€18,940 → €0"]
+    assert any("A shared table holds the same payment" in c.value for c in week.caption)
+    _button(at, "Watch that week, day by day").click().run()    # ... and its days, in the story's tab
     assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
-    assert _engine(at).value == "Replay of a careful thief's week (18 Dec)"
+    assert at.session_state["open_tab"] == "Story" and _engine(at).value == "Replay of a careful thief's week (18 Dec)"
+    # nobody is asked to approve a pattern in that week: «What Meko recorded» says which run it is, with no «Promoted 0»
+    recorded = _tab(at, "What Meko recorded")
+    assert "Promoted" not in [m.label for m in recorded.metric]
+    assert any(m.value.startswith("**The careful thief's week. The whole recorded run") for m in recorded.markdown)
     _button(at, "Back to the three weeks").click().run()
     assert not at.exception and at.subheader[0].value == "The recorded run, step by step"
     assert _engine(at).value == "Replay of a recorded run"
+    assert next(m.value for m in _tab(at, "What Meko recorded").metric if m.label == "Promoted") == "1"
     # both buttons open the other run at its title: on a phone the page had stayed halfway down (31 Dec)
     assert [h for h in at.get("html") if "scrollTo({top: 0})" in h.proto.body]
     three = next(e for e in at.expander if e.label.startswith("The three days"))

@@ -130,23 +130,26 @@ def test_the_page_says_when_meko_did_not_store_it(monkeypatch, cloud):  # noqa: 
 
 
 def test_our_own_emails_one_is_held_and_one_wins_until_meko_learns_it(monkeypatch, cloud):  # noqa: F811
-    """For a visitor with no time to write: the form opens with an email of ours, which is held, so nobody leaves with Meko
-    paying; the next one gets through, is stored as a scam, and is held when it comes again in German."""
-    cloud.kw.update(hits=[("S5", 0.77)])
+    """For a visitor with no time to write: the form opens with an email of ours, which Meko holds and keyword search pays,
+    and the page says it was chosen for that; the next one gets through, is stored as a scam, and is held when it comes
+    again in German."""
+    cloud.kw.update(hits=[("S3", 0.60)])
     at = _page(monkeypatch)
-    assert at.text_area(key="own_body").value.startswith("As agreed with your boss") and not cloud.made
+    assert at.text_area(key="own_body").value.startswith("Dear customer, due to a cyber attack") and not cloud.made
     at.button(key="own_clear").click().run()                # ... unless the visitor wants an empty one
     assert not at.exception and at.text_area(key="own_body").value == "" and not cloud.made
     at = _page(monkeypatch)
     at.button(key="own_send").click().run()
     assert not at.exception
-    assert "Meko recognises it." in _drawn(at) and "case S5" in _drawn(at)
+    assert "Meko recognises it." in _drawn(at) and "case S3" in _drawn(at)
+    said = "\n".join(m.value for m in at.markdown)
+    assert said.count("**€201,424.02**") == 2 and "**We picked this email: keyword search misses it.** Of our 20 test scams" in said
     assert not [b for b in at.button if b.key == "own_confirm"]
     cloud.made[0].hits = [("L8", 0.65)]
     at.button(key="own_ours_next").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Our office is closed this week")
     assert "**You got through.** The closest case is an honest change, **L8 · " in "\n".join(m.value for m in at.markdown)
-    assert not _drawn(at)
+    assert not _drawn(at) and "We picked this email" not in "\n".join(m.value for m in at.markdown)
     at.button(key="own_confirm").click().run()
     assert not at.exception
     at.button(key="own_ours_again").click().run()
@@ -175,3 +178,12 @@ def test_the_check_of_31_dec_says_what_the_page_does():
     assert (len(honest), sum(x["meko"]["flagged"] for x in honest)) == (8, 1)
     assert len(data["second"]) == 10 and all(x["meko"] == {**x["meko"], "top": "stored", "flagged": True} for x in data["second"])
     assert sum(x["keywords"]["flagged"] for x in data["second"]) == 7
+    # what the page says next to its own email: chosen, and both engines' figures, the first time and the second
+    page = Path(APP).read_text(encoding="utf-8")
+    assert "each of the two holds 13 the first time" in page and "Meko holds all 10, and keyword search 7." in page
+    first = next(x for x in scams if "due to a cyber attack our old account is compromised" in x["text"])
+    assert first["meko"]["flagged"] and first["meko"]["top"] == "S3" and not first["keywords_flagged"]
+    only = [sum(a and not b for a, b in pairs) for pairs in (
+        [(x["meko"]["flagged"], x["keywords_flagged"]) for x in scams], [(x["keywords_flagged"], x["meko"]["flagged"]) for x in scams])]
+    details = " ".join((Path(APP).parent / "docs/DETAILS.md").read_text(encoding="utf-8").split())
+    assert only == [3, 3] and "Meko held three that keyword search missed, and keyword search three that Meko missed" in details

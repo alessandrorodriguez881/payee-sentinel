@@ -22,7 +22,7 @@ from payee_sentinel.context.replay import Replayer, demo_recording
 from payee_sentinel.reader import ReplayReader
 from payee_sentinel.story import BUYER, BUYER2, CREW, VENDORS, Story
 from payee_sentinel.world import VENDORS2
-from scenes import HERE, SCENE, retold_emails
+from scenes import HERE, PRICE, SCENE, retold_emails
 
 
 def _play(until: str | None) -> Story:
@@ -141,17 +141,13 @@ def test_the_calls_to_meko_are_the_ones_on_the_tape(story):
 def test_if_it_was_really_them_a_call_and_a_click_release_it(story):
     """The branch of the blocked change: the recorded call of 17:30 to the old number, with an honest answer, and how many
     honest changes round 4 blocked, had just been confirmed, or had a payment due within a day."""
-    said, lane = SCENE["honest"], json.loads((play.DATA / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]["meko"]
+    said = SCENE["honest"]
     call = next(s for s in _tuesday(story, "learning2").steps if s.agent == "analyst")
     assert call.title.startswith("Tue 17:30 · calls Nordwind Logistik GmbH on ") and said["when"] == "Tuesday, 17:30, your call"
     number, since = said["number"].split(", on file ")
     assert number == VENDORS["V001"].phone and f"on {number}, the number on file {since}" in call.title
     assert any("We never asked to change our bank details." in x for x in call.lines)     # in the recorded run, the thief
-    assert said["caveat"].startswith("A what-if: in the recorded run, this call uncovers the thief.")
-    later = lane["later_periods"]
-    assert (f"{later['honest_changes_blocked']} of {later['honest_changes']} honest bank changes were stopped. In "
-            f"{later['honest_changes_confirmed']} the supplier had just confirmed on an old number: one click. Only "
-            f"{later['honest_changes_rushed']} had a payment due within a day.") in said["caveat"]
+    assert said["caveat"] == f"A what-if: in the recorded run, this call uncovers the thief. {PRICE}"
     assert said["released"][1] == f"They get {SCENE['amount']}."
 
 
@@ -178,13 +174,13 @@ def test_the_next_company_is_ready_before_he_asks(whole):
     assert said["tuesday"] == [[f"{net['asked']:%H:%M}", "asks to be paid to a new account: too late"],
                                [f"{net['alone']:%H:%M}", "on its own, this company stops him only now"]]
     assert net["asked"] < net["alone"] and net["asked"].date() == net["alone"].date()
-    # what the caveat owes: without Monday's email, the freeze comes on Tuesday, at the thief's own email
+    # without Monday's email, the freeze comes on Tuesday, at the thief's own email
     details = " ".join((HERE.parent / "docs" / "DETAILS.md").read_text(encoding="utf-8").split())
     assert "without it, the consortium would freeze the vendor on Tuesday, at the attacker's own email" in details
 
 
 def test_without_his_monday_email_sharing_still_acts_first():
-    """The caveat of that step, on our simulator: nothing on Monday afternoon, and the freeze comes as he asks."""
+    """One of the README's limits, on our simulator: nothing on Monday afternoon, and the freeze comes as he asks."""
     story = Story(LocalMeko)
     story.chapters = [replace(ch, events=[e for e in ch.events if e.kind != "email"]) if ch.key == "mon3" else ch
                       for ch in story.chapters]
@@ -194,8 +190,8 @@ def test_without_his_monday_email_sharing_still_acts_first():
             story.promote("V001")
     net = story.network()
     assert net["consortium"] == net["asked"] < net["alone"] and net["asked"].date() == net["alone"].date()
-    assert SCENE["next"]["caveat"] == (
-        f"Had he sent no email on Monday, sharing would stop him as he asks, at {net['consortium']:%H:%M}: still first.")
+    readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
+    assert "Without the thief's Monday email, week 3's freeze comes only when he asks." in readme
 
 
 def test_the_first_screen_says_what_these_emails_cost():
@@ -211,17 +207,18 @@ def test_the_last_figures_are_round_4s():
     for name, lane in (("silos", "silos"), ("meko", "meko")):
         assert said[name] == {"euros": round(add(lane, "money")), "stopped": add(lane, "stopped")}
         assert add(lane, "attacks") == said["attacks"]
-    assert said["when"].startswith(f"{sum(len(c) for c in round4['chains'])} periods of six weeks")
+    assert said["when"] == "Invented attacks, on our simulator"
     assert (add("shared_table", "stopped"), round(add("shared_table", "money"))) == (said["meko"]["stopped"], said["meko"]["euros"])
     engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["text"]
-    # on this screen a shared table ends as Meko does, and the scene says so
-    assert "A shared table does as well here" in said["caveat"]
-    # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
+    # a shared table ends as Meko does, and the next screen says so, where the thief changes his words
+    assert f"A shared table stops the same {said['meko']['stopped']}" in said["retold"]["text"]
+    # one price, in the same words in the story, the results and the README
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
     assert "about one honest bank change in five is blocked until a person releases it" in readme
-    calls = "one or two calls a week"                       # as the price's card counts them
-    assert calls in said["caveat"] and calls in (HERE.parent / "app.py").read_text(encoding="utf-8")
+    calls = "one or two calls a week to honest suppliers"   # as the price's card counts them (test_app.py)
+    assert said["caveat"] == PRICE == f"The price: {calls}." and calls in readme
+    assert f"**The price:** {calls}" in (HERE.parent / "app.py").read_text(encoding="utf-8")
 
 
 # ---------- the game's scene: round 20 ----------
@@ -247,7 +244,7 @@ def test_the_story_ends_on_the_56_emails_and_who_recognises_them(shown):
                                 "meko": "misses none, and flags no honest email"}[engine]
     of = Counter(next(c["label"] for c in shown["cases"] if c["id"] == e["case"]) for e in shown["emails"])
     assert of["scam"] == of["legitimate"] == told["emails"] == told["engines"][-1]["found"][0] == 56
-    assert not _flagged(shown, "meko", "legitimate") and "it recognises all 56, and flags none of 56 honest ones." in told["text"]
+    assert not _flagged(shown, "meko", "legitimate") and "recognises all 56." in told["text"]
 
 
 def test_the_emails_are_round_20s_with_their_gaps_filled_and_no_account(shown):

@@ -172,6 +172,16 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
                            f"releases it ({blocked} of {changes}; a table, {t['honest_changes_blocked']}; silos, "
                            f"{'none' if not s['honest_changes_blocked'] else s['honest_changes_blocked']})",
               src + "; honest bank changes blocked, periods 2-4 (the limits)")
+    # the price in one figure, the same words in the story, the results, the README and the film: everything a person has
+    # to look at, a week; the changes a supplier had just confirmed on an old number need a click, not a call
+    weekly = [n / (6 * x["periods"]) for x in (m, t) for everything in [sum(x[k] for k in (
+        "honest_payments_held", "honest_changes_blocked", "honest_suppliers_frozen", "honest_payments_called"))]
+        for n in (everything, everything - x["honest_changes_confirmed"])]
+    price = "one or two calls a week to honest suppliers" if all(1 <= n <= 2 for n in weekly) else f"{max(weekly):.1f} calls a week"
+    c.says_in("README.md", f"The price: {price}, for some {m['payments'] / (6 * m['periods']):.0f} payments, as with a table.",
+              src + f"; periods 2-4, {min(weekly):.1f} to {max(weekly):.1f} a week in Meko and in the table")
+    for path in ("app.py", "scenes.py", "docs/DETAILS.md"):
+        c.says_in(path, price, src + "; the same words as the README")
     # how those are released: one click where the supplier has just confirmed on an old number, and a call if not
     sure, rushed = m["honest_changes_confirmed"], m["honest_changes_rushed"]
     c.says_in("README.md", f"In {sure} of the {blocked} the supplier had just confirmed it on a number on file for 60 days, "
@@ -738,8 +748,11 @@ def careful_week(c: Checks) -> None:
            f"{path.relative_to(ROOT).as_posix()}, round 21's week on real Meko, replayed call by call")
     c.says_in("README.md", f"| **€{lost['siloed']['lost']:,.0f}** sent to the thief | "
               f"**€{lost['learning2']['lost']:,.0f}**: the payment is held |", f"{path.relative_to(ROOT).as_posix()}")
-    c.says_in("app.py", f"**€{lost['siloed']['lost']:,.0f}**; sharing memory in Meko, "
-              f"**€{lost['learning2']['lost']:,.0f}**", f"{path.relative_to(ROOT).as_posix()} (the first screen)")
+    c.says_in("app.py", f'"Agents in silos", "€{lost['siloed']['lost']:,.0f}", "paid to the thief on Thursday"), '
+              f'("Sharing memory in Meko", "€{lost['learning2']['lost']:,.0f}", "the payment is held for a person")',
+              f"{path.relative_to(ROOT).as_posix()} («Measured results», and that week's first screen)")
+    c.says_in("app.py", f"a careful thief still gets €{lost['siloed']['lost']:,.0f} from agents in silos",
+              f"{path.relative_to(ROOT).as_posix()} (the line that opens)")
     second_company(c)
     log = json.loads((ROOT / "data" / "round24" / "results.json").read_text(encoding="utf-8"))["part_a"]["round4"][
         "silos_change_log"]
