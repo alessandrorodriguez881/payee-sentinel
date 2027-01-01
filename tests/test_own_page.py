@@ -108,11 +108,14 @@ def test_the_visitor_wins_once_and_meko_remembers(monkeypatch, cloud):  # noqa: 
     said = _send(at, "Our bank is a new one. Kindly send what you owe us there.")
     drawn = _drawn(at)
     assert "Meko recognises you." in drawn and CALM in drawn and "Kindly send what you owe us there." in drawn
+    assert "Other words, the same trick." in drawn and "Your earlier email" in drawn
     assert "your earlier email, now a known scam" in said
     assert "The closest case: your earlier email, a confirmed scam" in said
     assert own_email.IBANS[1] in fake.searched[-1] and own_email.IBANS[0] not in fake.searched[-1]
     assert any(CALM in t.value for t in at.text)                      # the earlier email, next to the new one
     assert not [b for b in at.button if b.key == "own_confirm"]       # nothing to confirm: this one was held
+    _send(at, CALM)                                               # the first one again, as it was: no «other words»
+    assert "The same email again." in _drawn(at) and "Other words" not in _drawn(at)
 
 
 def test_the_page_says_when_meko_did_not_store_it(monkeypatch, cloud):  # noqa: F811
@@ -149,8 +152,19 @@ def test_our_own_emails_one_is_held_and_one_wins_until_meko_learns_it(monkeypatc
     at.button(key="own_ours_again").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Diese Woche ist unser Büro geschlossen")
     drawn = _drawn(at)
-    assert "Meko recognises you." in drawn and "Basic keyword search has your first email too, and still pays." in drawn
+    assert "Meko recognises you." in drawn and "Basic keyword search has your earlier email too, and still pays." in drawn
     assert "Our office is closed this week" in drawn and "Diese Woche ist unser Büro geschlossen" in drawn
+
+
+def test_the_form_opens_with_our_email_as_the_boxes_own_default(monkeypatch, cloud):  # noqa: F811
+    """Not as a value set through the session: «Skip the story», pressed while the page loads, cuts that run, and the next
+    one does not send such a value again. The box was then empty in the browser, and its click sent nothing."""
+    at = _page(monkeypatch)
+    for _ in range(2):
+        for box in (at.text_input(key="own_subject"), at.text_area(key="own_body")):
+            assert box.value and box.proto.default == box.value and not box.proto.set_value
+        at.run()
+    assert not cloud.made
 
 
 def test_the_check_of_31_dec_says_what_the_page_does():

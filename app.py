@@ -154,7 +154,7 @@ st.html("<style>"
         '.cf-top { display: flex; align-items: center; gap: 20px; } .cf-pic { flex: none; width: 76px; height: 76px; } '
         '.cf h3, .cf h4, .cf p { margin: 0 !important; padding: 0 !important; } .cf h3 { color: #F6F4EE; font-size: clamp(28px, 3.7cqi, 44px); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; } .cf-top p { margin-top: 4px !important; font-size: 17px; line-height: 1.4; color: #D5DEEF; } '
         '.cf-two { display: grid; grid-template-columns: minmax(0, 1fr) 156px minmax(0, 1fr); margin-top: 24px; } '
-        '.cf section { position: relative; min-height: 196px; padding: 16px 20px 62px; border-radius: 4px; background: #F6F4EE; color: #14213D; box-shadow: 0 12px 30px rgba(4, 10, 26, .45); font-size: 15px; line-height: 1.5; transform: rotate(-.9deg); } .cf section:last-child { transform: rotate(.8deg); } '
+        '.cf section { position: relative; min-height: 196px; padding: 16px 20px 72px; border-radius: 4px; background: #F6F4EE; color: #14213D; box-shadow: 0 12px 30px rgba(4, 10, 26, .45); font-size: 15px; line-height: 1.5; transform: rotate(-.9deg); } .cf section:last-child { transform: rotate(.8deg); } '
         '.cf h4 { color: #6B7688; font-size: 14px; font-weight: 500; } .cf section p { margin-top: 4px !important; font-size: 16px; font-weight: 600; } '
         '.cf section p + p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 15px; font-weight: 400; white-space: pre-line; } '
         '.cf strong { position: absolute; right: 18px; bottom: 14px; padding: 3px 14px; border: 3px solid currentColor; border-radius: 6px; color: #BC4A19; font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: .05em; text-transform: uppercase; transform: rotate(-5deg); } .cf section:last-child strong { color: #2458B8; } '
@@ -1818,14 +1818,23 @@ def case_file(mine: own_email.Own, verdict: dict, earlier: dict, words: play.Lan
     top, score = verdict["ranked"][0]
     yours = top in earlier
     known = (earlier[top] if yours else own_email.cases()[top]["text"]).removeprefix("Subject: ").split("\n\n", 1)
-    paper = lambda i, who, subject, body, stamp: (  # noqa: E731
-        f'<section style="--i:{i}"><h4>{who}</h4><p>{html.escape(subject)}</p><p>{html.escape(body.strip())}</p><strong>{stamp}</strong></section>')
-    line = ("Other words, the same trick." + (" Basic keyword search has your first email too, and still pays." if words.loss_eur else "")
+
+    def paper(i: int, who: str, subject: str, body: str, stamp: str) -> str:
+        start = "\n".join(line for line in body.splitlines() if line)      # five lines are in sight: none of them empty
+        return (f'<section style="--i:{i}"><h4>{who}</h4><p>{html.escape(subject)}</p><p>{html.escape(start)}</p>'
+                f'<strong>{stamp}</strong></section>')
+
+    def letters(subject: str, body: str) -> str:
+        return re.sub(r"[\W\d_]+", "", subject + body).casefold()
+
+    # an email sent again as it was differs only in its invented account and phone: those are no other words
+    again = "The same email again." if letters(*known) == letters(mine.subject, mine.body) else "Other words, the same trick."
+    line = (again + (" Basic keyword search has your earlier email too, and still pays." if words.loss_eur else "")
             if yours else f"Your email reads like a scam a person confirmed: {html.escape(own_email.cases()[top]['kind'])}.")
     return (f'<div class="cf" role="group" aria-label="Your email beside the scam Meko remembers"><div class="cf-in"><div class="cf-top">'
             f'<div class="cf-pic" style="background: url(&quot;data:image/svg+xml,{THIEF}&quot;)"></div>'
             f'<div><h3>Meko recognises {"you" if yours else "it"}.</h3><p>{line}</p></div></div><div class="cf-two">'
-            + paper(0, "Your first email" if yours else f"What the agents remember, case {top}", *known, "Confirmed scam")
+            + paper(0, "Your earlier email" if yours else f"What the agents remember, case {top}", *known, "Confirmed scam")
             + f'<div class="cf-sim" style="--i:1"><b>{score:.2f}</b><span>similarity, by Meko</span></div>'
             + paper(2, "Your email now" if yours else "Your email", mine.subject, mine.body, "Held: €0") + "</div></div></div>")
 
@@ -1951,11 +1960,12 @@ def own_part() -> None:
                               key="own_ours_again", on_click=own_send_ours, args=(2,))
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
-        if "own_body" not in ss:        # it opens on one of ours, ready to send: an empty form did not say what to do (1 Jan)
-            ss.own_subject, ss.own_body = OWN_OURS[0]
+        # it opens on one of ours, ready to send: an empty form did not say what to do (1 Jan). It is the boxes' own default,
+        # not a value set through `ss`: a click while the page loads can cut a run before the browser gets such a value
         with st.form("own_form", border=False):
-            subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
-            body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=150, key="own_body",
+            subject = st.text_input("Subject", value=OWN_OURS[0][0], max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT,
+                                    key="own_subject")
+            body = st.text_area("Your email", value=OWN_OURS[0][1], max_chars=own_email.BODY_MAX, height=150, key="own_body",
                                 placeholder="Dear Accounts Payable team, …")
             # never disabled, even when `closed`: the click that finds it closed still gets the other two teams' cards and
             # the reason, next to them
