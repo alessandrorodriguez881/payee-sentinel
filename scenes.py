@@ -36,7 +36,6 @@ SCENE = {
                  "Please update this before Friday's payment run."],
         "due": "Open invoice: €48,300, due on Thursday"},
     "call": {"number": "+49 152 28817386", "says": "Yes, that's right."},
-    "fraud": "Business email compromise, this fraud's family: $3.05 billion in losses reported to the FBI in 2025.",
     "portal": [["09:02", "six failed sign-ins, new device"], ["09:12", "password reset"],
                ["09:31", "new email address on file"], ["09:33", "new phone number on file"]],
     "inbox": [["16:05", "new bank details, from a free-mail address, in a hurry"]],

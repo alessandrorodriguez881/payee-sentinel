@@ -66,7 +66,7 @@ export default function (component) {
       say(calls ? ["The thief answered."] : [`On Thursday, ${data.amount} goes to a thief.`],
           calls ? `On Monday he got into your supplier's account and changed the phone number on file. On Thursday he gets ${data.amount}.`
                 : "A call to the number on file would not have helped. On Monday he got into your supplier's account and changed the phone number on file.",
-          [["Could anyone have known?", "main", clues]], data.fraud)
+          [["Could anyone have known?", "main", clues]])
     }
     if (!calls || still()) { reveal(); return }
     say(["You call the number on file."], "The one in your own records, not one from the email.", [])
