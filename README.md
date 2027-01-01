@@ -89,7 +89,7 @@ The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DE
 ## The limits
 - Anna, the attacks and the companies are invented, except Madrid's suppliers. Our simulator matches words, not meaning.
 - In weeks 1 to 3 nobody checks the payee's name with the bank or calls the old number, and the silos keep no change
-  log; with one, they block both weeks too. Without his Monday email, week 3's freeze comes only when he asks.
+  log; with one, they block both weeks too. Without the thief's Monday email, week 3's freeze comes only when he asks.
 - A shared table also stops 319 of the 320 and the careful thief's week and, once it learns what a person approves,
   acts as early as Meko (round 19). On our simulator, silos and a table also stop all 24 of Meko Cloud's attacks.
 - The price: about one honest bank change in five is blocked until someone calls (81 of 420; a table, 95; silos, none). In 54 of the 81 the supplier had just confirmed it on a number on file for 60 days, and one click releases it.
