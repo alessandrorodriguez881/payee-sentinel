@@ -2837,11 +2837,13 @@ with results_tab:
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
 with pilot_tab:
     st.subheader("Which of your payments would the agents hold?")
-    st.markdown("Three exports from your ERP (the vendor master, its change log and the payments) show which payments they "
-                "hold for a person, which wait for a call to the supplier's old number, and the bank file without them.")
-    st.caption("This tries the agents' rules alone on your files, offline, and stores nothing. Sharing one memory, they would "
-               "also know what your other agents have seen and what other companies have confirmed about each account. Please "
-               "use invented or anonymised data.")
+    st.markdown("**Week 0 of a pilot: the agents' rules on your own files, with no account and nothing stored.** Three "
+                "exports from your ERP (the vendor master, its change log and the payments) show which payments they hold for "
+                "a person, which wait for a call to the supplier's old number, and the bank file without them.")
+    st.caption("From week 5, the same agents share one memory in your own Meko account. Then they also know what your other "
+               "agents have seen and what other companies have confirmed about each account ([the pilot's plan]"
+               "(https://github.com/alessandrorodriguez881/payee-sentinel/blob/main/docs/PILOT.md)). Please use invented or "
+               "anonymised data.")
     if st.toggle("Upload my own files", value=False, key="pilot_own"):
         cols = st.columns(4)
         vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")

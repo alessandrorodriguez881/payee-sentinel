@@ -71,7 +71,8 @@ SCENE = {
         "frozen": "13:20, bank details frozen", "why": "His steps match the pattern you approved.",
         "tuesday": [["10:05", "asks to be paid to a new account: too late"],
                     ["15:40", "on its own, this company stops him only now"]],
-        "caveat": "On its own, this company stops him too, a day later. The day gained hangs on Monday's odd email."},
+        "caveat": "On its own, this company stops him too, on Tuesday at 15:40. Had he sent no email on Monday, sharing "
+                  "would stop him as he asks, at 10:05: still first."},
     "total": {
         "attacks": 320, "when": "40 periods of six weeks, on our simulator",
         "title": "Money that reached the thieves",

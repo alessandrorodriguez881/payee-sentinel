@@ -7,6 +7,7 @@ import json
 import re
 import sys
 from collections import Counter
+from dataclasses import replace
 from pathlib import Path
 
 import pytest
@@ -16,6 +17,7 @@ import round6_meaning as r6  # noqa: E402
 
 from payee_sentinel import play  # noqa: E402
 from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT
+from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, demo_recording
 from payee_sentinel.reader import ReplayReader
 from payee_sentinel.story import BUYER, BUYER2, CREW, VENDORS, Story
@@ -179,6 +181,22 @@ def test_the_next_company_is_ready_before_he_asks(whole):
     # what the caveat owes: without Monday's email, the freeze comes on Tuesday, at the thief's own email
     details = " ".join((HERE.parent / "docs" / "DETAILS.md").read_text(encoding="utf-8").split())
     assert "without it, the consortium would freeze the vendor on Tuesday, at the attacker's own email" in details
+
+
+def test_without_his_monday_email_sharing_still_acts_first():
+    """The caveat of that step, on our simulator: nothing on Monday afternoon, and the freeze comes as he asks."""
+    story = Story(LocalMeko)
+    story.chapters = [replace(ch, events=[e for e in ch.events if e.kind != "email"]) if ch.key == "mon3" else ch
+                      for ch in story.chapters]
+    for ch in story.chapters:
+        story.advance()
+        if ch.key == "audit":
+            story.promote("V001")
+    net = story.network()
+    assert net["consortium"] == net["asked"] < net["alone"] and net["asked"].date() == net["alone"].date()
+    assert SCENE["next"]["caveat"] == (
+        f"On its own, this company stops him too, on {net['alone']:%A} at {net['alone']:%H:%M}. Had he sent no email on "
+        f"Monday, sharing would stop him as he asks, at {net['consortium']:%H:%M}: still first.")
 
 
 def test_the_first_screen_says_what_these_emails_cost():
