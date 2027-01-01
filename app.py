@@ -131,6 +131,8 @@ st.html("<style>"
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"] > div > div:first-child:not([data-testid]) { display: none; }'
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) { background: #F6F4EE; border-color: #F6F4EE; }'
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) p { color: #14213D; font-weight: 600; }'
+        'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:checked) p::before { content: "✓" / ""; margin-right: 8px; color: #BC4A19; font-weight: 700; }'
+        '.st-key-play_run button { padding: 0.7rem 1.5rem; } .st-key-play_run button p { font-size: 1.1rem; font-weight: 600; }'
         'div[class*="st-key-thief_"] [data-testid="stRadioOption"]:has(input:focus-visible) { outline: 3px solid #8FB4F5; outline-offset: 2px; }'
         'div[class*="st-key-thief_"] details { border-color: rgba(185, 197, 218, .38); background: transparent; } div[class*="st-key-thief_"] summary, div[class*="st-key-thief_"] summary * { color: #F6F4EE; } '
         'div[class*="st-key-thief_"] summary:hover { background: rgba(246, 244, 238, .08); }'
