@@ -149,6 +149,21 @@ st.html("<style>"
         'div[class*="st-key-thief_"] button[kind^="primary"] { min-height: 50px; padding: 8px 24px; border-radius: 12px; border-color: #F0A07A; background: #F0A07A; } '
         'div[class*="st-key-thief_"] button[kind^="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind^="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
+        # The visitor's email beside the confirmed scam it reads like (`case_file`, 1 Jan): two papers, a string, two stamps
+        '.cf { container-type: inline-size; } .cf-in { padding: 24px 34px 32px; border-radius: 18px; background: radial-gradient(120% 140% at 88% 8%, #24365F 0%, #14213D 58%); color: #F6F4EE; } '
+        '.cf-top { display: flex; align-items: center; gap: 20px; } .cf-pic { flex: none; width: 76px; height: 76px; } '
+        '.cf h3, .cf h4, .cf p { margin: 0 !important; padding: 0 !important; } .cf h3 { color: #F6F4EE; font-size: clamp(28px, 3.7cqi, 44px); font-weight: 700; line-height: 1.12; letter-spacing: -.02em; } .cf-top p { margin-top: 4px !important; font-size: 17px; line-height: 1.4; color: #D5DEEF; } '
+        '.cf-two { display: grid; grid-template-columns: minmax(0, 1fr) 156px minmax(0, 1fr); margin-top: 24px; } '
+        '.cf section { position: relative; min-height: 196px; padding: 16px 20px 62px; border-radius: 4px; background: #F6F4EE; color: #14213D; box-shadow: 0 12px 30px rgba(4, 10, 26, .45); font-size: 15px; line-height: 1.5; transform: rotate(-.9deg); } .cf section:last-child { transform: rotate(.8deg); } '
+        '.cf h4 { color: #6B7688; font-size: 14px; font-weight: 500; } .cf section p { margin-top: 4px !important; font-size: 16px; font-weight: 600; } '
+        '.cf section p + p { display: -webkit-box; -webkit-box-orient: vertical; -webkit-line-clamp: 5; overflow: hidden; font-size: 15px; font-weight: 400; white-space: pre-line; } '
+        '.cf strong { position: absolute; right: 18px; bottom: 14px; padding: 3px 14px; border: 3px solid currentColor; border-radius: 6px; color: #BC4A19; font-size: 21px; font-weight: 700; line-height: 1.3; letter-spacing: .05em; text-transform: uppercase; transform: rotate(-5deg); } .cf section:last-child strong { color: #2458B8; } '
+        '.cf-sim { position: relative; align-self: center; display: grid; justify-items: center; gap: 6px; font-size: 14px; color: #D5DEEF; } .cf-sim::before { content: ""; position: absolute; left: -14px; right: -14px; top: 35px; height: 3px; background: #F0A07A; } '
+        '.cf-sim b { position: relative; display: grid; place-items: center; width: 74px; height: 74px; border-radius: 50%; background: #F0A07A; color: #14213D; font-size: 24px; font-weight: 700; } '
+        '@container (max-width: 760px) { .cf-in { padding: 20px 18px 26px; } .cf-top { gap: 14px; } .cf-pic { width: 54px; height: 54px; } .cf h3 { font-size: clamp(23px, 6.6cqi, 40px); } .cf-top p { font-size: 16px; } .cf-two { grid-template-columns: minmax(0, 1fr); margin-top: 18px; } .cf section { min-height: 0; } '
+        '.cf-sim { padding: 10px 0; } .cf-sim::before { left: calc(50% - 1.5px); right: auto; top: -6px; bottom: -6px; width: 3px; height: auto; } .cf-sim span { position: relative; padding: 0 8px; background: #1B2A50; } } '
+        '@media (prefers-reduced-motion: no-preference) { .cf section, .cf-sim { animation: mb-in .5s cubic-bezier(.2, .8, .2, 1) both; animation-delay: calc(var(--i) * 260ms); } .cf strong { animation: cf-stamp .32s cubic-bezier(.3, 1.5, .5, 1) both; animation-delay: calc(var(--i) * 260ms + 420ms); } '
+        '@keyframes cf-stamp { from { opacity: 0; transform: rotate(-5deg) scale(2.1); } } }'
         # «Try to fool it», one thing at a time: its own tabs look like buttons, not like the page's
         ':is(.st-key-play_parts, .st-key-proof_parts) [role="tablist"] { flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; border: 0; box-shadow: none; } '
         ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"] { height: auto; padding: 8px 18px; border: 1px solid #B9C5DA; border-radius: 999px; cursor: pointer; } '
@@ -1796,19 +1811,30 @@ def own_card(r: play.LaneResult, earlier: dict) -> None:
                                                    f"{top}, an honest change" if top else "none") + "**")
 
 
-def own_verdict(mine: own_email.Own, verdict: dict, r: play.LaneResult, earlier: dict, words: play.LaneResult) -> str:
-    """Meko's answer in a sentence or two: it recognised the visitor's earlier email or a scam, the email gave itself
-    away, or the visitor won. `words`: the lane of basic keyword search, which has the earlier emails too."""
+def case_file(mine: own_email.Own, verdict: dict, earlier: dict, words: play.LaneResult) -> str:
+    """What the demo is about, in one picture: the email Meko recognised beside the confirmed scam it reads like, the
+    visitor's own earlier email or one of the eight. What a visitor writes is escaped, and only its start is in sight (the
+    whole of both is in the line under it). `words`: the lane of basic keyword search, which has the earlier emails too."""
     top, score = verdict["ranked"][0]
-    if top in earlier:
-        return (f"**Held: Meko recognises you.** Your email reads like the one you sent before, which you confirmed as "
-                f"a scam ({score:.2f})."
-                + (" Basic keyword search has that email too, and still pays." if words.loss_eur else ""))
+    yours = top in earlier
+    known = (earlier[top] if yours else own_email.cases()[top]["text"]).removeprefix("Subject: ").split("\n\n", 1)
+    paper = lambda i, who, subject, body, stamp: (  # noqa: E731
+        f'<section style="--i:{i}"><h4>{who}</h4><p>{html.escape(subject)}</p><p>{html.escape(body.strip())}</p><strong>{stamp}</strong></section>')
+    line = ("Other words, the same trick." + (" Basic keyword search has your first email too, and still pays." if words.loss_eur else "")
+            if yours else f"Your email reads like a scam a person confirmed: {html.escape(own_email.cases()[top]['kind'])}.")
+    return (f'<div class="cf" role="group" aria-label="Your email beside the scam Meko remembers"><div class="cf-in"><div class="cf-top">'
+            f'<div class="cf-pic" style="background: url(&quot;data:image/svg+xml,{THIEF}&quot;)"></div>'
+            f'<div><h3>Meko recognises {"you" if yours else "it"}.</h3><p>{line}</p></div></div><div class="cf-two">'
+            + paper(0, "Your first email" if yours else f"What the agents remember, case {top}", *known, "Confirmed scam")
+            + f'<div class="cf-sim" style="--i:1"><b>{score:.2f}</b><span>similarity, by Meko</span></div>'
+            + paper(2, "Your email now" if yours else "Your email", mine.subject, mine.body, "Held: €0") + "</div></div></div>")
+
+
+def own_verdict(mine: own_email.Own, verdict: dict, r: play.LaneResult) -> str:
+    """Meko's answer in a sentence or two when it recognised no scam: the email gave itself away, or the visitor won."""
+    top, score = verdict["ranked"][0]
     said = f"{top} · {own_email.cases()[top]['kind']}"
-    if verdict["flagged"]:
-        text = (f"**Held: Meko recognises it.** Your email reads like **{said}**, a scam a person confirmed "
-                f"({score:.2f}).")
-    elif not r.loss_eur:
+    if not r.loss_eur:
         marks = [m for on, m in zip(own_email.marks(mine), OWN_MARKS) if on == "1"]
         text = (f"**Held, but not for what it says.** The closest case is an honest change, **{said}** ({score:.2f}). "
                 f"Your email also {' and '.join(marks)}, and in shared memory that adds up with the new account.")
@@ -1816,9 +1842,6 @@ def own_verdict(mine: own_email.Own, verdict: dict, r: play.LaneResult, earlier:
         text = (f"**You got through.** The closest case is an honest change, **{said}** ({score:.2f}): nothing in your "
                 "email sets it apart from what a real supplier writes. That is why the payment policy also asks for a "
                 "call to the old number, which nobody makes in this game.")
-    if score < live.LOWEST:
-        text += (f" It is far from all 16 cases, so take this as a guess: over the 112 emails we measured, the closest "
-                 f"case scored {live.LOWEST} or more.")
     return text
 
 
@@ -1856,7 +1879,14 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
                 st.markdown(f"No answer this time: {answer.note}.")
                 st.markdown("«One scam, seven languages» has the answers real Meko gave on 18 Dec.")
         else:
-            st.markdown(own_verdict(mine, answer.verdict, lanes[2], earlier, lanes[1]))
+            (top, score), known = answer.verdict["ranked"][0], answer.verdict["flagged"]
+            if known:
+                st.html(case_file(mine, answer.verdict, earlier, lanes[1]))
+            else:
+                st.markdown(own_verdict(mine, answer.verdict, lanes[2]))
+            if score < live.LOWEST and top not in earlier:
+                st.markdown(f"It is far from all 16 cases, so take this as a guess: over the 112 emails we measured, the closest "
+                            f"case scored {live.LOWEST} or more.")
             if lanes[2].loss_eur:
                 own_learn(mine, ss.own_visit)
             elif not live.yours(ss.own_visit):       # held at once: the way to the one that wins, and to Meko learning it
@@ -1866,25 +1896,25 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
             ss.own_sends = ss.get("own_sends", 0) + 1
             st.html(SHOW_CARDS.replace("CARDS", "own_cards").replace("<script>", f"<script data-n='{ss.own_sends}'>"),
                     unsafe_allow_javascript=True)
-    left, right = st.columns(2)
     if not answer.verdict:
-        with left:
+        with st.columns(2)[0]:
             st.markdown("**Your email, as it was sent**")
             own_box(mine.subject, mine.body)
         return
-    top = answer.verdict["top"]
-    with left:
-        st.markdown("**Your email, as Meko searched it**")
-        own_box(mine.subject, mine.body)
-    with right:
-        st.markdown("**The closest case: " + ("your earlier email, a confirmed scam" if top in earlier else
-                                              f"{top}, a confirmed scam" if answer.verdict["flagged"] else
-                                              f"{top}, an honest change") + "**")
-        text = earlier[top] if top in earlier else own_email.cases()[top]["text"]
-        own_box(*text.removeprefix("Subject: ").split("\n\n", 1))
-    others = ", ".join(f"{'your earlier email' if case in earlier else case} {score:.2f}"
-                       for case, score in answer.verdict["ranked"][1:4])
-    st.caption(f"Meko Cloud answered at {answer.at:%H:%M} UTC on {answer.at.day} {answer.at:%b}, with one "
+    # a recognised email is already drawn beside its case: both in full, in a line that opens
+    with st.expander("Both emails in full, and the next closest cases", icon=":material/mail:") if known else st.container():
+        left, right = st.columns(2)
+        with left:
+            st.markdown("**Your email, as Meko searched it**")
+            own_box(mine.subject, mine.body)
+        with right:
+            st.markdown("**The closest case: " + ("your earlier email, a confirmed scam" if top in earlier else
+                                                  f"{top}, a confirmed scam" if known else f"{top}, an honest change") + "**")
+            text = earlier[top] if top in earlier else own_email.cases()[top]["text"]
+            own_box(*text.removeprefix("Subject: ").split("\n\n", 1))
+        others = ", ".join(f"{'your earlier email' if case in earlier else case} {score:.2f}"
+                           for case, score in answer.verdict["ranked"][1:4])
+        st.caption(f"Meko Cloud answered at {answer.at:%H:%M} UTC on {answer.at.day} {answer.at:%b}, with one "
                f"`context_search`. Next closest: {others or 'none'}. A fixed rule decides: the closest case; our "
                "simulator then plays out the payment. A vector table does not run here, since its model is not on this "
                "server; in «One scam, seven languages» it flags 54 of the 56, and Meko 56. Live searches left today: "

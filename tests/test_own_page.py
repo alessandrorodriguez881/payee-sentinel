@@ -31,6 +31,11 @@ def _send(at, body, subject=""):
     return "\n".join(m.value for m in at.markdown)
 
 
+def _drawn(at) -> str:
+    """The email Meko recognised beside the confirmed scam, as the page draws them (`case_file`); nothing otherwise."""
+    return next((h.proto.body for h in at.get("html") if 'class="cf"' in h.proto.body), "")
+
+
 def test_without_the_demos_key_the_tab_is_as_it_was(monkeypatch, cloud):  # noqa: F811
     at = _page(monkeypatch, on=False)
     assert not [t for t in at.text_area if t.key == "own_body"] and not cloud.made
@@ -51,7 +56,9 @@ def test_meko_answers_the_visitors_own_email(monkeypatch, cloud):  # noqa: F811
                  "Our <b>phones</b>")
     fake = cloud.made[0]
     assert len(fake.searched) == 1 and "392004" not in fake.searched[0] and "ES91" not in fake.searched[0]
-    assert "**Held: Meko recognises it.** Your email reads like **S3 · " in said and "€201,424.02" in said
+    drawn = _drawn(at)
+    assert "Meko recognises it." in drawn and "case S3" in drawn and "<b>0.71</b>" in drawn and "€201,424.02" in said
+    assert "Our &lt;b&gt;phones&lt;/b&gt;" in drawn and "<b>phones" not in drawn      # what a visitor writes is only text
     shown = [t.value for t in at.text]
     assert any(t.startswith("Subject: Our <b>phones</b>\n\n") and "**Pay** us here" in t for t in shown)
     assert any(t.startswith("Subject: Bank details - please confirm by email") for t in shown)
@@ -66,8 +73,8 @@ def test_meko_answers_the_visitors_own_email(monkeypatch, cloud):  # noqa: F811
     ([("L4", 0.41)], CALM, "so take this as a guess")], ids=["wins", "gives itself away", "far from all"])
 def test_the_page_says_when_the_visitor_wins_or_gives_itself_away(monkeypatch, cloud, hits, body, says):  # noqa: F811
     cloud.kw.update(hits=hits)
-    said = _send(_page(monkeypatch), body)
-    assert says in said and "Meko recognises it" not in said
+    at = _page(monkeypatch)
+    assert says in _send(at, body) and not _drawn(at)
 
 
 def test_when_meko_does_not_answer_the_page_says_so_and_makes_nothing_up(monkeypatch, cloud):  # noqa: F811
@@ -75,7 +82,7 @@ def test_when_meko_does_not_answer_the_page_says_so_and_makes_nothing_up(monkeyp
     at = _page(monkeypatch)
     said = _send(at, CALM)
     assert "No answer this time: Meko Cloud asked the demo to stop for today." in said
-    assert "Held: Meko" not in said and "You got through" not in said
+    assert not _drawn(at) and "You got through" not in said
     at.run()
     assert any("Not now: Meko Cloud asked the demo to stop for today." in w.value for w in at.warning)
     said = _send(at, CALM + " Again.")                             # the button still answers: no dead click
@@ -99,7 +106,9 @@ def test_the_visitor_wins_once_and_meko_remembers(monkeypatch, cloud):  # noqa: 
     fake = cloud.made[0]
     assert len(fake.stored) == 1 and own_email.IBANS[0] in list(fake.stored.values())[0]
     said = _send(at, "Our bank is a new one. Kindly send what you owe us there.")
-    assert "**Held: Meko recognises you.**" in said and "your earlier email, now a known scam" in said
+    drawn = _drawn(at)
+    assert "Meko recognises you." in drawn and CALM in drawn and "Kindly send what you owe us there." in drawn
+    assert "your earlier email, now a known scam" in said
     assert "The closest case: your earlier email, a confirmed scam" in said
     assert own_email.IBANS[1] in fake.searched[-1] and own_email.IBANS[0] not in fake.searched[-1]
     assert any(CALM in t.value for t in at.text)                      # the earlier email, next to the new one
@@ -128,18 +137,20 @@ def test_our_own_emails_one_is_held_and_one_wins_until_meko_learns_it(monkeypatc
     at = _page(monkeypatch)
     at.button(key="own_send").click().run()
     assert not at.exception
-    assert "**Held: Meko recognises it.** Your email reads like **S5 · " in "\n".join(m.value for m in at.markdown)
+    assert "Meko recognises it." in _drawn(at) and "case S5" in _drawn(at)
     assert not [b for b in at.button if b.key == "own_confirm"]
     cloud.made[0].hits = [("L8", 0.65)]
     at.button(key="own_ours_next").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Our office is closed this week")
     assert "**You got through.** The closest case is an honest change, **L8 · " in "\n".join(m.value for m in at.markdown)
+    assert not _drawn(at)
     at.button(key="own_confirm").click().run()
     assert not at.exception
     at.button(key="own_ours_again").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Diese Woche ist unser Büro geschlossen")
-    said = "\n".join(m.value for m in at.markdown)
-    assert "**Held: Meko recognises you.**" in said and "Basic keyword search has that email too, and still pays." in said
+    drawn = _drawn(at)
+    assert "Meko recognises you." in drawn and "Basic keyword search has your first email too, and still pays." in drawn
+    assert "Our office is closed this week" in drawn and "Diese Woche ist unser Büro geschlossen" in drawn
 
 
 def test_the_check_of_31_dec_says_what_the_page_does():
