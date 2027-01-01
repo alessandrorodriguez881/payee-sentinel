@@ -353,8 +353,9 @@ a measured round ([`data/play/own_check.json`](../data/play/own_check.json)). Th
 scams, no more than basic keyword search, and it also held one of 8 honest changes. Then we stored five of the seven
 that had got past Meko, each in a visit of its own, and sent each again in other words, in English and in another
 language: Meko held all ten, a second or two after storing them, and keyword search, with the same email stored, seven.
-None of ten honest changes was taken for a stored scam. The email the page offers to a visitor with no time to write was
-chosen because it gets past all three teams the first time, and because keyword search misses its German version.
+None of ten honest changes was taken for a stored scam. The form opens with one of those 20 scams, which both Meko and
+keyword search hold. The one the page offers next was chosen because it gets past all three teams the first time, and
+because keyword search misses its German version.
 
 ## The scoreboard, row by row
 | What theme 03 asks for | Each agent in its own system | A shared table | Shared memory in Meko (row 1 on real Meko, rows 2-6 on our simulator; 4-6 also on Meko local, below) |

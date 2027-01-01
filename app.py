@@ -1925,7 +1925,7 @@ def own_part() -> None:
             ss.own_subject, ss.own_body = OWN_OURS[0]
         with st.form("own_form", border=False):
             subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
-            body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=120, key="own_body",
+            body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=150, key="own_body",
                                 placeholder="Dear Accounts Payable team, …")
             # never disabled, even when `closed`: the click that finds it closed still gets the other two teams' cards and
             # the reason, next to them
@@ -2609,7 +2609,7 @@ with meko_tab:                       # before the first step, the run whole: at 
 with results_tab:
     st.subheader("What sharing one memory changes, measured")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
-    at_once, cost, retold = result_cards(steps, price)
+    at_once, cost, told_again = result_cards(steps, price)
     st.html(at_once)
     st.markdown("**How it was measured.** The attacks are invented, and every team has the same agents, rules and checks. "
                 "Each hypothesis was written before its run, and the ones that failed are reported too. **Real Meko** is its "
@@ -2619,7 +2619,7 @@ with results_tab:
         st.html(cost)
         honest_release()
     with st.expander("**Money lost to retold scams,** in 600 simulated attacks", key="proof_retold"):
-        st.html(retold)
+        st.html(told_again)
     adds, ties = st.columns(2, border=True)
     adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
                   "earlier, from the patterns a person approved.\n- One service keeps every agent's clues, what a person "

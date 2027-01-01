@@ -1,7 +1,7 @@
 # The versions the tests ran on (Python 3.12), so the public demo installs the same ones. Changing this file also
 # restarts the public demo, which loads the package modules again (docs/DEPLOY.md, step 7); the history is in git.
-# Last changed on 1 Jan 2027, about 04:43, because scenes.py changed with app.py: the step of week 3 says what happens
-# without the thief's Monday email.
+# Last changed on 1 Jan 2027, about 09:05, because scenes.py, scenes/ and the package (own_email, play, verify) changed
+# with app.py: screens that read at a glance, and a form that opens with an email to send.
 httpx==0.28.1
 psycopg[binary]==3.2.13
 streamlit==1.66.1

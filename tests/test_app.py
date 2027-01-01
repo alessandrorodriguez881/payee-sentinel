@@ -1198,6 +1198,22 @@ def test_retell_a_confirmed_scam_runs_the_retelling_in_round_16s_lanes():
     assert not tab.error and not tab.success
 
 
+def test_no_variable_of_the_page_takes_the_name_of_one_of_its_functions():
+    """«Try to fool it» reruns on its own, as a fragment, once the page has run to its end: a variable set further down
+    with the name of a function it calls would break the next click. These tests run the whole page, and do not see it."""
+    page = ast.parse(Path(APP).read_text(encoding="utf-8"))
+
+    def names(node):                                 # set by the page itself: not in a function or a comprehension
+        for child in ast.iter_child_nodes(node):
+            if isinstance(child, (ast.FunctionDef, ast.ClassDef, ast.Lambda, ast.ListComp, ast.SetComp, ast.DictComp,
+                                  ast.GeneratorExp)):
+                continue
+            if isinstance(child, ast.Name) and isinstance(child.ctx, ast.Store):
+                yield child.id
+            yield from names(child)
+    assert not {n.name for n in page.body if isinstance(n, ast.FunctionDef)} & set(names(page))
+
+
 def test_who_pays_the_thief_sends_the_scenes_email_through_the_form():
     """The scene's «Who pays the thief?» (scenes.py, retell): its email goes into the form below and is sent, as if the
     visitor had chosen it there. A page test cannot press a button inside the scene, so it answers as the scene does."""
