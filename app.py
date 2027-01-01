@@ -92,6 +92,8 @@ st.html("<style>"
         '.mb.real li { grid-template-columns: 10.6em 5.4em minmax(0, 1fr) 1.8em; } .mb li i { font: 12.5px ui-monospace, Consolas, monospace; color: #6B7688; white-space: nowrap; }'
         '.mb.own .mb-hub { background: #4A5568; } .mb.own .mb-hub::before, .mb.own .mb-hub::after { background: #B7C0CE; } '
         '.mb.notes .mb-hub { margin-bottom: 2px; } .mb.notes .mb-hub::after { display: none; } '
+        '.mb.both .mb-in { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px 30px; } .mb.both p.own, .mb.both p.meko { padding: 11px 16px 12px; border-radius: 12px; } .mb.both p.own { border: 1.5px dashed #B7C0CE; color: #4A5568; } .mb.both p.meko { margin-top: 10px; background: #2458B8; color: #fff; } .mb.both p.own b, .mb.both p.meko b { display: block; font-size: 16px; } .mb.both p.own b { color: #14213D; } '
+        '@container (max-width: 860px) { .mb.both .mb-in { grid-template-columns: minmax(0, 1fr); } } '
         '.mb .shut { margin-top: 12px; padding: 9px 12px; border: 1.5px dashed #B7C0CE; border-radius: 10px; color: #4A5568; } '
         '.mb .shut b { display: block; color: #14213D; font-weight: 600; } '
         '.mb-end.calm strong { color: #14213D; } .mb-end i.id { font: 13px ui-monospace, Consolas, monospace; } .mb .none { margin-top: 8px; color: #4A5568; }'
@@ -515,9 +517,36 @@ def note_lines(notes: list, ids: bool = True) -> list[str]:
     return lines
 
 
-def notes_board(notes: list, shared: bool) -> None:
-    """A step in which nobody had to decide anything yet: what the agents wrote, and who can read it."""
+# The longest steps of the recorded weeks, as the page tells them (1 Jan); the chapter's own words (world.py) are folded
+SHORT = {
+    "mon3": "The crew tries Weller Maschinenbau, another company in the consortium. It takes over Brenner Stahlbau's portal "
+            "account and, in the afternoon, asks for the list of open invoices. Weller runs the same agents twice: on its "
+            "own, and with what Hallberg confirmed and shared.",
+    "tue3": "The new address asks for payments to go to a new account, and the clerk calls back in the afternoon. It is the "
+            "account Hallberg confirmed in the Nordwind case.",
+    "careful_mon": "Kessler Antriebe really changes banks. It writes from its usual address, the bank says the name matches, and "
+                   "the clerk calls the number on file 60 days earlier: Kessler confirms. This week, both teams make both "
+                   "checks.",
+    "careful_wed": "A thief is inside Dupont Emballages' mailbox, and has opened an account in Dupont's own name. His email is "
+                   "calm and gives a phone number \"for any questions\". The clerk calls that one, not the old number, and the "
+                   "thief confirms.",
+    "careful_run": "Payment day. Four payments are due, among them Dupont's real invoice of €24,615 and Kessler's first to its new "
+                   "account. A payment the rules hold waits for a call to the old number."}
+
+
+def notes_board(notes: list, shared: bool | None) -> None:
+    """A step in which nobody had to decide anything yet: what the agents wrote, and who can read it. `shared` None: both
+    teams wrote the same, so the board says who can read it in each."""
     lines = note_lines(notes, ids=False)
+    if shared is None:
+        only = {m.agent for m in notes} == {"portal"}
+        st.html('<div class="mb real notes both" role="group" aria-label="What the agents wrote"><div class="mb-in">'
+                f'<div><p class="mb-t">What the agents wrote, in both teams</p><ol>{"".join(lines)}</ol></div>'
+                f'<div><p class="own" style="--i:{len(lines)}"><b>Each agent on its own</b>Only the agent that wrote a note can '
+                + ("read it, and the portal agent has no payment to stop." if only else "read it.") + "</p>"
+                f'<p class="meko" style="--i:{len(lines) + 2}"><b>Sharing in Meko</b>Any agent can find them, the ones that change '
+                "the bank accounts and pay the invoices too.</p></div></div></div>")
+        return
     st.html(f'<div class="mb real notes{"" if shared else " own"}" role="group" aria-label="What the agents wrote"><div class="mb-in">'
             f'<div><p class="mb-t">What the agents wrote</p><ol>{"".join(lines)}</ol></div>'
             f'<div class="mb-hub" style="--i:{len(lines)}">'
@@ -962,7 +991,7 @@ with story_tab:
         if ss.pop("promoted_now", False):
             st.success("Promoted to Meko's collective memory, as in the recorded run: every agent will check new "
                        "vendors against it.", icon=":material/hub:")
-        st.write(ch.story)
+        st.write(SHORT.get(ch.key, ch.story))
         # week 3 in real life, one thief and two companies: the Department of Justice gives the years and the amount and
         # names neither company; the press does
         if ch.act and ch.kind == "events":
@@ -1026,16 +1055,37 @@ with story_tab:
                 st.caption("One invented thief and one form. A shared list of confirmed accounts would stop him too, and "
                            "so would a call to a number from the company register. With an account nobody has confirmed "
                            "yet, both teams pay him.")
-            if ch.key == "careful_wed":          # red in both columns today: what differs is the risk each one carries on
+            teams = story.act if ch.act else story.lanes
+            # both teams end the same: told once, with what each one knew folded (1 Jan: two equal columns, in four of the
+            # fourteen steps, read as the same thing again)
+            ends = list(outcomes.values())
+            same = ch.kind == "events" and len({(o.tone, o.headline) for o in ends}) == 1
+            knew = [decided_in(teams[mode], ch.when.date()) for mode in outcomes] if same else []
+            if same:
+                ALERT[ends[0].tone](f"**Both teams:** {ends[0].headline}", icon=ICON[ends[0].tone])
+                if not any(knew):
+                    notes_board([x for x in teams[list(outcomes)[-1]].mem.written if x.at.date() == ch.when.date()], shared=None)
+            if ch.key == "careful_wed":          # red in both teams today: what differs is the risk each one carries on
                 st.info("Today both teams accept the change: the bank matches the name, and the clerk called the thief. "
                         "Sharing already puts it at risk 5 of the 6 that block it; the silos, at 3. Thursday's payment "
                         "run is where they part.", icon=":material/info:")
-            teams = story.act if ch.act else story.lanes
-            for col, (mode, o) in zip(st.columns(2, gap="large"), outcomes.items()):
+            fold = (st.expander(f"What each team knew: risk {knew[0]['risk']} on its own, risk {knew[1]['risk']} sharing memory"
+                                if all(knew) else "Step by step: what each agent did", icon=":material/list_alt:")
+                    if same else st.container())
+            # the same steps in both teams, word for word, are shown once
+            shown = list(outcomes.items())[-1:] if same and not any(knew) and len(
+                {str([(s.agent, s.title, s.lines) for s in o.steps]) for o in ends}) == 1 else list(outcomes.items())
+            with fold:
+                if ch.key in SHORT:
+                    (st.markdown if same else lambda text: details("This step in full", text))(ch.story)
+                columns = st.columns(len(shown), gap="large")
+            for col, (mode, o) in zip(columns, shown):
                 with col:
-                    # nobody approves a pattern in the careful thief's week: only the confirmed case is shared (round 28)
-                    st.markdown(f"**{LANE_LABEL[mode].replace(' and approved', '') if story.second_company else LANE_LABEL[mode]}**")
-                    ALERT[o.tone](o.headline, icon=ICON[o.tone])
+                    if len(shown) > 1:
+                        # nobody approves a pattern in the careful thief's week: only the confirmed case is shared (round 28)
+                        st.markdown(f"**{LANE_LABEL[mode].replace(' and approved', '') if story.second_company else LANE_LABEL[mode]}**")
+                    if not same:
+                        ALERT[o.tone](o.headline, icon=ICON[o.tone])
                     # what the agent that decided had in memory, drawn; how each agent got there, folded under it
                     decided = decided_in(teams[mode], ch.when.date()) if ch.kind == "events" else None
                     if decided:
@@ -1043,11 +1093,11 @@ with story_tab:
                             x.agent for x in teams[mode].mem.written if x.vendor_id == decided["vendor_id"]
                             and x.agent != decided["agent"] and x.at <= decided["at"]) if mode == "siloed" else None)
                     wrote = [x for x in teams[mode].mem.written if x.at.date() == ch.when.date()] if (
-                        ch.kind == "events" and not decided) else []
+                        ch.kind == "events" and not decided and not same) else []
                     if wrote:
                         notes_board(wrote, shared=mode != "siloed")
-                    with (st.expander("Step by step: what each agent did", icon=":material/list_alt:") if decided or wrote
-                          else st.container()):
+                    with (st.expander("Step by step: what each agent did", icon=":material/list_alt:")
+                          if (decided or wrote) and not same else st.container()):
                         for step in o.steps:
                             with st.status(f"{AGENT_NAMES[step.agent]} · {step.title}", type="step", expanded=True,
                                            state="error" if step.tone == "bad" else "complete"):

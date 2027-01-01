@@ -1,4 +1,5 @@
 """Smoke test of the demo screen: click through the whole story offline, approve the pattern, read the summary."""
+import ast
 import importlib.util
 import json
 import re
@@ -9,6 +10,12 @@ from streamlit.testing.v1 import AppTest
 
 ROOT = Path(__file__).resolve().parents[1]
 APP = str(ROOT / "app.py")
+
+
+def _constant(name: str):
+    """A constant of app.py, read without running the page."""
+    return ast.literal_eval(next(n.value for n in ast.parse(Path(APP).read_text(encoding="utf-8")).body
+                                 if isinstance(n, ast.Assign) and getattr(n.targets[0], "id", "") == name))
 
 
 def _button(at, starts):
@@ -129,6 +136,39 @@ def _boards(at) -> list[str]:
     return boards
 
 
+def test_a_step_in_which_both_teams_end_the_same_is_told_once():
+    """Four of the fourteen recorded steps: one outcome for both teams, the page's short words, and what each team knew
+    folded. The short words hold the chapter's own facts, and the chapter's text is still there, folded."""
+    told, short = [], _constant("SHORT")
+    for careful in (False, True):
+        at = AppTest.from_file(APP, default_timeout=120).run()
+        if careful:
+            _button(at, "The careful thief's week").click()
+            at.run()
+        _button(at, "Start on Monday morning").click()
+        at.run()
+        while True:
+            assert not at.exception
+            chapter, outcomes = at.session_state["story"].done[-1]
+            ends, alerts = list(outcomes.values()), [x.value for x in [*at.info, *at.success, *at.error, *at.warning]]
+            if chapter.kind == "events" and ends[0].headline == ends[1].headline:
+                told.append(chapter.key)
+                assert alerts.count(f"**Both teams:** {ends[0].headline}") == 1 and ends[0].headline not in alerts
+                assert [e.label for e in at.expander if e.label.startswith(("What each team knew: risk", "Step by step: what each"))] == [
+                    {"careful_mon": "What each team knew: risk 0 on its own, risk 1 sharing memory",
+                     "careful_wed": "What each team knew: risk 3 on its own, risk 5 sharing memory"}.get(
+                         chapter.key, "Step by step: what each agent did")]
+            shown = [m.value for m in at.markdown] + [c.value for c in at.caption]
+            assert chapter.story in shown                       # on the page, or folded under the page's own words
+            assert len(next(x for x in shown if x in (short.get(chapter.key), chapter.story)).split()) <= 50
+            following = [b for b in at.button if b.key == "next_main"]
+            if not following:
+                break
+            following[0].click()
+            at.run()
+    assert told == ["mon1", "mon2", "careful_mon", "careful_wed"]
+
+
 def test_click_through_the_story_with_a_promotion(monkeypatch):
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
@@ -145,7 +185,10 @@ def test_click_through_the_story_with_a_promotion(monkeypatch):
         # each step's board (31 Dec): on Monday, who can read the notes; on Tuesday, what the agent that decides found
         boards = _boards(at)
         if step == 0:
-            assert "only the agent that wrote a note can read it" in boards[0] and "any agent can find them" in boards[1]
+            # both teams end the day the same: told once, with one board that says who can read the notes in each
+            assert "Only the agent that wrote a note can read it, and the portal agent has no payment to stop." in boards[0]
+            assert "Any agent can find them" in boards[0] and "both" in boards[0].split('"')[1]
+            assert len([x for x in [*at.info, *at.success, *at.error, *at.warning] if x.value.startswith("**Both teams:** Signals")]) == 1
         if step == 1:                                    # Tuesday: the vendor-master agent blocks the change
             assert any("Bank change blocked" in m.value for m in at.markdown)
             silos, shared = boards[:2]
@@ -916,7 +959,7 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
         "next company: 20 on their own, 3 sharing memory, none with the first company's cases too. On average they catch "
         "you 1.29, 1.99 and 2.4 steps before the money.") for c in tab.caption)
     # under each try's cards, what the shared memory held about it and who acted (the board, `data/play/notes.json`)
-    board = [h.proto.body for h in at.get("html") if 'class="mb"' in h.proto.body]
+    board = [h.proto.body for h in at.get("html") if 'class="mb"' in h.proto.body and "memory holds about" not in h.proto.body]
     assert len(board) == 2 and "What you left in their shared memory" in board[0] and "Risk 8: it blocks from 6." in board[0]
     assert "Without the others' notes: nothing, risk 0." in board[0] and "Bank details frozen" in board[1]
     assert "your account or phone, from the first company&#x27;s case" in board[1] and "memory_search" in board[1]
