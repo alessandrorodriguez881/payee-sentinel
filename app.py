@@ -1414,7 +1414,10 @@ OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in a
              "judged, eight scams and eight honest changes. If it is a scam, the payment is held.")
 # For a visitor with no time to write: on 31 Dec the first got past silos, keyword search and Meko; once it was stored
 # as a scam, Meko held the second (0.91) and keyword search, with the same case stored, still paid.
-OWN_OURS = (("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
+# for a visitor with no time to write: one Meko recognises at once, one that got through once, and the same again in German
+OWN_OURS = (("Confidential", "As agreed with your boss, please process the payment to our new account today. "
+                             "Please keep this between us until it is announced."),
+            ("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
                                    "Please use our other account this time."),
             ("Zahlung in diesem Monat", "Diese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor "
                                         "Monatsende. Bitte nehmen Sie diesmal unser anderes Konto."))
@@ -1829,6 +1832,9 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
             st.markdown(own_verdict(mine, answer.verdict, lanes[2], earlier, lanes[1]))
             if lanes[2].loss_eur:
                 own_learn(mine, ss.own_visit)
+            elif not live.yours(ss.own_visit):       # held at once: the way to the one that wins, and to Meko learning it
+                st.button("Now send one that got through once", type="primary", icon=":material/bolt:", key="own_ours_next",
+                          on_click=own_send_ours, args=(1,))
         if sent:                     # numbered: the page runs an unchanged script only once, however often it is sent
             ss.own_sends = ss.get("own_sends", 0) + 1
             st.html(SHOW_CARDS.replace("CARDS", "own_cards").replace("<script>", f"<script data-n='{ss.own_sends}'>"),
@@ -1858,9 +1864,9 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
                f"{answer.left}.")
 
 
-def own_send_ours(again: bool) -> None:
-    """One of our two emails goes into the form, and is sent."""
-    ss.own_subject, ss.own_body = OWN_OURS[again]
+def own_send_ours(n: int) -> None:
+    """One of our three emails goes into the form, and is sent."""
+    ss.own_subject, ss.own_body = OWN_OURS[n]
     ss.own_go = True
 
 
@@ -1878,14 +1884,14 @@ def own_part() -> None:
         if ss.get("own_learned") and live.yours(visit):
             with st.container(key="own_again"):
                 st.success(OWN_LEARNED, icon=":material/psychology:")
-                if ss.get("own_ours"):
+                if ss.get("own_ours") == 1:
                     st.button("Send the same trick in German", type="primary", icon=":material/translate:",
-                              key="own_ours_again", on_click=own_send_ours, args=(True,))
+                              key="own_ours_again", on_click=own_send_ours, args=(2,))
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
-        elif not live.yours(visit):
-            st.button("No time to write? Send one that got through once", icon=":material/bolt:", key="own_ours_first",
-                      on_click=own_send_ours, args=(False,))
+        elif not (live.yours(visit) or ss.get("own_result") or ss.get("own_go")):
+            st.button("No time to write? Send one of ours", icon=":material/bolt:", key="own_ours_first",
+                      on_click=own_send_ours, args=(0,))
         with st.form("own_form", border=False):
             subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
             body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=120, key="own_body",
@@ -1895,7 +1901,7 @@ def own_part() -> None:
             # the reason, next to them
             sent = st.form_submit_button("Send it to Meko", type="primary", icon=":material/send:", key="own_send")
     if ss.pop("own_go", False) or sent:
-        sent, ss.own_ours = True, (subject, body) == OWN_OURS[0]
+        sent, ss.own_ours = True, OWN_OURS.index((subject, body)) if (subject, body) in OWN_OURS else None
         mine = own_email.prepare(subject, body, turn=len(visit.get("yours", {})))
         if mine.problem:
             ss.own_result = None
