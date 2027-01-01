@@ -388,8 +388,11 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # first table is a decision with the memories behind it
     whole = {m.label: m.value for m in _tab(at, "What Meko recorded").metric}
     said = [m.value for m in _tab(at, "What Meko recorded").markdown]
-    assert said[0] == "**The whole recorded run, all 11 steps.** Play it in «Story», and this tab grows with each step."
-    assert "**Every decision, with the search behind it**" in said
+    # (1 Jan: the picture comes first, and the counts of the whole run under it)
+    recorded = _tab(at, "What Meko recorded")
+    assert [s.value for s in recorded.subheader] == ["Every decision leaves its trace in Meko"]
+    assert said[0].startswith("- Reasoning saved in Meko: Risk 19")
+    assert "**The whole recorded run, all 11 steps.** Play it in «Story», and this tab grows with each step." in said
     # each part of Meko the run used, in sight; the tables that prove them, folded (31 Dec: they were four screens)
     assert list(whole)[:8] == ["Memories written", "Searches", "Decision traces", "Promoted", "Fewer tokens",
                                "Questions fixed", "Model calls", "SQL queries"]
@@ -644,7 +647,14 @@ def test_the_pilot_tab_runs_the_rules_on_the_example_before_the_payment_run():
     assert tab.selectbox[0].value.strftime("%Y-%m-%d") == "2026-10-15"
     text = " ".join(m.value for m in tab.markdown)
     assert "**2 transfers go in this run's bank file" in text and "1 stays out of it.**" in text
-    assert "EUR 42,180.00 to `LT370000083813256149`" in text and "Call back +49 69 90009 102" in text
+    # the three ways out, in red, amber and green, and the payment that waits, drawn: why, with each reason's weight, and
+    # whom to call
+    assert ":red[**1**] :red[**€42,180.00**]" in text and ":orange[**1**]" in text and ":green[**72**]" in text
+    board, = (h.proto.body for h in tab.get("html"))
+    assert "Lindqvist Kunststoff GmbH, invoice INV-1074" in board and "€42,180.00 held for a person" in board
+    assert "LT370000083813256149" in board and "Call back <b>+49 69 90009 102</b>" in board
+    weights = [int(w) for w in re.findall(r"<em>\+(\d+)</em>", board)]
+    assert len(weights) == 8 and sum(weights) == 12 and "Risk 12: it holds a payment from 7." in board
     assert not tab.error
 
 

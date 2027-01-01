@@ -19,7 +19,7 @@ import threading
 import streamlit as st
 
 from payee_sentinel import live, own_email, pilot, play
-from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, risk_of
+from payee_sentinel.agents import BLOCK_BANK_CHANGE_AT, HOLD_AT, STEP_UP_AT, risk_of, weight_of
 from payee_sentinel.context import load_env
 from payee_sentinel.context.local import LocalMeko
 from payee_sentinel.context.replay import Replayer, ReplayMismatch, demo_recording, meko_lane_tape
@@ -53,12 +53,13 @@ st.html("<style>"
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
         'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div:is(.st-key-play_parts, .st-key-proof_parts) { scroll-margin: 4.75rem 0 1rem; }'
-        'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
+        'div[class*="st-key-money_red"], div[class*="st-key-money_green"], div[class*="st-key-money_orange"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
-        'div[class*="st-key-money_red"] > div:nth-child(2) p, div[class*="st-key-money_green"] > div:nth-child(2) p '
+        'div[class*="st-key-money_orange"] { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.7); }'
+        'div[class*="st-key-money_red"] > div:nth-child(2) p, div[class*="st-key-money_green"] > div:nth-child(2) p, div[class*="st-key-money_orange"] > div:nth-child(2) p '
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
-        'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p '
+        'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p, div[class*="st-key-money_orange"] > div:nth-child(3) p '
         '{ font-size: clamp(1rem, 8.2cqi, 1.5rem); line-height: 1.2; }'
         # What the shared memory held about the visitor's attack, and who acted on it (`memory_board`, 31 Dec): the
         # opening scene's colours; three columns on a laptop, one on a phone
@@ -90,6 +91,7 @@ st.html("<style>"
         '[data-testid="stMainBlockContainer"]:has(.st-key-opening) { padding-top: 3.75rem; }'
         # The same board with a decision of the recorded run (`decision_board`): the memories as Meko holds them, and their ids
         '.mb.real li { grid-template-columns: 10.6em 5.4em minmax(0, 1fr) 1.8em; } .mb li i { font: 12.5px ui-monospace, Consolas, monospace; color: #6B7688; white-space: nowrap; }'
+        '.mb.files li { grid-template-columns: minmax(0, 1fr) 1.8em; } .mb.files ol { padding-right: 12px; } '
         '.mb.own .mb-hub { background: #4A5568; } .mb.own .mb-hub::before, .mb.own .mb-hub::after { background: #B7C0CE; } '
         '.mb.notes .mb-hub { margin-bottom: 2px; } .mb.notes .mb-hub::after { display: none; } '
         '.mb.both .mb-in { grid-template-columns: minmax(0, 1.5fr) minmax(0, 1fr); gap: 14px 30px; } .mb.both p.own, .mb.both p.meko { padding: 11px 16px 12px; border-radius: 12px; } .mb.both p.own { border: 1.5px dashed #B7C0CE; color: #4A5568; } .mb.both p.meko { margin-top: 10px; background: #2458B8; color: #fff; } .mb.both p.own b, .mb.both p.meko b { display: block; font-size: 16px; } .mb.both p.own b { color: #14213D; } '
@@ -2300,6 +2302,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
     other to pick; then, folded, every decision, Meko's own counts of tokens and of what it learned, the ledger, every
     call and Meko's portal (31 Dec: open, they were four screens of tables). `unplayed`: the whole recorded run, shown
     before the visitor plays its first step."""
+    first = st.container()       # one decision, drawn: the picture comes before the counts (1 Jan)
     store = meko_lane.store
     names = getattr(store, "datapacks", None) or getattr(store, "_datapacks", {})
     dp_name = {v: k for k, v in names.items()}
@@ -2369,19 +2372,18 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
     log = meko_lane.log + (weller_lane.log if both else [])
     named = VENDORS | story.vendors2                       # Weller's suppliers too
     if log:
-        st.markdown("**Every decision, with the search behind it**")
-        st.caption("Each one is a conversation turn in Meko: its reasoning, the query the agent ran and the memories it "
-                   "found. Pick any of them.")
         # the investigator's decision first, where the run has one, since it is that run's point, or the second company's
         # block of the thief's form (round 28); otherwise the first decision that is not an allow
         asked = [i for i, d in enumerate(log) if (d.get("investigator") or {}).get("verdict") not in (None, "not asked")]
         asked = asked or [i for i, d in enumerate(log) if d["what"] == "new supplier blocked"]
         first_stop = asked[0] if asked else next((i for i, d in enumerate(log) if d["outcome"] != "allow"), 0)
-        pick = st.selectbox("Open a decision's trace", range(len(log)), index=first_stop,
-                            format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
-                                                  f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
+        first.subheader("Every decision leaves its trace in Meko")
+        pick = first.selectbox("Open a decision's trace", range(len(log)),
+                               index=first_stop,
+                               format_func=lambda i: f"{log[i]['at']:%a %H:%M} · {AGENT_NAMES[log[i]['agent']]} · "
+                                                     f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
         d = log[pick]
-        with st.container():
+        with first:
             decision_board(d)
             st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
             st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
@@ -2854,27 +2856,44 @@ with results_tab:
 
 # ---------- the pilot's shadow run, on the visitor's own exports ----------
 PILOT_PLAIN = {"email.bank_change_request": "the bank change was asked for by email"}    # from the change log: it reads no emails
+def held_board(d: pilot.Decision) -> str:
+    """A payment the rules keep out of the bank file, drawn like the agents' boards: what the files say about it, each
+    reason with its weight, and whom to call. The files are the visitor's: every word of theirs is escaped."""
+    e, held = html.escape, d.decision == "hold"
+    limit, verb = (HOLD_AT, "holds a payment from") if held else (STEP_UP_AT, "asks for a call from")
+    says = [PILOT_PLAIN.get(r) or play.PLAIN.get(r, r) for r in d.reasons]
+    why = "".join(f"<li><span>{e(s[0].upper() + s[1:])}</span><em>+{weight_of(r)}</em></li>" for s, r in zip(says, d.reasons))
+    call = (f"<small>Call back <b>{e(d.callback_number)}</b>, the number on file 60 days before the run"
+            + (f" ({e(d.callback_note)})" if d.callback_note else "") + ".</small>" if d.callback_number else "")
+    return ('<div class="mb files" role="group" aria-label="Why this payment waits"><div class="mb-in"><div>'
+            f'<p class="mb-t">{e(d.vendor)}, invoice {e(d.invoice_no)}</p><ol>{why}</ol></div>'
+            '<div class="mb-hub"><b>The agents\' rules</b>on your files</div>'
+            f'<div class="mb-end"><div class="mb-g"><i style="width:{min(d.risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
+            f"<p>Risk {d.risk}: it {verb} {limit}.</p><strong>{to_the_cent(d.amount)} "
+            f"{'held for a person' if held else 'waits for a call'}</strong>"
+            f'<small>It was going to <i class="id">{e(d.iban)}</i></small>{call}</div></div></div>')
+
+
 with pilot_tab:
     st.subheader("Which of your payments would the agents hold?")
-    st.markdown("**Week 0 of a pilot: the agents' rules on your own files, with no account and nothing stored.** Three "
-                "exports from your ERP (the vendor master, its change log and the payments) show which payments they hold for "
-                "a person, which wait for a call to the supplier's old number, and the bank file without them.")
-    st.caption("From week 5, the same agents share one memory in your own Meko account. Then they also know what your other "
-               "agents have seen and what other companies have confirmed about each account ([the pilot's plan]"
-               "(https://github.com/alessandrorodriguez881/payee-sentinel/blob/main/docs/PILOT.md)). Please use invented or "
-               "anonymised data.")
-    if st.toggle("Upload my own files", value=False, key="pilot_own"):
+    st.markdown("**Three exports from your ERP, no account, nothing stored.** The agents' rules say which payments to hold, "
+                "which need a call first, and write the bank file without them.")
+    whose = st.segmented_control("Whose files", ["The invented example", "My own files"], default="The invented example",
+                                 key="pilot_whose", label_visibility="collapsed")
+    if whose == "My own files":
         cols = st.columns(4)
         vendors = cols[0].file_uploader("vendors.csv", type="csv", key="pilot_vendors")
         changes = cols[1].file_uploader("changes.csv", type="csv", key="pilot_changes")
         payments = cols[2].file_uploader("payments.csv", type="csv", key="pilot_payments")
         callbacks = cols[3].file_uploader("callbacks.csv (optional)", type="csv", key="pilot_callbacks")
+        st.caption("Please use invented or anonymised data: `python -m payee_sentinel.anonymize`, on your own machine, makes a "
+                   "copy that gets the same decisions.")
     else:
         example = pilot.example_files()
         vendors, changes, payments = example["vendors.csv"], example["changes.csv"], example["payments.csv"]
         callbacks = example.get("callbacks.csv")
-        st.caption("The invented example: Hallberg Components GmbH pays 8 suppliers from June to November 2026, and "
-                   "one of them is taken over in October.")
+        st.caption("Hallberg Components GmbH pays 8 suppliers from June to November 2026, and one of them is taken over in "
+                   "October.")
     if vendors is None or changes is None or payments is None:
         st.info("Upload vendors.csv, changes.csv and payments.csv to run the rules; callbacks.csv is optional. Up to "
                 f"{pilot.MAX_ROWS:,} rows and 25 MB per file.")
@@ -2893,10 +2912,12 @@ with pilot_tab:
                 st.info("These files hold no payments to decide.")
             else:
                 said = {"hold": "Held for a person", "call back first": "Call back first", "release": "Released"}
+                tone = {"hold": "red", "call back first": "orange", "release": "green"}
                 for col, d in zip(st.columns(len(pilot.DECISIONS)), pilot.DECISIONS):
-                    with col.container(border=True, height="stretch"):
-                        st.metric(said.get(d, d), pilot_rep.count(d))
-                        st.caption(pilot.eur(pilot_rep.amount(d)))
+                    with col.container(border=True, height="stretch", key=f"money_{tone[d]}_pilot"):
+                        st.markdown(f"**{said[d]}**")
+                        st.markdown(f":{tone[d]}[**{pilot_rep.count(d)}**]")
+                        st.markdown(f":{tone[d]}[**{to_the_cent(pilot_rep.amount(d))}**]")
                 flagged = [r for r in pilot_runs if pilot.held_back(pilot_rep, r)]
                 run_at = st.selectbox(
                     "Payment run", pilot_runs, index=pilot_runs.index(flagged[0] if flagged else pilot_runs[-1]),
@@ -2905,15 +2926,12 @@ with pilot_tab:
                 held = pilot.held_back(pilot_rep, run_at)
                 sent = [d for d in pilot_rep.decisions if d.run_at == run_at and d.decision == "release"]
                 st.markdown(f"**{len(sent)} transfer{'s' if len(sent) != 1 else ''} go in this run's bank file "
-                            f"({pilot.eur(sum(d.amount for d in sent))}); {len(held)} "
+                            f"({to_the_cent(sum(d.amount for d in sent))}); {len(held)} "
                             f"{'stays' if len(held) == 1 else 'stay'} out of it.**")
-                for d in held:
-                    line = (f"- **{d.decision}**: invoice {d.invoice_no}, {d.vendor}, {pilot.eur(d.amount)} to "
-                            f"`{d.iban}`. Risk {d.risk}: {'; '.join(PILOT_PLAIN.get(r) or play.PLAIN.get(r, r) for r in d.reasons)}.")
-                    if d.callback_number:
-                        line += (f" Call back {d.callback_number}, the number on file 60 days before the run"
-                                 + (f" ({d.callback_note})." if d.callback_note else "."))
-                    st.markdown(line)
+                for d in held[:5]:
+                    st.html(held_board(d))
+                if held[5:]:
+                    st.caption(f"And {len(held) - 5} more, with their reasons, in «Every payment, one row each», below.")
                 st.download_button(
                     "Download this run's bank file (SEPA pain.001, without the payments held back)",
                     pilot.bank_file(pilot_rep, run_at), file_name=f"payment_run_{run_at:%Y-%m-%d}.xml",
@@ -2927,9 +2945,11 @@ with pilot_tab:
                                        "new IBAN": b["new_iban"], "risk": b["risk"],
                                        "reasons": ", ".join(b["reasons"])} for b in pilot_rep.blocked_changes],
                                      hide_index=True)
-                st.caption("What an ERP export cannot show (portal logins, the emails themselves, other companies' cases) is what "
-                           "the agents add through Meko's shared memory: this run is a floor, not a measurement.")
+                st.caption("An ERP export does not show portal logins, the emails themselves or other companies' cases, so this is "
+                           "a floor. It is week 0 of [the pilot's plan](https://github.com/alessandrorodriguez881/payee-sentinel/"
+                           "blob/main/docs/PILOT.md): from week 5 the same agents share one memory in your own Meko account, and "
+                           "then they also know what your other agents saw and what other companies confirmed about each account.")
     with st.expander("How to prepare your files", icon=":material/help:"):
-        st.markdown("On your own machine, `python -m payee_sentinel.anonymize` makes an anonymised copy of your exports that "
-                    "gets the same decisions. The columns, and the pilot this is the first step of, are in `docs/PILOT.md`; "
-                    "the rules and weights are the agents' own (`payee_sentinel/agents.py`).")
+        st.markdown("The columns are in `docs/PILOT.md`, with the pilot this is the first step of. On your own machine, "
+                    "`python -m payee_sentinel.anonymize` makes an anonymised copy of your exports that gets the same "
+                    "decisions. The rules and weights are the agents' own (`payee_sentinel/agents.py`).")
