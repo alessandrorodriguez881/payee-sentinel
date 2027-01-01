@@ -2579,8 +2579,8 @@ with results_tab:
         st.html(retold)
     adds, ties = st.columns(2, border=True)
     adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
-                  "earlier, from the patterns a person approved.\n- One service holds every agent's clues, approvals "
-                  "and traces.")
+                  "earlier, from the patterns a person approved.\n- One service keeps every agent's clues, what a person "
+                  "approved and why each decision was made. Around a vector table, you would build all that.")
     ties.markdown("**Where it does not win**\n\n- A shared table stops as many of the 320 and, taught the approved "
                   "patterns, acts as early.\n- A plain vector table misses only two of the 56, and also loses "
                   "€0 in the 600.\n- In English alone, keyword search finds as many: our first hypothesis failed.")
