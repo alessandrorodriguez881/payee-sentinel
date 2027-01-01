@@ -21,8 +21,11 @@
 .engine { padding: 16px 16px 18px; border-radius: 14px; background: rgba(185, 197, 218, .09); } .engine.meko { background: rgba(36, 88, 184, .38); box-shadow: inset 0 0 0 2px var(--sky); }
 .engine h3 { font-size: 17px; font-weight: 600; line-height: 1.3; letter-spacing: -.01em; color: var(--paper); }
 .n { margin-top: 6px !important; font-size: clamp(22px, 2.7cqi, 34px); font-weight: 700; line-height: 1.15; letter-spacing: -.03em; white-space: nowrap; font-variant-numeric: tabular-nums; }
-.asking .engine { position: relative; } .asking :is(.n, .of, .heads, .cells) { visibility: hidden; }
-.asking .engine::after { content: "?"; position: absolute; inset: 44px 0 0; display: grid; place-items: center; font-size: clamp(64px, 11cqi, 140px); font-weight: 700; color: rgba(185, 197, 218, .5); } .asking .engine.meko::after { color: var(--sky); }
+/* until all 56 are sent, one large mark per engine over the squares' room: a question, then a tick or a cross */
+.mark { display: none; } .single .engine { position: relative; } .single :is(.n, .heads, .cells, .legend) { visibility: hidden; }
+.single .mark { position: absolute; inset: 44px 0 84px; display: grid; place-items: center; font-size: clamp(60px, 10.5cqi, 132px); font-weight: 700; line-height: 1; color: rgba(185, 197, 218, .5); } .single .meko .mark { color: var(--sky); }
+.mark svg { width: 1em; height: 1em; overflow: visible; } .mark path { fill: none; stroke: currentColor; stroke-width: 15; stroke-linecap: round; stroke-linejoin: round; }
+.single .mark.cross { color: var(--orange); } .single .engine:not(.meko) .mark.tick { color: #C9D6EE; } .single .says { font-size: clamp(14px, 1.9cqi, 21px); }
 .of { min-height: 21px; font-size: 14px; color: var(--soft); }
 .heads, .cells { display: grid; grid-template-columns: repeat(7, minmax(0, 1fr)); gap: 4px; } .heads { margin: 12px 0 4px; font-size: 12px; line-height: 16px; text-align: center; color: var(--soft); }
 .cells button { aspect-ratio: 1; min-width: 0; padding: 0; border-radius: 4px; border: 1.5px solid rgba(185, 197, 218, .42); background: transparent; cursor: pointer; transition: background .25s, border-color .25s; } .cells button:hover { border-color: #fff; }

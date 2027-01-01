@@ -49,11 +49,14 @@ export default function (component) {
     box.classList.toggle("long", !shut || body.scrollHeight > body.clientHeight + 4); put(".more", shut ? "Read it all" : "Show less")
   }
 
+  // each engine's answer to the email on the table: a question until it is sent, then a tick or a cross and its words
+  const DRAWN = { tick: "M17 54 41 77 84 25", cross: "M25 25 75 75M75 25 25 75" }
   function verdicts() {
     for (const { key } of data.engines) {
-      const v = emails[now.at][key], near = cases[v.closest], box = $(`.${key} .says`)
-      if (!now.sent.has(now.at)) { box.replaceChildren(); continue }
-      box.classList.toggle("wrong", v.flagged[0] === honest())
+      const v = emails[now.at][key], near = cases[v.closest], box = $(`.${key} .says`), mark = $(`.${key} .mark`), wrong = v.flagged[0] === honest()
+      if (!now.sent.has(now.at)) { box.replaceChildren(); mark.className = "mark"; mark.textContent = "?"; continue }
+      box.classList.toggle("wrong", wrong); mark.className = `mark ${wrong ? "cross" : "tick"}`
+      mark.innerHTML = `<svg viewBox="0 0 100 100"><path d="${DRAWN[wrong ? "cross" : "tick"]}"/></svg>`
       const other = honest() ? (v.flagged[1] ? "raises a false alarm" : "lets it through") : (v.flagged[1] ? "finds it" : "misses it")
       const why = v.flagged[0] !== v.flagged[1] ? `With its other setting, it ${other}.` : near.label === "legitimate" ? "Closest memory: an honest change."
         : near.id === emails[now.at].case ? "Closest memory: this same scam." : "Closest memory: a scam."
@@ -63,11 +66,11 @@ export default function (component) {
 
   function counts() {
     const ids = all(now.label), some = ids.filter((id) => now.sent.has(id))
-    $(".columns").classList.toggle("asking", !some.length)          // a question until an email is sent, not three empty boards
+    root.classList.toggle("single", !now.grid)          // one large mark per engine, and the squares once all are sent
     for (const { key } of data.engines) {
       const got = flags(key, some)                      // the other setting too, once every email is sent
-      put(`.${key} .n`, !some.length ? "–" : some.length < ids.length ? `${got[0]}` : range(got))
-      put(`.${key} .of`, !some.length ? "nothing sent yet" : honest() ? `false alarms in ${some.length}` : `of ${some.length} recognised`)
+      put(`.${key} .n`, !now.grid ? "–" : some.length < ids.length ? `${got[0]}` : range(got))
+      put(`.${key} .of`, now.grid ? (honest() ? `false alarms in ${some.length}` : `of ${some.length} recognised`) : some.length > 1 ? `${got[0]} of ${some.length} recognised` : "")
     }
   }
 
@@ -90,7 +93,9 @@ export default function (component) {
   }
 
   function one() {
+    now.grid = all(now.label).every((id) => id === now.at || now.sent.has(id))
     send([now.at]); look()
+    if (!still() && !now.grid) for (const mark of root.querySelectorAll(".mark")) mark.animate([{ transform: "scale(1.6)", opacity: 0 }, { transform: "none", opacity: 1 }], { duration: 280, easing: "ease-out" })
     const wrong = data.engines.filter(({ key }) => emails[now.at][key].flagged[0] === honest()), s = wrong.length === 1 ? "s" : ""
     const right = wrong.length && !wrong.some((x) => x.key === "meko") ? ` Meko ${honest() ? "lets it through" : "recognises it"}.` : ""
     put(".p", !wrong.length ? (honest() ? "Nobody raises a false alarm." : "All three recognise it.") : `${upper(join(wrong.map((x) => x.the)))} ${honest() ? `raise${s} a false alarm` : `miss${s && "es"} it`}.${right}`)
@@ -98,7 +103,7 @@ export default function (component) {
   }
 
   function every() {
-    const rest = all(now.label).filter((id) => !now.sent.has(id)); offer([])
+    const rest = all(now.label).filter((id) => !now.sent.has(id)); offer([]); now.grid = true; counts()
     if (still()) { send(rest); done(); return }
     rest.forEach((id, i) => now.timers.push(setTimeout(() => send([id]), i * 28)))
     now.timers.push(setTimeout(done, rest.length * 28 + 300))
@@ -123,7 +128,7 @@ export default function (component) {
   }
 
   function begin(label) {
-    now.timers.forEach(clearTimeout); now.timers = []; now.label = label; now.sent.clear(); root.classList.toggle("honest", honest())
+    now.timers.forEach(clearTimeout); now.timers = []; now.label = label; now.grid = false; now.sent.clear(); root.classList.toggle("honest", honest())
     const own = data.cases.filter((c) => c.label === label), languages = Object.keys(data.languages).length
     put(".which span", honest() ? "The honest reason to change bank" : "The scam the agents already know")
     $(".which select").replaceChildren(...own.map((c) => { const o = make("option", "", upper(c.kind)); o.value = c.id; return o }))
@@ -137,7 +142,7 @@ export default function (component) {
   }
 
   $(".columns").replaceChildren(...data.engines.map(({ key, name }) =>
-    make("section", `engine ${key}`, make("h3", "", name), make("p", "n"), make("p", "of"),
+    make("section", `engine ${key}`, make("h3", "", name), make("div", "mark"), make("p", "n"), make("p", "of"),
       make("div", "heads", ...Object.keys(data.languages).map((lang) => make("span", "", lang))), make("div", "cells"), make("p", "says"))))
   $(".langs").replaceChildren(...Object.entries(data.languages).map(([lang, name]) => {
     const b = press("", name, () => letter(`${emails[now.at].case}-${lang}`)); b.dataset.lang = lang; return b }))

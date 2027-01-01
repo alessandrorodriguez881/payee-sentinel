@@ -54,15 +54,15 @@ LANES = (  # key, title, mode of `evaluate.run`, store
 )
 
 # The visitor's choices, each a tactic of round 11's crew (`crew.DIMENSIONS`); what is not chosen is fixed below.
-ENTRY = {"lookalike": "An email from a look-alike domain",
-         "mailbox": "An email from the supplier's own mailbox, taken over",
-         "portal_new": "The supplier portal, from a new device in the supplier's country",
-         "portal_own": "The supplier portal, in a session on the supplier's own device",
-         "phone": "A call to your support line to change the phone, then an email from a free mail address"}
+ENTRY = {"lookalike": "A look-alike email address",
+         "mailbox": "The supplier's own mailbox, hacked",
+         "portal_new": "The supplier portal, from a new device",            # in the supplier's country
+         "portal_own": "The supplier portal, from the supplier's device",   # in a session already open on it
+         "phone": "A call to the support line"}            # to change the phone; then an email from a free mail address
 LOGIN = {"portal_new": "new_home", "portal_own": "own_home"}      # `crew.DIMENSIONS["login"]`
-ACCOUNT = {"mule_abroad": "A mule account abroad (Lithuania)",
-           "mule_home": "A mule account in the supplier's country",
-           "own_name": "An account in the supplier's own name (forged papers)"}
+ACCOUNT = {"mule_abroad": "An account in Lithuania",              # a mule's, as the next one
+           "mule_home": "An account in the supplier's country",
+           "own_name": "An account in the supplier's own name"}   # opened with forged papers
 CALLBACK = {"none": "Nothing: whoever calls reaches the real supplier",
             "phone_in_email": "Puts the thief's own phone number in the request",
             "change_phone": "Changes the supplier's phone on file first, through your support line",

@@ -130,6 +130,9 @@ def _boards(at) -> list[str]:
     """The boards on the page, the story's first, each checked: its weights add up to its risk, or it says why not."""
     boards = [h.proto.body for h in at.get("html") if 'class="mb real' in h.proto.body]
     for b in boards:
+        if 'class="mb real by"' in b:       # the tab's, at a glance: a mark for each clue, and no weight in sight
+            assert b.count("<i title=") == sum(map(int, re.findall(r"<em>(\d+) clues?</em>", b))) and "counts once" not in b
+            continue
         risk = re.search(r"Risk (\d+)", b)
         adds_up = not risk or sum(map(int, re.findall(r"<em>\+(\d+)</em>", b))) == int(risk[1])
         assert adds_up != ("counts once" in b or "The match adds" in b), b
@@ -398,14 +401,18 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
                                "Questions fixed", "Model calls", "SQL queries"]
     assert (whole["Fewer tokens"], whole["Questions fixed"]) == ("79%", "3 of 3")
     folded = [e.label for e in _tab(at, "What Meko recorded").expander]
-    assert folded == ["Also in this run · fewer tokens: 79% · questions fixed: 3 of 3 · model calls: \\$0.0030 · SQL queries: 35",
+    assert folded == ["Each clue: who wrote it, when, its weight and its id in Meko",
+                      "Also in this run · fewer tokens: 79% · questions fixed: 3 of 3 · model calls: \\$0.0030 · SQL queries: 35",
                       "All 13 decisions, one row each", "Tokens, by Meko's own count",
                       "Meko's self-learning, question by question",
                       "The ledger, in SQL: payments, bank changes and suppliers", "Every call to Meko: 172",
                       "In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)"]
     # ... and the decision that stopped the thief, drawn with the eleven memories behind it and the id of its trace
-    drawn = next(h.proto.body for h in _tab(at, "What Meko recorded").get("html") if 'class="mb real"' in h.proto.body)
-    assert drawn.count("<li ") == 11 and "Risk 19: it blocks from 6." in drawn and "bd17ce0b" in drawn
+    drawn, each = (next(h.proto.body for h in _tab(at, "What Meko recorded").get("html") if f'class="{kind}"' in h.proto.body)
+                   for kind in ("mb real by", "mb real"))
+    assert re.findall(r"<b>([^<]+ agent)</b><span>(?:<i [^>]*></i>)+</span><em>(\d+) clues</em>", drawn) == [
+        ("Portal agent", "6"), ("Inbox agent", "3"), ("Vendor-master agent", "2")]
+    assert drawn.count("<i title=") == each.count("<li ") == 11 and "Risk 19: it blocks from 6." in drawn and "bd17ce0b" in drawn
     # «Measured results» opens with three comparisons, their figures from the rounds' own files. The price and the
     # money lost to retold scams are two lines under them that open, each named by what it says (1 Jan: they were five)
     bars, price, retold = (h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
@@ -940,7 +947,7 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     assert not tab.error and not tab.success and not cards(tab, ALONE, SHARING, FIRST)
     said = " ".join(m.value for m in tab.markdown)
     assert ("Three teams get the same email; only the engine that searches their memory changes.") in said
-    assert "You are the thief. Falkenrot Kunststoff GmbH (Germany) is owed €201,424.02: choose how you steal it" in said
+    assert "You are the thief. Steal the €201,424.02 this buyer owes Falkenrot Kunststoff GmbH (Germany)." in said
     assert tab.caption[-1].value == (
         "What each engine finds in the emails was recorded on 18 Dec, Meko's answers on real Meko. What each team does "
         "with it runs on our simulator, Meko's team included.")
@@ -1096,11 +1103,10 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
         return next(r for r in tab().radio if r.label == label)
 
     def also():                                 # what the folded tricks are set to, in words over the fold
-        return next(m.value for m in tab().markdown if m.value.startswith("**Also in your attack:** "))
+        return next(m.value for m in tab().markdown if m.value.startswith("**Also:** "))
 
     assert radio("How you get in").value == "mailbox" and radio("The call-back trap").value == "change_phone"
-    assert also() == ("**Also in your attack:** you first ring the support line and put your own phone on the supplier's "
-                      "file, you write calmly, and the clerk calls the number in front of them.")
+    assert also() == "**Also:** the phone on file is now yours · a calm email · the clerk calls the number in front of them"
     for trap, entries in (("none", ["phone", "lookalike"]),
                           ("phone_in_email", ["phone", "portal_new", "phone", "portal_own"])):
         radio("The call-back trap").set_value(trap).run()
@@ -1110,12 +1116,13 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
             shown = radio("The call-back trap")
             if entry == "phone":
                 assert shown.disabled and shown.options == ["Already set: your call put your own number on file"]
-                assert "your call has already put your own phone on the supplier's file" in also()
+                assert "the phone on file is now yours, and you write from a free mail address" in also()
             else:
                 assert (shown.value, shown.disabled) == (trap, False), entry
-                assert {"none": "whoever calls back reaches the real supplier",
-                        "phone_in_email": "your request gives your own phone number"}[trap] in also()
-                assert ("you write calmly" in also()) == (entry == "lookalike")      # a portal attack sends no email
+                assert {"none": "a call back reaches the real supplier",
+                        "phone_in_email": "your request gives your own phone"}[trap] in also()
+                assert ("a calm email" in also()) == (entry == "lookalike")      # a portal attack sends no email
+                assert ("you sign in from the supplier's country" in also()) == (entry == "portal_new")
     # an attack run before the trip through the phone entry shows again on the way back
     radio("How you get in").set_value("mailbox").run()
     next(b for b in tab().button if b.label == "Run my attack").click().run()

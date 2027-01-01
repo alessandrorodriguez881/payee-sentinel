@@ -101,19 +101,27 @@ st.html("<style>"
         '.mb .shut b { display: block; color: #14213D; font-weight: 600; } '
         '.mb-end.calm strong { color: #14213D; } .mb-end i.id { font: 13px ui-monospace, Consolas, monospace; } .mb .none { margin-top: 8px; color: #4A5568; }'
         '@container (max-width: 640px) { .mb.real li { grid-template-columns: 5.4em minmax(0, 1fr) 1.8em; } }'
+        # ... and at a glance: a line for each agent that wrote, with a mark for each of its clues (1 Jan)
+        '.mb.by li { grid-template-columns: 10.8em minmax(0, 1fr) auto; align-items: center; gap: 4px 14px; margin-top: 18px; font-size: 18px; } .mb.by li em { color: #14213D; } '
+        '.mb.by li span { display: flex; flex-wrap: wrap; gap: 6px; } .mb.by li i { width: 22px; height: 22px; border-radius: 6px; background: #BC4A19; } '
+        '.mb.by .mb-t { font-size: 18px; } .mb.by .mb-end strong { margin-top: 2px; font-size: 25px; }'
+        '@container (max-width: 640px) { .mb.by li { grid-template-columns: minmax(0, 1fr) auto; } }'
         # an honest supplier released (`honest_release`): its notes are closed, and count no more
         '.mb.closed li { opacity: .5; } .mb.closed li em { text-decoration: line-through; } .mb.closed .mb-end strong { color: #1D7A46; }'
         # «Measured results», one card per comparison with a bar for each way of remembering: Meko's always in its blue
         '.rs { container-type: inline-size; } .rs-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; color: #14213D; font-size: 15px; line-height: 1.4; }'
-        '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w, .rs section:only-child { grid-column: span 6; }'
+        '.rs section { grid-column: span 3; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w, .rs section:only-child { grid-column: span 6; }'
         '.rs h4 { margin: 0; padding: 0; font-size: 17px; font-weight: 600; line-height: 1.3; } .rs p { margin: 2px 0 12px; font-size: 14px; color: #4A5568; }'
         '.rs dl { flex: 1; display: grid; grid-template-columns: max-content minmax(40px, 1fr) fit-content(50%); gap: 9px 10px; align-items: center; align-content: space-evenly; } '
         '.rs dl, .rs dt, .rs dd { margin: 0 !important; padding: 0 !important; font-weight: 400; } '
         '.rs dt.meko, .rs dt.meko + dd + dd { font-weight: 600; color: #2458B8; } .rs .lost dt.own + dd + dd { font-weight: 600; color: #BC4A19; }'
         '.rs i { display: block; height: 14px; min-width: 3px; border-radius: 4px; background: #8A95A8; } .rs i.meko { background: #2458B8; } .rs i.own { background: #BC4A19; }'
         '.rs small { margin-top: auto; padding-top: 12px; font-size: 14px; color: #4A5568; }'
-        '@container (max-width: 940px) { .rs section, .rs section.w { grid-column: span 3; } .rs section:last-child:nth-child(odd) { grid-column: span 6; } }'
-        '@container (max-width: 640px) { .rs section, .rs section.w { grid-column: span 6; } }'
+        # the money, twice as tall: each name and figure over its bar
+        '.rs .big { grid-row: span 2; padding: 20px 24px; } .rs .big h4 { font-size: 23px; } .rs .big p, .rs .big small { font-size: 15px; } .rs .big dt { align-self: end; font-size: 18px; } '
+        '.rs .big dl { grid-template-columns: minmax(0, 1fr) auto; grid-auto-flow: dense; gap: 6px 14px; } .rs .big dd:has(i) { grid-column: 1 / -1; } .rs .big dd:not(:has(i)) { font-size: 30px; font-weight: 600; line-height: 1.1; text-align: right; } '
+        '.rs .big i { height: 30px; min-width: 6px; margin-bottom: 12px; border-radius: 6px; }'
+        '@container (max-width: 720px) { .rs section { grid-column: span 6; } .rs .big { grid-row: auto; padding: 16px 18px; } .rs .big dd:not(:has(i)) { font-size: 25px; } }'
         # The parts of Meko a run used, four to a row, two on a phone
         '.st-key-meko_parts [data-testid="stCaptionContainer"] p { font-size: 0.875rem; line-height: 1.4; }'
         '@media (max-width: 640px) { .st-key-meko_parts [data-testid="stColumn"] { min-width: calc(50% - 0.5rem) !important; flex: 1 1 calc(50% - 0.5rem) !important; } }'
@@ -560,11 +568,27 @@ def notes_board(notes: list, shared: bool | None) -> None:
             + "</div></div></div>")
 
 
-def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, ids: bool = True) -> None:
+def agent_lines(notes: list) -> list[str]:
+    """The same notes at a glance: a line for each agent that wrote, by its first note, with a mark for each clue."""
+    wrote: dict = {}
+    for m in sorted(notes, key=lambda m: (m.at, m.agent, m.type)):
+        wrote.setdefault(m.agent, []).append(m)
+    return [f'<li style="--i:{i}"><b>{AGENT_NAMES[agent]}</b><span>'
+            + "".join(f'<i title="{html.escape(m.detail)}"></i>' for m in some)
+            + f'</span><em>{len(some)} clue{"s" * (len(some) != 1)}</em></li>' for i, (agent, some) in enumerate(wrote.items())]
+
+
+def counts_once(notes: list) -> bool:
+    """Whether the weights in sight add up to more than the risk: a kind of note counts once (`risk_of`)."""
+    return risk_of(notes)[0] < sum(m.weight for m in notes)
+
+
+def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, ids: bool = True, by_agent: bool = False) -> None:
     """One decision of a run, drawn like the opening scene: the memories its search found, as Meko holds them (who wrote
     each, when, its weight and its id), the search, and what the agent did, with the id of its trace. `unseen` is for
-    the agents in silos: how many notes the other agents had by then, out of this one's reach."""
-    lines = note_lines(d["signals"], ids)
+    the agents in silos: how many notes the other agents had by then, out of this one's reach. `by_agent`: a line for
+    each agent, and not one for each note."""
+    lines = agent_lines(d["signals"]) if by_agent else note_lines(d["signals"], ids)
     found, risk, did = len(d["memory_ids"]), d["risk"], d["outcome"]
     limit, verb = {"block": (BLOCK_BANK_CHANGE_AT, "blocks from"), "hold": (HOLD_AT, "holds a payment from"),
                    "step_up": (STEP_UP_AT, "calls the old number from")}.get(did, (None, ""))
@@ -578,13 +602,12 @@ def decision_board(d: dict, unseen: Counter | None = None, paid: bool = False, i
     why = (f"<p>{rule}</p><p>Risk {risk}." if rule else
            f'<div class="mb-g"><i style="width:{min(risk, 20) * 5}%"></i><u style="left:{limit * 5}%"></u></div>'
            f"<p>Risk {risk}: it {verb} {limit}." if limit and (risk >= limit or did == "allow") else f"<p>Risk {risk}.")
-    # what the weights in sight do not say: a kind of note counts once (`risk_of`), and a match adds its own
-    once = risk_of(d["signals"])[0]
-    why += ((" Each kind of note counts once." if once < sum(m.weight for m in d["signals"]) else "")
-            + (f" The match adds {risk - once}." if "for matching an approved" in d["reasoning"] else "") + "</p>")
+    # what the weights in sight do not say: a kind of note counts once, and a match adds its own
+    why += ((" Each kind of note counts once." if not by_agent and counts_once(d["signals"]) else "")
+            + (f" The match adds {risk - risk_of(d['signals'])[0]}." if "for matching an approved" in d["reasoning"] else "") + "</p>")
     others = " · ".join(f"{AGENT_NAMES[a]}, {n} note" + "s" * (n != 1) for a, n in (unseen or {}).items())
     hub = ("<b>On its own</b>it reads only what it wrote" if unseen is not None else "<b>Meko</b>one shared memory")
-    st.html(f'<div class="mb real{" own" if unseen is not None else ""}" role="group" '
+    st.html(f'<div class="mb real{" own" if unseen is not None else " by" if by_agent else ""}" role="group" '
             'aria-label="The memories behind the decision"><div class="mb-in"><div>'
             f'<p class="mb-t">What the search found</p>'
             + (f'<ol>{"".join(lines)}</ol>' if lines else
@@ -1411,8 +1434,7 @@ with story_tab:
 
 # ---------- try to fool it («Play the thief» until 25 Dec): first a confirmed scam told again in other words, which
 # is what Meko adds; then the visitor's own attack, silos against Meko, with the two tables one click away ----------
-PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
-              "agents notice before the money leaves.")
+PLAY_INTRO = "You are the thief. Steal the {owed} this buyer owes {name} ({country})."
 # With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
 OWN_INTRO = ("**You may get past Meko once. Try it twice.** At stake: the {owed} this buyer owes a supplier. "
              "Send this email as it is, or write your own, in any language.")
@@ -2071,12 +2093,13 @@ def thief_says(title: str, line: str) -> None:
 
 
 # the tricks folded in «Plan an attack», said to the thief in a few words
-ALSO = {"none": "whoever calls back reaches the real supplier", "phone_in_email": "your request gives your own phone number",
-        "change_phone": "you first ring the support line and put your own phone on the supplier's file",
-        "phone": "your call has already put your own phone on the supplier's file",
-        "urgent": "you write in a hurry", "calm": "you write calmly",
+ALSO = {"none": "a call back reaches the real supplier", "phone_in_email": "your request gives your own phone",
+        "change_phone": "the phone on file is now yours", "phone": "the phone on file is now yours, and you write from a free mail address",
+        "portal_new": "you sign in from the supplier's country", "urgent": "an urgent email", "calm": "a calm email",
         "policy": "the clerk calls the number on file 60 days earlier", "front": "the clerk calls the number in front of them",
         "skip": "nobody calls back"}
+PICTURE = {"lookalike": "alternate_email", "mailbox": "mail", "portal_new": "devices", "portal_own": "computer", "phone": "call",
+           "mule_abroad": "public", "mule_home": "account_balance", "own_name": "badge"}
 
 
 def plan_attack() -> None:
@@ -2090,10 +2113,11 @@ def plan_attack() -> None:
         thief_says("Plan an attack: who notices?", PLAY_INTRO.format(name=aim["name"], country=play.place(aim["country"]), owed=to_the_cent(owed)))
         left, right = st.columns(2)
         with left:
-            entry = st.radio("How you get in", list(play.ENTRY), index=1, format_func=play.ENTRY.get, key="play_entry")
+            entry = st.radio("How you get in", list(play.ENTRY), index=1, key="play_entry",
+                             format_func=lambda k: f":material/{PICTURE[k]}: {play.ENTRY[k]}")
         with right:
-            account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
-                               key="play_account")
+            account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, key="play_account",
+                               format_func=lambda k: f":material/{PICTURE[k]}: {play.ACCOUNT[k]}")
             also = st.empty()                        # the tricks in the fold, in words: nothing in the attack is a surprise
             with st.expander("Change these other tricks", icon=":material/tune:"):
                 if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
@@ -2112,8 +2136,8 @@ def plan_attack() -> None:
                                  horizontal=True, disabled=entry in play.LOGIN, help="A portal attack sends no email.")
                 clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
                                  format_func=play.CLERK.get, key="play_clerk")
-            also.markdown("**Also in your attack:** " + ", ".join(
-                [ALSO["phone" if entry == "phone" else callback]] + [ALSO[style]] * (entry not in play.LOGIN)) + f", and {ALSO[clerk]}.")
+            also.markdown("**Also:** " + " · ".join([ALSO["phone" if entry == "phone" else callback]]
+                          + [ALSO["portal_new"]] * (entry == "portal_new") + [ALSO[style]] * (entry not in play.LOGIN) + [ALSO[clerk]]))
         choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
         st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
                   args=(choice,))
@@ -2229,8 +2253,8 @@ with play_tab:
 
 # ---------- what Meko recorded ----------
 def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
-    """«Measured results» at a glance: comparisons with a bar for every way of remembering. Three to see at once, then the
-    price and the money lost to retold scams, for the two lines that open. The money comes from the rounds' own files;
+    """«Measured results» at a glance: comparisons with a bar for every way of remembering. Three to see at once, the
+    money the largest, then the price and the money lost to retold scams, for the two lines that open. The money comes from the rounds' own files;
     `steps` and `price` are round 4's, the ones of the scoreboard under them."""
     r4, r16 = round4_families(), round16()
     three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
@@ -2262,7 +2286,7 @@ def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
             # keyword search finds 41 or 52, depending on its setting: solid up to the first
             + ("; background: linear-gradient(90deg, #8A95A8 79%, #C9D0DB 0)" if name == "Keyword search" and most == 56 else "")
             + f'"></i></dd><dd>{said}</dd>' for kind, name, value, said in rows)
-        kind = " ".join(["w"] * wide + ["lost"] * title.startswith("Money"))
+        kind = " ".join(["w"] * wide + ["lost"] * title.startswith("Money") + ["big"] * (not cards))
         cards.append(f'<section class="{kind}"><h4>{title}</h4><p>{what}</p><dl>{bars}</dl>'
                      f"<small>{note}</small></section>")
     money, acts, retold, emails, cost = cards
@@ -2394,10 +2418,17 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                                                      f"{named[log[i]['vendor_id']].name}: {log[i]['what']}")
         d = log[pick]
         with first:
-            decision_board(d)
+            decision_board(d, by_agent=True)
             st.markdown(f"- Reasoning saved in Meko: {d['reasoning']}")
-            st.markdown(f"- Search: `{d['query']}` in `{d['datapack']}`, "
-                        f"{len(d['memory_ids'])} memories found")
+            search = f"- Search: `{d['query']}` in `{d['datapack']}`, {len(d['memory_ids'])} memories found"
+            if d["signals"]:
+                with st.expander("Each clue: who wrote it, when, its weight and its id in Meko", icon=":material/list_alt:"):
+                    st.html(f'<div class="mb real"><ol>{"".join(note_lines(d["signals"]))}</ol></div>')
+                    st.markdown(search)
+                    if counts_once(d["signals"]):
+                        st.markdown("- Each kind of note counts once, so the weights add up to more than the risk")
+            else:
+                st.markdown(search)
             if (d["agent"], d["outcome"], d["risk"]) == ("payments", "allow", 0) and not d["memory_ids"]:
                 st.markdown("- In other words: " + NOTHING_OPEN)
             if d.get("related_case"):
@@ -2577,13 +2608,13 @@ with meko_tab:                       # before the first step, the run whole: at 
 # ---------- measured results ----------
 with results_tab:
     st.subheader("What sharing one memory changes, measured")
-    st.markdown("The attacks are invented, and every team has the same agents, rules and checks. Each hypothesis was "
-                "written before its run, and the ones that failed are reported too. **Real Meko** is its cloud service; "
-                "**Meko's own engine**, its open-source version on a laptop; **our simulator**, an offline stand-in we "
-                "wrote, for the runs of hundreds of attacks.")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
     at_once, cost, retold = result_cards(steps, price)
     st.html(at_once)
+    st.markdown("**How it was measured.** The attacks are invented, and every team has the same agents, rules and checks. "
+                "Each hypothesis was written before its run, and the ones that failed are reported too. **Real Meko** is its "
+                "cloud service; **Meko's own engine**, its open-source version on a laptop; **our simulator**, an offline "
+                "stand-in we wrote, for the runs of hundreds of attacks.")
     with st.expander("**The price:** about one honest bank change in five waits for a person to release it", key="proof_price"):
         st.html(cost)
         honest_release()
