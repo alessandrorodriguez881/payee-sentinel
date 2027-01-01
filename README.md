@@ -97,9 +97,9 @@ The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DE
   papers when the clerk skips the call-back (rounds 4 and 17).
 - On real Meko, recall by meaning once missed a German email from a supplier's own mailbox (16 Dec).
 
-**Next:** a shadow run with an accounts-payable team ([the plan](docs/PILOT.md)); the demo's tab "Try your own files"
-already screens a company's own ERP exports. Every number, where each judging criterion is answered and all the honest
-notes: [docs/DETAILS.md](docs/DETAILS.md). The twenty-eight rounds, failures included: [docs/RESULTS.md](docs/RESULTS.md).
+**Next:** a shadow run with an accounts-payable team ([the plan](docs/PILOT.md)); the demo's "Try your own files", under
+"Meko and the results", already screens a company's own ERP exports. Every number, where each judging criterion is answered
+and all the honest notes: [docs/DETAILS.md](docs/DETAILS.md). The twenty-eight rounds, failures included: [docs/RESULTS.md](docs/RESULTS.md).
 
 Built by Alessandro Lair, with help from Claude Code (Anthropic), an AI coding assistant: he directed the work and
 made the product decisions. Claude Code wrote most of the code under his direction.

@@ -830,7 +830,8 @@ with story_tab:
                        "fixed in writing (the most common way past both practices on our scoreboard, at its median "
                        "loss), and the clerk's lapse, calling the number in the email, is part of it. It compares "
                        "sharing with silos, not Meko with a shared table, which reads the same signals and holds the "
-                       "same payment. How often a careful thief gets through is in «Measured results», not in this week."
+                       "same payment. How often a careful thief gets through is in «Measured results», under "
+                       "«Meko and the results», not in this week."
                        + (" Nor how often a thief uses the same account twice: with an account nobody has confirmed, both "
                           "teams of the second company pay him, and a call to a number from the company register would "
                           "stop him with no shared memory." if SECOND_RUN else ""))
@@ -869,7 +870,7 @@ with story_tab:
             st.caption("In these weeks neither team checks the payee's name with the bank or calls the phone number on file "
                        "60 days before. " + ("The other week, above, has both." if on_opening and CAREFUL_RUN else
                                              "The box below opens a week with both." if CAREFUL_RUN else
-                                             "With both: «Measured results»."))
+                                             "With both: «Measured results», under «Meko and the results»."))
             if not on_opening:
                 st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
                 # with the demo's own Meko key, what comes first there
@@ -928,7 +929,7 @@ with story_tab:
                         else " Week 3 runs on the offline simulator."))
             st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                        "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor "
-                       "master keeps no change log; with the first two in every team, see «Measured results»"
+                       "master keeps no change log; with the first two in every team, see «Measured results», under «Meko and the results»"
                        + (", or the careful thief's week, recorded with both."
                           if CAREFUL_RUN else "."))
             st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
@@ -1006,7 +1007,7 @@ with story_tab:
                        "Meko, 8 confirmed scams, each rewritten once by another model (gpt-oss-120b) in seven "
                        "languages, were recognised by meaning 56 times out of 56 [93.6-100 %] (by scam, 8 of 8 "
                        "[63.1-100 %]), with no false alarm, "
-                       "against 41 to 52 with 9 to 13 false alarms for keyword search («Measured results»).")
+                       "against 41 to 52 with 9 to 13 false alarms for keyword search («Measured results», under «Meko and the results»).")
         if ch.kind in ("events", "payments"):
             if ch.act and outcomes.get("consortium") is not None and outcomes["consortium"].lookback:
                 with st.container(border=True):           # Monday 08:30, before the crew's first step at Weller

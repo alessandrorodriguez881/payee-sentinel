@@ -3,8 +3,8 @@ style and script are in `scenes/`.
 
 `opening` is the first screen: the visitor pays the invoices, the thief answers the call, and then he tries another
 company. What it says are weeks 1 and 3 of the run the demo opens on, recorded on real Meko
-(`payee_sentinel.context.replay.demo_recording`), the totals of round 4 (`data/round4/families.json`) and, where the thieves
-tell known scams again, round 16's (`data/round16/test.json`).
+(`payee_sentinel.context.replay.demo_recording`), the totals of round 4 (`data/round4/families.json`) and, where the thief
+tells known scams again, round 20's emails. The FBI's figure, on its first step, has its source in docs/DETAILS.md.
 `retell` opens «Try to fool it»: a scam the agents know, told again in other words, and which engine still recognises it.
 What it shows are round 20's emails and verdicts (`payee_sentinel.play.round20`, 18 Dec, Meko's on real Meko).
 `tests/test_scenes.py` holds every figure, time and sentence below to those files.

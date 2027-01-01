@@ -716,7 +716,7 @@ def test_the_60_second_tour_tells_the_story_in_four_moments_and_jumps_in_any_ord
             assert figure[key] in here[0] and any(figure[key] in s.value for s in at.success), key
         shown = _in_sight(at)
         if key == "tue2":                                     # round 20's number, with where it comes from
-            assert any("56 times out of 56" in v and "«Measured results»" in v for v in shown)
+            assert any("56 times out of 56" in v and "«Measured results», under «Meko and the results»" in v for v in shown)
         if key in ("tue3", "network"):                        # where the comparison ran, and it says so
             assert any("Weller on its own, the comparison, ran on real Meko too (27 Dec)" in v for v in shown)
         # promoted after «Thursday — why?», as in the recorded run, and not before

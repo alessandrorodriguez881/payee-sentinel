@@ -266,7 +266,7 @@ carry no weight. All of it, as it was here until 5 Dec and edited since: `docs/D
 A second recording, of 14 Dec, sits next to the first in the side panel (`?runs=1`): in week 2 an investigator model reads a doubtful
 payment, and the payment's decision trace keeps its verdict, the memories it read in Meko and the SQL the ledger ran on
 Postgres in Meko ([that trace in Meko's portal](media/meko_portal_ledger_trace.png): read the ledger with 3 SQL
-queries, then ask the investigator). The tab «What Meko recorded» counts Meko's calls and tokens and prices the run's model calls at
+queries, then ask the investigator). «What Meko recorded», under «Meko and the results», counts Meko's calls and tokens and prices the run's model calls at
 Groq's list price: **$0.0030** for the five of 10 Dec.
 
 **With both best practices, against a careful thief (round 21).** The demo also replays a week of its own,
