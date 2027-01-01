@@ -403,10 +403,15 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # ... and the decision that stopped the thief, drawn with the eleven memories behind it and the id of its trace
     drawn = next(h.proto.body for h in _tab(at, "What Meko recorded").get("html") if 'class="mb real"' in h.proto.body)
     assert drawn.count("<li ") == 11 and "Risk 19: it blocks from 6." in drawn and "bd17ce0b" in drawn
-    # «Measured results» opens with five comparisons, their figures from the rounds' own files
-    bars = next(h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
-    assert bars.count("<section") == 5 and all(x in bars for x in (
-        "€710,176", "€12,535", "1.34", "1.51", "2.88", "€3,531,262", "€370,107", "€261,681", "4.20"))
+    # «Measured results» opens with three comparisons, their figures from the rounds' own files. The price and the
+    # money lost to retold scams are two lines under them that open, each named by what it says (1 Jan: they were five)
+    bars, price, retold = (h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
+    assert [x.count("<section") for x in (bars, price, retold)] == [3, 1, 1]
+    assert all(x in bars for x in ("€710,176", "€12,535", "1.34", "1.51", "2.88", "41 to 52")) and "4.20" in price
+    assert all(x in retold for x in ("€3,531,262", "€370,107", "€261,681"))
+    assert [e.label for e in _tab(at, "Measured results").expander][:2] == [
+        "**The price:** about one honest bank change in five waits for a person to release it",
+        "**Money lost to retold scams,** in 600 simulated attacks"]
     # the price in calls: what was held, blocked or frozen by mistake and what waited, over the 30 periods of six weeks
     r4 = json.loads((ROOT / "data" / "round4" / "families.json").read_text(encoding="utf-8"))["lanes"]
     calls = {lane: sum(r4[lane]["later_periods"][k] for k in (
@@ -416,7 +421,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # (a change the supplier had just confirmed on an old number needs no call: a click)
     weeks = 6 * r4["meko"]["later_periods"]["periods"]
     assert all(1 < (n - r4[lane]["later_periods"]["honest_changes_confirmed"]) / weeks < 2 for lane, n in calls.items())
-    assert "With the payments that wait for a call, that is one or two calls a week, as with a shared table." in bars
+    assert "With the payments that wait for a call, that is one or two calls a week, as with a shared table." in price
     # ... and how an honest one is released: the board that blocked it, a person's button, and what happens then
     board = lambda: next(h.proto.body for h in at.get("html") if "memory holds about Bakker Elektro" in h.proto.body)  # noqa: E731
     assert "Risk 7: it blocks from 6." in board() and "<strong>Bank change blocked</strong>" in board()
@@ -426,6 +431,7 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     assert "Risk 0: a person closed these notes." in board() and "<strong>Bank change applied</strong>" in board()
     assert "€2,787 leaves on Thursday 29 Oct" in board() and board().count("<li ") == 4
     later = r4["meko"]["later_periods"]
+    assert round(later["honest_changes"] / later["honest_changes_blocked"]) == 5      # «about one in five»
     assert any(m.value == f"**Released in time.** In this test, {later['honest_changes_blocked']} of {later['honest_changes']} honest "
                f"bank changes were stopped like this. In {later['honest_changes_confirmed']}, the supplier had just confirmed on an old "
                f"number: one click. The other {later['honest_changes_blocked'] - later['honest_changes_confirmed']} needed that call. Only "

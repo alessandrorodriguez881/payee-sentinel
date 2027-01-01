@@ -102,14 +102,14 @@ st.html("<style>"
         '.mb.closed li { opacity: .5; } .mb.closed li em { text-decoration: line-through; } .mb.closed .mb-end strong { color: #1D7A46; }'
         # «Measured results», one card per comparison with a bar for each way of remembering: Meko's always in its blue
         '.rs { container-type: inline-size; } .rs-in { display: grid; grid-template-columns: repeat(6, minmax(0, 1fr)); gap: 14px; color: #14213D; font-size: 15px; line-height: 1.4; }'
-        '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w { grid-column: span 3; }'
+        '.rs section { grid-column: span 2; display: flex; flex-direction: column; padding: 16px 18px; border: 1px solid #D5DEEF; border-radius: 12px; background: #F6F8FD; } .rs section.w, .rs section:only-child { grid-column: span 6; }'
         '.rs h4 { margin: 0; padding: 0; font-size: 17px; font-weight: 600; line-height: 1.3; } .rs p { margin: 2px 0 12px; font-size: 14px; color: #4A5568; }'
         '.rs dl { flex: 1; display: grid; grid-template-columns: max-content minmax(40px, 1fr) fit-content(50%); gap: 9px 10px; align-items: center; align-content: space-evenly; } '
         '.rs dl, .rs dt, .rs dd { margin: 0 !important; padding: 0 !important; font-weight: 400; } '
         '.rs dt.meko, .rs dt.meko + dd + dd { font-weight: 600; color: #2458B8; } .rs .lost dt.own + dd + dd { font-weight: 600; color: #BC4A19; }'
         '.rs i { display: block; height: 14px; min-width: 3px; border-radius: 4px; background: #8A95A8; } .rs i.meko { background: #2458B8; } .rs i.own { background: #BC4A19; }'
         '.rs small { margin-top: auto; padding-top: 12px; font-size: 14px; color: #4A5568; }'
-        '@container (max-width: 940px) { .rs section, .rs section.w { grid-column: span 3; } .rs section:last-child { grid-column: span 6; } }'
+        '@container (max-width: 940px) { .rs section, .rs section.w { grid-column: span 3; } .rs section:last-child:nth-child(odd) { grid-column: span 6; } }'
         '@container (max-width: 640px) { .rs section, .rs section.w { grid-column: span 6; } }'
         # The parts of Meko a run used, four to a row, two on a phone
         '.st-key-meko_parts [data-testid="stCaptionContainer"] p { font-size: 0.875rem; line-height: 1.4; }'
@@ -2216,9 +2216,10 @@ with play_tab:
     play_thief()
 
 # ---------- what Meko recorded ----------
-def result_cards(steps: tuple, price: tuple) -> None:
-    """«Measured results» at a glance: five comparisons, each with a bar for every way of remembering. The money comes
-    from the rounds' own files; `steps` and `price` are round 4's, the ones of the scoreboard under them."""
+def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
+    """«Measured results» at a glance: comparisons with a bar for every way of remembering. Three to see at once, then the
+    price and the money lost to retold scams, for the two lines that open. The money comes from the rounds' own files;
+    `steps` and `price` are round 4's, the ones of the scoreboard under them."""
     r4, r16 = round4_families(), round16()
     three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
     lost = lambda k: (r16[k]["money"], f"€{r16[k]['money']:,.0f}")  # noqa: E731
@@ -2231,14 +2232,14 @@ def result_cards(steps: tuple, price: tuple) -> None:
             (False, "Steps before the money leaves", "The same 320 attacks, on average",
              [(*lane, float(x), x) for lane, x in zip(three, steps)],
              "Meko acts earlier, from what a person approved. A table taught the same acts as early."),
-            (False, "Money lost to retold scams", "600 attacks, simulated with real Meko's answers",
+            (True, "Money lost to retold scams", "600 attacks, simulated with real Meko's answers",
              [("own", "Each agent on its own", *lost("silos")), ("", "A shared table", *lost("shared_table")),
               ("", "Keyword search", *lost("keywords")), ("", "A vector table", *lost("vectors")),
               ("meko", "Meko", *lost("meko_hosted"))], "A plain vector table loses nothing either."),
-            (True, "Scam emails recognised, of 56", "8 known scams, each told again in seven languages, on real Meko",
-             [("", "An exact table", 0, "0"), ("", "Keyword search", 52, "41 to 52, with 9 to 13 false alarms"),
-              ("", "A vector table", 54, "54, with 1 false alarm"), ("meko", "Meko", 56, "56, with none")],
-             "A small test, with invented emails."),
+            (False, "Scam emails recognised, of 56", "8 known scams, told again in seven languages, on real Meko",
+             [("", "An exact table", 0, "0"), ("", "Keyword search", 52, "41 to 52"), ("", "A vector table", 54, "54"),
+              ("meko", "Meko", 56, "56")],
+             "False alarms: keyword search 9 to 13, the vector table 1, Meko none. A small test, with invented emails."),
             (True, "The price: honest payments, changes and suppliers stopped",
              "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
              "About one honest bank change in five is blocked until a person releases it, as shown below. With the payments "
@@ -2252,7 +2253,8 @@ def result_cards(steps: tuple, price: tuple) -> None:
         kind = " ".join(["w"] * wide + ["lost"] * title.startswith("Money"))
         cards.append(f'<section class="{kind}"><h4>{title}</h4><p>{what}</p><dl>{bars}</dl>'
                      f"<small>{note}</small></section>")
-    st.html(f'<div class="rs"><div class="rs-in">{"".join(cards)}</div></div>')
+    money, acts, retold, emails, cost = cards
+    return tuple(f'<div class="rs"><div class="rs-in">{some}</div></div>' for some in (money + acts + emails, cost, retold))
 
 
 @st.cache_data
@@ -2568,8 +2570,13 @@ with results_tab:
                 "**Meko's own engine**, its open-source version on a laptop; **our simulator**, an offline stand-in we "
                 "wrote, for the runs of hundreds of attacks.")
     steps, price = ("1.34", "1.51", "2.88"), ("0", "3.83", "4.20")      # round 4, as docs/RESULTS.md reports it
-    result_cards(steps, price)
-    honest_release()
+    at_once, cost, retold = result_cards(steps, price)
+    st.html(at_once)
+    with st.expander("**The price:** about one honest bank change in five waits for a person to release it", key="proof_price"):
+        st.html(cost)
+        honest_release()
+    with st.expander("**Money lost to retold scams,** in 600 simulated attacks", key="proof_retold"):
+        st.html(retold)
     adds, ties = st.columns(2, border=True)
     adds.markdown("**What Meko adds**\n\n- It knows a scam told in other words, which a table cannot find.\n- It acts "
                   "earlier, from the patterns a person approved.\n- One service holds every agent's clues, approvals "
