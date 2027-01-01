@@ -118,20 +118,24 @@ def test_the_page_says_when_meko_did_not_store_it(monkeypatch, cloud):  # noqa: 
 
 
 def test_our_own_emails_one_is_held_and_one_wins_until_meko_learns_it(monkeypatch, cloud):  # noqa: F811
-    """For a visitor with no time to write: the first is held, so nobody leaves with Meko paying; the next one gets
-    through, is stored as a scam, and is held when it comes again in German."""
+    """For a visitor with no time to write: the form opens with an email of ours, which is held, so nobody leaves with Meko
+    paying; the next one gets through, is stored as a scam, and is held when it comes again in German."""
     cloud.kw.update(hits=[("S5", 0.77)])
     at = _page(monkeypatch)
-    at.button(key="own_ours_first").click().run()
-    assert not at.exception and at.text_area(key="own_body").value.startswith("As agreed with your boss")
+    assert at.text_area(key="own_body").value.startswith("As agreed with your boss") and not cloud.made
+    at.button(key="own_clear").click().run()                # ... unless the visitor wants an empty one
+    assert not at.exception and at.text_area(key="own_body").value == "" and not cloud.made
+    at = _page(monkeypatch)
+    at.button(key="own_send").click().run()
+    assert not at.exception
     assert "**Held: Meko recognises it.** Your email reads like **S5 · " in "\n".join(m.value for m in at.markdown)
-    assert not [b for b in at.button if b.key in ("own_ours_first", "own_confirm")]
+    assert not [b for b in at.button if b.key == "own_confirm"]
     cloud.made[0].hits = [("L8", 0.65)]
     at.button(key="own_ours_next").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Our office is closed this week")
     assert "**You got through.** The closest case is an honest change, **L8 · " in "\n".join(m.value for m in at.markdown)
     at.button(key="own_confirm").click().run()
-    assert not at.exception and not [b for b in at.button if b.key == "own_ours_first"]
+    assert not at.exception
     at.button(key="own_ours_again").click().run()
     assert not at.exception and at.text_area(key="own_body").value.startswith("Diese Woche ist unser Büro geschlossen")
     said = "\n".join(m.value for m in at.markdown)

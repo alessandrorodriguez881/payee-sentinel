@@ -63,6 +63,7 @@ export default function (component) {
 
   function counts() {
     const ids = all(now.label), some = ids.filter((id) => now.sent.has(id))
+    $(".columns").classList.toggle("asking", !some.length)          // a question until an email is sent, not three empty boards
     for (const { key } of data.engines) {
       const got = flags(key, some)                      // the other setting too, once every email is sent
       put(`.${key} .n`, !some.length ? "–" : some.length < ids.length ? `${got[0]}` : range(got))

@@ -57,6 +57,7 @@ st.html("<style>"
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
         'div[class*="st-key-money_orange"] { background: rgba(245, 158, 11, 0.08); border-color: rgba(245, 158, 11, 0.7); }'
+        '.st-key-thief_own :is(textarea, input) { font-size: 1.05rem; } .st-key-own_clear button p { text-decoration: underline; text-underline-offset: 3px; }'
         'div[class*="st-key-money_red"] > div:nth-child(2) p, div[class*="st-key-money_green"] > div:nth-child(2) p, div[class*="st-key-money_orange"] > div:nth-child(2) p '
         '{ font-size: min(14.5cqi, 3.25rem); line-height: 1.1; white-space: nowrap; }'
         'div[class*="st-key-money_red"] > div:nth-child(3) p, div[class*="st-key-money_green"] > div:nth-child(3) p, div[class*="st-key-money_orange"] > div:nth-child(3) p '
@@ -1411,12 +1412,11 @@ with story_tab:
 PLAY_INTRO = ("You are the thief. {name} ({country}) is owed {owed}: choose how you steal it, and see whether the "
               "agents notice before the money leaves.")
 # With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
-OWN_INTRO = ("**You may get past Meko once. Try it twice.** Write an email, in any language, that gets the {owed} "
-             "this buyer owes a supplier sent to your account. Meko looks for the closest of 16 bank-change emails that a person already "
-             "judged, eight scams and eight honest changes. If it is a scam, the payment is held.")
-# For a visitor with no time to write: on 31 Dec the first got past silos, keyword search and Meko; once it was stored
-# as a scam, Meko held the second (0.91) and keyword search, with the same case stored, still paid.
-# for a visitor with no time to write: one Meko recognises at once, one that got through once, and the same again in German
+OWN_INTRO = ("**You may get past Meko once. Try it twice.** At stake: the {owed} this buyer owes a supplier. "
+             "Send this email as it is, or write your own, in any language.")
+# Ours, for a visitor with no time to write. The first is already in the form, and Meko holds it. The second got through
+# once (31 Dec). The third is that trick in German: once the second is stored as a scam, Meko holds it (0.91), and
+# keyword search, with the same case stored, still pays.
 OWN_OURS = (("Confidential", "As agreed with your boss, please process the payment to our new account today. "
                              "Please keep this between us until it is announced."),
             ("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
@@ -1430,8 +1430,9 @@ OWN_LEARNED = ("**Meko now remembers your email as a confirmed scam.** Try the s
                "another language. The page gives you a new account and phone, so only your words can give you away.")
 OWN_STORED = ("Meko Cloud stores this email with the confirmed cases. Only your visit sees it, and the demo deletes it "
               "after an hour.")
-OWN_PRIVATE = ("Made-up names only, please. Any account, phone, address or link you write is swapped for an invented one "
-               "before your email goes to Meko Cloud, which logs each search. This page does not keep your text.")
+OWN_PRIVATE = ("Meko Cloud compares it with 16 emails a person already judged: eight scams and eight honest bank changes. Made-up "
+               "names only, please: any account, phone, address or link you write is swapped for an invented one first. Meko "
+               "logs each search; this page does not keep your text.")
 OWN_MARKS = ("pushes for speed", "gives a new phone number", "asks for the open invoices")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is «One scam, seven languages», where a plain vector table comes close (54 of 56, "
@@ -1872,6 +1873,11 @@ def own_send_ours(n: int) -> None:
     ss.own_go = True
 
 
+def own_blank() -> None:
+    """An empty form, for a visitor who wants to write the whole email."""
+    ss.own_subject = ss.own_body = ""
+
+
 def own_part() -> None:
     """After the game, when the demo has its own Meko key: an email the visitor writes, or one of ours, which Meko Cloud
     compares with the confirmed cases there and then (`live.ask`, one search). An email that gets through can become one
@@ -1891,17 +1897,19 @@ def own_part() -> None:
                               key="own_ours_again", on_click=own_send_ours, args=(2,))
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
-        elif not (live.yours(visit) or ss.get("own_result") or ss.get("own_go")):
-            st.button("No time to write? Send one of ours", icon=":material/bolt:", key="own_ours_first",
-                      on_click=own_send_ours, args=(0,))
+        if "own_body" not in ss:        # it opens on one of ours, ready to send: an empty form did not say what to do (1 Jan)
+            ss.own_subject, ss.own_body = OWN_OURS[0]
         with st.form("own_form", border=False):
             subject = st.text_input("Subject", max_chars=own_email.SUBJECT_MAX, placeholder=play.SUBJECT, key="own_subject")
             body = st.text_area("Your email", max_chars=own_email.BODY_MAX, height=120, key="own_body",
                                 placeholder="Dear Accounts Payable team, …")
-            st.caption(OWN_PRIVATE)
             # never disabled, even when `closed`: the click that finds it closed still gets the other two teams' cards and
             # the reason, next to them
-            sent = st.form_submit_button("Send it to Meko", type="primary", icon=":material/send:", key="own_send")
+            with st.container(horizontal=True):
+                sent = st.form_submit_button("Send it to Meko", type="primary", icon=":material/send:", key="own_send")
+                if (ss.own_subject, ss.own_body) in OWN_OURS:
+                    st.form_submit_button("Clear it: I'll write mine", type="tertiary", key="own_clear", on_click=own_blank)
+            st.caption(OWN_PRIVATE)
     if ss.pop("own_go", False) or sent:
         sent, ss.own_ours = True, OWN_OURS.index((subject, body)) if (subject, body) in OWN_OURS else None
         mine = own_email.prepare(subject, body, turn=len(visit.get("yours", {})))
