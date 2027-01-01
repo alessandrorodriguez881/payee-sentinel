@@ -43,7 +43,7 @@ SCENE = {
     "decided": "Tuesday, 16:40", "blocks_at": 6,
     "silos": {"signals": 1, "risk": 2},
     "meko": {"signals": 11, "own": 2, "risk": 19, "trace": "bd17ce0b",
-             "sees": "the account is abroad, and the portal's notes show it called a number put on file the day before"},
+             "sees": "an account abroad, a call to a number changed on Monday"},
     "calls": {"write": "memory_add", "read": "memory_search", "save": "conversation_add_message"},
     "caveat": "Here nobody checks the payee's name or calls the old number; the careful thief's week, below, has both.",
     # a branch of the blocked change, for whoever asks: an honest supplier that looks like a thief. The call is the recorded

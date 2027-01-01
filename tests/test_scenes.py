@@ -122,7 +122,7 @@ def test_sharing_memory_it_knows_eleven_and_blocks(story):
         "bank.foreign_iban", "bank.callback_to_recently_changed_phone"]
     changed = next(e for e in _events(story) if e.kind == "contact_change" and e.data["field"] == "phone")
     call = next(e for e in _events(story) if e.kind == "callback")
-    assert (call.ts.date() - changed.ts.date()).days == 1 and meko["sees"].endswith("it called a number put on file the day before")
+    assert (call.ts.date() - changed.ts.date()).days == 1 and meko["sees"].endswith(f"a call to a number changed on {changed.ts:%A}")
 
 
 def test_the_calls_to_meko_are_the_ones_on_the_tape(story):
