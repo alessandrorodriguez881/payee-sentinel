@@ -395,7 +395,8 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
                                "Questions fixed", "Model calls", "SQL queries"]
     assert (whole["Fewer tokens"], whole["Questions fixed"]) == ("79%", "3 of 3")
     folded = [e.label for e in _tab(at, "What Meko recorded").expander]
-    assert folded == ["All 13 decisions, one row each", "Tokens, by Meko's own count",
+    assert folded == ["Also in this run · fewer tokens: 79% · questions fixed: 3 of 3 · model calls: \\$0.0030 · SQL queries: 35",
+                      "All 13 decisions, one row each", "Tokens, by Meko's own count",
                       "Meko's self-learning, question by question",
                       "The ledger, in SQL: payments, bank changes and suppliers", "Every call to Meko: 172",
                       "In Meko's own portal: the run recorded on 10 Dec (screenshots of 16 Dec)"]

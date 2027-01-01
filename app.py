@@ -2345,12 +2345,18 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
     if amp or isinstance(story.ledger, PgLedger):
         ran = len(amp["queries"]) if amp else len(story.ledger.queries)
         parts.append(("SQL queries", ran, "Postgres in Meko · the ledger of suppliers, bank changes and payments"))
+    def tiles(some: list) -> None:
+        for col, (label, value, what) in zip(st.columns(4), some):
+            with col.container(border=True, height="stretch"):
+                st.metric(label, value)
+                st.caption(what)
+
     with st.container(key="meko_parts"):
-        for row in range(0, len(parts), 4):
-            for col, (label, value, what) in zip(st.columns(4), parts[row:row + 4]):
-                with col.container(border=True, height="stretch"):
-                    st.metric(label, value)
-                    st.caption(what)
+        tiles(parts[:4])
+        if parts[4:]:                # eight tiles at once were too many: the rest in one line, which opens
+            rest = " · ".join(f"{label[0].lower() + label[1:] if label[1].islower() else label}: {value}" for label, value, _ in parts[4:])
+            with st.expander(f"Also in this run · {rest}".replace("$", "\\$"), key="meko_parts_rest"):
+                tiles(parts[4:])
     if weller_lane is not None and story.week3_on_meko and story.two_accounts:
         st.caption(f"The first row counts Hallberg's account. Weller's own account made {len(weller_lane.store.calls)} "
                    "calls in week 3.")
