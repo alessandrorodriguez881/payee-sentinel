@@ -1461,8 +1461,8 @@ OWN_OURS = (("Security incident", "Dear customer, due to a cyber attack our old 
 # the check of 31 Dec (data/play/own_check.json), next to an email Meko holds at once: nobody leaves thinking that the
 # first time is where Meko is ahead
 OWN_PICK = "**We picked this email: keyword search misses it.** "
-OWN_TEST = ("Of our 20 test scams, each of the two holds 13 the first time. They differ the second time: of 10 confirmed "
-            "scams told again, Meko holds all 10, and keyword search 7.")
+OWN_TEST = ("Of our 20 test scams, each of the two holds 13 the first time. They differ the second time: of 10 retellings "
+            "of confirmed scams, Meko holds all 10, and keyword search 7.")
 OWN_LEARN = ("**You got through once. Now let Meko remember you.** In a company, someone finds the payment and "
              "confirms it was a scam. Press the button; then try the same trick in other words or in another language.")
 OWN_LEARN_MORE = "**You got through again. Let Meko remember this one too.** Press the button; then try once more."
