@@ -25,6 +25,8 @@ SCENE = {
     "buyer": "Hallberg Components",
     "amount": "€48,300",
     "replay": "A one-minute story from a run recorded on real Meko. You, the supplier and the thief are invented.",
+    # FBI IC3, 2025 Internet Crime Report: $3,046,598,558 in business email compromise (docs/DETAILS.md has the link)
+    "fact": ["$3.05 billion", "lost to business email scams in 2025, as reported to the FBI"],
     "email": {
         "when": "Tuesday, 16:05", "from": "Nordwind Logistik GmbH", "address": "finance.nordwind@mail.test",
         "subject": "Updated bank details",
@@ -63,13 +65,15 @@ SCENE = {
         "ask": "What if he changes his words?",
         "caveat": "Invented attacks; on Meko's own engine, the same 319. A shared table stops as many of these. The price: "
                   "about one honest bank change in five is blocked until someone calls.",
-        # what Meko adds to a shared table, on a screen of its own (31 Dec: four amounts on one screen were too many)
-        "retold": {"attacks": 600, "when": "600 known scams, told again in German and Spanish",
-                   "say": ["New words.", "The same thief."], "title": "Money that reached the thieves",
-                   "table": {"euros": 370107, "stopped": 584}, "meko": {"euros": 0, "stopped": 599}, "vectors": 0,
-                   "text": "A shared table finds only what is written the same. Meko remembers what he meant.",
-                   "caveat": "On our simulator, with real Meko's answers; the 600th got nothing either. A plain vector table "
-                             "also loses €0; Meko holds that recall, the notes and the approvals in one service."}}}
+        # what Meko adds, on a screen of its own: round 20's emails, a square each (1 Jan; before, round 16's euros)
+        "retold": {"emails": 56, "when": "Eight known scams, told again in seven languages",
+                   "say": ["New words.", "The same thief."], "title": "His 56 emails, one square each: who recognises him?",
+                   "text": "Meko recognises all 56, and flags none of 56 honest ones. It remembers what he meant, not his words.",
+                   "engines": [{"name": "Keyword search", "found": [41, 52], "rest": "misses 4 to 15, and flags 9 to 13 honest emails"},
+                               {"name": "Vector table", "found": [54], "rest": "misses 2, and flags 1 honest email"},
+                               {"name": "Meko", "found": [56], "rest": "misses none, and flags no honest email"}],
+                   "caveat": "A small test with invented emails, on real Meko. Around a vector table you would still build the "
+                             "sharing, the approvals and the traces; Meko brings them."}}}
 
 ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
            {"key": "vectors", "name": "Vector table", "the": "the vector table"},

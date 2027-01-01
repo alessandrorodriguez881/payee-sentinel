@@ -151,31 +151,36 @@ export default function (component) {
   function all() {
     show(5); put(".when", total.when)
     say([`After ${total.attacks} attacks.`], total.text, [[total.ask, "main", reworded]], total.caveat)
-    bars(".every", total.silos, total.meko)
+    const card = $(".every"); grow(card)
+    put(".every .alone em", euros(0)); put(".every .one em", euros(0))
+    run(1300, 200, (f) => put(".every .alone em", euros(total.silos.euros * f)))
+    run(500, 1500, (f) => put(".every .one em", euros(total.meko.euros * f)))
   }
 
-  // the same scams in other words: what Meko adds to a shared table
+  // the same scams in other words, and who still recognises them: what Meko adds
   function reworded() {
     show(6); put(".when", total.retold.when)
     say(total.retold.say, total.retold.text,
         [["Now try to fool it", "main", () => now.send("fool")], ["See the recorded run", "", () => { reached = 0; now.send("watch") }], ["Play again", "text", email]], total.retold.caveat)
-    bars(".retold", total.retold.table, total.retold.meko)
+    const card = $(".retold"); grow(card)
+    card.querySelectorAll(".found em").forEach((em, k) => {
+      const counted = (f) => { em.textContent = total.retold.engines[k].found.map((n) => Math.round(n * f)).join(" to ") }
+      counted(0); run(700, 200 + k * 800, counted)
+    })
   }
 
-  // two teams on one scale: what each one lost, counted up
-  function bars(where, alone, one) {
-    const card = $(where); card.classList.remove("grown"); void card.offsetWidth
+  // a card's bars or squares start again from nothing
+  function grow(card) {
+    card.classList.remove("grown"); void card.offsetWidth
     later(200, () => card.classList.add("grown"))
-    put(`${where} .alone em`, euros(0)); put(`${where} .one em`, euros(0))
-    run(1300, 200, (f) => put(`${where} .alone em`, euros(alone.euros * f)))
-    run(500, 1500, (f) => put(`${where} .one em`, euros(one.euros * f)))
   }
 
   // what never changes: the email, what the two agents noted, the risk scale (0 to 20), the calls to Meko, the next
-  // company's two days and the two totals
+  // company's two days, the total and the thief's 56 emails
   for (const [name, risk] of [["--alone", data.silos.risk], ["--shared", data.meko.risk], ["--limit", data.blocks_at]]) root.style.setProperty(name, `${risk * 5}%`)
   root.style.setProperty("--part", `${100 * total.meko.euros / total.silos.euros}%`)
   $(".beats").append(...[email, answer, clues, share, another, all, reworded].map(() => document.createElement("i")))
+  put(".fact b", data.fact[0]); put(".fact span", data.fact[1])
   put(".gauge em", `blocks at ${data.blocks_at}`)
   put(".m-when", data.email.when); put(".m-subject", data.email.subject); put(".m-due", data.email.due)
   $(".m-from").textContent = data.email.from
@@ -187,9 +192,20 @@ export default function (component) {
   put(".hub .tag", `${data.calls.read}: ${data.meko.signals} signals`)
   put(".n-buyer", next.buyer); put(".n-about", next.about); rows(".n-monday", next.monday); rows(".n-tuesday", next.tuesday)
   put(".n-frozen b", next.frozen); put(".n-frozen span", next.why); put(".n-gap b", `${next.hours} hours`)
-  for (const [where, title, alone, one] of [[".every", total.title, total.silos, total.meko], [".retold", total.retold.title, total.retold.table, total.retold.meko]]) {
-    put(`${where} .s-title`, title); put(`${where} .alone span`, `${alone.stopped} stopped`); put(`${where} .one span`, `${one.stopped} stopped`)
-  }
+  put(".every .s-title", total.title); put(".every .alone span", `${total.silos.stopped} stopped`); put(".every .one span", `${total.meko.stopped} stopped`)
+  put(".retold .s-title", total.retold.title)
+  total.retold.engines.forEach(({ name, found, rest }, k) => {
+    const row = document.createElement("div"), cells = document.createElement("div")
+    row.className = name === "Meko" ? "found meko" : "found"; cells.className = "cells"
+    row.innerHTML = "<p><b></b><em></em></p><span></span>"
+    row.querySelector("b").textContent = name; row.querySelector("span").textContent = rest
+    for (let n = 0; n < total.retold.emails; n++) {        // found, found only with its other setting, missed
+      const cell = document.createElement("i")
+      cell.className = n < found[0] ? "" : n < found.at(-1) ? "half" : "no"; cell.style.transitionDelay = `${k * 800 + n * 12}ms`
+      cells.append(cell)
+    }
+    row.querySelector("p").after(cells); $(".retold").append(row)
+  })
   ;([email, email, clues, share, another, all, reworded][reached])()
   return () => { now.timers.forEach(clearTimeout); watcher.disconnect(); live.delete(parentElement) }
 }

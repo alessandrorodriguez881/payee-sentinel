@@ -6,6 +6,7 @@ from __future__ import annotations
 import json
 import re
 import sys
+from collections import Counter
 from pathlib import Path
 
 import pytest
@@ -163,6 +164,12 @@ def test_the_next_company_is_ready_before_he_asks(whole):
     assert "without it, the consortium would freeze the vendor on Tuesday, at the attacker's own email" in details
 
 
+def test_the_first_screen_says_what_these_emails_cost():
+    amount, what = SCENE["fact"]
+    details = (HERE.parent / "docs" / "DETAILS.md").read_text(encoding="utf-8")
+    assert f"**{amount}** in business email compromise losses reported to the FBI" in details and "2025" in what and "FBI" in what
+
+
 def test_the_last_figures_are_round_4s():
     said, data = SCENE["total"], play.DATA
     round4 = json.loads((data / "round4" / "families.json").read_text(encoding="utf-8"))
@@ -174,14 +181,8 @@ def test_the_last_figures_are_round_4s():
     assert (add("shared_table", "stopped"), round(add("shared_table", "money"))) == (said["meko"]["stopped"], said["meko"]["euros"])
     engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["caveat"]
-    # what Meko adds over a table, round 16: the crew tells known scams again
-    lanes, again = json.loads((data / "round16" / "test.json").read_text(encoding="utf-8"))["lanes"], said["retold"]
-    for name, lane in (("table", "shared_table"), ("meko", "meko_hosted")):
-        assert again[name] == {"euros": round(lanes[lane]["money"]), "stopped": lanes[lane]["stopped"]}
-        assert lanes[lane]["attacks"] == again["attacks"] == int(again["when"].split()[0])
-    # on that screen a vector table ends as Meko does, and the scene says so; on the one before, so does a shared table
-    assert round(lanes["vectors"]["money"]) == again["vectors"] == again["meko"]["euros"] == 0
-    assert "A plain vector table also loses €0" in again["caveat"] and "A shared table stops as many of these" in said["caveat"]
+    # on this screen a shared table ends as Meko does, and the scene says so
+    assert "A shared table stops as many of these" in said["caveat"]
     # the price, as the README says it (payee_sentinel.verify holds that sentence to the round)
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
     price = "about one honest bank change in five is blocked until someone calls"
@@ -197,6 +198,21 @@ def shown() -> dict:
 def _flagged(shown: dict, engine: str, label: str, setting: int = 0) -> list[str]:
     of = {c["id"]: c["label"] for c in shown["cases"]}
     return [e["id"] for e in shown["emails"] if of[e["case"]] == label and e[engine]["flagged"][setting]]
+
+
+def test_the_story_ends_on_the_56_emails_and_who_recognises_them(shown):
+    told = SCENE["total"]["retold"]
+    assert [e["name"] for e in told["engines"]] == [e["name"] for e in shown["engines"]]
+    for said, engine in zip(told["engines"], (e["key"] for e in shown["engines"])):
+        found, flagged = ([len(_flagged(shown, engine, label, setting)) for setting in (0, 1)] for label in ("scam", "legitimate"))
+        assert said["found"] == (found if engine == "keywords" else found[:1])
+        missed = [told["emails"] - n for n in found]
+        assert said["rest"] == {"keywords": f"misses {missed[1]} to {missed[0]}, and flags {flagged[0]} to {flagged[1]} honest emails",
+                                "vectors": f"misses {missed[0]}, and flags {flagged[0]} honest email",
+                                "meko": "misses none, and flags no honest email"}[engine]
+    of = Counter(next(c["label"] for c in shown["cases"] if c["id"] == e["case"]) for e in shown["emails"])
+    assert of["scam"] == of["legitimate"] == told["emails"] == told["engines"][-1]["found"][0] == 56
+    assert not _flagged(shown, "meko", "legitimate") and told["text"].startswith("Meko recognises all 56, and flags none of 56 honest ones.")
 
 
 def test_the_emails_are_round_20s_with_their_gaps_filled_and_no_account(shown):

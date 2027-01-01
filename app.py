@@ -52,7 +52,7 @@ st.html("<style>"
         # «Send this email»'s three cards (money_cards, 28 Dec): red where the thief is paid, green where not, and the
         # sum as large as its card allows, whole at any width (cqi: a hundredth of the card's inner width)
         # (`SHOW_CARDS` brings them, and the visitor's attack, into view, below the page's 3.75rem header)
-        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div.st-key-play_parts { scroll-margin: 4.75rem 0 1rem; }'
+        'div.st-key-money_cards, div.st-key-play_cards, div.st-key-again_cards, div.st-key-own_cards, div.st-key-own_again, div:is(.st-key-play_parts, .st-key-proof_parts) { scroll-margin: 4.75rem 0 1rem; }'
         'div[class*="st-key-money_red"], div[class*="st-key-money_green"] { container-type: inline-size; gap: 0.35rem; }'
         'div[class*="st-key-money_red"] { background: rgba(239, 68, 68, 0.07); border-color: rgba(239, 68, 68, 0.55); }'
         'div[class*="st-key-money_green"] { background: rgba(34, 197, 94, 0.07); border-color: rgba(34, 197, 94, 0.65); }'
@@ -133,12 +133,12 @@ st.html("<style>"
         'div[class*="st-key-thief_"] button[kind^="primary"]:hover { background: #F7B797; } div[class*="st-key-thief_"] button[kind^="primary"] * { color: #14213D; font-size: 16px; font-weight: 600; }'
         '.thief-pic { width: 68px; height: 68px; }'
         # «Try to fool it», one thing at a time: its own tabs look like buttons, not like the page's
-        '.st-key-play_parts [role="tablist"] { flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; border: 0; box-shadow: none; } '
-        '.st-key-play_parts [data-testid="stTab"] { height: auto; padding: 8px 18px; border: 1px solid #B9C5DA; border-radius: 999px; cursor: pointer; } '
-        '.st-key-play_parts [data-testid="stTab"] p { font-size: 15px; font-weight: 600; } .st-key-play_parts .react-aria-SelectionIndicator, .st-key-play_parts [role="tablist"]::after { display: none; } '
-        '.st-key-play_parts [data-testid="stTab"]:hover { border-color: #2458B8; } '
-        '.st-key-play_parts [data-testid="stTab"][aria-selected="true"] { background: #2458B8; border-color: #2458B8; } '
-        '.st-key-play_parts [data-testid="stTab"][aria-selected="true"] p { color: #FFFFFF; }'
+        ':is(.st-key-play_parts, .st-key-proof_parts) [role="tablist"] { flex-wrap: wrap; gap: 8px; margin: 4px 0 10px; border: 0; box-shadow: none; } '
+        ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"] { height: auto; padding: 8px 18px; border: 1px solid #B9C5DA; border-radius: 999px; cursor: pointer; } '
+        ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"] p { font-size: 15px; font-weight: 600; } :is(.st-key-play_parts, .st-key-proof_parts) .react-aria-SelectionIndicator, :is(.st-key-play_parts, .st-key-proof_parts) [role="tablist"]::after { display: none; } '
+        ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"]:hover { border-color: #2458B8; } '
+        ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"][aria-selected="true"] { background: #2458B8; border-color: #2458B8; } '
+        ':is(.st-key-play_parts, .st-key-proof_parts) [data-testid="stTab"][aria-selected="true"] p { color: #FFFFFF; }'
         '@media (max-width: 640px) { div[class*="st-key-thief_"] { padding: 1.25rem 1.1rem 1.4rem; } div[class*="st-key-thief_"] h3 { font-size: 26px; } '
         '[data-testid="stElementContainer"]:has(.thief-pic) { display: none; } }'
         # A figure and its label, whole at any width and zoom, on two lines if they need them (31 Dec: «21 h e…» at 150 %)
@@ -759,9 +759,10 @@ if (ss.pop("start", False) or clicked) and nxt:
         status.update(label="Done", state="complete")
     st.rerun()
 
-story_tab, play_tab, meko_tab, results_tab, pilot_tab = st.tabs(     # the story, the visitor's turn, then the evidence
-    ["Story", "Try to fool it", "What Meko recorded", "Measured results", "Try your own files"],
-    default=ss.get("open_tab"), key=f"tabs_{ss.get('tabs_opened', 0)}")
+story_tab, play_tab, proof_tab = st.tabs(["Story", "Try to fool it", "Meko and the results"], default=ss.get("open_tab"),
+                                         key=f"tabs_{ss.get('tabs_opened', 0)}")
+with proof_tab.container(key="proof_parts"):           # the evidence, one thing at a time, as the visitor's turn has it
+    meko_tab, results_tab, pilot_tab = st.tabs(["What Meko recorded", "Measured results", "Try your own files"], key="proof_part")
 
 # ---------- the story ----------
 with story_tab:
@@ -1994,6 +1995,15 @@ def thief_says(title: str, line: str) -> None:
             st.markdown(line)
 
 
+# the tricks folded in «Plan an attack», said to the thief in a few words
+ALSO = {"none": "whoever calls back reaches the real supplier", "phone_in_email": "your request gives your own phone number",
+        "change_phone": "you first ring the support line and put your own phone on the supplier's file",
+        "phone": "your call has already put your own phone on the supplier's file",
+        "urgent": "you write in a hurry", "calm": "you write calmly",
+        "policy": "the clerk calls the number on file 60 days earlier", "front": "the clerk calls the number in front of them",
+        "skip": "nobody calls back"}
+
+
 def plan_attack() -> None:
     """«Plan an attack»: the visitor's attack in round 4's second period, silos against Meko, and the same attack
     again at the next company. The answers come at once, from the runs made beforehand; each step, what each agent
@@ -2009,7 +2019,8 @@ def plan_attack() -> None:
         with right:
             account = st.radio("Where the money goes", list(play.ACCOUNT), index=2, format_func=play.ACCOUNT.get,
                                key="play_account")
-            with st.expander("Three more tricks are already set: open to change them", icon=":material/tune:"):
+            also = st.empty()                        # the tricks in the fold, in words: nothing in the attack is a surprise
+            with st.expander("Change these other tricks", icon=":material/tune:"):
                 if entry == "phone":                 # the call has put the thief's number on file: every trap runs the same
                     st.radio("The call-back trap", [play.AFTER_PHONE], disabled=True, key="play_callback_phone",
                              help="A clerk who calls the number on file today reaches you; the number on file 60 days "
@@ -2026,6 +2037,8 @@ def plan_attack() -> None:
                                  horizontal=True, disabled=entry in play.LOGIN, help="A portal attack sends no email.")
                 clerk = st.radio("And the buyer's clerk, with the call-back…", list(play.CLERK), index=1,
                                  format_func=play.CLERK.get, key="play_clerk")
+            also.markdown("**Also in your attack:** " + ", ".join(
+                [ALSO["phone" if entry == "phone" else callback]] + [ALSO[style]] * (entry not in play.LOGIN)) + f", and {ALSO[clerk]}.")
         choice = (entry, account, callback, "calm" if entry in play.LOGIN else style, play.PAGE_PATIENCE, clerk)
         st.button("Run my attack", type="primary", icon=":material/play_arrow:", key="play_run", on_click=run_attack,
                   args=(choice,))

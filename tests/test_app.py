@@ -859,7 +859,7 @@ def test_try_to_fool_it_answers_the_visitors_attack_at_once_and_the_next_company
     no cloned voice and no email in the supplier's language."""
     at = AppTest.from_file(APP, default_timeout=120).run()
     assert [t.label for t in at.tabs if t.label not in ("Plan an attack", "One scam, seven languages")] == [
-        "Story", "Try to fool it", "What Meko recorded", "Measured results", "Try your own files"]
+        "Story", "Try to fool it", "Meko and the results", "What Meko recorded", "Measured results", "Try your own files"]
     tab = game(at)
     assert not tab.error and not tab.success and not cards(tab, ALONE, SHARING, FIRST)
     said = " ".join(m.value for m in tab.markdown)
@@ -1019,7 +1019,12 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
     def radio(label):
         return next(r for r in tab().radio if r.label == label)
 
+    def also():                                 # what the folded tricks are set to, in words over the fold
+        return next(m.value for m in tab().markdown if m.value.startswith("**Also in your attack:** "))
+
     assert radio("How you get in").value == "mailbox" and radio("The call-back trap").value == "change_phone"
+    assert also() == ("**Also in your attack:** you first ring the support line and put your own phone on the supplier's "
+                      "file, you write calmly, and the clerk calls the number in front of them.")
     for trap, entries in (("none", ["phone", "lookalike"]),
                           ("phone_in_email", ["phone", "portal_new", "phone", "portal_own"])):
         radio("The call-back trap").set_value(trap).run()
@@ -1029,8 +1034,12 @@ def test_the_call_back_trap_the_visitor_chose_survives_the_phone_entry_and_back(
             shown = radio("The call-back trap")
             if entry == "phone":
                 assert shown.disabled and shown.options == ["Already set: your call put your own number on file"]
+                assert "your call has already put your own phone on the supplier's file" in also()
             else:
                 assert (shown.value, shown.disabled) == (trap, False), entry
+                assert {"none": "whoever calls back reaches the real supplier",
+                        "phone_in_email": "your request gives your own phone number"}[trap] in also()
+                assert ("you write calmly" in also()) == (entry == "lookalike")      # a portal attack sends no email
     # an attack run before the trip through the phone entry shows again on the way back
     radio("How you get in").set_value("mailbox").run()
     next(b for b in tab().button if b.label == "Run my attack").click().run()
