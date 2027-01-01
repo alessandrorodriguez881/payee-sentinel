@@ -97,8 +97,9 @@ def _all(at) -> str:
     return "\n".join(x.value for x in [*at.markdown, *at.info, *at.caption])
 
 
-@pytest.mark.parametrize("fails", [live.Stop("402"), RuntimeError("401 Unauthorized"), TimeoutError("20 s")])
-def test_when_meko_does_not_answer_our_own_emails_show_what_it_answered_before(monkeypatch, cloud, fails):  # noqa: F811
+@pytest.mark.parametrize("fails, next_step", [(live.Stop("402"), "own_ours_again"), (RuntimeError("401 Unauthorized"), "own_send"),
+                                              (TimeoutError("20 s"), "own_send")])
+def test_when_meko_does_not_answer_our_own_emails_show_what_it_answered_before(monkeypatch, cloud, fails, next_step):  # noqa: F811
     """A visitor who finds Meko Cloud down, its key withdrawn or the day's searches used up still gets the whole walk with
     our three emails: real Meko's answers, and every screen says they are recorded, and when."""
     cloud.kw.update(fails=fails)
@@ -113,7 +114,10 @@ def test_when_meko_does_not_answer_our_own_emails_show_what_it_answered_before(m
     at.button(key="own_confirm").click().run()
     assert not at.exception and not at.success and not at.warning
     assert f"**Meko Cloud did not store it this time, so this goes on as recorded on {day}:**" in _all(at)
-    at.button(key="own_ours_again").click().run()
+    # the form already has the same trick in German, so its own button sends it too: the last email again would be one
+    # that nobody recorded
+    assert (at.text_input(key="own_subject").value, at.text_area(key="own_body").value) == own_email.OURS[2]
+    at.button(key=next_step).click().run()
     drawn = _drawn(at)
     assert not at.exception and "Meko recognises you." in drawn and "Diese Woche ist unser Büro geschlossen" in drawn
     assert f"**Meko, recorded {day}**" in _all(at) and "**Meko, live**" not in _all(at)

@@ -1867,6 +1867,7 @@ def own_learn(mine: own_email.Own, visit: dict) -> None:
                 why_not = live.remember(mine.text, visit)
             if not why_not:
                 ss.own_result, ss.own_learned = None, True
+                ss.own_german = live.as_recorded(visit) is not None
                 st.rerun()
             st.warning(f"Not stored: {why_not}.", icon=":material/hourglass_top:")
         st.caption(OWN_STORED)
@@ -1974,6 +1975,9 @@ def own_part() -> None:
                               key="own_ours_again", on_click=own_send_ours, args=(2,))
             if not ss.get("own_result"):
                 st.html(SHOW_CARDS.replace("CARDS", "own_again"), unsafe_allow_javascript=True)
+        # as recorded, the next email is ours too, so it is in the form: the same one again has no recorded answer
+        if ss.pop("own_german", False):
+            ss.own_subject, ss.own_body = OWN_OURS[2]
         # it opens on one of ours, ready to send: an empty form did not say what to do (1 Jan). It is the boxes' own default,
         # not a value set through `ss`: a click while the page loads can cut a run before the browser gets such a value
         with st.form("own_form", border=False):
@@ -2307,18 +2311,23 @@ with play_tab:
 
 # ---------- what Meko recorded ----------
 def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
-    """«Measured results» at a glance: comparisons with a bar for every way of remembering. Three to see at once, the
-    money the largest, then the price and the money lost to retold scams, for the two lines that open. The money comes from the rounds' own files;
+    """«Measured results» at a glance: comparisons with a bar for every way of remembering. Three to see at once, what
+    Meko adds first and the largest (the 56 emails; of the 320 attacks a shared table stops as many), then the price and
+    the money lost to retold scams, for the two lines that open. The money comes from the rounds' own files;
     `steps` and `price` are round 4's, the ones of the scoreboard under them."""
     r4, r16 = round4_families(), round16()
     three = ("own", "Each agent on its own"), ("", "A shared table"), ("meko", "Meko")
     lost = lambda k: (r16[k]["money"], f"€{r16[k]['money']:,.0f}")  # noqa: E731
     cards = []
     for wide, title, what, rows, note in (
+            (False, "Scam emails recognised, of&nbsp;56", "8 known scams, told again in seven languages, on real Meko",
+             [("", "An exact table", 0, "0"), ("", "Keyword search", 52, "41 to 52"), ("", "A vector table", 54, "54"),
+              ("meko", "Meko", 56, "56")],
+             "False alarms: keyword search 9 to 13, the vector table 1, Meko none. A small test, with invented emails."),
             (False, "Money that reached the thieves", "320 attacks, on our simulator",
              [(*lane, r4[k]["money"], euros(r4[k]["money"])) for lane, k in zip(three, ("silos", "shared_table", "meko"))],
-             f"Sharing stops {r4['meko']['stopped']} of the 320, and the agents on their own {r4['silos']['stopped']}. Meko's own "
-             "engine ran them again: the same 319."),
+             f"Here a shared table does as well as Meko: {r4['meko']['stopped']} of the 320 stopped. The agents on their own stop "
+             f"{r4['silos']['stopped']}. Meko's own engine ran them again: the same {r4['meko']['stopped']}."),
             (False, "Steps before the money leaves", "The same 320 attacks, on average",
              [(*lane, float(x), x) for lane, x in zip(three, steps)],
              "Meko acts earlier, from what a person approved. A table taught the same acts as early."),
@@ -2326,10 +2335,6 @@ def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
              [("own", "Each agent on its own", *lost("silos")), ("", "A shared table", *lost("shared_table")),
               ("", "Keyword search", *lost("keywords")), ("", "A vector table", *lost("vectors")),
               ("meko", "Meko", *lost("meko_hosted"))], "A plain vector table loses nothing either."),
-            (False, "Scam emails recognised, of 56", "8 known scams, told again in seven languages, on real Meko",
-             [("", "An exact table", 0, "0"), ("", "Keyword search", 52, "41 to 52"), ("", "A vector table", 54, "54"),
-              ("meko", "Meko", 56, "56")],
-             "False alarms: keyword search 9 to 13, the vector table 1, Meko none. A small test, with invented emails."),
             (True, "The price: honest payments, changes and suppliers stopped",
              "Per company in six weeks, of about 160 payments", [(*lane, float(x), x) for lane, x in zip(three, price)],
              "About one honest bank change in five is blocked until a person releases it, as shown below. With the payments "
@@ -2343,8 +2348,8 @@ def result_cards(steps: tuple, price: tuple) -> tuple[str, str, str]:
         kind = " ".join(["w"] * wide + ["lost"] * title.startswith("Money") + ["big"] * (not cards))
         cards.append(f'<section class="{kind}"><h4>{title}</h4><p>{what}</p><dl>{bars}</dl>'
                      f"<small>{note}</small></section>")
-    money, acts, retold, emails, cost = cards
-    return tuple(f'<div class="rs"><div class="rs-in">{some}</div></div>' for some in (money + acts + emails, cost, retold))
+    emails, money, acts, retold, cost = cards
+    return tuple(f'<div class="rs"><div class="rs-in">{some}</div></div>' for some in (emails + money + acts, cost, retold))
 
 
 @st.cache_data

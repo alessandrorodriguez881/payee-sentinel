@@ -417,6 +417,10 @@ def test_the_public_demo_opens_on_the_real_meko_recording(monkeypatch):
     # money lost to retold scams are two lines under them that open, each named by what it says (1 Jan: they were five)
     bars, price, retold = (h.proto.body for h in _tab(at, "Measured results").get("html") if 'class="rs"' in h.proto.body)
     assert [x.count("<section") for x in (bars, price, retold)] == [3, 1, 1]
+    # what Meko adds comes first, and the largest; then the 320 attacks, where a shared table does as well, and says so
+    assert re.findall(r'<section class="([^"]*)"><h4>([^<]+)</h4>', bars) == [
+        ("big", "Scam emails recognised, of&nbsp;56"), ("lost", "Money that reached the thieves"), ("", "Steps before the money leaves")]
+    assert "Here a shared table does as well as Meko: 319 of the 320 stopped." in bars
     assert all(x in bars for x in ("€710,176", "€12,535", "1.34", "1.51", "2.88", "41 to 52")) and "4.20" in price
     assert all(x in retold for x in ("€3,531,262", "€370,107", "€261,681"))
     assert [e.label for e in _tab(at, "Measured results").expander][:3] == [
