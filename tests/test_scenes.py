@@ -212,10 +212,10 @@ def test_the_last_figures_are_round_4s():
     engine = json.loads((data / "round13" / "round4.json").read_text(encoding="utf-8"))["rows"]["meko_local"]
     assert engine["stopped"] == said["meko"]["stopped"] and f"the same {engine['stopped']}." in said["text"]
     # a shared table ends as Meko does, and the next screen says so, where the thief changes his words
-    assert f"A shared table stops the same {said['meko']['stopped']}" in said["retold"]["text"]
+    assert f"A shared table stops the same {said['meko']['stopped']}" in said["retold"]["caveat"]
     # one price, in the same words in the story, the results and the README
     readme = " ".join((HERE.parent / "README.md").read_text(encoding="utf-8").split())
-    assert "about one honest bank change in five is blocked until a person releases it" in readme
+    assert "About one honest bank change in five is blocked until a person releases it" in readme
     calls = "one or two calls a week to honest suppliers"   # as the price's card counts them (test_app.py)
     assert said["caveat"] == PRICE == f"The price: {calls}." and calls in readme
     assert f"**The price:** {calls}" in (HERE.parent / "app.py").read_text(encoding="utf-8")
@@ -244,7 +244,7 @@ def test_the_story_ends_on_the_56_emails_and_who_recognises_them(shown):
                                 "meko": "misses none, and flags no honest email"}[engine]
     of = Counter(next(c["label"] for c in shown["cases"] if c["id"] == e["case"]) for e in shown["emails"])
     assert of["scam"] == of["legitimate"] == told["emails"] == told["engines"][-1]["found"][0] == 56
-    assert not _flagged(shown, "meko", "legitimate") and "recognises all 56." in told["text"]
+    assert not _flagged(shown, "meko", "legitimate") and "recognises all 56, and flags none of 56 honest ones." in told["text"]
 
 
 def test_the_emails_are_round_20s_with_their_gaps_filled_and_no_account(shown):

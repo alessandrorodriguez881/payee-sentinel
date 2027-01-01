@@ -8,10 +8,10 @@ Payee Sentinel stops that payment before the money leaves.**
 ![A 52-second tour, one idea per screen: Anna calls to check new bank details, and the thief answers; the same change, paid in silos and blocked with shared memory; the attack's pattern, approved by a person; a known scam retold in Polish, which Meko recognises; another company's supplier frozen 21 hours before the thief asks; a careful thief, and the next company he tries; and what 320 invented attacks cost, with the price of stopping them](docs/media/demo_tour.gif)
 
 **The problem.** Anna pays the invoices. A supplier sends new bank details, so she calls to check, and the thief
-answers: the phone number was changed the day before. The portal, the inbox and the support line each saw one clue;
-nobody saw them together. Between 2013 and 2015, one fake supplier took more than $120 million from Google and Facebook
+answers: the phone number was changed the day before. The supplier portal and the inbox each saw part of it;
+nobody saw it whole. Between 2013 and 2015, one fake supplier took more than $120 million from Google and Facebook
 ([US Department of Justice](https://www.justice.gov/usao-sdny/pr/lithuanian-man-sentenced-5-years-prison-theft-over-120-million-fraudulent-business);
-names from [The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)). In 2025, $3.05 billion lost to business email compromise, the family of this fraud, was reported to the FBI ([its report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), page 26).
+names from [The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)). In 2025, $3.05 billion lost to business email compromise, the category this fraud belongs to, was reported to the FBI ([its report](https://www.ic3.gov/AnnualReport/Reports/2025_IC3Report.pdf), page 26).
 
 **The idea: remember the attacker, not the words.** Each accounts-payable system gets an agent, and the agents share
 what they see through [Meko](https://mekodata.ai). What one catches and a person confirms, all remember, at this
@@ -89,13 +89,13 @@ The tests, the MCP tool for an AI assistant and the pilot's shadow run: [docs/DE
 ## The limits
 - Anna, the attacks and the companies are invented, except Madrid's suppliers. Our simulator matches words, not meaning.
 - In weeks 1 to 3 nobody checks the payee's name with the bank or calls the old number, and the silos keep no change
-  log; with one, they block both weeks too. Without the thief's Monday email, week 3's freeze comes only when he asks.
+  log; with one, they block weeks 1 and 2 too. Without the thief's Monday email, week 3's freeze comes only when he asks.
 - A shared table also stops 319 of the 320 and the careful thief's week and, once it learns what a person approves,
   acts as early as Meko (round 19). On our simulator, silos and a table also stop all 24 of Meko Cloud's attacks.
-- The price: one or two calls a week to honest suppliers, for some 26 payments, as with a table. In it, about one honest bank change in five is blocked until a person releases it (81 of 420; a table, 95; silos, none). In 54 of the 81 the supplier had just confirmed it on a number on file for 60 days, and one click releases it.
+- The price: one or two calls a week to honest suppliers, for some 26 payments, as with a table. Every six weeks, that is the 4.2 false positives above and 6.4 payments that wait for a call. About one honest bank change in five is blocked until a person releases it (81 of 420; a table, 95; silos, none). In 54 of the 81 the supplier had just confirmed it on a number on file for 60 days, and one click releases it.
 - Two thieves still get through: a patient one inside the supplier's real mailbox, and one with the supplier's own
   papers when the clerk skips the call-back (rounds 4 and 17).
-- On real Meko, recall by meaning once missed a German email from a supplier's own mailbox (16 Dec).
+- On real Meko, recall by meaning misses some scams the first time: 7 of our 20 test emails (keyword search, 7 too), and a German one from a supplier's own mailbox (16 Dec). It also held 1 of 8 honest emails. Confirmed once, it held all 10 retellings.
 
 **Next:** a shadow run with an accounts-payable team ([the plan](docs/PILOT.md)); the demo's "Try your own files", under
 "Meko and the results", already screens a company's own ERP exports. Every number, where each judging criterion is answered

@@ -80,13 +80,13 @@ SCENE = {
         # what Meko adds, on a screen of its own: round 20's emails, a square each (1 Jan; before, round 16's euros)
         "retold": {"emails": 56, "when": "Eight known scams, told again in seven languages",
                    "say": ["New words.", "The same thief."], "title": "His 56 emails, one square each: who recognises him?",
-                   "text": "A shared table stops the same 319, but it compares exact data: new words get past it. Meko "
-                           "remembers what he meant, and recognises all 56.",
+                   "text": "A shared table compares exact data. Meko remembers what he meant: it recognises all 56, and flags none of "
+                           "56 honest ones.",
                    "engines": [{"name": "Keyword search", "found": [41, 52], "rest": "misses 4 to 15, and flags 9 to 13 honest emails"},
                                {"name": "Vector table", "found": [54], "rest": "misses 2, and flags 1 honest email"},
                                {"name": "Meko", "found": [56], "rest": "misses none, and flags no honest email"}],
-                   "caveat": "A small test with invented emails, on real Meko. Around a vector table you would still build the "
-                             "sharing, the approvals and the traces; Meko brings them."}}}
+                   "caveat": "A small test with invented emails, on real Meko. A shared table stops the same 319 attacks. Around a "
+                             "vector table you would still build the sharing, the approvals and the traces; Meko brings them."}}}
 
 ENGINES = [{"key": "keywords", "name": "Keyword search", "the": "keyword search"},
            {"key": "vectors", "name": "Vector table", "the": "the vector table"},

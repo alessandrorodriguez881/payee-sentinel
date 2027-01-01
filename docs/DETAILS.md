@@ -338,7 +338,10 @@ and then for the closest of the 16 confirmed cases (one `context_search`; the cl
 and 20). The page shows what the thief gets with that email from silos, from basic keyword search and from Meko, with
 the case Meko found next to the email. It says so when the visitor wins, when the payment is held for something else
 in the email (hurry, a new phone number or a request for the open invoices), when even the closest case is far (below
-0.58, the lowest over round 20's 112 emails: a guess), and when Meko does not answer. Before the email leaves, any
+0.58, the lowest over round 20's 112 emails: a guess), and when Meko does not answer, or the demo's searches for the day
+are used up: what the visitor wrote then gets no verdict, and our own three emails show the ones real Meko gave them
+before, dated and labelled as recorded ([`data/play/own_ours.json`](../data/play/own_ours.json), made by
+`scripts/own_ours.py`). Before the email leaves, any
 account, phone number, address or link in it is swapped for an invented one, and Meko keeps the search in its log. The
 money comes from 24 runs made beforehand on our simulator
 ([`data/play/own_ready.json`](../data/play/own_ready.json), `payee_sentinel/own_email.py` and

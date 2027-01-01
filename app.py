@@ -811,7 +811,7 @@ with st.sidebar:
                                "each run reads its own memories back through Meko's run filter, so earlier runs do "
                                "not crowd it out (docs/MEKO_SMOKE.md).")
         if ss.engine in ABOUT:                  # the long label, under the engine chosen only
-            st.caption(ABOUT[ss.engine] + (f" The agents in silos, the second company's too, were recorded next to it on "
+            st.caption(ABOUT[ss.engine] + (f" The agents in silos, and the second company on its own, were recorded next to it on "
                                            f"real Meko on {_day(meko_lane.store.recorded_at)}, each agent in its own "
                                            "Meko conversation." if ss.engine == REPLAY and story.silos_on_meko else ""))
     st.caption((":material/replay: Replay of a " + (f"run recorded on {ran_on(meko_lane.store)}, "
@@ -926,17 +926,21 @@ with story_tab:
                           "stop him with no shared memory." if SECOND_RUN else ""))
     elif not story.done:
         # since 31 Dec the first screen is a scene: the visitor pays the invoices, and the thief answers the call. The
-        # scene tells weeks 1 and 3, so under it there is only the way into the recorded run, two buttons; where that
-        # run ends, what Meko adds and every caveat are folded (whoever comes from the scene got lost here among six
-        # buttons that told the same story again). Without the scene, on the other engines, the same content is open,
-        # down to Start on one screen
+        # scene tells weeks 1 and 3, so under it there are only two ways on: the recorded run, and the week that answers
+        # what whoever sees that call asks («I would call the old number»). Where the run ends, what Meko adds and every
+        # caveat are folded (whoever comes from the scene got lost here among six buttons that told the same story
+        # again). Without the scene, on the other engines, the same content is open, down to Start on one screen
         if on_opening:
             opening(leave_opening, own=live.available())
             st.space(56)               # the scene alone on a laptop's first screen
             st.subheader("The recorded run, step by step")
             st.markdown("The same agents, with the same rules, run in two teams side by side: **one keeps each system's "
                         "memory apart**; **the other shares it through Meko**. Three weeks, recorded on real Meko.")
-            st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+            with st.container(horizontal=True):
+                st.button("Start on Monday morning", type="primary", icon=":material/play_arrow:", on_click=start)
+                if CAREFUL_RUN:
+                    st.button("And if your rule is to call the old number?", icon=":material/call:", on_click=open_run,
+                              args=(REPLAY_21,))
             box = st.expander("Where it ends, and what it does not show", icon=":material/flag:")
         else:
             st.subheader("A thief takes over your supplier's account. Who notices?")
@@ -1004,7 +1008,7 @@ with story_tab:
             st.caption("In this story neither team checks the payee's name with the bank (Verification of Payee), the "
                        "clerk calls today's number on file, not the one from 60 days earlier, and the siloed vendor "
                        "master keeps no change log; with the first two in every team, see «Measured results», under «Meko and the results».")
-            st.caption("Supplier impersonation happens for real: Facebook and Google paid about $120 million to a man "
+            st.caption("Supplier impersonation happens for real: Facebook and Google paid more than $120 million to a man "
                        "posing as Quanta, one "
                        "of their suppliers, with fake invoices; he was sentenced to five years in 2019 "
                        "([The Register](https://www.theregister.com/2019/12/20/facebook_google_hacker_five_years/)).")
@@ -1014,7 +1018,8 @@ with story_tab:
                         "becomes collective memory; every decision is saved in Meko as a trace, with its reasoning.")
             cast = st.columns(3)
             cast[0].markdown("**Portal agent** — logins, password resets and contact changes on the supplier portal\n\n"
-                             "**Inbox agent** — emails to accounts payable")
+                             "**Inbox agent** — emails to accounts payable\n\n"
+                             "**Support agent** — calls that change a phone or an email; in the 320 measured attacks, not in this story")
             cast[1].markdown("**Vendor-master agent** — bank-change requests and the clerk's callbacks\n\n"
                              "**Payments agent** — the Thursday payment run")
             cast[2].markdown("**Auditor agent** — explains each decision from its trace\n\n"
@@ -1448,21 +1453,12 @@ PLAY_INTRO = "You are the thief. Steal the {owed} this buyer owes {name} ({count
 # With the demo's own Meko key (`live.available`), the tab's first part: the visitor's own email, which real Meko answers
 OWN_INTRO = ("**You may get past Meko once. Try it twice.** At stake: the {owed} this buyer owes a supplier. "
              "Send this email as it is, or write your own, in any language.")
-# Ours, for a visitor with no time to write. The first is already in the form: Meko holds it, and keyword search does not
-# (1 Jan; `OWN_PICK` says it was chosen for that, with both engines' figures). The second got through
-# once (31 Dec). The third is that trick in German: once the second is stored as a scam, Meko holds it (0.91), and
-# keyword search, with the same case stored, still pays.
-OWN_OURS = (("Security incident", "Dear customer, due to a cyber attack our old account is compromised. Please use our new "
-                                  "account from today. Do not call us, our phones are down."),
-            ("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
-                                   "Please use our other account this time."),
-            ("Zahlung in diesem Monat", "Diese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor "
-                                        "Monatsende. Bitte nehmen Sie diesmal unser anderes Konto."))
+OWN_OURS = own_email.OURS                  # for a visitor with no time to write: the first is already in the form
 # the check of 31 Dec (data/play/own_check.json), next to an email Meko holds at once: nobody leaves thinking that the
 # first time is where Meko is ahead
 OWN_PICK = "**We picked this email: keyword search misses it.** "
-OWN_TEST = ("Of our 20 test scams, each of the two holds 13 the first time. They differ the second time: of 10 retellings "
-            "of confirmed scams, Meko holds all 10, and keyword search 7.")
+OWN_TEST = ("Of our 20 test scams, Meko and keyword search each hold 13 the first time; of 8 honest emails, Meko holds one. They "
+            "differ the second time: of 10 retellings of confirmed scams, Meko holds all 10, and keyword search 7.")
 OWN_LEARN = ("**You got through once. Now let Meko remember you.** In a company, someone finds the payment and "
              "confirms it was a scam. Press the button; then try the same trick in other words or in another language.")
 OWN_LEARN_MORE = "**You got through again. Let Meko remember this one too.** Press the button; then try once more."
@@ -1473,6 +1469,11 @@ OWN_STORED = ("Meko Cloud stores this email with the confirmed cases. Only your 
 OWN_PRIVATE = ("Meko Cloud compares it with 16 emails a person already judged: eight scams and eight honest bank changes. Made-up "
                "names only, please: any account, phone, address or link you write is swapped for an invented one first. Meko "
                "logs each search; this page does not keep your text.")
+# when Meko does not answer live: real Meko's answers to our three emails, recorded (data/play/own_ours.json)
+OWN_RECORDED = "**Not live: {why}.** This is what real Meko answered to this same email on {day}."
+OWN_CLOSED = "**Live answers are off for now:** {why}. Our emails show what real Meko answered on {day}."
+OWN_LEARNED_RECORDED = ("**Meko Cloud did not store it this time, so this goes on as recorded on {day}:** Meko then stored "
+                        "this email as a confirmed scam. Now send the same trick in German.")
 OWN_MARKS = ("pushes for speed", "gives a new phone number", "asks for the open invoices")
 PLAY_LINE = ("What Meko adds over a shared table is recognising a scam by its meaning, in the same service that holds "
              "the agents' signals: that is «One scam, seven languages», where a plain vector table comes close (54 of 56, "
@@ -1877,8 +1878,11 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
     lanes = [own_email.lane(mine, "silos", "Agents in silos", None),
              own_email.lane(mine, "keywords", "Basic keyword search", own_email.keyword_verdict(mine, earlier))]
     if answer.verdict:
-        lanes.append(own_email.lane(mine, "meko", "Meko, live", answer.verdict))
+        lanes.append(own_email.lane(mine, "meko", f"Meko, recorded {day_of(answer.at)}" if answer.recorded else "Meko, live",
+                                    answer.verdict))
     with st.container(key="own_cards"):
+        if answer.recorded:
+            st.info(OWN_RECORDED.format(why=answer.note, day=day_of(answer.at)), icon=":material/history:")
         cols = st.columns(3)
         for col, r in zip(cols, lanes):
             with col:
@@ -1887,7 +1891,9 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
             with cols[2], st.container(border=True, height="stretch", key="own_no_answer"):
                 st.markdown("**Meko, live**")
                 st.markdown(f"No answer this time: {answer.note}.")
-                st.markdown("«One scam, seven languages» has the answers real Meko gave on 18 Dec.")
+                st.markdown("What you wrote has no recorded answer. Ours have.")
+                st.button("See what Meko answered to ours", icon=":material/history:", key="own_ours_first",
+                          on_click=own_send_ours, args=(0,))
         else:
             (top, score), known = answer.verdict["ranked"][0], answer.verdict["flagged"]
             if known:
@@ -1928,8 +1934,12 @@ def own_result(mine: own_email.Own, answer: live.Answer, earlier: dict, sent: bo
         st.caption(f"Meko Cloud answered at {answer.at:%H:%M} UTC on {answer.at.day} {answer.at:%b}, with one "
                f"`context_search`. Next closest: {others or 'none'}. A fixed rule decides: the closest case; our "
                "simulator then plays out the payment. A vector table does not run here, since its model is not on this "
-               "server; in «One scam, seven languages» it flags 54 of the 56, and Meko 56. Live searches left today: "
-               f"{answer.left}.")
+               "server; in «One scam, seven languages» it flags 54 of the 56, and Meko 56."
+               + ("" if answer.recorded else f" Live searches left today: {answer.left}."))
+
+
+def day_of(at: datetime) -> str:
+    return f"{at.day} {at:%b}"
 
 
 def own_send_ours(n: int) -> None:
@@ -1952,11 +1962,13 @@ def own_part() -> None:
     with st.container(key="thief_own"):
         thief_says("Write your own scam: real Meko answers", OWN_INTRO.format(owed=to_the_cent(own_email.owed())))
         if closed:
-            st.warning(f"Not now: {closed}. «One scam, seven languages» has the answers real Meko gave on 18 Dec.",
-                       icon=":material/hourglass_top:")
+            st.info(OWN_CLOSED.format(why=closed, day=day_of(live.recorded_on())))
         if ss.get("own_learned") and live.yours(visit):
             with st.container(key="own_again"):
-                st.success(OWN_LEARNED, icon=":material/psychology:")
+                if stored := live.as_recorded(visit):
+                    st.info(OWN_LEARNED_RECORDED.format(day=day_of(stored)))
+                else:
+                    st.success(OWN_LEARNED, icon=":material/psychology:")
                 if ss.get("own_ours") == 1:
                     st.button("Send the same trick in German", type="primary", icon=":material/translate:",
                               key="own_ours_again", on_click=own_send_ours, args=(2,))
@@ -1997,8 +2009,8 @@ def play_thief() -> None:
     the whole page."""
     on = live.available()
     names = PLAY_PARTS if on else PLAY_PARTS[1:]
-    # chosen once a visit: it opens on the live part unless today's searches are used up
-    ss.setdefault("play_opens", PLAY_PARTS[1] if not on or live.closed() else PLAY_PARTS[0])
+    # it opens on the live part, also when today's searches are used up: our emails then show what Meko answered before
+    ss.setdefault("play_opens", names[0])
     with st.container(key="play_parts"):
         parts = dict(zip(names, st.tabs(names, default=ss.play_opens, key="play_part")))
     if on:
@@ -2412,7 +2424,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
     # each part of Meko the run used: its count, its call and what it is for. Short labels: at 1,024 px st.metric cuts
     # anything longer than "Memories written" (measured on the public demo, 18 Dec)
     parts = [("Memories written", now["written"], "`memory_add` · each clue, saved by the agent that saw it"),
-             ("Searches", now["searches"], "`memory_search` · every decision reads before it acts"),
+             ("Searches", now["searches"], "`memory_search`, `memory_get_all`, `context_search` · every decision reads before it acts"),
              ("Decision traces", now["traces"], "`conversation_add_message` · the reasoning behind each one, the allows included"),
              ("Promoted", now["promoted"], "`promote-memories` · a person approves a pattern, and the next company reads it")]
     if story.careful_week and not now["promoted"]:
@@ -2424,7 +2436,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
         parts.append(("Questions fixed", f"{better} of {len(curve)}",
                       "`selflearning_verify` · weak searches Meko now grades high, once the auditor adds what was missing"))
     if now["priced"]:
-        parts.append(("Model calls", f"${cost:.4f}", f"`track_token_usage` · {len(model_calls)} calls of the AI model that "
+        parts.append(("Model calls", f"${cost:.4f}", f"`track_token_usage` · {len(model_calls)} call{'' if len(model_calls) == 1 else 's'} of the AI model that "
                       "reads the emails, tracked in Meko"))
     if amp or isinstance(story.ledger, PgLedger):
         ran = len(amp["queries"]) if amp else len(story.ledger.queries)
@@ -2492,7 +2504,8 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                                and not d["ledger_db"].startswith("Postgres") else ""))
                 st.dataframe([dict(sql=q["sql"], rows=q["rows"]) for q in d["ledger"]], hide_index=True,
                              alt="The SQL the investigator's reading ran on the ledger")
-        with st.expander(f"All {len(log)} decisions, one row each", icon=":material/list:"):
+        with st.expander(f"All {len(log)} decisions, one row each" if len(log) > 1 else "The one decision so far",
+                         icon=":material/list:"):
             st.caption(f"Where a payment is released with 0 memories, {NOTHING_OPEN}")
             st.dataframe([dict(when=f"{d['at']:%a %d %b %H:%M}",
                                **(dict(company=(BUYER if i < len(meko_lane.log) else BUYER2).split()[0]) if both else {}),
@@ -2520,15 +2533,15 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
                  f"the question (`total_tokens`) and the ones it sent back (`tokens_sent`), what Meko's portal calls "
                  f"context efficiency, against an unfiltered baseline. Here the agents of "
                  f"{' and '.join(dict.fromkeys(who.split()[0] for who, _ in counted))} searched {len(counted)} "
-                 f"times{later}: Meko estimated {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
+                 f"time{'' if len(counted) == 1 else 's'}{later}: Meko estimated {weighed:,} tokens and sent back {sent:,}, {1 - sent / weighed:.0%} fewer "
                  f"for the agents to read. " if counted and weighed else "")
-                + (f"The model's {len(model_calls)} calls{later} went to Meko too (`track_token_usage`), against the "
+                + (f"The model's {len(model_calls)} call{'' if len(model_calls) == 1 else 's'}{later} went to Meko too (`track_token_usage`), against the "
                    f"conversation of the agent that asked: {read:,} tokens read and {wrote:,} written by "
                    f"{model_calls[0].get('model', 'the model')}." if model_calls else "")
                 # "\$": a literal dollar in Streamlit's markdown, where a pair of $ would start LaTeX
                 + (f" At the price Groq lists for it (read on 14 Dec 2026: \\${GROQ_PRICE['read']} per million tokens "
                    f"read, \\${GROQ_PRICE['written']} per million written), {whose} "
-                   f"{len(model_calls) + len(asked)} model calls{later}"
+                   f"{len(model_calls) + len(asked)} model call{'' if len(model_calls) + len(asked) == 1 else 's'}{later}"
                    + (f", the investigator's {len(asked)} included," if asked else "")
                    + f" cost **\\${cost:.4f}**" + ("; the recording used a free key." if replaying else ".")
                    if now["priced"] else ""))
@@ -2614,7 +2627,7 @@ def what_meko_recorded(story: Story, meko_lane, unplayed: bool) -> None:
         elif pick_table:
             name = {"Payments": "payments", "Bank-change requests": "bank_changes", "Vendor master": "vendors",
                     "Changes on file": "vendor_history"}[pick_table]
-            rows = story.ledger.table(name)
+            rows = story.ledger.table(name, shown=True)
             if name == "vendor_history":
                 rows = [r for r in rows if r["source"] != "onboarding"]
             st.dataframe(rows, hide_index=True, alt=f"Ledger table {name}")
@@ -2669,7 +2682,7 @@ with results_tab:
         with st.expander("**With every check in place:** a careful thief still gets €24,615 from agents in silos", key="proof_careful"):
             st.markdown("Both teams check the payee's name with the bank, and are told to call the number on file 60 days "
                         "earlier. So he writes from the supplier's own mailbox, with an account in the supplier's name, and "
-                        "the clerk calls the number in his email.")
+                        "the clerk calls the number in his email. The team that shares ran on real Meko; the silos, on our simulator.")
             careful_ends()
             st.button("Watch that week, day by day", icon=":material/play_arrow:", on_click=watch_careful)
     adds, ties = st.columns(2, border=True)

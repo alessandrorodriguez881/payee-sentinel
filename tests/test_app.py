@@ -861,11 +861,11 @@ def _from_the_scene(at) -> None:
     at.run()
 
 
-def test_under_the_scene_one_button_and_the_rest_folded(monkeypatch):
-    """The scene tells weeks 1 and 3; under it, only the way into the recorded run: one sentence and one button (31
-    Dec: whoever came from the scene got lost among six that told the same story again). Where the run ends, its
-    one-line caveat and what Meko adds fold into the first box; the long caveat and week 3, into «The three days…». The
-    week with every check in place is a line of «Measured results» (1 Jan: inside the story it was easy to get lost)."""
+def test_under_the_scene_two_buttons_and_the_rest_folded(monkeypatch):
+    """The scene tells weeks 1 and 3; under it, one sentence and two ways on (31 Dec: whoever came from the scene got
+    lost among six buttons that told the same story again): the recorded run, and the week that answers «I would call
+    the old number». Where the run ends, its one-line caveat and what Meko adds fold into the first box; the long caveat
+    and week 3, into «The three days…». The week with every check in place is a line of «Measured results» too."""
     monkeypatch.delenv("MEKO_API_KEY", raising=False)
     monkeypatch.setattr("payee_sentinel.context.load_env", lambda *a, **k: None)
     at = AppTest.from_file(APP, default_timeout=120).run()
@@ -873,7 +873,7 @@ def test_under_the_scene_one_button_and_the_rest_folded(monkeypatch):
     inside = [x.value for e in story.expander for x in [*e.markdown, *e.caption]]
     sight = [m.value for m in story.markdown if m.value not in inside]
     assert len(sight) == 1 and len(sight[0].replace("**", "").split()) <= 40 and "recorded on real Meko" in sight[0]
-    assert [b.label for b in story.button] == ["Start on Monday morning"]
+    assert [b.label for b in story.button] == ["Start on Monday morning", "And if your rule is to call the old number?"]
     ends = next(e for e in story.expander if e.label == "Where it ends, and what it does not show")
     assert [(m.label, m.value) for m in ends.metric] == [
         ("Agents in silos (today)", "€85,250"), ("Sharing memory in Meko", "€0"), ("Week 3: another company", "21 h early")]
@@ -886,6 +886,7 @@ def test_under_the_scene_one_button_and_the_rest_folded(monkeypatch):
     week = next(e for e in _tab(at, "Measured results").expander if e.label.startswith("**With every check in place:**"))
     assert [m.value for m in week.metric] == ["€24,615", "€0", "€18,940 → €0"]
     assert any("A shared table holds the same payment" in c.value for c in week.caption)
+    assert any(m.value.endswith("The team that shares ran on real Meko; the silos, on our simulator.") for m in week.markdown)
     _button(at, "Watch that week, day by day").click().run()    # ... and its days, in the story's tab
     assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
     assert at.session_state["open_tab"] == "Story" and _engine(at).value == "Replay of a careful thief's week (18 Dec)"
@@ -897,6 +898,9 @@ def test_under_the_scene_one_button_and_the_rest_folded(monkeypatch):
     assert not at.exception and at.subheader[0].value == "The recorded run, step by step"
     assert _engine(at).value == "Replay of a recorded run"
     assert next(m.value for m in _tab(at, "What Meko recorded").metric if m.label == "Promoted") == "1"
+    _button(at, "And if your rule is to call the old number?").click().run()           # the same week, from under the scene
+    assert not at.exception and at.subheader[0].value == "And if both teams check everything?"
+    _button(at, "Back to the three weeks").click().run()
     # both buttons open the other run at its title: on a phone the page had stayed halfway down (31 Dec)
     assert [h for h in at.get("html") if "scrollTo({top: 0})" in h.proto.body]
     three = next(e for e in at.expander if e.label.startswith("The three days"))

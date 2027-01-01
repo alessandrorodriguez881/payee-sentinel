@@ -168,7 +168,10 @@ def families(c: "Checks", lanes: dict, src: str) -> None:
     for path in ("docs/DETAILS.md", "app.py"):
         c.says_in(path, calls, src + f"; periods 2-4: {m['honest_payments_called']} calls in {m['periods']} periods "
                                      f"(a table, {t['honest_payments_called']})")
-    c.says_in("README.md", f"about one honest bank change in {WORDS[round(changes / blocked)]} is blocked until a person "
+    c.says_in("README.md", f"Every six weeks, that is the {fixed(per_period(meko), 1)} false positives above and "
+                           f"{fixed(m['honest_payments_called'] / m['periods'], 1)} payments that wait for a call.",
+              src + "; the price's two parts, periods 2-4 (the limits)")
+    c.says_in("README.md", f"About one honest bank change in {WORDS[round(changes / blocked)]} is blocked until a person "
                            f"releases it ({blocked} of {changes}; a table, {t['honest_changes_blocked']}; silos, "
                            f"{'none' if not s['honest_changes_blocked'] else s['honest_changes_blocked']})",
               src + "; honest bank changes blocked, periods 2-4 (the limits)")

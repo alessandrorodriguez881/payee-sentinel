@@ -21,24 +21,31 @@ It asks Meko Cloud only
 An email searched before gets the answer it got, with its time, and costs no search: the process keeps a fingerprint of
 the text, not the text.
 
-When it does not ask, or Meko does not answer, there is no verdict and `Answer.note` says why: the page never makes one
-up. On a 402, or an error about a limit or a quota, it stops until the next day (UTC, as Meko counts). On a 429 (too
+When it does not ask, or Meko does not answer, `Answer.note` says why, and the page never makes a verdict up. For the
+demo's own three emails (`own_email.OURS`) it has the one real Meko gave before (`recorded`), and the page shows it as
+recorded, with its date; for a visitor's own email there is none. On a 402, or an error about a limit or a quota, it stops until the next day (UTC, as Meko counts). On a 429 (too
 many calls in a minute: Meko's docs say to wait and ask again) it pauses for five minutes, and so it does when a search
 brings back none of the 16 cases: in round 20 every search found five, so that would be a fault and not a verdict. On
-any other failure it tries once more with a new client (Meko Cloud may have closed the MCP session) and then pauses as
-long. One search runs at a time: a visit waits up to `WAIT` seconds for another's.
+any other failure it tries once more with a new client (Meko Cloud may have closed the MCP session), unless the call
+timed out, and then pauses as long. One search runs at a time: a visit waits up to `WAIT` seconds for another's.
 """
 from __future__ import annotations
 
 from dataclasses import dataclass, field
 from datetime import datetime, timedelta, timezone
+from functools import lru_cache
 import hashlib
+import json
 import os
+from pathlib import Path
 import re
 import threading
 from typing import Callable, Protocol
 
 from .own_email import cases
+
+RECORDING = Path(__file__).resolve().parents[1] / "data" / "play" / "own_ours.json"     # `scripts/own_ours.py` made it
+AS_RECORDED = "as recorded"     # the id, in a visit, of an email of ours that Meko stored in the recording and not now
 
 KEY = "MEKO_PLAY_KEY"
 DATAPACK = "meko_default_datapack"
@@ -171,11 +178,13 @@ FACTORY: Callable[[str], Cloud] = MekoCloud       # the tests put a fake here
 @dataclass(frozen=True)
 class Answer:
     """What the game got for one email: Meko's `verdict`, in the shape of a recorded one (`play.round20`), or none and
-    the reason in `note`. `at`: when Meko Cloud answered. `left`: the live searches left today, as far as is known."""
+    the reason in `note`. `at`: when Meko Cloud answered. `left`: the live searches left today, as far as is known.
+    `recorded`: it is not live; `note` says why, and `at` when it was recorded."""
     verdict: dict | None = None
     note: str = ""
     at: datetime | None = None
     left: int | None = None
+    recorded: bool = False
 
 
 @dataclass
@@ -297,6 +306,31 @@ def _halt(s: _State, e: Exception, now: datetime) -> str:
     return s.why
 
 
+def _slow(e: Exception) -> bool:
+    """A call that timed out: a new client would only make the visitor wait as long again."""
+    return "Timeout" in type(e).__name__
+
+
+@lru_cache(maxsize=1)
+def _recording() -> dict[str, dict]:
+    return {e["text"]: e for e in json.loads(RECORDING.read_text(encoding="utf-8"))["emails"]}
+
+
+def recorded_on() -> datetime:
+    """When real Meko answered the demo's own emails."""
+    return min(datetime.fromisoformat(e["at"]) for e in _recording().values())
+
+
+def recorded(text: str, visit: dict, note: str) -> Answer:
+    """No live answer, because of `note`. If `text` is one of the demo's own emails, with the verdict real Meko gave it
+    when it was recorded; the one that comes `after` another only if this visit had that other one confirmed."""
+    e = _recording().get(text)
+    if e is None or e["after"] and visit.get("yours", {}).get("Y1", {}).get("text") != e["after"]:
+        return Answer(note=note)
+    return Answer(dict(ranked=e["ranked"], top=e["top"], flagged=e["flagged"], quality=e["quality"]), note=note,
+                  at=datetime.fromisoformat(e["at"]), recorded=True)
+
+
 def _again(s: _State, do: Callable[[Cloud], object]):
     """What `do` asks of Meko Cloud, once more with a new client if it fails (Meko Cloud may have closed the MCP
     session since the last call)."""
@@ -304,7 +338,9 @@ def _again(s: _State, do: Callable[[Cloud], object]):
         return do(s.cloud)
     except (Stop, Busy):
         raise
-    except Exception:                                      # noqa: BLE001 - any other failure
+    except Exception as e:                                 # noqa: BLE001 - any other failure
+        if _slow(e):
+            raise
         s.cloud = FACTORY(s.key)
         return do(s.cloud)
 
@@ -337,14 +373,31 @@ def _later() -> None:
 
 
 def yours(visit: dict) -> dict[str, str]:
-    """The emails of this visit that Meko has stored as confirmed scams: a name for each, and its text."""
-    return {name: y["text"] for name, y in visit.get("yours", {}).items() if y["id"] in _STATE.stored}
+    """The emails of this visit that Meko has stored as confirmed scams, one of ours `as_recorded` among them: a name for
+    each, and its text."""
+    return {name: y["text"] for name, y in visit.get("yours", {}).items()
+            if y["id"] in _STATE.stored or y["id"] == AS_RECORDED}
+
+
+def as_recorded(visit: dict) -> datetime | None:
+    """When Meko stored this visit's email in the recording, if it did not store it now."""
+    return next((datetime.fromisoformat(_recording()[y["text"]]["at"]) for y in visit.get("yours", {}).values()
+                 if y["id"] == AS_RECORDED), None)
 
 
 def remember(text: str, visit: dict, now: datetime | None = None, environ=None) -> str:
     """Store in Meko the email this visit got through with, as a scam a person confirmed: its next searches count it
-    among the confirmed cases (`visit["yours"]`). Nothing if it is stored, else why not."""
+    among the confirmed cases (`visit["yours"]`). Nothing if it is stored, else why not. If Meko does not store the one
+    of ours that got through once, the visit goes on `as_recorded`."""
     now = now or datetime.now(timezone.utc)
+    why_not = _remember(text, visit, now, environ)
+    if why_not and not visit.get("yours") and any(e["after"] == text for e in _recording().values()):
+        visit["yours"] = {"Y1": dict(id=AS_RECORDED, text=text, at=now)}
+        return ""
+    return why_not
+
+
+def _remember(text: str, visit: dict, now: datetime, environ) -> str:
     if not available(now, environ):
         return "live searches are off"
     if not _LOCK.acquire(timeout=WAIT):
@@ -373,17 +426,23 @@ def remember(text: str, visit: dict, now: datetime | None = None, environ=None) 
 
 
 def ask(text: str, visit: dict, now: datetime | None = None, environ=None) -> Answer:
-    """Meko's verdict on the email `text` (`own_email.Own.text`), live, or why there is none. `visit` counts this
-    visit's searches (`visit["live"]`) and names the emails Meko stored for it (`visit["yours"]`, `remember`)."""
+    """Meko's verdict on the email `text` (`own_email.Own.text`), live, or why there is none (with the `recorded` one, if
+    the email is ours). `visit` counts this visit's searches (`visit["live"]`) and names the emails Meko stored for it
+    (`visit["yours"]`, `remember`)."""
     now = now or datetime.now(timezone.utc)
     if not available(now, environ):
         return Answer(note="live searches are off")
+    if as_recorded(visit):
+        if (answer := recorded(text, visit, "Meko Cloud did not store your earlier email this time")).verdict:
+            return answer
+        del visit["yours"]                  # an email of the visitor's own: Meko has only the 16 cases to compare it with
     if not _LOCK.acquire(timeout=WAIT):
-        return Answer(note="another visitor's search was still running")
+        return recorded(text, visit, "another visitor's search was still running")
     try:
-        return _ask(_STATE, key(environ), text, visit, now, environ)
+        answer = _ask(_STATE, key(environ), text, visit, now, environ)
     finally:
         _LOCK.release()
+    return answer if answer.verdict else recorded(text, visit, answer.note)
 
 
 def _ask(s: _State, k: str, text: str, visit: dict, now: datetime, environ) -> Answer:
@@ -439,7 +498,7 @@ def _ask(s: _State, k: str, text: str, visit: dict, now: datetime, environ) -> A
             return Answer(note=s.why)
         except Exception as e:                             # noqa: BLE001 - any failure: no verdict, a short pause
             s.cloud = None
-            if again:
+            if again and not _slow(e):
                 again = False
                 continue
             s.conversation = None

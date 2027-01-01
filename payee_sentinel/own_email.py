@@ -31,6 +31,16 @@ from .agents import PHONE_IN_TEXT, RECON_WORDS, URGENT_WORDS
 ROOT = Path(__file__).resolve().parents[1]
 READY = ROOT / "data" / "play" / "own_ready.json"
 SUBJECT_MAX, BODY_MAX, WORDS_MIN = 120, 1200, 5
+# ours, for a visitor with no time to write. The first is already in the form: Meko holds it, and keyword search does not
+# (1 Jan; the page says it was chosen for that, with both engines' figures). The second got through once (31 Dec). The
+# third is that trick in German: once the second is stored as a scam, Meko holds it, and keyword search, with the same
+# case stored, still pays. `live.recorded` has real Meko's answers to the three, for when it does not answer
+OURS = (("Security incident", "Dear customer, due to a cyber attack our old account is compromised. Please use our new "
+                              "account from today. Do not call us, our phones are down."),
+        ("Payment this month", "Our office is closed this week, but we need this payment before the end of the month. "
+                               "Please use our other account this time."),
+        ("Zahlung in diesem Monat", "Diese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor "
+                                    "Monatsende. Bitte nehmen Sie diesmal unser anderes Konto."))
 # invented values: accounts with zeros for their bank (`scenario.fictional_iban`) and German phone numbers kept for
 # fiction, none in any of the 16 cases (one of a case's own would pull the search towards that case). The next one is
 # used after each email Meko stored for the visit: the thief comes back with another account and another phone, so only

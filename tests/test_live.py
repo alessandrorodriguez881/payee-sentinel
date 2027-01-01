@@ -16,6 +16,7 @@ STOPPED = "Meko Cloud asked the demo to stop for today"
 BUSY = "Meko Cloud asked the demo to wait a few minutes"
 MISSING = "the 16 confirmed cases were not all found on Meko Cloud"
 TEXT = own_email.prepare("Our phones", "Our lines are down this week, please confirm the new account by email.").text
+OURS = [own_email.prepare(*mail, turn=turn).text for mail, turn in zip(own_email.OURS, (0, 0, 1))]     # the demo's own
 
 
 def _texts(n: int) -> list[str]:
@@ -202,10 +203,45 @@ def test_any_other_failure_tries_once_more_with_a_new_client_then_pauses(cloud):
     assert live._STATE.stop_until == NOW + live.PAUSE
 
 
+def test_a_call_that_timed_out_is_not_made_twice(cloud):
+    assert live.ask(TEXT, {}, now=NOW, environ=KEY).verdict                   # a client kept from before
+    cloud.made[0].fails = httpx.ReadTimeout("20 s")
+    assert live.ask(TEXT + " Again.", {}, now=NOW, environ=KEY).note == "Meko Cloud did not answer"
+    assert len(cloud.made) == 1 and cloud.made[0].asked.count("search") == 2 and live.closed(NOW)
+
+
+def test_without_a_live_answer_our_own_emails_have_the_recorded_one_and_no_other_email_has(cloud):
+    cloud.kw.update(fails=live.Stop("402"))
+    visit = {}
+    got = live.ask(OURS[0], visit, now=NOW, environ=KEY)
+    assert (got.recorded, got.note, got.left, got.verdict["top"]) == (True, STOPPED, None, "S3")
+    assert got.at >= live.recorded_on() and "live" not in visit
+    assert live.ask(TEXT, visit, now=NOW, environ=KEY) == live.Answer(note=STOPPED)
+    assert not live.ask(OURS[2], visit, now=NOW, environ=KEY).verdict         # the retelling, only after what it retells
+    assert live.ask(OURS[1], visit, now=NOW, environ=KEY).verdict["flagged"] is False
+    assert live.remember(TEXT, {}, now=NOW, environ=KEY) == STOPPED           # a visitor's own email is not said to be stored
+    assert live.remember(OURS[1], visit, now=NOW, environ=KEY) == "" and live.as_recorded(visit) == datetime.fromisoformat(
+        live._recording()[OURS[1]]["at"])
+    assert live.yours(visit) == {"Y1": OURS[1]} and live.ask(OURS[2], visit, now=NOW, environ=KEY).verdict["top"] == "Y1"
+    # then an email of the visitor's own: Meko never got ours, so the visit no longer counts on it
+    assert not live.ask(TEXT, visit, now=NOW, environ=KEY).verdict
+    assert live.yours(visit) == {} and live.as_recorded(visit) is None
+
+
+def test_with_the_days_searches_used_up_meko_still_stores_the_email_and_the_retelling_is_the_recorded_one(cloud):
+    cloud.kw.update(daily=[dict(date="2026-12-29", hybrid=live.DAILY)])
+    visit = {}
+    assert live.ask(OURS[1], visit, now=NOW, environ=KEY).recorded and live.closed(NOW) == live.USED_TODAY
+    assert live.remember(OURS[1], visit, now=NOW, environ=KEY) == "" and list(cloud.made[0].stored.values()) == [OURS[1]]
+    got = live.ask(OURS[2], visit, now=NOW, environ=KEY)
+    assert (got.recorded, got.note, got.verdict["top"]) == (True, live.USED_TODAY, "Y1") and live.as_recorded(visit) is None
+
+
 def test_one_live_search_at_a_time(cloud, monkeypatch):
     monkeypatch.setattr(live, "WAIT", 0.01)
     with live._LOCK:
         assert live.ask(TEXT, {}, now=NOW, environ=KEY).note == "another visitor's search was still running"
+        assert live.ask(OURS[0], {}, now=NOW, environ=KEY).recorded
 
 
 # ---------- the demo's own client (`live.MekoCloud`) over a made-up transport ----------

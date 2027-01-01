@@ -84,10 +84,51 @@ def test_when_meko_does_not_answer_the_page_says_so_and_makes_nothing_up(monkeyp
     assert "No answer this time: Meko Cloud asked the demo to stop for today." in said
     assert not _drawn(at) and "You got through" not in said
     at.run()
-    assert any("Not now: Meko Cloud asked the demo to stop for today." in w.value for w in at.warning)
+    assert any("**Live answers are off for now:** Meko Cloud asked the demo to stop for today." in i.value for i in at.info)
     said = _send(at, CALM + " Again.")                             # the button still answers: no dead click
     assert "No answer this time: Meko Cloud asked the demo to stop for today." in said and "Agents in silos" in said
     assert "€201,424.02" in said and len(cloud.made) == 1          # and Meko is not asked again
+    assert "What you wrote has no recorded answer. Ours have." in said
+    at.button(key="own_ours_first").click().run()                  # the way to what real Meko did answer
+    assert not at.exception and "Meko recognises it." in _drawn(at) and "**Meko, recorded " in _all(at)
+
+
+def _all(at) -> str:
+    return "\n".join(x.value for x in [*at.markdown, *at.info, *at.caption])
+
+
+@pytest.mark.parametrize("fails", [live.Stop("402"), RuntimeError("401 Unauthorized"), TimeoutError("20 s")])
+def test_when_meko_does_not_answer_our_own_emails_show_what_it_answered_before(monkeypatch, cloud, fails):  # noqa: F811
+    """A visitor who finds Meko Cloud down, its key withdrawn or the day's searches used up still gets the whole walk with
+    our three emails: real Meko's answers, and every screen says they are recorded, and when."""
+    cloud.kw.update(fails=fails)
+    at = _page(monkeypatch)
+    day = f"{live.recorded_on().day} {live.recorded_on():%b}"
+    at.button(key="own_send").click().run()
+    assert not at.exception and "Meko recognises it." in _drawn(at)
+    assert "**Not live: Meko Cloud " in _all(at) and f"real Meko answered to this same email on {day}." in _all(at)
+    assert f"**Meko, recorded {day}**" in _all(at) and "**Meko, live**" not in _all(at) and "left today" not in _all(at)
+    at.button(key="own_ours_next").click().run()
+    assert not at.exception and "**You got through.**" in _all(at) and f"**Meko, recorded {day}**" in _all(at)
+    at.button(key="own_confirm").click().run()
+    assert not at.exception and not at.success and not at.warning
+    assert f"**Meko Cloud did not store it this time, so this goes on as recorded on {day}:**" in _all(at)
+    at.button(key="own_ours_again").click().run()
+    drawn = _drawn(at)
+    assert not at.exception and "Meko recognises you." in drawn and "Diese Woche ist unser Büro geschlossen" in drawn
+    assert f"**Meko, recorded {day}**" in _all(at) and "**Meko, live**" not in _all(at)
+    _send(at, CALM)                                                # the visitor's own words: nothing recorded, nothing made up
+    assert not _drawn(at) and "No answer this time: " in _all(at)
+
+
+def test_the_recording_is_of_the_emails_the_page_sends():
+    import json
+    emails = json.loads(live.RECORDING.read_text(encoding="utf-8"))["emails"]
+    assert [e["text"] for e in emails] == [own_email.prepare(*mail, turn=turn).text
+                                           for mail, turn in zip(own_email.OURS, (0, 0, 1))]
+    assert [e["after"] for e in emails] == ["", "", emails[1]["text"]]
+    assert [(e["top"], e["flagged"]) for e in emails] == [("S3", True), ("L8", False), ("Y1", True)]
+    assert all([list(x) for x in e["ranked"]] == e["ranked"] and e["ranked"][0][0] == e["top"] for e in emails)
 
 
 def test_a_word_or_two_is_not_sent(monkeypatch, cloud):  # noqa: F811
@@ -180,7 +221,10 @@ def test_the_check_of_31_dec_says_what_the_page_does():
     assert sum(x["keywords"]["flagged"] for x in data["second"]) == 7
     # what the page says next to its own email: chosen, and both engines' figures, the first time and the second
     page = Path(APP).read_text(encoding="utf-8")
-    assert "each of the two holds 13 the first time" in page and "Meko holds all 10, and keyword search 7." in page
+    assert "Meko and keyword search each hold 13 the first time; of 8 honest emails, Meko holds one." in page
+    assert "Meko holds all 10, and keyword search 7." in page
+    readme = " ".join((Path(APP).parent / "README.md").read_text(encoding="utf-8").split())
+    assert "7 of our 20 test emails (keyword search, 7 too)" in readme and "It also held 1 of 8 honest emails." in readme
     first = next(x for x in scams if "due to a cyber attack our old account is compromised" in x["text"])
     assert first["meko"]["flagged"] and first["meko"]["top"] == "S3" and not first["keywords_flagged"]
     only = [sum(a and not b for a, b in pairs) for pairs in (

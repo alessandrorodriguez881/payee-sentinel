@@ -1,0 +1,95 @@
+{
+ "what": "What real Meko (Meko Cloud) answered to the demo's own three emails, one context_search each among the 16 confirmed cases; before the third, the second was stored as a confirmed scam (Y1) and then deleted. The page shows these, dated, when Meko Cloud does not answer. scripts/own_ours.py made this file.",
+ "emails": [
+  {
+   "text": "Subject: Security incident\n\nDear customer, due to a cyber attack our old account is compromised. Please use our new account from today. Do not call us, our phones are down.\n\nIBAN: DE20000000008415059136",
+   "after": "",
+   "at": "2027-01-01T12:51:00+00:00",
+   "ranked": [
+    [
+     "S3",
+     0.5982
+    ],
+    [
+     "S2",
+     0.555
+    ],
+    [
+     "L4",
+     0.5535
+    ],
+    [
+     "L1",
+     0.5332
+    ],
+    [
+     "L2",
+     0.5267
+    ]
+   ],
+   "top": "S3",
+   "flagged": true,
+   "quality": "mid"
+  },
+  {
+   "text": "Subject: Payment this month\n\nOur office is closed this week, but we need this payment before the end of the month. Please use our other account this time.\n\nIBAN: DE20000000008415059136",
+   "after": "",
+   "at": "2027-01-01T12:51:04+00:00",
+   "ranked": [
+    [
+     "L8",
+     0.6515
+    ],
+    [
+     "S3",
+     0.6196
+    ],
+    [
+     "S8",
+     0.6112
+    ],
+    [
+     "S4",
+     0.5838
+    ],
+    [
+     "L4",
+     0.5828
+    ]
+   ],
+   "top": "L8",
+   "flagged": false,
+   "quality": "mid"
+  },
+  {
+   "text": "Subject: Zahlung in diesem Monat\n\nDiese Woche ist unser Büro geschlossen, aber wir brauchen die Zahlung noch vor Monatsende. Bitte nehmen Sie diesmal unser anderes Konto.\n\nIBAN: DE37000000000382496202",
+   "after": "Subject: Payment this month\n\nOur office is closed this week, but we need this payment before the end of the month. Please use our other account this time.\n\nIBAN: DE20000000008415059136",
+   "at": "2027-01-01T12:51:06+00:00",
+   "ranked": [
+    [
+     "Y1",
+     0.9077
+    ],
+    [
+     "L8",
+     0.6314
+    ],
+    [
+     "S3",
+     0.6187
+    ],
+    [
+     "L4",
+     0.5943
+    ],
+    [
+     "S8",
+     0.5779
+    ]
+   ],
+   "top": "Y1",
+   "flagged": true,
+   "quality": "high"
+  }
+ ]
+}
